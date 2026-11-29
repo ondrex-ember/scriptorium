@@ -137,7 +137,7 @@ const CervisiariaSystem = {
                 if (!prod) return;
                 let can = true; let reqStr = '';
                 Object.entries(r.req).forEach(([id, amt]) => {
-                    const has = GameState.inventory[id] || 0;
+                    const has = InventoryManager.reqHave(id);
                     const missing = (amt > 0 && has < amt) || (amt === 0 && !has);
                     if (missing) can = false;
                     const nm = (typeof iName === 'function') ? iName(id) : id;

@@ -1468,7 +1468,7 @@ const UI = {
         let can = true;
         let slots = Object.entries(r.req).map(([id, amt]) => {
             const item = ItemsDB[id];
-            const have = GameState.inventory[id] || 0;
+            const have = InventoryManager.reqHave(id);
             const ok = amt === 0 ? !!have : have >= amt;
             if (!ok) can = false;
             const nm = (typeof iName === 'function') ? iName(id) : (item ? item.name : id);
@@ -1539,7 +1539,7 @@ const UI = {
         const renderRecipe = (r) => {
             const prod = ItemsDB[r.output]; let reqStr = ""; let can = true;
             for (let [id, amt] of Object.entries(r.req)) {
-                const has = GameState.inventory[id] || 0; if ((amt > 0 && has < amt) || (amt === 0 && !has)) can = false;
+                const has = InventoryManager.reqHave(id); if ((amt > 0 && has < amt) || (amt === 0 && !has)) can = false;
                 reqStr += `<span class="${(amt > 0 && has < amt) || (amt === 0 && !has) ? 'text-danger' : ''}">${amt === 0 ? t('game.required') : amt + 'x'} ${iName(id)}</span>, `;
             }
             if (r.needsBuild) {
@@ -1613,7 +1613,7 @@ const UI = {
             const parts = fam.map(r => {
                 let can = true; let reqStr = '';
                 for (let [id, amt] of Object.entries(r.req)) {
-                    const has = GameState.inventory[id] || 0;
+                    const has = InventoryManager.reqHave(id);
                     const missing = (amt > 0 && has < amt) || (amt === 0 && !has);
                     if (missing) can = false;
                     reqStr += `<span class="${missing ? 'text-danger' : ''}">${amt === 0 ? t('game.required') : amt + 'x'} ${iName(id)}</span>, `;
@@ -1701,7 +1701,7 @@ const UI = {
                 if (fam.length === 1) {
                     const r = fam[0];
                     for (let [id, amt] of Object.entries(r.req)) {
-                        const has = GameState.inventory[id] || 0;
+                        const has = InventoryManager.reqHave(id);
                         if ((amt > 0 && has < amt) || (amt === 0 && !has)) return false;
                     }
                     if (r.needsBuild && !hasBuild(r.needsBuild)) return false;
@@ -1709,7 +1709,7 @@ const UI = {
                 }
                 return fam.some(r => {
                     for (let [id, amt] of Object.entries(r.req)) {
-                        const has = GameState.inventory[id] || 0;
+                        const has = InventoryManager.reqHave(id);
                         if ((amt > 0 && has < amt) || (amt === 0 && !has)) return false;
                     }
                     if (r.toolReq) {

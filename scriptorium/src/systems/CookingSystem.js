@@ -313,7 +313,7 @@ const CookingSystem = {
         // recepty s víc než jednou surovinou (Masový koláč: mouka+koření+sádlo).
         if (def.extraInputs) {
             for (const [id, qty] of Object.entries(def.extraInputs)) {
-                if ((GameState.inventory[id] || 0) < qty) {
+                if (InventoryManager.reqHave(id) < qty) {
                     const nm = (typeof iName === 'function') ? iName(id) : id;
                     if (typeof UI !== 'undefined') UI.notify((lang === 'en' ? 'Not enough: ' : 'Nedostatek: ') + nm, true);
                     return;
@@ -324,7 +324,7 @@ const CookingSystem = {
         if (def.saltQty) Game.removeItem('salt', def.saltQty);
         if (def.needsItem === 'log') Game.removeItem('log', def.needsItemQty || 1);
         if (def.extraInputs) {
-            for (const [id, qty] of Object.entries(def.extraInputs)) Game.removeItem(id, qty);
+            for (const [id, qty] of Object.entries(def.extraInputs)) InventoryManager.removeReq(id, qty);
         }
         const _chef = this._getChef();
         const _chefMult = (_chef && typeof Game !== 'undefined' && Game.dormitoriumBrotherMult) ? Game.dormitoriumBrotherMult(_chef, 'kuchyne') : 1.0;
@@ -631,7 +631,7 @@ const CookingSystem = {
             const hasTool = !missingTool;
             const hasSalt = !def.saltQty || (GameState.inventory['salt'] || 0) >= def.saltQty;
             const hasWood = def.needsItem !== 'log' || (GameState.inventory['log'] || 0) >= (def.needsItemQty || 1);
-            const hasExtraInputs = !def.extraInputs || Object.entries(def.extraInputs).every(([id, qty]) => (GameState.inventory[id] || 0) >= qty);
+            const hasExtraInputs = !def.extraInputs || Object.entries(def.extraInputs).every(([id, qty]) => InventoryManager.reqHave(id) >= qty);
             const can = have >= def.inputQty && hasBuild && hasTool && hasSalt && hasWood && hasExtraInputs;
             const effH = this._effectiveDuration(def);
             let reqStr = `${def.inputQty}× ${inName}`;

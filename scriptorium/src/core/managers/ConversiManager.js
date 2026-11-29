@@ -481,6 +481,10 @@ const ConversiManager = {
 
     // Vyřeší návraty z Scavenge/Dolů — riziko, výnos, hláška. Volat z periodického ticku.
     CONVERSI_SCAVENGE_LOOT: ['mushroom', 'berries', 'thyme', 'st_johns_wort', 'wood', 'clay', 'rose', 'cornu_cervi', 'gentian'],
+    // O50 (winter small fixes MRD, approved 29 Nov 2026): the plant finds follow the foraging season. Each plant roll is kept
+    // with the probability ScavengeManager._availability('foraging', returnedAtMs) (the same single source of truth as the
+    // player's own foraging, weather included); a rejected plant is re-rolled among the non-plant finds.
+    CONVERSI_SCAVENGE_PLANTS: ['mushroom', 'berries', 'thyme', 'st_johns_wort', 'rose', 'gentian'],
     checkConversiReturns: function () {
         if (!GameState.conversi || !GameState.conversi.length) return;
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
@@ -489,6 +493,7 @@ const ConversiManager = {
             if (!k.awayUntil || k.awayUntil > now) return;
             const taskId = k.awayTask;
             const cfg = this.CONVERSI_TASKS[taskId];
+            const returnedAtMs = k.awayUntil;
             k.awayUntil = null;
             k.awayTask = null;
             k.task = null; // po návratu čeká na nové přiřazení
@@ -534,7 +539,12 @@ const ConversiManager = {
                     UI.notifyPanel('🏴 ' + (lang === 'en' ? 'Robbers took ' + k.name + "'s haul on the road." : 'Lapkové oloupili ' + k.name + ' na cestě.'), 'warning');
                     Game.addKronikaEntry('minor', '🏴 Lapkové oloupili ' + k.name + ' na zpáteční cestě.', '🏴 Robbers waylaid ' + k.name + ' on the road home.', '🏴 Latrones ' + k.name + ' spoliaverunt.');
                 } else {
-                    const itemId = this.CONVERSI_SCAVENGE_LOOT[Math.floor(Math.random() * this.CONVERSI_SCAVENGE_LOOT.length)];
+                    let itemId = this.CONVERSI_SCAVENGE_LOOT[Math.floor(Math.random() * this.CONVERSI_SCAVENGE_LOOT.length)];
+                    if (this.CONVERSI_SCAVENGE_PLANTS.includes(itemId) && typeof ScavengeManager !== 'undefined'
+                        && Math.random() >= ScavengeManager._availability('foraging', returnedAtMs)) {
+                        const nonPlant = this.CONVERSI_SCAVENGE_LOOT.filter(x => !this.CONVERSI_SCAVENGE_PLANTS.includes(x));
+                        itemId = nonPlant[Math.floor(Math.random() * nonPlant.length)];
+                    }
                     const qty = 1 + Math.floor(Math.random() * 3);
                     Game.addItem(itemId, qty);
                     k.fatigue = Math.min(100, k.fatigue + 10);

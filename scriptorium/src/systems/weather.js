@@ -117,13 +117,18 @@ const WeatherSystem = {
 
         // Tomorrow's forecast (past_days posouvá pole → najdi dnešek)
         const tIdx = this.getDailyIndex(1);
-        const tomorrowMaxTemp = Math.round(data.daily.temperature_2m_max[tIdx]);
-        const tomorrowMinTemp = Math.round(data.daily.temperature_2m_min[tIdx]);
-        const tomorrowCode = data.daily.weather_code[tIdx];
-        const tomorrowEmoji = this.getWeatherEmoji(tomorrowCode);
+        if (tIdx >= 0 && tIdx < data.daily.temperature_2m_max.length) {
+            const tomorrowMaxTemp = Math.round(data.daily.temperature_2m_max[tIdx]);
+            const tomorrowMinTemp = Math.round(data.daily.temperature_2m_min[tIdx]);
+            const tomorrowCode = data.daily.weather_code[tIdx];
+            const tomorrowEmoji = this.getWeatherEmoji(tomorrowCode);
 
-        tomorrowEl.innerHTML = `${tomorrowEmoji}${tomorrowMaxTemp}°/${tomorrowMinTemp}°`;
-        tomorrowEl.title = `Zítra v Praze: max ${tomorrowMaxTemp}°C, min ${tomorrowMinTemp}°C (klikni pro refresh)`;
+            tomorrowEl.innerHTML = `${tomorrowEmoji}${tomorrowMaxTemp}°/${tomorrowMinTemp}°`;
+            tomorrowEl.title = `Zítra v Praze: max ${tomorrowMaxTemp}°C, min ${tomorrowMinTemp}°C (klikni pro refresh)`;
+        } else {
+            tomorrowEl.innerHTML = '—';
+            tomorrowEl.title = '';
+        }
 
         // Update auto theme if enabled
         if (GameState.settings.autoTheme) {
@@ -138,7 +143,10 @@ const WeatherSystem = {
 
     // ─── Daily index helpers (past_days posouvá daily pole) ──────────────
     // Najde index "dneška" v daily.time; vrátí idx+offset.
-    // Fallback = offset (staré chování) když time chybí / dnešek nenalezen.
+    // Fallback = offset (staré chování) jen když time chybí / je prázdné.
+    // O58-8: když time datumy má, ale dnešek v nich není, je cache starší než její vlastní okno (≥ 7 dní) — nic v ní
+    // není "dnes", takže vrací NaN ("neznámo"). Všichni volající to už umějí jako "bez počasí" (smyčky se neprovedou,
+    // total 0, idx mimo rozsah).
     getDailyIndex: function (offset = 0) {
         try {
             const t = this.cache && this.cache.daily && this.cache.daily.time;
@@ -149,6 +157,7 @@ const WeatherSystem = {
                     String(d.getDate()).padStart(2, '0');
                 const idx = t.indexOf(today);
                 if (idx >= 0) return idx + offset;
+                return NaN;
             }
         } catch (e) { }
         return offset;

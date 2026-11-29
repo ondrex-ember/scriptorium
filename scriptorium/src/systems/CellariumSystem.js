@@ -2178,7 +2178,7 @@ const CellariumSystem = {
         reqStr += `<span style="${missing ? 'color:#b05a3c;' : ''}">${iN} ${has}/${def.inputQty}</span> `;
         if (def.extraInputs) {
           Object.entries(def.extraInputs).forEach(([eid, eqty]) => {
-            const ehas = GameState.inventory[eid] || 0;
+            const ehas = InventoryManager.reqHave(eid);
             const emissing = ehas < eqty;
             if (emissing) can = false;
             const eN = (typeof iName === 'function') ? iName(eid) : eid;
@@ -2195,7 +2195,7 @@ const CellariumSystem = {
         }
       } else {
         Object.entries(r.req || {}).forEach(([iid, amt]) => {
-          const has = GameState.inventory[iid] || 0;
+          const has = InventoryManager.reqHave(iid);
           const missing = (amt > 0 && has < amt) || (amt === 0 && !has);
           if (missing) can = false;
           const iN = (typeof iName === 'function') ? iName(iid) : iid;

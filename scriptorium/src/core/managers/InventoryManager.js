@@ -62,6 +62,22 @@ const InventoryManager = {
             Game.save(); Game.checkEnvironment(); UI.renderAll(); return true;
         } return false;
     },
+    // O51 (winter small fixes MRD, approved 29 Nov 2026): a clean well yields only `spring_water`, so a recipe
+    // that asks for `water` accepts `spring_water` as well. These two helpers are the single place for the rule.
+    // Order matches the farm and the garden: `water` first, then `spring_water`. Every other item is untouched.
+    reqHave: function (id) {
+        const inv = GameState.inventory;
+        return (inv[id] || 0) + (id === 'water' ? (inv['spring_water'] || 0) : 0);
+    },
+    removeReq: function (id, qty) {
+        if (id !== 'water') return InventoryManager.removeItem(id, qty);
+        const fromWater = Math.min(qty, GameState.inventory['water'] || 0);
+        const fromSpring = qty - fromWater;
+        if (fromSpring > (GameState.inventory['spring_water'] || 0)) return false;
+        if (fromWater > 0) InventoryManager.removeItem('water', fromWater);
+        if (fromSpring > 0) InventoryManager.removeItem('spring_water', fromSpring);
+        return true;
+    },
     craft: function (id) {
         const r = RecipesDB.find(x => x.id === id);
         // coquina-migrace-mrd (7.8.2026): migrované cat:"food" recepty
@@ -221,7 +237,7 @@ const InventoryManager = {
         }
 
         for (let [item, amt] of Object.entries(r.req)) {
-            if (amt > 0 && (!GameState.inventory[item] || GameState.inventory[item] < amt)) { UI.notify(t('game.missingMats'), true); return; }
+            if (amt > 0 && InventoryManager.reqHave(item) < amt) { UI.notify(t('game.missingMats'), true); return; }
             if (amt === 0 && !GameState.inventory[item]) { UI.notify(`${t('game.required2')} ${iName(item)}`, true); return; }
         }
 
@@ -268,7 +284,7 @@ const InventoryManager = {
         for (let [item, amt] of Object.entries(r.req)) {
             if (amt <= 0) continue;
             if (_tallowDiscount > 0 && (item === 'fat' || item === 'tallow') && Math.random() < _tallowDiscount) continue; // vrácena zdarma
-            InventoryManager.removeItem(item, amt);
+            InventoryManager.removeReq(item, amt);
         }
         if (_foundTool) InventoryManager.useToolCharge(_foundTool.item);
 
