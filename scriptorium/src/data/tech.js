@@ -828,6 +828,19 @@ TechTree.push({
   unlocks: [],
   requires: ["tech_fishing"]
 });
+// Ice Pit (winter-decay-ice-cellar-mrd v0.3, I1) — GAME FICTION. Snow pits under straw are
+// documented for Rome (3rd c.) and for Navarre / Valencia (14th c.) [secondary sources, MRD §2];
+// nothing documents an ice store at a Moravian monastery in 1465. Never present it as common practice.
+TechTree.push({
+  id: "tech_ice_storage",
+  name: "Glacies Conservata — Uložení ledu",
+  name_en: "Glacies Conservata — Keeping Ice",
+  cost: 8,
+  desc: "Sněhové jámy pod slámou znal už starověký Řím a ve 14. století jsou doloženy v Navarře a ve Valencii. Zda je znali moravští mniši, není doloženo — ve hře je to nápad bratra celeráře: led z rybníka uložený v jámě pod slámou vydrží do léta. Odemkne: stavbu Jáma na led a těžbu ledu (jen v zimě, když led unese).",
+  desc_en: "Snow pits under straw were known to ancient Rome and are attested in Navarre and Valencia in the 14th century. Whether Moravian monks knew them is not documented — in the game it is the cellarer's notion: pond ice stored in a pit under straw lasts into the summer. Unlocks: the Ice Pit building and ice cutting (winter only, when the ice bears).",
+  unlocks: [],
+  requires: ["tech_cella"]
+});
 // Právo lovu: HERNÍ FIKCE (rozhodnutí Bouvarda 8.10.2026 — klášter má právo lovu).
 // Pozor: pro kláštery jsem v historických zdrojích lovecké privilegium nenašel
 // (lov jako výsada vrchnosti: dekret Václava IV. 1388 [ověřeno, sekundární];

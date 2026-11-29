@@ -875,6 +875,8 @@ const Game = {
                     if (typeof ScriptoriumCat !== 'undefined' && ScriptoriumCat.miceTick) ScriptoriumCat.miceTick();
                     // Decay — denní kažení zásob (self-guarded 24h, gate tech_inventarium)
                     if (typeof DecaySystem !== 'undefined' && DecaySystem.dailyTick) DecaySystem.dailyTick();
+                    // Ice pit — melt per elapsed day + one-time notices (I1, winter-decay-ice-cellar-mrd)
+                    if (typeof IceCellarSystem !== 'undefined' && IceCellarSystem.tick) IceCellarSystem.tick();
                     // Vitrea — startovní pool (jednorázově) + denní opotřebení vybavení (self-guarded 24h)
                     if (typeof Game !== 'undefined' && Game.vitreaGrantStartPool) { Game.vitreaGrantStartPool(); Game.vitreaWearTick(); }
                     // Templum — viditelnost tabu dle mnišského ranku (levný DOM check)

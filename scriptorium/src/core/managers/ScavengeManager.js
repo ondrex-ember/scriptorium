@@ -181,6 +181,8 @@ const ScavengeManager = {
 
     _availability: function (type, atMs) {
         if (type === 'ice_fishing') return this._iceOk() ? this.ICE_AVAILABILITY : 0;
+        // I1 Ice Pit: same ice rule, plus a pit with room (IceCellarSystem owns the reasons).
+        if (type === 'ice_cutting') return (typeof IceCellarSystem !== 'undefined' && IceCellarSystem.cutReason() === null) ? this.ICE_AVAILABILITY : 0;
         const curveKey = (type === 'hunt' && this._hasTech('tech_ius_venandi')) ? 'hunt_trained' : this.ACTION_AVAILABILITY[type];
         const curve = this.ACTION_AVAILABILITY_CURVES[curveKey];
         if (!curve) return 1;
@@ -248,6 +250,8 @@ const ScavengeManager = {
         // Seasonal availability gate — single choke point for the instant,
         // timed-completion and quick paths.
         if (Math.random() >= this._availability(type, atMs)) return false;
+        // I1 Ice Pit: ice goes into GameState.iceCellar, not into the inventory; false when the pit is full.
+        if (type === 'ice_cutting') return IceCellarSystem.addIce(1) > 0;
         if (type === 'basic' || type === 'yard_cleanup') this._checkRustyPotFind(type);
         if (type === 'hunt') {
             Game.addItem('fat', 1);
@@ -607,7 +611,7 @@ const ScavengeManager = {
         // Actions that need a tech (ice fishing) are refused before any fatigue is charged.
         const _techAction = ActionsDB.find(a => a.id === type);
         if (!_runningThis && _techAction && _techAction.requiresTech && !this._hasTech(_techAction.requiresTech)) { UI.notify(t('game.needTechAction'), true); return; }
-        if (!_runningThis && this._availability(type) < this.AVAILABILITY_CLOSED_BELOW) { UI.notify(t(type === 'ice_fishing' ? 'game.iceTooThin' : 'game.seasonClosed'), true); return; }
+        if (!_runningThis && this._availability(type) < this.AVAILABILITY_CLOSED_BELOW) { UI.notify(type === 'ice_cutting' ? IceCellarSystem.cutClosedText() : t(type === 'ice_fishing' ? 'game.iceTooThin' : 'game.seasonClosed'), true); return; }
         if (typeof VigorSystem !== 'undefined' && !VigorSystem.canAct()) { UI.notify(t('game.vigor.exhausted'), true); return; }
         this.winterCacheTick(type);
 
@@ -820,7 +824,7 @@ const ScavengeManager = {
             for (let i = 0; i < count; i++) {
                 let r = Math.random();
                 let _given = true;
-                if (['hunt', 'nature', 'basic', 'bark', 'fishing', 'ice_fishing', 'foraging', 'wetlands', 'resin_harvest', 'wild_beekeeping', 'grass_gather', 'wood_harvest', 'worms_dig', 'dig_clay', 'yard_cleanup'].includes(type)) {
+                if (['hunt', 'nature', 'basic', 'bark', 'fishing', 'ice_fishing', 'ice_cutting', 'foraging', 'wetlands', 'resin_harvest', 'wild_beekeeping', 'grass_gather', 'wood_harvest', 'worms_dig', 'dig_clay', 'yard_cleanup'].includes(type)) {
                     _given = this._scavengeReward(type, r, _availAt) !== false;
                 }
                 else if (type === 'quarry_stone') {
@@ -912,7 +916,7 @@ const ScavengeManager = {
             const _s0before = {};
             for (const k of Object.keys(GameState.inventory)) _s0before[k] = GameState.inventory[k] || 0;
             let r = Math.random();
-            if (['hunt', 'nature', 'basic', 'bark', 'fishing', 'ice_fishing', 'foraging', 'wetlands', 'resin_harvest', 'wild_beekeeping', 'grass_gather', 'wood_harvest', 'worms_dig', 'dig_clay', 'yard_cleanup'].includes(type)) {
+            if (['hunt', 'nature', 'basic', 'bark', 'fishing', 'ice_fishing', 'ice_cutting', 'foraging', 'wetlands', 'resin_harvest', 'wild_beekeeping', 'grass_gather', 'wood_harvest', 'worms_dig', 'dig_clay', 'yard_cleanup'].includes(type)) {
                 this._scavengeReward(type, r);
             }
             // ── notifyAccum: single scavenge ──

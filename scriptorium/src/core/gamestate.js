@@ -6,6 +6,8 @@ const ActionsDB = [
     { id: 'fishing', cat: 'scavenge', name: 'Rybolov', name_en: 'Fish', icon: '🎣', desc: 'Ryby', desc_en: 'Fish', yield: 1, req: 'fishing_rod' },
     // winter transition S1-4 — tech_ice_fishing; availability = ice rule in ScavengeManager._iceOk()
     { id: 'ice_fishing', cat: 'scavenge', requiresTech: 'tech_ice_fishing', name: 'Rybolov pod ledem', name_en: 'Ice fishing', icon: '🧊', desc: 'Ryby', desc_en: 'Fish', yield: 1, req: [{ item: 'stone_axe', mult: 0.6 }, { item: 'iron_axe', mult: 1.0 }] },
+    // I1 Ice Pit — tech_ice_storage; availability = ice rule + pit with room (IceCellarSystem.cutReason)
+    { id: 'ice_cutting', cat: 'scavenge', requiresTech: 'tech_ice_storage', name: 'Těžba ledu', name_en: 'Cut ice', icon: '🧊', desc: 'Led do jámy', desc_en: 'Ice for the pit', yield: 1, req: [{ item: 'stone_axe', mult: 0.6 }, { item: 'iron_axe', mult: 1.0 }] },
     { id: 'foraging', cat: 'scavenge', name: 'Sběr potravy', name_en: 'Forage', icon: '🧺', desc: 'Houby/Bobule', desc_en: 'Mushrooms / Berries', yield: 1, req: 'basket' },
     { id: 'wetlands', cat: 'scavenge', name: 'Průzkum mokřadu', name_en: 'Search the wetlands', icon: '🐸', desc: 'Žáby/Slimáci', desc_en: 'Frogs / Snails', yield: 1, req: [{ item: 'stone_knife', mult: 0.7 }, { item: 'iron_knife', mult: 1.2 }] },
     { id: 'resin_harvest', cat: 'scavenge', name: 'Sběr pryskyřice', name_en: 'Harvest resin', icon: '🌲', desc: 'Pryskyřice/Med', desc_en: 'Resin / Honey', yield: 1, req: [{ item: 'stone_knife', mult: 0.7 }, { item: 'iron_knife', mult: 1.2 }] },

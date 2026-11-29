@@ -3131,6 +3131,13 @@ const CellariumSystem = {
       </div>`;
     }
 
+    // Ice pit (I1) — ice level, when it runs out, and the share of stores kept cold.
+    if (typeof IceCellarSystem !== 'undefined' && IceCellarSystem.tier() >= 1) {
+      h += `<div style="margin-bottom:12px; padding:8px 10px; background:rgba(0,0,0,0.04); border-radius:6px; font-size:0.78rem; font-style:italic; opacity:0.8;">
+        🧊 ${IceCellarSystem.statusLine()}
+      </div>`;
+    }
+
     // Včerejší ztráty
     const losses = (GameState.decay && GameState.decay.lastLosses) || [];
     if (losses.length) {
@@ -3416,6 +3423,7 @@ const CellariumSystem = {
     const hasAlm = GameState.researchedTechs && GameState.researchedTechs.includes('tech_almarium');
     const hasCel = GameState.researchedTechs && GameState.researchedTechs.includes('tech_cella');
     const hasHor = GameState.researchedTechs && GameState.researchedTechs.includes('tech_horreum');
+    const hasIceTech = GameState.researchedTechs && GameState.researchedTechs.includes('tech_ice_storage');
     const hasKov = GameState.researchedTechs && GameState.researchedTechs.includes('tech_kovarina');
     const hasRust = GameState.researchedTechs && GameState.researchedTechs.includes('tech_de_re_rustica');
     const hasCrop = GameState.researchedTechs && GameState.researchedTechs.includes('tech_crop_rotation');
@@ -3465,6 +3473,15 @@ const CellariumSystem = {
         req_build: storage.cella && storage.cella.built,
         req_label: lang === 'en' ? 'Requires: Cella built' : 'Nutné: Cella postavena',
         capacity: 1600,
+      },
+      {
+        // winter-decay-ice-cellar-mrd v0.3 (I1) — GAME FICTION, see tech_ice_storage. No capacity.
+        id: 'ice_pit', icon: '🧊',
+        name: 'Jáma na led', name_en: 'Ice Pit',
+        desc: 'Zahloubená jáma vystlaná slámou. Led z rybníka v ní vydrží do léta a chladí část zásob. Led se těží v zimě, když rybník zamrzne.',
+        desc_en: 'A dug pit lined with straw. Pond ice keeps in it into summer and chills part of your stores. Ice is cut in winter, once the pond freezes.',
+        cost: { plank: 6, straw: 15, clay: 8 },
+        req_tech: hasIceTech, req_build: true, req_label: null,
       },
     ];
 

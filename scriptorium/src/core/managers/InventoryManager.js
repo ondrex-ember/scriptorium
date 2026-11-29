@@ -1020,6 +1020,7 @@ const InventoryManager = {
         // pivovar-varecne-pravo-mrd.md v0.3 (7.9.2026) — Pivovar
         if (!GameState.storage.pivovar) GameState.storage.pivovar = { built: false };
         if (!GameState.storage.old_cellars) GameState.storage.old_cellars = { built: false };
+        if (!GameState.storage.ice_pit) GameState.storage.ice_pit = { built: false };
         if (!GameState.storage.domus_conversorum_i) GameState.storage.domus_conversorum_i = { built: false };
         if (!GameState.storage.domus_conversorum_ii) GameState.storage.domus_conversorum_ii = { built: false };
         if (!GameState.storage.domus_conversorum_iii) GameState.storage.domus_conversorum_iii = { built: false };
@@ -1073,6 +1074,10 @@ const InventoryManager = {
             if (!(GameState.abbotPetition && GameState.abbotPetition.kovarna && GameState.abbotPetition.kovarna.status === 'approved')) {
                 UI.notify(lang === 'en' ? '❌ Abbot approval required. Submit a petition first.' : '❌ Vyžaduje souhlas opata. Nejprve zašli žádost.', true); return;
             }
+        }
+        // winter-decay-ice-cellar-mrd v0.3 (I1) — Ice Pit: tech gate, no building prerequisite (Z7).
+        if (type === 'ice_pit' && !(GameState.researchedTechs && GameState.researchedTechs.includes('tech_ice_storage'))) {
+            UI.notify(lang === 'en' ? 'Research Keeping Ice first.' : 'Nejprve prozkoumej Uložení ledu.', true); return;
         }
         if (type === 'old_cellars') {
             const unlocked = (GameState.researchedTechs && GameState.researchedTechs.includes('tech_conventual_spaces')) || GameState.oldCellarsFound;
@@ -1137,6 +1142,7 @@ const InventoryManager = {
             // mirror Udírna/Vápenice škály (mid-tier utility budova).
             susarna: { cut_stone: 25, iron_ingot: 5, vapno_hasene_mature: 10, plank: 8, hrebiky: 5 },
             old_cellars: { cut_stone: 15, plank: 10, rope: 5, hrebiky: 5 },
+            ice_pit: { plank: 6, straw: 15, clay: 8 },
             domus_conversorum_i: { cut_stone: 40, plank: 25, rope: 10, hrebiky: 12 },
             domus_conversorum_ii: { cut_stone: 150, plank: 90, rope: 35, hrebiky: 35 },
             domus_conversorum_iii: { cut_stone: 330, plank: 200, rope: 75, iron_ingot: 4, hrebiky: 70 },
@@ -1188,6 +1194,7 @@ const InventoryManager = {
         // kovarna-dilna-mrd.md v0.5 (30.8.2026) — stavba Kovárny = automaticky
         // Tier 1 (oprava podkov). T2/T3 se odemykaj samostatnym upgradem, ne tady.
         if (type === 'kovarna') GameState.storage.kovarna.tier = 1;
+        if (type === 'ice_pit' && typeof IceCellarSystem !== 'undefined') IceCellarSystem.onBuilt();
         Game.save();
         const names = {
             almarium: 'Almarium', cella: 'Cella', horreum: 'Horreum',
@@ -1200,6 +1207,7 @@ const InventoryManager = {
             kovarna: 'Kovárna',
             vapenice: 'Vápenice',
             old_cellars: 'Staré sklepy',
+            ice_pit: (lang === 'en' ? 'Ice Pit' : 'Jáma na led'),
             domus_conversorum_i: 'Domus Conversorum I',
             domus_conversorum_ii: 'Domus Conversorum II',
             domus_conversorum_iii: 'Domus Conversorum III',

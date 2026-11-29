@@ -196,7 +196,7 @@ const STRINGS_cs = {
         hunt: 'Lovit', bark: 'Řezat',
         basic: 'Prozkoumat', wetlands: 'Prozkoumat',
         nature: 'Sbírat', foraging: 'Sbírat', resin_harvest: 'Sbírat', wild_beekeeping: 'Sbírat',
-        fishing: 'Rybařit', ice_fishing: 'Rybařit',
+        fishing: 'Rybařit', ice_fishing: 'Rybařit', ice_cutting: 'Těžit',
         well_water: 'Nabrat',
         grass_gather: 'Sekat',
         wood_harvest: 'Kácet',
@@ -1668,6 +1668,18 @@ const STRINGS_cs = {
         fruit: '🍎 Ovoce proti kurdějím: {n} z 3 (bobule, sušené lesní ovoce, jablka, hrušky)',
         fruitWarn: '⚠️ Pozor: v únoru a březnu hrozí kurděje, když máš méně než 3 kusy.',
         yard: '🐄 Krmivo pro zvířata: viz Dvůr',
+    },
+    // winter-decay-ice-cellar-mrd v0.3 (I1) — Ice Pit
+    iceCellar: {
+        frozenNotice: 'Rybník zamrzl — led nese. Nasekej led do jámy, než přijde obleva.',
+        lowNotice: 'Led v jámě dochází — potraviny se začnou kazit rychleji.',
+        emptyNotice: 'Led v jámě došel.',
+        cutGain: '🧊 Led do jámy: +{n} ({cur}/{cap}).',
+        closedNoPit: '🧊 Nejdřív postav jámu na led (Cellarium → Budovy).',
+        closedFull: '🧊 Jáma na led je plná.',
+        status: 'Led v jámě: {pct} % ({cur}/{cap} bloků), vydrží přibližně do {date}. V chladu je {cov} % kazitelných zásob.',
+        statusEmpty: 'Jáma na led je prázdná. Až rybník zamrzne a led unese, nasekej ho (akce Těžba ledu).',
+        itemNote: 'v chladu jámy: {cov} %',
     },
     decay: {
         lossMsg: 'Zkazilo se: {items}. Podrobnosti v Inventarium (Cellarium).',

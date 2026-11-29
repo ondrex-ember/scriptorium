@@ -72,6 +72,7 @@ const JS_MAIN = [
     'src/systems/InfirmariumSystem.js', // Infirmarium (ošetřovna, Sprint 1 skeleton)
     'src/systems/StudovnaSystem.js', // Studovna (čítárna, occupancy sloty)
     'src/systems/DecaySystem.js',
+    'src/systems/IceCellarSystem.js', // winter-decay-ice-cellar-mrd v0.3 (I1) — Ice Pit, cold chain for DecaySystem
     'src/systems/CheeseSystem.js',
     'src/systems/LimeSystem.js',
     'src/systems/MaltSystem.js',   // sladovna-mrd.md v0.2 (7.9.2026) — barley→malt, mirror LimeSystem

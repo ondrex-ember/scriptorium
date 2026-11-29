@@ -178,7 +178,7 @@ const STRINGS_en = {
         hunt: 'Hunt', bark: 'Cut',
         basic: 'Explore', wetlands: 'Explore',
         nature: 'Gather', foraging: 'Gather', resin_harvest: 'Gather', wild_beekeeping: 'Gather',
-        fishing: 'Fish', ice_fishing: 'Fish',
+        fishing: 'Fish', ice_fishing: 'Fish', ice_cutting: 'Cut',
         well_water: 'Draw',
         grass_gather: 'Mow',
         wood_harvest: 'Chop',
@@ -2481,6 +2481,18 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
         fruit: '🍎 Fruit against scurvy: {n} of 3 (berries, dried wild fruit, apples, pears)',
         fruitWarn: '⚠️ Beware: in February and March scurvy threatens if thou hast fewer than 3.',
         yard: '🐄 Fodder for the beasts: see the Farmyard',
+    },
+    // winter-decay-ice-cellar-mrd v0.3 (I1) — Ice Pit
+    iceCellar: {
+        frozenNotice: 'The pond has frozen — the ice bears. Cut ice for the pit before the thaw.',
+        lowNotice: 'The ice in the pit is running low — food will start to spoil faster.',
+        emptyNotice: 'The ice in the pit is gone.',
+        cutGain: '🧊 Ice to the pit: +{n} ({cur}/{cap}).',
+        closedNoPit: '🧊 Build an ice pit first (Cellarium → Buildings).',
+        closedFull: '🧊 The ice pit is full.',
+        status: 'Ice in the pit: {pct}% ({cur}/{cap} blocks), lasting until about {date}. {cov}% of your perishable stores are kept cold.',
+        statusEmpty: 'The ice pit is empty. Once the pond freezes and the ice bears, cut some (the Cut ice action).',
+        itemNote: 'kept cold in the pit: {cov}%',
     },
     decay: {
         lossMsg: 'Spoiled: {items}. Details in the Inventarium (Cellarium).',

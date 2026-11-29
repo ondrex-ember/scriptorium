@@ -778,8 +778,11 @@ const UI = {
                 // Cold (D1): the rate above already includes the season; show how much it takes off.
                 const coldMult = DecaySystem.DECAY_RATES[id] ? DecaySystem.seasonMult() : 1;
                 const coldNote = coldMult <= 0.95 ? ` <span style="opacity:0.75;">❄️ ${lang === 'en' ? 'cold' : 'chlad'} −${Math.round((1 - coldMult) * 100)} %</span>` : '';
+                // Ice pit (I1): the rate above already includes it; show how much of the stock is chilled.
+                const iceCov = (typeof IceCellarSystem !== 'undefined' && IceCellarSystem.isEligible(id)) ? IceCellarSystem.coverage() : 0;
+                const iceNote = iceCov > 0 ? ` <span style="opacity:0.75;">🧊 ${t('iceCellar.itemNote').replace('{cov}', Math.round(iceCov * 100))}</span>` : '';
                 decayHtml = `<div style="margin:10px 0;padding:8px 12px;background:rgba(192,57,43,0.08);border-radius:6px;border-left:3px solid #c0392b;font-size:0.85rem;">
-                    ⏳ ${lang === 'en' ? 'Losing' : 'Ztrácí'}: <strong>~${pctStr}%/${lang === 'en' ? 'day' : 'den'}</strong>${durNote}${coldNote}
+                    ⏳ ${lang === 'en' ? 'Losing' : 'Ztrácí'}: <strong>~${pctStr}%/${lang === 'en' ? 'day' : 'den'}</strong>${durNote}${coldNote}${iceNote}
                     ${halfLifeDays ? `<br><small style="opacity:0.7;">${lang === 'en' ? '~half gone in' : '~polovina zmizí za'} ${halfLifeDays} ${lang === 'en' ? 'days' : 'dní'}</small>` : ''}</div>`;
             }
         } else if (item.type !== 'animal' && item.type !== 'key') {
@@ -957,7 +960,8 @@ const UI = {
             ? 'tl:' + ScavengeManager.traplineLevel().slots + ':' + ((GameState.trapline && GameState.trapline.deployed) || 0) + ':' + ((GameState.trapline && GameState.trapline.wire) || 0) + ':' + ((GameState.trapline && GameState.trapline.net) || 0) + ':' + (ScavengeManager.traplineParcelOwned() ? 1 : 0)
                 + ':' + ((GameState.conversi || []).some(k => k.task === 'trapline') ? 1 : 0) + ':' + Math.floor(Date.now() / 3600000)
             : '';
-        const _hAct = JSON.stringify(GameState.inventory) + _tlHash + lang + 'd:' + (GameState.selectedDuration ?? 0) + (GameState.activeAction ? GameState.activeAction.id + GameState.activeAction.endTime : '') + (GameState.flags.fireplaceLit ? '1' : '0') + (GameState.activeAction ? Math.floor(Date.now() / 1000) : '') + (GameState.scavengeCooldownUntil ? 'cd:' + Math.floor(Date.now() / 1000) : '') + (_terrainF > 20 ? 'tf:' + Math.floor(Date.now() / 60000) : '') + (_curiaF > 20 ? 'cf:' + Math.floor(Date.now() / 60000) : '');
+        const _hAct = JSON.stringify(GameState.inventory) + _tlHash + lang + 'd:' + (GameState.selectedDuration ?? 0) + (GameState.activeAction ? GameState.activeAction.id + GameState.activeAction.endTime : '') + (GameState.flags.fireplaceLit ? '1' : '0') + (GameState.activeAction ? Math.floor(Date.now() / 1000) : '') + (GameState.scavengeCooldownUntil ? 'cd:' + Math.floor(Date.now() / 1000) : '') + (_terrainF > 20 ? 'tf:' + Math.floor(Date.now() / 60000) : '') + (_curiaF > 20 ? 'cf:' + Math.floor(Date.now() / 60000) : '')
+            + (typeof IceCellarSystem !== 'undefined' ? IceCellarSystem.uiHash() : '');   // ice is not an inventory item: the cut card must re-render when the pit, its level or the ice rule changes
         if (_hAct === this._hashActions) return;
         this._hashActions = _hAct;
         const el = document.getElementById('workspace-actions');
@@ -993,6 +997,7 @@ const UI = {
                 // NORMAL REQUIREMENT CHECK - ONLY FOR NON-WELL ACTIONS
                 if (act.requiresTech && !(GameState.researchedTechs && GameState.researchedTechs.includes(act.requiresTech))) return;
                 if (act.id === 'ice_fishing' && typeof ScavengeManager !== 'undefined' && !ScavengeManager.isIceSeason()) return;
+                if (act.id === 'ice_cutting' && typeof IceCellarSystem !== 'undefined' && !IceCellarSystem.cutVisible()) return;
                 if (act.req) {
                     if (Array.isArray(act.req)) {
                         // Pole req — zobrazit pokud hráč má alespoň jeden nástroj,
@@ -1013,7 +1018,7 @@ const UI = {
             const actName = (lang === 'en' && act.name_en) ? act.name_en : act.name;
             const actDesc = (lang === 'en' && act.desc_en) ? act.desc_en : act.desc;
 
-            const _actionBtnKeys = ['hunt', 'bark', 'basic', 'wetlands', 'nature', 'foraging', 'resin_harvest', 'wild_beekeeping', 'fishing', 'ice_fishing', 'well_water', 'grass_gather', 'wood_harvest', 'worms_dig', 'dig_clay', 'yard_cleanup'];
+            const _actionBtnKeys = ['hunt', 'bark', 'basic', 'wetlands', 'nature', 'foraging', 'resin_harvest', 'wild_beekeeping', 'fishing', 'ice_fishing', 'ice_cutting', 'well_water', 'grass_gather', 'wood_harvest', 'worms_dig', 'dig_clay', 'yard_cleanup'];
             let btnText = t('actions.' + (_actionBtnKeys.includes(act.id) ? act.id : 'default'));
             let btnClass = "craft-btn";
             let btnDisabled = "";
@@ -1056,8 +1061,8 @@ const UI = {
                 const _avail = ScavengeManager._availability(act.id);
                 if (_avail < ScavengeManager.AVAILABILITY_CLOSED_BELOW) {
                     btnDisabled = "disabled";
-                    infoText = t(act.id === 'ice_fishing' ? 'actions.iceClosed' : 'actions.seasonClosed');
-                } else if (_avail < 0.9 && act.id !== 'ice_fishing') {
+                    infoText = act.id === 'ice_cutting' ? IceCellarSystem.cutClosedText() : t(act.id === 'ice_fishing' ? 'actions.iceClosed' : 'actions.seasonClosed');
+                } else if (_avail < 0.9 && act.id !== 'ice_fishing' && act.id !== 'ice_cutting') {
                     infoText += ' · ' + t('actions.seasonReduced').replace('{pct}', Math.round(_avail * 100));
                     if (act.id === 'hunt' && !ScavengeManager._hasTech('tech_ius_venandi')) infoText += ' · ' + t('actions.huntTrainHint');
                 }

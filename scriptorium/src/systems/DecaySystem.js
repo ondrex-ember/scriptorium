@@ -690,6 +690,11 @@ const DecaySystem = {
         return Math.max(1, 1 + penFactor + manureFactor + rawFoodFactor - trapReduction); // rozsah 1.0–2.0
     },
 
+    // Share (0..1) of the eligible stock chilled by the ice pit (IceCellarSystem, I1).
+    _iceCoverage: function() {
+        return (typeof IceCellarSystem !== 'undefined' && IceCellarSystem.coverage) ? IceCellarSystem.coverage() : 0;
+    },
+
     // Redukce dle nejlepšího postaveného skladu
     storageReduction: function() {
         const s = GameState.storage || {};
@@ -783,6 +788,7 @@ const DecaySystem = {
         const sRed = this.storageReduction();
         const oMult = this.isOverflow() ? 2 : 1;
         const cMult = this.seasonMult();
+        const iceCov = this._iceCoverage();
 
         // Bestiář — Belzebub, Cesta A: mouchy poprvé dosáhnou nejhoršího
         // stupně ("many", fliesMult > 1.7) → auto-odemkne. Idempotentní.
@@ -797,6 +803,8 @@ const DecaySystem = {
             let rate = def.rate * sRed * oMult * cMult;
             if (def.mice) rate *= mMult;
             if (def.flies) rate *= fMult;
+            // Ice pit (I1): the chilled share pays base x tier multiplier, the rest the usual rate.
+            if (iceCov > 0 && IceCellarSystem.isEligible(id)) rate = (1 - iceCov) * rate + iceCov * IceCellarSystem.coveredRate(def, oMult, cMult);
             rate = Math.min(0.9, rate);
 
             const exact = count * rate;
@@ -895,9 +903,14 @@ const DecaySystem = {
     effectiveRate: function(id, qty) {
         const def = this.DECAY_RATES[id];
         if (def) {
-            let rate = def.rate * this.storageReduction() * (this.isOverflow() ? 2 : 1) * this.seasonMult();
+            const oMult = this.isOverflow() ? 2 : 1;
+            const cMult = this.seasonMult();
+            let rate = def.rate * this.storageReduction() * oMult * cMult;
             if (def.mice) rate *= this.miceMult();
             if (def.flies) rate *= this.fliesMult();
+            // Ice pit (I1) — same formula as dailyTick, so the UI never lies.
+            const iceCov = this._iceCoverage();
+            if (iceCov > 0 && IceCellarSystem.isEligible(id)) rate = (1 - iceCov) * rate + iceCov * IceCellarSystem.coveredRate(def, oMult, cMult);
             return Math.min(0.9, rate);
         }
         const durableDef = this.DURABLE_DECAY_RATES[id];
