@@ -191,6 +191,9 @@ const STRINGS_en = {
         instantly: 'Instantly!',
         seasonClosed: '❄️ Out of season — returns with spring.',
         seasonReduced: '🍂 off-season: yield ~{pct}%',
+        frostNote: '❄️ Frost ({n} of the last 7 days below −3 °C) lessens the gathering.',
+        thawNote: '🌤️ A mild spell: gathering has half-opened for now (7 days without hard frost).',
+        frostClosed: '❄️ Frost ({n} of the last 7 days below −3 °C) has shut the gathering — wait for a milder spell.',
         iceClosed: '🧊 The ice will not bear yet.',
         huntTrainHint: 'knowledge of the chase would improve winter catches'
     },

@@ -961,6 +961,7 @@ const UI = {
                 + ':' + ((GameState.conversi || []).some(k => k.task === 'trapline') ? 1 : 0) + ':' + Math.floor(Date.now() / 3600000)
             : '';
         const _hAct = JSON.stringify(GameState.inventory) + _tlHash + lang + 'd:' + (GameState.selectedDuration ?? 0) + (GameState.activeAction ? GameState.activeAction.id + GameState.activeAction.endTime : '') + (GameState.flags.fireplaceLit ? '1' : '0') + (GameState.activeAction ? Math.floor(Date.now() / 1000) : '') + (GameState.scavengeCooldownUntil ? 'cd:' + Math.floor(Date.now() / 1000) : '') + (_terrainF > 20 ? 'tf:' + Math.floor(Date.now() / 60000) : '') + (_curiaF > 20 ? 'cf:' + Math.floor(Date.now() / 60000) : '')
+            + (typeof ScavengeManager !== 'undefined' && ScavengeManager.wcsiHash ? ScavengeManager.wcsiHash() : '')   // WCSI: the ground cards depend on the weather
             + (typeof IceCellarSystem !== 'undefined' ? IceCellarSystem.uiHash() : '');   // ice is not an inventory item: the cut card must re-render when the pit, its level or the ice rule changes
         if (_hAct === this._hashActions) return;
         this._hashActions = _hAct;
@@ -1061,9 +1062,11 @@ const UI = {
                 const _avail = ScavengeManager._availability(act.id);
                 if (_avail < ScavengeManager.AVAILABILITY_CLOSED_BELOW) {
                     btnDisabled = "disabled";
-                    infoText = act.id === 'ice_cutting' ? IceCellarSystem.cutClosedText() : t(act.id === 'ice_fishing' ? 'actions.iceClosed' : 'actions.seasonClosed');
+                    infoText = act.id === 'ice_cutting' ? IceCellarSystem.cutClosedText() : (ScavengeManager.weatherClosedText(act.id) || t(act.id === 'ice_fishing' ? 'actions.iceClosed' : 'actions.seasonClosed'));   // WCSI: frost-closed says why
                 } else if (_avail < 0.9 && act.id !== 'ice_fishing' && act.id !== 'ice_cutting') {
                     infoText += ' · ' + t('actions.seasonReduced').replace('{pct}', Math.round(_avail * 100));
+                    const _wxNote = ScavengeManager.weatherNoteText(act.id);   // WCSI: frost lessens / mild spell half-opens
+                    if (_wxNote) infoText += ' · ' + _wxNote;
                     if (act.id === 'hunt' && !ScavengeManager._hasTech('tech_ius_venandi')) infoText += ' · ' + t('actions.huntTrainHint');
                 }
             }

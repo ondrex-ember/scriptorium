@@ -209,6 +209,9 @@ const STRINGS_cs = {
         instantly: 'Ihned!',
         seasonClosed: '❄️ Mimo sezónu — vrátí se s jarem.',
         seasonReduced: '🍂 mimo plnou sezónu: výnos ~{pct} %',
+        frostNote: '❄️ Mráz ({n} z 7 dní pod −3 °C) snižuje sběr.',
+        thawNote: '🌤️ Mírno: sběr se dočasně pootevřel (7 dní bez silného mrazu).',
+        frostClosed: '❄️ Mráz ({n} z 7 dní pod −3 °C) sběr zavřel — počkej na oteplení.',
         iceClosed: '🧊 Led zatím neunese.',
         huntTrainHint: 'znalost lovu by zimní úlovky zlepšila'
     },

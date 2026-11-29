@@ -179,7 +179,84 @@ const ScavengeManager = {
         return WeatherSystem.countFrostDays(4, -3).frost >= 3;
     },
 
-    _availability: function (type, atMs) {
+    // ═══════════════════════════════════════════════════════════════════
+    // WCSI — Weather-Coupled Seasonal Index (winter MRD O58, approved 29 Nov 2026).
+    // Applies to the 'ground' group only (ACTION_AVAILABILITY value 'ground'). The calendar curve
+    // stays the base; the real weather (WeatherSystem.cache, Prague) only moves it inside a bounded band:
+    //   F       = number of days with a daily minimum <= FROST_C among the 7 days ending on the date of atMs
+    //   damped  = base * max(0, 1 - F / DAMP_DIV)                          frost lessens gathering, F >= 5 shuts it
+    //   thawed  = (F == 0 and Dec-Feb) ? max(damped, THAW_FLOOR) : damped    a mild spell half-opens winter
+    //   result  = AVAILABILITY_FLOOR (W1) applied last
+    // Without usable weather (no cache, stale cache, any of the 7 days missing, a future date) the
+    // calendar value is returned unchanged, so the game behaves exactly as before. Game parameters
+    // [hypothesis]; the -3 °C / 7-day pair matches the ice rule and was checked against 16 winters of
+    // Open-Meteo archive data (project doc wcsi-real-data-2026-11-29).
+    // ═══════════════════════════════════════════════════════════════════
+    WCSI: { FROST_C: -3, DAYS: 7, DAMP_DIV: 5, THAW_FLOOR: 0.30 },
+
+    _dateKey: function (d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    },
+
+    // F for the 7 days ending on the date of atMs (default: now); null when the weather cannot be used.
+    _frostIndex: function (atMs) {
+        try {
+            const daily = typeof WeatherSystem !== 'undefined' && WeatherSystem.cache && WeatherSystem.cache.daily;
+            if (!daily || !Array.isArray(daily.time) || !Array.isArray(daily.temperature_2m_min)) return null;
+            const at = new Date(typeof atMs === 'number' ? atMs : Date.now());
+            if (this._dateKey(at) > this._dateKey(new Date())) return null;   // future date: calendar only
+            let f = 0;
+            for (let k = 0; k < this.WCSI.DAYS; k++) {
+                const i = daily.time.indexOf(this._dateKey(new Date(at.getFullYear(), at.getMonth(), at.getDate() - k)));
+                const v = i >= 0 ? daily.temperature_2m_min[i] : null;
+                if (typeof v !== 'number' || !isFinite(v)) return null;       // exact date match, all 7 days present
+                if (v <= this.WCSI.FROST_C) f++;
+            }
+            return f;
+        } catch (e) { return null; }
+    },
+
+    // The calendar value `base` moved by the weather (see the WCSI block above); `base` itself when no weather.
+    _wcsiAdjust: function (base, atMs) {
+        const f = this._frostIndex(atMs);
+        if (f === null) return base;
+        const damped = base * Math.max(0, 1 - f / this.WCSI.DAMP_DIV);
+        return (f === 0 && this._isWinter(atMs)) ? Math.max(damped, this.WCSI.THAW_FLOOR) : damped;
+    },
+
+    // What the weather did to a 'ground' action at atMs: null when it changed nothing, else
+    // { kind: 'frost' | 'thaw', n: F }.
+    weatherNote: function (type, atMs) {
+        if (this.ACTION_AVAILABILITY[type] !== 'ground') return null;
+        const f = this._frostIndex(atMs);
+        if (f === null) return null;
+        const w = this._availability(type, atMs), c = this._availability(type, atMs, true);
+        if (w < c - 1e-9) return { kind: 'frost', n: f };
+        if (w > c + 1e-9) return { kind: 'thaw', n: f };
+        return null;
+    },
+    // Player-facing reason line ('' when the weather changed nothing).
+    weatherNoteText: function (type, atMs) {
+        const n = this.weatherNote(type, atMs);
+        if (!n) return '';
+        return n.kind === 'frost' ? t('actions.frostNote').replace('{n}', n.n) : t('actions.thawNote');
+    },
+    // Frost has shut an action that the calendar alone leaves open -> the reason text, else ''.
+    weatherClosedText: function (type, atMs) {
+        const n = this.weatherNote(type, atMs);
+        if (!n || n.kind !== 'frost') return '';
+        if (this._availability(type, atMs) >= this.AVAILABILITY_CLOSED_BELOW) return '';
+        if (this._availability(type, atMs, true) < this.AVAILABILITY_CLOSED_BELOW) return '';
+        return t('actions.frostClosed').replace('{n}', n.n);
+    },
+    // UI fingerprint part: the action cards depend on the weather, which is not in the inventory.
+    wcsiHash: function () {
+        const f = this._frostIndex();
+        return 'wx:' + (f === null ? '-' : f) + ':' + this._dateKey(new Date());
+    },
+
+    // calendarOnly: skip the WCSI weather step (the Winter card scans the calendar windows).
+    _availability: function (type, atMs, calendarOnly) {
         if (type === 'ice_fishing') return this._iceOk() ? this.ICE_AVAILABILITY : 0;
         // I1 Ice Pit: same ice rule, plus a pit with room (IceCellarSystem owns the reasons).
         if (type === 'ice_cutting') return (typeof IceCellarSystem !== 'undefined' && IceCellarSystem.cutReason() === null) ? this.ICE_AVAILABILITY : 0;
@@ -192,7 +269,8 @@ const ScavengeManager = {
         const t1 = new Date(at.getFullYear(), loMonth + 1, 15).getTime();
         const v0 = curve[((loMonth % 12) + 12) % 12];
         const v1 = curve[(((loMonth + 1) % 12) + 12) % 12];
-        const v = v0 + (v1 - v0) * (at.getTime() - t0) / (t1 - t0);
+        let v = v0 + (v1 - v0) * (at.getTime() - t0) / (t1 - t0);
+        if (!calendarOnly && curveKey === 'ground') v = this._wcsiAdjust(v, atMs);   // WCSI: weather moves the calendar base
         const floor = this.AVAILABILITY_FLOOR[type];
         return (typeof floor === 'number') ? Math.max(v, floor) : v;
     },
@@ -611,7 +689,7 @@ const ScavengeManager = {
         // Actions that need a tech (ice fishing) are refused before any fatigue is charged.
         const _techAction = ActionsDB.find(a => a.id === type);
         if (!_runningThis && _techAction && _techAction.requiresTech && !this._hasTech(_techAction.requiresTech)) { UI.notify(t('game.needTechAction'), true); return; }
-        if (!_runningThis && this._availability(type) < this.AVAILABILITY_CLOSED_BELOW) { UI.notify(type === 'ice_cutting' ? IceCellarSystem.cutClosedText() : t(type === 'ice_fishing' ? 'game.iceTooThin' : 'game.seasonClosed'), true); return; }
+        if (!_runningThis && this._availability(type) < this.AVAILABILITY_CLOSED_BELOW) { UI.notify(type === 'ice_cutting' ? IceCellarSystem.cutClosedText() : (this.weatherClosedText(type) || t(type === 'ice_fishing' ? 'game.iceTooThin' : 'game.seasonClosed')), true); return; }
         if (typeof VigorSystem !== 'undefined' && !VigorSystem.canAct()) { UI.notify(t('game.vigor.exhausted'), true); return; }
         this.winterCacheTick(type);
 

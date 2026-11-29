@@ -60,7 +60,7 @@ const WinterReadinessSystem = {
         for (let i = 0; ; i++) {
             const at = new Date(winterYear, 9, 15 + i, 12).getTime();
             if (at > end) break;
-            const v = ScavengeManager._availability(type, at);
+            const v = ScavengeManager._availability(type, at, true);   // calendar only: WCSI weather must not move the typical windows
             if (v < min) min = v;
             if (v < ScavengeManager.AVAILABILITY_CLOSED_BELOW) { if (first === null) first = at; last = at; }
         }
@@ -139,6 +139,8 @@ const WinterReadinessSystem = {
         h += this._title(tt('closedTitle'));
         const field = this._scan('foraging', wy);
         if (field.first !== null) h += this._row(tt('closedField', { from: this._fmtDate(field.first), to: this._fmtDate(field.last) }));
+        const wxNote = ScavengeManager.weatherNoteText('foraging');   // WCSI: why the field/forest windows above may differ right now
+        if (wxNote) h += this._row(wxNote);
         const fish = this._scan('fishing', wy);
         if (fish.first !== null) h += this._row(tt('closedFishing', { from: this._fmtDate(fish.first), to: this._fmtDate(fish.last) }));
         const herbs = this._scan('nature', wy);
