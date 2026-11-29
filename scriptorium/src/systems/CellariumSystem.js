@@ -662,8 +662,9 @@ const CellariumSystem = {
       { itemId: 'donkey', basePrice: 55, dailyStock: 1, req_tech: 'tech_asinus' },
       // Skot (Armentum) — kráva má týdenní zásobu (viz checkCowRestock), ne dailyStock
       { itemId: 'cow', basePrice: 70, req_tech: 'tech_armentum' },
-      { itemId: 'tele', basePrice: 35, dailyStock: 1, req_tech: 'tech_armentum' },
-      { itemId: 'byk', basePrice: 2000, dailyStock: 1, req_tech: 'tech_armentum' },
+      { itemId: 'tele_f', basePrice: 35, dailyStock: 1, req_tech: 'tech_armentum' },
+      { itemId: 'tele_m', basePrice: 35, dailyStock: 1, req_tech: 'tech_armentum' },
+      { itemId: 'byk', basePrice: 400, dailyStock: 1, req_tech: 'tech_armentum' },
       { itemId: 'queen_bee', basePrice: 40, dailyStock: 1 },
       // Holoubě — dodatek 27.7.2026, alternativa k chovu (mirror ostatních
       // mláďat výše). Gate tech_porta, stejně jako samotný Holubník.

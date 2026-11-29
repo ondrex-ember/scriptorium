@@ -27,11 +27,11 @@ const FarmyardSystem = {
             breedMs: 30 * 24 * 60 * 60 * 1000  // březost kozy (goat-mrd, mirror prase/kráva)
         },
         cowbyre: {
-            itemId: ['tele', 'cow', 'byk'], cap: 4,
+            itemId: ['tele_f', 'tele_m', 'cow', 'byk'], cap: 4,
             build: { cut_stone: 50, plank: 30, rope: 15, hrebiky: 12 }, // kovani-rozsireni-mrd v2, 7.8.2026
             milkMs: 12 * 60 * 60 * 1000,
-            growMs: 90 * 24 * 60 * 60 * 1000,   // tele → kráva (krava-mrd, 26.7.2026)
-            breedMs: 60 * 24 * 60 * 60 * 1000,  // kráva + býk → nové tele
+            growMs: 45 * 24 * 60 * 60 * 1000,   // 45 d (bull-ox-breeding-mrd, 29.11.2026); tele → kráva (krava-mrd, 26.7.2026)
+            breedMs: 30 * 24 * 60 * 60 * 1000,  // 30 d (bull-ox-breeding-mrd, 29.11.2026); kráva + býk → nové tele
         },
         pigsty: {
             itemId: 'piglet', cap: 3,
@@ -198,6 +198,23 @@ const FarmyardSystem = {
         if (GameState.columbarium.lastRegrowTick === undefined) GameState.columbarium.lastRegrowTick = 0;
         if (GameState.columbarium.lastWildArrivalTick === undefined) GameState.columbarium.lastWildArrivalTick = 0;
         if (!GameState.loanMale) GameState.loanMale = {};  // {type, returnsAt}
+        this._migrateCattle();
+    },
+
+    // bull-ox-breeding-mrd (29.11.2026): jednorázová, idempotentní migrace skotu.
+    // 1) generické 'tele' v inventáři → 'tele_f' (dřív se vždy umístilo jako samice);
+    // 2) zvíře v kravíně bez a.type (starý save před krava-mrd) → kráva;
+    // 3) býk se sex:'f' (bug před opravou 7.8.2026) → sex:'m' (plemenitbu povoloval i dřív).
+    _migrateCattle: function () {
+        const inv = GameState.inventory;
+        if (inv && inv.tele > 0) { inv.tele_f = (inv.tele_f || 0) + inv.tele; inv.tele = 0; }
+        const cb = GameState.cowbyre;
+        if (cb && Array.isArray(cb.animals)) {
+            cb.animals.forEach(a => {
+                if (!a.type) { a.type = 'cow'; if (a.sex === undefined) a.sex = 'f'; }
+                else if (a.type === 'byk' && a.sex !== 'm') a.sex = 'm';
+            });
+        }
     },
 
     // Lazy-upgrade starých animal objektů na v2
@@ -231,7 +248,7 @@ const FarmyardSystem = {
     // včetně vlastního predátorího ticku).
     LOOSE_HERD_SPECIES: ['hen_white', 'hen_black', 'hen_colored', 'rooster', 'chick',
         'sheep', 'lamb', 'rabbit_m', 'rabbit_f', 'goat', 'piglet', 'pig',
-        'cow', 'tele', 'byk', 'donkey', 'horse', 'mule'],
+        'cow', 'tele', 'tele_m', 'tele_f', 'byk', 'donkey', 'horse', 'mule'],
 
     _pickLooseHerdReason: function () {
         const r = Math.random();
@@ -1173,8 +1190,9 @@ const FarmyardSystem = {
         const a = { sex, mood: 80, mature: true, bornAt: Date.now(), lastCleaned: 0 };
         // Skot (cowbyre) — tři typy ve stejném chlévě, rozliš podle itemId (krava-mrd, 26.7.2026)
         if (pen === 'cowbyre') {
-            a.type = useItemId;             // 'tele' | 'cow' | 'byk'
-            if (useItemId === 'tele') { a.mature = false; a.placedAt = Date.now(); }
+            // bull-ox-breeding-mrd (29.11.2026): 'tele_m' / 'tele_f' → typ 'tele', pohlaví ze suffixu (_sexFromItem)
+            a.type = (useItemId === 'tele_m' || useItemId === 'tele_f') ? 'tele' : useItemId;   // 'tele' | 'cow' | 'byk'
+            if (a.type === 'tele') { a.mature = false; a.placedAt = Date.now(); }
         }
         // historicky-podklad-mrd (9.8.2026): sele → dospělé prase, 180-240
         // dní (6-8 měsíců), vážené k nižšímu konci (pow 1.6 stáhne náhodu
@@ -1385,13 +1403,13 @@ const FarmyardSystem = {
         const idx = st.animals.findIndex(a => a.type === 'byk');
         if (idx === -1) { if (typeof UI !== 'undefined') UI.notify(t('farmyard.noBullToSlaughter') || 'Žádný býk k porážce.', true); return; }
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
-        const isInfertile = st.animals[idx].sex === 'f'; // starý bug před krava-bug-fix opravou
+        const bullCount = st.animals.filter(b => b.type === 'byk').length;   // bull-ox-breeding-mrd (29.11.2026): víc býků je teď možné
         if (typeof NotificationSystem !== 'undefined' && NotificationSystem.modal) {
             NotificationSystem.modal({
                 icon: '🐂',
                 title: lang === 'en' ? 'Slaughter the bull?' : 'Porazit býka?',
-                text: isInfertile
-                    ? (lang === 'en' ? 'This bull appears infertile and cannot breed. Slaughtering it is likely wise.' : 'Tento býk se jeví jako neplodný a nemůže se pářit. Poražením ho pravděpodobně nic neztratíš.')
+                text: bullCount > 1
+                    ? t('farmyard.slaughterSurplusBull')
                     : (lang === 'en' ? 'This is your breeding bull. Slaughtering it will end any breeding plans until you get another.' : 'Tohle je tvůj plemenný býk. Porážkou skončí možnost plemenitby, dokud nepořídíš dalšího.'),
                 choices: [
                     { label: lang === 'en' ? 'Slaughter' : 'Porazit', type: 'primary', effect: function () { FarmyardSystem._confirmSlaughterBull(); } },
@@ -1431,6 +1449,19 @@ const FarmyardSystem = {
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(1.0);
         if (typeof UI !== 'undefined') UI.notify('🔪 ' + (t('farmyard.calfSlaughtered') || 'Tele poraženo. +2 Telecí, +1 Telecí kůže.'));
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important', '🐮 Tele poraženo — sváteční telecí na stůl.', '🐮 A calf was slaughtered — festive veal for the table.', '🐮 Vitulus mactatus est.');
+        if (typeof Game !== 'undefined') Game.save();
+        this.renderFarmyard();
+    },
+
+    // bull-ox-breeding-mrd (29.11.2026): kastrace samčího telete — hráč rozhoduje, zda z něj bude vůl
+    // (tažné zvíře, Vozový park) místo býka. Jen dokud je tele nedospělé.
+    castrateCalf: function (idx) {
+        const st = GameState.cowbyre;
+        const a = st && st.animals && st.animals[idx];
+        if (!a || a.type !== 'tele' || a.sex !== 'm' || a.mature !== false || a.castrated) return;
+        a.castrated = true;
+        if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
+        if (typeof UI !== 'undefined') UI.notify('✂️ ' + t('farmyard.calfCastrated'));
         if (typeof Game !== 'undefined') Game.save();
         this.renderFarmyard();
     },
@@ -1547,9 +1578,7 @@ const FarmyardSystem = {
                     const ageStr = lang === 'en' ? `${ageDays}d old` : `${ageDays} dní`;
                     const matureStr = a.mature === false
                         ? (lang === 'en' ? 'immature' : 'nedospělé')
-                        : (a.sex === 'f' && a.type === 'byk')
-                            ? (lang === 'en' ? '⚠️ infertile' : '⚠️ neplodný')
-                            : (lang === 'en' ? 'mature' : 'dospělé');
+                        : (lang === 'en' ? 'mature' : 'dospělé');
                     typeInfo = `<strong>${typeName}</strong> <span style="opacity:0.6;">(${ageStr}, ${matureStr})</span>`;
                 } else if (pen === 'cowbyre') {
                     // krava-bug-fix (7.8.2026): legacy zvíře z doby před
@@ -1628,10 +1657,14 @@ const FarmyardSystem = {
             var cleanQC = Math.max(1, Math.ceil(st.animals.length / 2));
             // Tele — přehled dorůstání (krava-mrd, 26.7.2026), mirror pigsty %
             var _selfCB = this;
-            st.animals.forEach(function (a) {
+            st.animals.forEach(function (a, ci) {
                 if (a.type !== 'tele') return;
                 var pctT = Math.min(100, Math.round((Date.now() - (a.placedAt || a.bornAt)) / _selfCB.ANIMAL_CFG.cowbyre.growMs * 100));
-                h += '<div style="padding:6px 10px;background:rgba(0,0,0,0.04);border-radius:6px;margin-bottom:6px;font-size:0.78rem;">🐮 ' + (t('dvur.calfGrowing') || 'Tele dorůstá') + ' — ' + pctT + '%</div>';
+                var calfMale = a.sex === 'm';
+                var calfFate = !calfMale ? t('farmyard.calfWillBeCow') : (a.castrated ? t('farmyard.calfWillBeOx') : t('farmyard.calfWillBeBull'));
+                h += '<div style="padding:6px 10px;background:rgba(0,0,0,0.04);border-radius:6px;margin-bottom:6px;font-size:0.78rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">🐮 ' + (calfMale ? '♂ ' : '♀ ') + (t('dvur.calfGrowing') || 'Tele dorůstá') + ' — ' + pctT + '% · ' + calfFate;
+                if (calfMale && !a.castrated) h += ' <button class="craft-btn" style="font-size:0.74rem;padding:2px 8px;" onclick="FarmyardSystem.castrateCalf(' + ci + ')">✂️ ' + t('farmyard.castrateCalf') + '</button>';
+                h += '</div>';
             });
             h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">';
             h += '<button class="craft-btn" onclick="FarmyardSystem.collectCowMilk()" ' + (readyC ? '' : 'disabled') + '>🥛 ' + t('dvur.milkCow') + ' (' + readyC + ')</button>';
@@ -1642,8 +1675,7 @@ const FarmyardSystem = {
             h += '<button class="craft-btn" onclick="FarmyardSystem.slaughterCow()" style="background:#8b4a3a;" ' + (hasSlaughterableCow ? '' : 'disabled') + '>🔪 ' + t('dvur.slaughterCow') + '</button>';
             var bullAnimal = st.animals.find(function (a) { return a.type === 'byk'; });
             if (bullAnimal) {
-                var bullInfertile = bullAnimal.sex === 'f';
-                h += '<button class="craft-btn" onclick="FarmyardSystem.slaughterBull()" style="background:#8b4a3a;">🔪 ' + (bullInfertile ? (lang === 'en' ? 'Slaughter bull (infertile!)' : 'Porazit býka (neplodný!)') : (lang === 'en' ? 'Slaughter bull' : 'Porazit býka')) + '</button>';
+                h += '<button class="craft-btn" onclick="FarmyardSystem.slaughterBull()" style="background:#8b4a3a;">🔪 ' + (lang === 'en' ? 'Slaughter bull' : 'Porazit býka') + '</button>';
             }
             var teleAnimal = st.animals.find(function (a) { return a.type === 'tele'; });
             if (teleAnimal) {
@@ -1664,12 +1696,14 @@ const FarmyardSystem = {
             h += '<strong style="font-size:0.85rem;">🐄 ' + (t('farmyard.cowBreeding') || 'Plemenitba') + '</strong><br>';
             if (!st.breeding) {
                 var hasMatureCow = st.animals.some(function (a) { return a.type === 'cow' && a.mature !== false; });
-                var canBreedC = hasMatureCow && hasBull;
+                var hasRoomC = st.animals.length < cfg.cap;   // bull-ox-breeding-mrd (29.11.2026)
+                var canBreedC = hasMatureCow && hasBull && hasRoomC;
                 // krava-bug-fix (7.8.2026): dřív tlačítko u chybějící dospělé
                 // krávy jen tiše zůstalo disabled bez důvodu — teď řekne proč,
                 // mirror existujícího "Potřeba býka" vzoru.
                 var breedLabelC = !hasBull ? (lang === 'en' ? 'Needs bull (buy or Forum Pecuarium)' : 'Potřeba býka (koupě nebo Forum Pecuarium)')
                     : !hasMatureCow ? (lang === 'en' ? 'Needs a mature cow (buy at market)' : 'Potřeba dospělé krávy (koupě na Trhu)')
+                    : !hasRoomC ? t('farmyard.byreFullForBreeding')
                         : (t('farmyard.cowStartBreeding') || 'Zahájit plemenitbu');
                 h += '<button class="craft-btn" onclick="FarmyardSystem.startCowBreeding()" ' + (canBreedC ? '' : 'disabled') + ' style="margin-top:6px;font-size:0.78rem;">' + breedLabelC + '</button>';
             } else if (st.breeding.state === 'gestating') {
@@ -2532,6 +2566,7 @@ const FarmyardSystem = {
         if (!cows.length) { UI.notify(t('farmyard.needCow') || 'Potřebuješ dojnici.', true); return; }
         if (st.breeding) { UI.notify(t('game.breedingActive'), true); return; }
         if (!this.hasBullAvailable()) { UI.notify(t('farmyard.needBull') || 'Potřebuješ býka (koupě nebo Forum Pecuarium).', true); return; }
+        if (st.animals.length >= this.ANIMAL_CFG.cowbyre.cap) { UI.notify(t('farmyard.byreFullForBreeding'), true); return; }   // bull-ox-breeding-mrd (29.11.2026)
         st.breeding = { state: 'gestating', startedAt: Date.now(), bornAt: Date.now() + this.ANIMAL_CFG.cowbyre.breedMs };
         Game.save(); FarmyardSystem.renderFarmyard();
         UI.notify('🐄 ' + (t('farmyard.cowBreedingStarted') || 'Plemenitba zahájena.'));
@@ -2754,6 +2789,7 @@ const FarmyardSystem = {
     // ═══════════════════════════════════════════════════════════════════════
 
     checkFarmyardProduction: function () {
+        this._migrateCattle();   // bull-ox-breeding-mrd (29.11.2026): migrace skotu i bez otevření Dvora
         const now = Date.now();
         let changed = false;
         const h = GameState.henhouse;
@@ -2789,11 +2825,18 @@ const FarmyardSystem = {
         const cowSt = GameState.cowbyre;
         if (cowSt && cowSt.breeding && cowSt.breeding.state === 'gestating' && now >= cowSt.breeding.bornAt) {
             cowSt.breeding = null;
+            // bull-ox-breeding-mrd (29.11.2026): bez volného místa jde tele do inventáře (tele_m / tele_f),
+            // jako selata a kůzlata — dřív bez zprávy zmizelo.
+            const calfSex = Math.random() < 0.5 ? 'm' : 'f';
             if (cowSt.animals.length < this.ANIMAL_CFG.cowbyre.cap) {
-                cowSt.animals.push({ type: 'tele', sex: Math.random() < 0.5 ? 'm' : 'f', mood: 80, mature: false, bornAt: now, placedAt: now, lastCleaned: 0 });
+                cowSt.animals.push({ type: 'tele', sex: calfSex, mood: 80, mature: false, bornAt: now, placedAt: now, lastCleaned: 0 });
                 if (typeof UI !== 'undefined') UI.notify('🐮 ' + (t('farmyard.calfBorn') || 'Narodilo se tele.'));
-                if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('event', '🐮 V kravíně se narodilo tele.', '🐮 A calf was born in the byre.', '🐮 Vitulus natus est.');
+            } else {
+                const calfItem = calfSex === 'm' ? 'tele_m' : 'tele_f';
+                GameState.inventory[calfItem] = (GameState.inventory[calfItem] || 0) + 1;
+                if (typeof UI !== 'undefined') UI.notify('🐮 ' + t('farmyard.calfBornNoRoom'), true);
             }
+            if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('event', '🐮 V kravíně se narodilo tele.', '🐮 A calf was born in the byre.', '🐮 Vitulus natus est.');
             changed = true;
         }
         // Prase — gestace → 1-3 selata do inventáře, ne rovnou do chlévě
@@ -2809,17 +2852,13 @@ const FarmyardSystem = {
         }
         if (cowSt && cowSt.animals) {
             cowSt.animals.forEach(a => {
-                // krava-bug-fix (7.8.2026): dřív vždy 'cow' bez ohledu na
-                // pohlaví — samčí tele skončilo jako kráva, šance na býka byla 0%.
-                // polnosti-iii-vozovy-park-mrd.md v0.1 (18.9.2026): samčí tele
-                // teď větví na býka NEBO vola — chlév už má-li plemenného býka
-                // (this.hasBullAvailable(), mirror startCowBreeding gate),
-                // druhý samec dorůstá jako vůl (kastrát, tažné zvíře pro
-                // Vozový park Tier 2), místo aby zbytečně zabíral slot jako
-                // druhý neplodný/nadbytečný býk.
+                // krava-bug-fix (7.8.2026): samčí tele dřív vždy skončilo jako kráva (šance na býka 0 %).
+                // bull-ox-breeding-mrd (29.11.2026): osud samce rozhoduje hráč — nevykastrované → býk,
+                // vykastrované (castrateCalf) → vůl (tažné zvíře pro Vozový park), samice → kráva. Nezávisle
+                // na tom, zda už býk je (dřív hasBullAvailable() ? 'vul' : 'byk' — druhý býk nevznikl nikdy).
                 if (a.type === 'tele' && this._calfMature(a)) {
                     if (a.sex === 'm') {
-                        a.type = this.hasBullAvailable() ? 'vul' : 'byk';
+                        a.type = a.castrated ? 'vul' : 'byk';
                     } else {
                         a.type = 'cow';
                     }

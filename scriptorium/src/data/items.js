@@ -980,13 +980,15 @@ const ItemsDB = {
 
     // ── BUDOUCÍ ZVÍŘATA (easter eggs — jen definice, mechanika přijde později) ─
     "cow": { name: "Kráva", name_en: "Cow", icon: "🐄", type: "animal", desc: "Kráva: vellum z telete pro nejvzácnější kodexy, máslo, sýr. Velké kláštery jich měly desítky.", desc_en: "Cow: calf vellum for the rarest codices, butter, cheese. Great monasteries kept dozens." },
-    "tele": { name: "Tele", name_en: "Calf", icon: "🐮", type: "animal", desc: "Mladé tele. Doroste v dojnici za pár měsíců — chce chlév (kravín).", desc_en: "A young calf. Grows into a milk cow within a few months — needs a byre." },
+    "tele": { name: "Tele", name_en: "Calf", icon: "🐮", type: "animal", desc: "Mladé tele. Doroste v dojnici za pár týdnů — chce chlév (kravín).", desc_en: "A young calf. Grows into a milk cow within weeks — needs a byre." },
+    "tele_m": { name: "Býček ♂", name_en: "Bull calf ♂", icon: "🐮", type: "animal", desc: "Samčí tele. Nevykastrované dorostne v býka, vykastrované ve vola. Doroste za pár týdnů — chce chlév (kravín).", desc_en: "A male calf. Left intact it grows into a bull; castrated, into an ox. Grows up within weeks — needs a byre." },
+    "tele_f": { name: "Jalovička ♀", name_en: "Heifer calf ♀", icon: "🐮", type: "animal", desc: "Samičí tele. Doroste v dojnici za pár týdnů — chce chlév (kravín).", desc_en: "A female calf. Grows into a milk cow within weeks — needs a byre." },
     "byk": { name: "Býk", name_en: "Bull", icon: "🐂", type: "animal", desc: "Plemenný býk. Trvalé pořízení — na rozdíl od výpůjčky z Fora Pecuaria už neplatíš znovu.", desc_en: "A breeding bull. A permanent acquisition — unlike a loan from the Forum Pecuarium, you never pay again." },
     // polnosti-iii-vozovy-park-mrd.md v0.1 (18.9.2026): vykastrovaný býček —
     // tažné zvíře pro těžký Vozový park (Tier 2), historicky správná volba
     // pro pole a krátké cesty (oproti koni pro Tier 3, kupecký vůz). Vzniká
-    // jen dorůstáním telete v chlévě, když už je v kravíně plemenný býk
-    // (viz FarmyardSystem checkFarmyardTick) — nedá se koupit na Trhu.
+    // jen dorůstáním vykastrovaného samčího telete v chlévě (hráč volí tlačítkem
+    // „Vykastrovat“, bull-ox-breeding-mrd, 29.11.2026) — nedá se koupit na Trhu.
     "vul": { name: "Vůl", name_en: "Ox", icon: "🐂", type: "animal", desc: "Vykastrovaný býk, tažné zvíře. Pomalejší než kůň, ale silnější v tahu a levnější na krmení — odjakživa první volba pro těžký žebřiňák a orbu.", desc_en: "A castrated bull, a draught animal. Slower than a horse but stronger in the pull and cheaper to feed — the traditional first choice for a heavy hay wagon and ploughing." },
     "donkey": { name: "Osel", name_en: "Donkey", icon: "🫏", type: "animal", desc: "Osel: vozí obilí ze sýpky do mlýna, pohání studnu. Levný, nenáročný, psychicky zdatný pro monotónní práci.", desc_en: "Donkey: carries grain from granary to mill, powers the well. Cheap, undemanding, mentally suited for monotonous work." },
     "horse": { name: "Kůň", name_en: "Horse", icon: "🐴", type: "animal", desc: "Kůň: koňský potah ujede 30–40 km za den. Otevírá vzdálené trhy. Klášter ho potřebuje pro reprezentaci i vojenskou povinnost.", desc_en: "Horse: a horse-drawn cart covers 30–40 km a day. Opens distant markets. The monastery needs him for representation and military obligation." },
