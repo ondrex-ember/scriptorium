@@ -969,6 +969,9 @@ const ItemsDB = {
     "squirrel_pelt": { name: "Veverčí kožka", name_en: "Squirrel Pelt", icon: "🐾", type: "mat", desc: "Šedá zimní kožka. Lovec ji vykoupí; víc kusů dá podšívku.", desc_en: "A grey winter pelt. The Hunter buys it; several make a lining." },
     "fox_pelt": { name: "Liščí kožešina", name_en: "Fox Pelt", icon: "🦊", type: "mat", desc: "Hustá červená zimní kožešina z lišky ze sítě. Prodej Lovci.", desc_en: "A thick red winter pelt from a fox taken in a net. Sell to the Hunter." },
     "marten_pelt": { name: "Kuní kožešina", name_en: "Marten Pelt", icon: "🦦", type: "mat", desc: "Hebká a tmavá. Nejdražší kožešina, kterou Lovec vykupuje.", desc_en: "Soft and dark. The dearest fur the Hunter buys." },
+    // Wolf pelt (wolves-audit-and-mrd 2026-11-29, O-W7): content ahead of the wolf season, nothing drops it yet.
+    // Neutral text on purpose, as the other pelts; the Hunter buys it (contacts.js, 18 [hypotéza]).
+    "wolf_pelt": { name: "Vlčí kožešina", name_en: "Wolf Pelt", icon: "🐺", type: "mat", desc: "Hustá šedá zimní kožešina z vlka. Prodej Lovci.", desc_en: "A thick grey winter pelt from a wolf. Sell to the Hunter." },
     "fur_lining": { name: "Kožešinová podšívka", name_en: "Fur Lining", icon: "🧥", type: "mat", desc: "Kožky přišité na soukno. Prodej Tkadlecovi.", desc_en: "Pelts sewn onto cloth. Sell to the Weaver." },
     "goat": { name: "Koza", name_en: "Goat", icon: "🐐", type: "animal", desc: "Kráva chudých. Mléko dává i v zimě a spase, co ovce odmítne.", desc_en: "The poor man's cow. Gives milk even in winter and grazes what sheep refuse." },
     "piglet": { name: "Sele", name_en: "Piglet", icon: "🐖", type: "animal", desc: "Mladé prase. Za pár měsíců živá spižírna — krm ho žaludy.", desc_en: "A young pig. In a few months a living larder — feed it acorns." },

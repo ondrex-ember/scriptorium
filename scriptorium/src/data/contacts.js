@@ -258,7 +258,7 @@ const ContactsDB = {
             items: {
                 meat: 2, hide: null, leather: null, caught_small_game: 3,
                 cornu_cervi: 5, rabbit_pelt: 3,
-                squirrel_pelt: 4, fox_pelt: 12, marten_pelt: 22   // L8 (hunting-pelts-l8-mrd v0.1): [hypotéza], tuned in L5b; not in BASE_PRICES, so only the Hunter buys pelts
+                squirrel_pelt: 4, fox_pelt: 12, marten_pelt: 22, wolf_pelt: 18   // L8 (hunting-pelts-l8-mrd v0.1): [hypotéza], tuned in L5b; wolf_pelt 18 between fox and marten (wolves-audit-and-mrd O-W7); not in BASE_PRICES, so only the Hunter buys pelts
             }
         }, // L2: Divoké maso exkluzivně (mimo trh), kůže z BASE_PRICES; fat/bone záměrně mimo (craft užití); cornu_cervi/rabbit_pelt: Clientela pool MRD 25.7.2026
         // L3a: exkluzivní nabídka — oko až od vztahu ≥ 25 (MRD bod 8 mechanismus)

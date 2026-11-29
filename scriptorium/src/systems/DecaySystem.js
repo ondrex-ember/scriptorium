@@ -108,6 +108,7 @@ const DecaySystem = {
         squirrel_pelt: { rate: 0.18, flies: true },   // L8
         fox_pelt: { rate: 0.18, flies: true },        // L8
         marten_pelt: { rate: 0.18, flies: true },     // L8
+        wolf_pelt: { rate: 0.18, flies: true },       // wolves (content ahead of the wolf season)
         mouse: { rate: 0.18, flies: true },
         caught_small_game: { rate: 0.18, flies: true },
         cervec: { rate: 0.18, flies: true },

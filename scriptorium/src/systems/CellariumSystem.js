@@ -280,6 +280,11 @@ const CellariumSystem = {
     fry: 3,
     carp_young: 5,
     carp: 8,
+    // O60 (29.11.2026, Bouvard): river and ice-fishing catch had no buyer (sellItem returned silently). Base about half of
+    // the Market's buy price (20 / 15), as for seeds and fry [hypotéza]. NOT uhor: a price here would replace the Rybář's
+    // fixed 18 (SaeculumSystem.sellToContact reads calcPrice('market') first).
+    stika: 10,
+    pstruh: 8,
     // Produkty Gallinarium & Ovile
     chicken_meat: 4,
     mutton: 6,
@@ -342,7 +347,7 @@ const CellariumSystem = {
     seed_apple: 'mat', seed_pear: 'mat', seed_plum: 'mat', seed_cherry: 'mat',
     seed_walnut: 'mat', seed_mulberry: 'mat', seed_quince: 'mat', seed_sorb: 'mat',
     seed_rowan: 'mat', seed_linden: 'mat',
-    fry: 'mat', carp_young: 'mat', carp: 'food_raw',
+    fry: 'mat', carp_young: 'mat', carp: 'food_raw', stika: 'food_raw', pstruh: 'food_raw',
     chicken_meat: 'food', mutton: 'food', pigeon_squab: 'food', pigeon_meat: 'food',
     lamb_hide: 'mat', chick: 'mat', lamb: 'mat',
     veteran_queen: 'mat',

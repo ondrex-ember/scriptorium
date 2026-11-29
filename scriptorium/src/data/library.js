@@ -1852,6 +1852,63 @@ The Fourth Lateran Council of 1215 forbade clerics to hunt or to catch birds. A 
 **GAME EFFECT:** Reading this book unlocks the option to research *Retia — Nets*. You can then make hunting nets, and a lay brother sets them on the Trapline at the Hvozd. This tech cannot be researched without reading the book, even with enough research points.`
         },
         {
+            id: 'book_livre_de_chasse',
+            title: 'Livre de chasse: O vlku a o lovu pastmi',
+            title_en: 'Livre de chasse: On the Wolf and on Hunting with Traps',
+            category: 'innovation',
+            unlockDay: 75,
+            icon: '🐺',
+            author: 'Gaston III., hrabě z Foix (Gaston Fébus)',
+            author_en: 'Gaston III, Count of Foix (Gaston Fébus)',
+            year: 'psáno 1387–1389 (rukopisný opis, ne tisk)',
+            // Wolf content ahead of the wolf season (wolves-audit-and-mrd 2026-11-29, Bouvard 29.11.2026).
+            // Only claims checked on 2026-11-29 (all secondary; no chapter numbers, no invented quotes):
+            // - Wikipedia "Livre de chasse" and Morgan Library (MS M.1044): author, written 1387-89, in French,
+            //   dedicated to Philip the Bold, four parts (beasts / hounds / hunting with hounds / traps, snares, crossbow);
+            // - Mainz, Animaliter "Wolf D.1": wolf baited and surrounded; chase with hounds, seesaw snare on a track,
+            //   carrion dropped into a covered pit, camouflaged tensioned boards, nets on the windward side of the bait;
+            //   lords and peasants hunt together, peasants driven by the threat to their flocks;
+            // - Morgan (MS M.1044, "Laying Hedges"): he found nets and traps less noble and feared they would thin the game.
+            // Left out on purpose: poisoned / needle bait and the wicker pen with a live lamb (MRD tone, O4); the manuscript
+            // count (sources differ: 44 / 46); the 1268 pit order of the Czech chronicle (secondary, awaits the historian Q-W2).
+            // GAME FICTION: a French copy in a monastery library near Olomouc (no source; the text says only that the road
+            // of the copy is not written down). Printed editions are from c. 1500, so in 1465 it is a manuscript.
+            content: `**Kniha o lovu, psaná pro knížecí dvůr**
+
+Gaston III., hrabě z Foix, zvaný Fébus, sepsal svou *Livre de chasse* mezi lety 1387 a 1389. Psal francouzsky a věnoval ji Filipovi Smělému, burgundskému vévodovi. Kniha má čtyři díly: o zvěři, o psech, o lovu se psy a o lovu pastmi, oky a kuší.
+
+**Vlk podle hraběte**
+
+O vlku Fébus píše jako o zvěři, kterou je třeba přilákat návnadou a obklíčit. Popisuje honbu se smečkou psů, ale i lov bez nich: houpací oka na stezce, mršinu hozenou do jámy a zakrytou, zamaskované čelisti z napjatých desek a sítě rozestavené na návětrné straně návnady. Na lovu vlka podle něj spolupracují páni i sedláci; sedláky k tomu žene hrozba pro jejich stáda.
+
+**Co si hrabě myslel o pastech**
+
+O sítích a pastech sám soudil, že jsou méně ušlechtilé než lov se psy, a bál se, že zvěř příliš zřídí. Napsal o nich přesto.
+
+**Cesta opisu**
+
+Jak se francouzský opis dostal do klášterní knihovny, nikde zapsáno není.
+
+**HERNÍ EFEKT:** Přečtením odemkneš možnost výzkumu *Fovea Lupina — Vlčí jáma*. Bez přečtení knihy nejde tento tech zkoumat, i kdyby bylo dost bodů výzkumu. Sama jáma přijde s vlčí sezónou.`,
+            content_en: `**A Book of the Chase, Written for a Princely Court**
+
+Gaston III, Count of Foix, called Fébus, wrote his *Livre de chasse* between 1387 and 1389. He wrote it in French and dedicated it to Philip the Bold, Duke of Burgundy. The book has four parts: on beasts, on hounds, on hunting with hounds, and on hunting with traps, snares and the crossbow.
+
+**The Wolf, According to the Count**
+
+Fébus writes of the wolf as a beast that must be drawn in with bait and then surrounded. He describes a chase with a pack of hounds, but also ways without them: seesaw snares set in the middle of a track, carrion dropped into a pit and covered over, disguised jaws of tensioned boards, and nets set on the windward side of the bait. At the wolf hunt, he writes, lords and peasants work together; the peasants are driven by the threat to their flocks.
+
+**What the Count Thought of Traps**
+
+He himself held nets and traps to be less noble than hunting with hounds, and he feared they might thin the game too much. He wrote about them all the same.
+
+**The Road of the Copy**
+
+How a French copy came to the monastery library is not written down anywhere.
+
+**GAME EFFECT:** Reading this book unlocks the option to research *Fovea Lupina — The Wolf Pit*. This tech cannot be researched without reading the book, even with enough research points. The pit itself comes with the wolf season.`
+        },
+        {
             id: 'book_palladius_columbaria',
             title: 'Opus Agriculturae: O stavbě holubníku',
             title_en: 'Opus Agriculturae: On the Building of the Dovecote',
