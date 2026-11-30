@@ -512,9 +512,9 @@ const GardenSystem = {
             if ((p.carp||0) > 0) {
                 html += `<div style="padding:2px 14px 0; font-size:0.72rem; color:#e0f0ff; display:flex; align-items:center; gap:6px;">
                     ${lang==='en'?'Kept for breeding':'Na chov ponechat'}:
-                    <button class="craft-btn" onclick="Game.setVylovKeep(${keepN - 1})" ${keepN <= 0 ? 'disabled' : ''} style="font-size:0.7rem; padding:0 8px; background:#1a5a6a;">−</button>
+                    <button class="craft-btn" onclick="Game.setVylovKeep(${keepN - 1})" ${(keepN <= 0 || draining) ? 'disabled' : ''} style="font-size:0.7rem; padding:0 8px; background:#1a5a6a;">−</button>
                     <strong>${keepN}</strong>
-                    <button class="craft-btn" onclick="Game.setVylovKeep(${keepN + 1})" ${keepN >= p.carp ? 'disabled' : ''} style="font-size:0.7rem; padding:0 8px; background:#1a5a6a;">+</button>
+                    <button class="craft-btn" onclick="Game.setVylovKeep(${keepN + 1})" ${(keepN >= p.carp || draining) ? 'disabled' : ''} style="font-size:0.7rem; padding:0 8px; background:#1a5a6a;">+</button>
                     <span style="opacity:0.8;">· ${lang==='en'?'harvestable':'k odlovu'}: <strong>${surplus}</strong></span></div>`;
                 if (surplus <= 0 && !frozen && !draining) html += `<div style="padding:2px 14px 0; font-size:0.7rem; color:#ffe9a8;">${lang==='en'?'All adult carp are kept for breeding — lower the number to harvest.':'Všichni dospělí kapři jsou ponecháni na chov — sniž počet, chceš-li sklízet.'}</div>`;
             }
@@ -617,7 +617,7 @@ const GardenSystem = {
             const caughtStika = GameState.inventory['stika'] || 0;
             if (sadkyHave || kaprAdultQty > 0 || stikaAdult > 0 || caughtCarp > 0 || caughtStika > 0) {
                 html += `<div style="font-size:0.75rem; margin-bottom:8px; padding-top:6px; border-top:1px solid rgba(0,0,0,0.08);">`;
-                html += `<div style="opacity:0.7; margin-bottom:4px;">🪣 ${lang==='en'?'Holding tank (sádky)':'Sádky'}</div>`;
+                html += `<div style="opacity:0.7; margin-bottom:4px;">🏺 ${lang==='en'?'Holding tank (sádky)':'Sádky'}</div>`;
                 sadkyItems.forEach(id => {
                     const qty = GameState.inventory[id] || 0;
                     if (qty > 0) html += `${(typeof iName === 'function') ? iName(id) : id}: <strong>${qty}</strong>&nbsp;&nbsp;`;

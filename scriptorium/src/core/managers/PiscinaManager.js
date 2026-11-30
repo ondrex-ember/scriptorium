@@ -530,6 +530,7 @@ const PiscinaManager = {
     },
     setVylovKeep: function (n) {
         const p = GameState.piscina;
+        if (PiscinaManager._blockedByVylov()) return;
         n = Math.max(0, Math.min(Math.floor(Number(n) || 0), PiscinaManager._adultQty('kapr')));
         p.vylovKeep = n;
         Game.save(); UI.renderPiscina();
@@ -602,7 +603,21 @@ const PiscinaManager = {
     // vypouštění doběhne. Samotná sklizeň čeká na ruční harvestVylov().
     checkVylovStatus: function () {
         const v = GameState.piscinaVylov;
-        if (!v || !v.active || v.notifiedReady) return;
+        if (!v || !v.active) return;
+        // Draining that began before the empty-pond guard existed (older saves): there is nothing to
+        // harvest and every pond action is locked, so reopen the pond instead of making the player wait 3 days.
+        // New drains cannot reach this state: startVylov refuses an empty plan and fish are only ever added.
+        if (PiscinaManager.vylovPlan().total <= 0) {
+            GameState.piscinaVylov = { active: false, startedAt: 0, readyAt: 0, notifiedReady: false };
+            if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) {
+                NotificationSystem.panel('🚰 ' + (PiscinaManager._lang() === 'en'
+                    ? 'The pond had no adult fish to harvest, so the sluices were closed again.'
+                    : 'V rybníku nebyly dospělé ryby k vylovení, stavidla jsou znovu zavřená.'), 'info');
+            }
+            Game.save(); UI.renderPiscina();
+            return;
+        }
+        if (v.notifiedReady) return;
         if (Date.now() >= v.readyAt) {
             v.notifiedReady = true;
             if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) {
