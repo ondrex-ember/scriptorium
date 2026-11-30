@@ -992,10 +992,11 @@ const ScavengeManager = {
             // ── snapshot pro single scavenge ──
             ScavengeManager._scavenging = true;
             const _s0before = {};
+            let _s0hit = false;   // return value of _scavengeReward; only ice cutting needs it (its gain is not an inventory item)
             for (const k of Object.keys(GameState.inventory)) _s0before[k] = GameState.inventory[k] || 0;
             let r = Math.random();
             if (['hunt', 'nature', 'basic', 'bark', 'fishing', 'ice_fishing', 'ice_cutting', 'foraging', 'wetlands', 'resin_harvest', 'wild_beekeeping', 'grass_gather', 'wood_harvest', 'worms_dig', 'dig_clay', 'yard_cleanup'].includes(type)) {
-                this._scavengeReward(type, r);
+                _s0hit = this._scavengeReward(type, r);
             }
             // ── notifyAccum: single scavenge ──
             {
@@ -1046,6 +1047,14 @@ const ScavengeManager = {
                     if (GameState.curia) GameState.curia.lastToastTier = 0;
                 }
                 if (Object.keys(_s0gains).length > 0) UI.notifyAccum(_s0gains);
+                else if (!(type === 'ice_cutting' && _s0hit) && !document.getElementById('stray-cow-modal')) {
+                    // Empty instant click: say so, and why when season/weather limit the chance.
+                    // Not after a cut of ice (the ice pit has its own toast) nor under the stray-cow modal (a find that is not an inventory item).
+                    const _av0 = this._availability(type);
+                    const _nm0 = ((GameState.settings && GameState.settings.language) === 'en') ? (action.name_en || action.name) : action.name;
+                    UI.notify(t(_av0 < 0.995 ? 'game.scavengeEmptyOut' : 'game.scavengeEmpty')
+                        .replace('{icon}', action.icon || '').replace('{name}', _nm0).replace('{pct}', Math.round(_av0 * 100)));
+                }
             }
             ScavengeManager._scavenging = false;
             if (_usedToolId) Game.useToolCharge(_usedToolId);

@@ -381,6 +381,8 @@ const STRINGS_en = {
         waterSickness: '🤢 Something about that water was not right...',
         done: "Done!",
         interrupted: "Interrupted.",
+        scavengeEmpty: "{icon} {name}: nothing this time.",
+        scavengeEmptyOut: "{icon} {name}: nothing this time. Season and weather currently limit the chance of a yield to at most about {pct}%.",
         scavengeResult: "{msg} +{total} pcs.",
         scavengeNothing: "{msg} They found nothing."
     },

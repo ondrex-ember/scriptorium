@@ -400,6 +400,8 @@ const STRINGS_cs = {
         waterSickness: '🤢 Něco s tou vodou nebylo v pořádku...',
         done: "Hotovo!",
         interrupted: "Přerušeno.",
+        scavengeEmpty: "{icon} {name}: tentokrát nic.",
+        scavengeEmptyOut: "{icon} {name}: tentokrát nic. Roční období a počasí teď omezují šanci na výnos na nejvýše asi {pct} %.",
         scavengeResult: "{msg} +{total} ks.",
         scavengeNothing: "{msg} Nic nestihli."
     },
