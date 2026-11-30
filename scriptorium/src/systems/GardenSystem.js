@@ -232,6 +232,92 @@ const GardenSystem = {
 
     // PISCINA (Rybník) — renderPiscina
     // ═══════════════════════════════════════════════════════════════════════════
+    // ── Pond scene helpers (pond-audit O61-3): stable (seeded) fish, ice, water level ──
+    _pondRand: function(seed) {
+        let a = (seed >>> 0) || 1;
+        return function() {
+            a = (a + 0x6D2B79F5) >>> 0;
+            let t = a;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    },
+
+    // Animation phase derived from wall-clock time, so a re-render does not restart the swim.
+    _pondDelay: function(durSec, offsetSec) {
+        return -(((Date.now() / 1000) + offsetSec) % durSec);
+    },
+
+    // cfg: { seed, lo, span, durBase, durVar, szBase, szVar, waveBase, waveVar, diveBase, diveVar }
+    _pondFishHtml: function(count, icons, cfg, level) {
+        const rnd = this._pondRand(cfg.seed);
+        let out = '';
+        for (let i = 0; i < count; i++) {
+            const topPct = (1 - level) * 55 + (cfg.lo + rnd() * cfg.span) * level;
+            const dur = cfg.durBase + rnd() * cfg.durVar;
+            const off = rnd() * 40;
+            const sz = cfg.szBase + rnd() * cfg.szVar;
+            const goLeft = rnd() > 0.5;
+            const backward = rnd() < 0.15;
+            const flipX = goLeft ? 'scaleX(1)' : (backward ? 'scaleX(1)' : 'scaleX(-1)');
+            const swimAnim = goLeft ? 'piscinaSwimL' : 'piscinaSwim';
+            const waveDur = cfg.waveBase + rnd() * cfg.waveVar;
+            const diveDur = cfg.diveBase + rnd() * cfg.diveVar;
+            out += `<div style="position:absolute; top:${topPct.toFixed(1)}%; font-size:${sz.toFixed(2)}rem;
+                transform:${flipX};
+                animation:${swimAnim} ${dur.toFixed(1)}s ${this._pondDelay(dur, off).toFixed(1)}s infinite linear,
+                           piscinaWave ${waveDur.toFixed(1)}s ${this._pondDelay(waveDur, off * 0.7).toFixed(1)}s infinite ease-in-out,
+                           piscinaDive ${diveDur.toFixed(1)}s ${this._pondDelay(diveDur, off * 0.3).toFixed(1)}s infinite ease-in-out;
+                z-index:1;">${icons[i % icons.length]}</div>`;
+        }
+        return out;
+    },
+
+    _pondBubblesHtml: function(seed) {
+        const rnd = this._pondRand(seed);
+        let out = '';
+        for (let i = 0; i < 6; i++) {
+            const left = 10 + rnd() * 80;
+            const dur = 2 + rnd() * 2;
+            const size = 5 + rnd() * 5;
+            out += `<div style="position:absolute; left:${left.toFixed(1)}%; bottom:5px; width:${size.toFixed(1)}px; height:${size.toFixed(1)}px;
+                border-radius:50%; border:1px solid rgba(255,255,255,0.8); background:rgba(255,255,255,0.25);
+                animation:piscinaBubble ${dur.toFixed(1)}s ${this._pondDelay(dur, rnd() * 10).toFixed(1)}s infinite ease-in; z-index:1;"></div>`;
+        }
+        return out;
+    },
+
+    _pondIceHtml: function(showHoles) {
+        let out = `<div style="position:absolute; inset:0; z-index:1; pointer-events:none;
+            background:linear-gradient(135deg, rgba(240,248,255,0.86), rgba(200,225,245,0.72)),
+                       repeating-linear-gradient(60deg, rgba(255,255,255,0.35) 0 2px, transparent 2px 38px);"></div>`;
+        if (showHoles) {
+            const spots = [[28, 52], [58, 40], [78, 62]];
+            PiscinaManager.openHoles().slice(0, 3).forEach((h, i) => {
+                out += `<div style="position:absolute; left:${spots[i][0]}%; top:${spots[i][1]}%; width:46px; height:22px; margin-left:-23px;
+                    border-radius:50%; background:radial-gradient(ellipse at center, #0f3a52 0%, #1a5a7a 70%, #cfe6f4 100%);
+                    box-shadow:0 0 0 2px rgba(255,255,255,0.7); z-index:1; pointer-events:none;"></div>`;
+            });
+        }
+        return out;
+    },
+
+    // Dry bed above the falling waterline (level 1 = full, 0 = dry).
+    _pondBedHtml: function(level) {
+        if (level >= 0.995) return '';
+        const vp = PiscinaManager.vylovProgress();
+        const rp = PiscinaManager.refillProgress();
+        let target = level, secs = 0;
+        if (vp && !vp.ready) { const x2 = Math.min(1, vp.x + 20000 / Math.max(1, GameState.piscinaVylov.readyAt - GameState.piscinaVylov.startedAt)); target = (1 - x2) * (1 - x2); secs = 20; }
+        else if (rp) { target = Math.min(1, rp.x + 20000 / PiscinaManager.DAY_MS); secs = 20; }
+        const topNow = ((1 - level) * 100).toFixed(1);
+        const topNext = ((1 - target) * 100).toFixed(1);
+        return `<div class="pond-bed" data-next="${topNext}" data-secs="${secs}" style="position:absolute; left:0; right:0; top:0; height:${topNow}%; z-index:0;
+            background:linear-gradient(180deg, #9a8a68 0%, #7a6a48 100%); border-bottom:3px solid rgba(255,255,255,0.55);
+            transition:height ${secs}s linear;"></div>`;
+    },
+
     renderPiscina: function() {
         const el = document.getElementById('piscina-container');
         if (!el) return;
@@ -253,6 +339,9 @@ const GardenSystem = {
         const WEEKS2 = 14 * 24 * 3600000;
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const hasAdminTech = GameState.researchedTechs && GameState.researchedTechs.includes('tech_piscina_administratio');
+        const frozen = PiscinaManager.isFrozen();
+        const draining = PiscinaManager.isVylovActive();
+        const level = PiscinaManager.waterLevel();
 
         let html = `<p class="text-sm" style="margin-bottom:12px; opacity:0.75;">${t('garden.piscinaDesc')}</p>`;
         let speciesBadge = null;
@@ -271,7 +360,7 @@ const GardenSystem = {
             min-height:80px; position:relative;">
             <div style="padding:10px 14px; display:flex; align-items:center; gap:10px; position:relative; z-index:2;">
                 <div style="flex:1;">
-                    <strong style="font-size:0.9rem;">🫧 ${t('garden.piscinaTier1')}</strong>
+                    <strong style="font-size:0.9rem;">🥚 ${t('garden.piscinaTier1')}</strong>
                     <div style="font-size:0.75rem; opacity:0.7; font-style:italic;">${t('garden.piscinaTier1Sub')}</div>
                 </div>`;
 
@@ -280,19 +369,14 @@ const GardenSystem = {
             html += `<button class="craft-btn" onclick="Game.buildPiscina(1)" ${canBuild?'':'disabled'} style="font-size:0.75rem; white-space:normal;">
                 🏗️ ${t('garden.piscinaBuild')} (10🪨 5🪵)</button>`;
         } else {
-            html += `<div style="font-size:0.82rem;">🫧 ${t('garden.piscinaFry')}: <strong>${p.fry||0}</strong></div>`;
+            html += `<div style="font-size:0.82rem;">🥚 ${t('garden.piscinaFry')}: <strong>${p.fry||0}</strong></div>`;
         }
         html += `</div>`;
 
-        // Bublinky animace
+        // Bublinky animace (stabilní, bez emoji)
         if (!t1locked) {
-            for (let i=0; i<6; i++) {
-                const left = 10 + Math.random()*80;
-                const delay = Math.random()*3;
-                const dur = 2 + Math.random()*2;
-                html += `<div style="position:absolute; left:${left}%; bottom:5px; font-size:0.8rem;
-                    animation:piscinaBubble ${dur}s ${delay}s infinite ease-in; opacity:0.6; z-index:1;">🫧</div>`;
-            }
+            html += this._pondBubblesHtml(101);
+            if (frozen) html += this._pondIceHtml(false);
 
             // Přidat plůdek
             const hasFry = (GameState.inventory['fry']||0) > 0;
@@ -336,27 +420,9 @@ const GardenSystem = {
 
         // Plovoucí rybičky (tier 2)
         if (!t2locked && (p.youngCarp||0) > 0) {
-            const fishCount = Math.min(p.youngCarp, 4);
-            const t2icons = ['🐟','🐠','🐟','🐡'];
-            for (let i=0; i<fishCount; i++) {
-                // každá rybka má unikátní parametry
-                const topPct  = 15 + Math.random()*60;          // 15–75% výška
-                const dur     = 10 + Math.random()*12;           // 10–22s pomalé
-                const delay   = -(Math.random()*10);             // záporný delay = hned na různém místě
-                const sz      = 0.9 + Math.random()*0.6;        // různá velikost
-                const goLeft   = Math.random() > 0.5;
-                const backward = Math.random() < 0.15; // 15% šance pluje pozadu 🐟
-                // emoji koukají doleva — při pohybu doprava je otočíme (pokud nepluje pozadu)
-                const flipX    = goLeft ? 'scaleX(1)' : (backward ? 'scaleX(1)' : 'scaleX(-1)');
-                const swimAnim = goLeft ? 'piscinaSwimL' : 'piscinaSwim';
-                const diveDur = 4 + Math.random()*5;
-                const diveDelay = Math.random()*6;
-                html += `<div style="position:absolute; top:${topPct.toFixed(1)}%; font-size:${sz.toFixed(2)}rem;
-                    transform:${flipX};
-                    animation:${swimAnim} ${dur.toFixed(1)}s ${delay.toFixed(1)}s infinite linear,
-                               piscinaWave ${diveDur.toFixed(1)}s ${diveDelay.toFixed(1)}s infinite ease-in-out;
-                    z-index:1;">${t2icons[i%4]}</div>`;
-            }
+            html += this._pondFishHtml(Math.min(p.youngCarp, 4), ['🐟','🐠','🐟','🐡'],
+                { seed: 202, lo: 15, span: 60, durBase: 10, durVar: 12, szBase: 0.9, szVar: 0.6, waveBase: 4, waveVar: 5, diveBase: 4, diveVar: 5 }, 1);
+            if (frozen) html += this._pondIceHtml(false);
             if (p.youngAddedAt > 0) {
                 const elapsed2 = now - p.youngAddedAt;
                 const pct2 = Math.min(100, Math.round(elapsed2 / WEEKS2 * 100));
@@ -382,8 +448,8 @@ const GardenSystem = {
             min-height:260px; position:relative;">
             <div style="padding:10px 14px; display:flex; align-items:center; gap:10px; position:relative; z-index:2;">
                 <div style="flex:1;">
-                    <strong style="font-size:0.9rem; color:${t3locked?'inherit':'#fff'};">🐠 ${t('garden.piscinaTier3')}</strong>
-                    <div style="font-size:0.75rem; opacity:0.7; font-style:italic; color:${t3locked?'inherit':'#e0f0ff'};">${t('garden.piscinaTier3Sub')}</div>
+                    <strong style="font-size:0.9rem; color:${t3locked?'inherit':(frozen?'#12303f':'#fff')};">🐠 ${t('garden.piscinaTier3')}</strong>
+                    <div style="font-size:0.75rem; opacity:0.7; font-style:italic; color:${t3locked?'inherit':(frozen?'#23506a':'#e0f0ff')};">${t('garden.piscinaTier3Sub')}</div>
                 </div>`;
 
         if (t3locked && p.tier >= 2) {
@@ -393,63 +459,100 @@ const GardenSystem = {
         } else if (t3locked) {
             html += `<div style="font-size:0.75rem; opacity:0.5; font-style:italic;">${t('garden.piscinaUpgradeFirst')}</div>`;
         } else {
-            html += `<div style="font-size:0.82rem; color:#fff;">🐠 ${t('garden.piscinaCarp')}: <strong>${p.carp||0}</strong>${otherAdultQty>0 ? ` <span style="opacity:0.75; font-size:0.85em;">+ ${otherAdultQty} ${lang==='en'?'other':'ostatní'}</span>` : ''}</div>`;
+            html += `<div style="font-size:0.82rem; color:${frozen?'#12303f':'#fff'};">🐠 ${t('garden.piscinaCarp')}: <strong>${p.carp||0}</strong>${otherAdultQty>0 ? ` <span style="opacity:0.75; font-size:0.85em;">+ ${otherAdultQty} ${lang==='en'?'other':'ostatní'}</span>` : ''}</div>`;
         }
         html += `</div>`;
+        if (!t3locked) {
+            html += this._pondBedHtml(level);
+            if (frozen) html += this._pondIceHtml(true);
+        }
 
         // Kapři + ostatní dospělé druhy — plovoucí + potápěcí animace, čistě dekorativní
         if (!t3locked && totalAdultQty > 0) {
-            const carpCount = Math.min(totalAdultQty, 6);
-            const icons = ['🐠','🐟','🐡','🐠','🐡','🐟'];
-            for (let i=0; i<carpCount; i++) {
-                const topPct  = 10 + Math.random()*70;           // 10–80% výška
-                const dur     = 12 + Math.random()*15;           // 12–27s velmi pomalé
-                const delay   = -(Math.random()*12);             // okamžitý start na různém místě
-                const sz      = 1.1 + Math.random()*0.8;        // 1.1–1.9rem
-                const goLeft   = Math.random() > 0.5;
-                const backward = Math.random() < 0.15; // 15% šance pluje pozadu
-                const flipX    = goLeft ? 'scaleX(1)' : (backward ? 'scaleX(1)' : 'scaleX(-1)');
-                const swimAnim = goLeft ? 'piscinaSwimL' : 'piscinaSwim';
-                const waveDur = 5 + Math.random()*7;
-                const waveDelay = Math.random()*8;
-                const diveDur = 6 + Math.random()*5;
-                const diveDelay = Math.random()*10;
-                html += `<div style="position:absolute; top:${topPct.toFixed(1)}%; font-size:${sz.toFixed(2)}rem;
-                    transform:${flipX};
-                    animation:${swimAnim} ${dur.toFixed(1)}s ${delay.toFixed(1)}s infinite linear,
-                               piscinaWave ${waveDur.toFixed(1)}s ${waveDelay.toFixed(1)}s infinite ease-in-out,
-                               piscinaDive ${diveDur.toFixed(1)}s ${diveDelay.toFixed(1)}s infinite ease-in-out;
-                    z-index:1;">${icons[i%6]}</div>`;
-            }
+            html += this._pondFishHtml(Math.min(totalAdultQty, 6), ['🐠','🐟','🐡','🐠','🐡','🐟'],
+                { seed: 303, lo: 10, span: 70, durBase: 12, durVar: 15, szBase: 1.1, szVar: 0.8, waveBase: 5, waveVar: 7, diveBase: 6, diveVar: 5 }, level);
         } else if (!t3locked) {
-            html += `<div style="padding:8px 14px; position:absolute; bottom:8px; left:0; right:0; z-index:2; color:#e0f0ff; font-size:0.8rem; font-style:italic; text-align:center;">${t('garden.piscinaWaitingCarp')}</div>`;
+            html += `<div style="padding:8px 14px; position:absolute; top:38%; left:0; right:0; z-index:2; color:#e0f0ff; font-size:0.8rem; font-style:italic; text-align:center;">${t('garden.piscinaWaitingCarp')}</div>`;
         }
         // Tlačítka vždy na spodku rybníku
         if (!t3locked) {
             // Pending plůdky z produkce
             const pendingFry = p.pendingFry || 0;
             const DAY = 24 * 3600000;
-            const nextFryIn = p.lastFryProductionAt > 0 ? Math.max(0, Math.ceil((p.lastFryProductionAt + DAY - now) / 3600000)) : 24;
-            html += `<div style="position:absolute; bottom:0; left:0; right:0; z-index:3; background:rgba(0,0,0,0.3); backdrop-filter:blur(2px);">`;
+            const hunger = PiscinaManager.hungerLevel(now);
+            const penPct = Math.round(PiscinaManager.hungerPenalty(now) * 100);
+            const nextFryIn = p.lastFryProductionAt > 0 ? Math.max(0, Math.ceil((p.lastFryProductionAt + DAY / (1 - PiscinaManager.hungerPenalty(now)) - now) / 3600000)) : 24;
+            const fedToday = p.lastFedAt && (now - p.lastFedAt) < DAY;
+            const weakLeft = (p.weakUntil && p.weakUntil > now) ? Math.ceil((p.weakUntil - now) / 86400000) : 0;
+            const stateLines = [];
+            if (draining) stateLines.push(lang==='en' ? '🚰 The pond is draining — the fish wait for the harvest.' : '🚰 Rybník se vypouští — ryby čekají na výlov.');
+            else if (frozen) stateLines.push(lang==='en' ? '🧊 Ice: the fish rest — no growth, no feeding.' : '🧊 Led: ryby odpočívají — neporostou a nežerou.');
+            else {
+                if (hunger > 0) stateLines.push(lang==='en' ? `🍽️ Hungry: fry production −${penPct}%.` : `🍽️ Hladové ryby: produkce plůdku −${penPct} %.`);
+                if (weakLeft > 0) stateLines.push(lang==='en' ? `🧊 Fish weakened after winter: no fry for ${weakLeft} more d.` : `🧊 Ryby oslabené po zimě: plůdek se nemnoží ještě ${weakLeft} d.`);
+                if ((p.carp||0) <= 0 && totalAdultQty > 0) stateLines.push(lang==='en' ? '⚠️ No adult carp — no fry is produced.' : '⚠️ Žádný dospělý kapr — plůdek se netvoří.');
+            }
+            const stateLine = stateLines.join('<br>');
+            const keepN = PiscinaManager.keepCount();
+            const surplus = PiscinaManager.carpSurplus();
+            html += `<div style="position:absolute; bottom:0; left:0; right:0; z-index:3; background:rgba(8,38,52,0.88);">`;
+            if (stateLine) html += `<div style="padding:4px 14px 0; font-size:0.72rem; color:#ffe9a8;">${stateLine}</div>`;
             if ((p.carp||0) > 0) {
-                html += `<div style="padding:4px 14px 2px; font-size:0.72rem; color:#e0f0ff; opacity:0.85;">
-                    🫧 ${lang==='en'?'Fry produced':'Plůdek vyprodukován'}: <strong>${pendingFry}</strong>
+                html += `<div style="padding:4px 14px 2px; font-size:0.72rem; color:#e0f0ff; opacity:0.95;">
+                    🥚 ${lang==='en'?'Fry produced':'Plůdek vyprodukován'}: <strong>${pendingFry}</strong>
                     ${pendingFry > 0
                         ? `<button class="craft-btn" onclick="Game.transferFry()" style="margin-left:8px; font-size:0.68rem; padding:2px 8px; background:#1a5a6a;">
                             → ${lang==='en'?'Move to breeding pond':'Přesunout do třecího'}</button>`
-                        : `<span style="opacity:0.6; margin-left:6px;">(${lang==='en'?'next in':'další za'} ${nextFryIn}h)</span>`
+                        : (frozen || draining ? '' : `<span style="opacity:0.75; margin-left:6px;">(${lang==='en'?'next in':'další za'} ${nextFryIn}h)</span>`)
                     }
                 </div>`;
             }
-            html += `<div style="padding:4px 14px 8px; display:flex; gap:8px;">`;
+            const harvestOff = (frozen || draining || surplus <= 0) ? 'disabled' : '';
+            const feedOff = (frozen || draining || fedToday) ? 'disabled' : '';
             if ((p.carp||0) > 0) {
-                html += `<button class="craft-btn" onclick="Game.harvestCarp(1)" style="font-size:0.75rem; background:#2a5a3a;">🐠 ${lang==='en'?'Harvest 1':'Sklidit 1'}</button>`;
-                html += `<button class="craft-btn" onclick="Game.harvestCarp(${p.carp})" style="font-size:0.75rem; background:#2a5a3a;">🐠 ${lang==='en'?'All':'Vše'} (${p.carp})</button>`;
+                html += `<div style="padding:2px 14px 0; font-size:0.72rem; color:#e0f0ff; display:flex; align-items:center; gap:6px;">
+                    ${lang==='en'?'Kept for breeding':'Na chov ponechat'}:
+                    <button class="craft-btn" onclick="Game.setVylovKeep(${keepN - 1})" ${keepN <= 0 ? 'disabled' : ''} style="font-size:0.7rem; padding:0 8px; background:#1a5a6a;">−</button>
+                    <strong>${keepN}</strong>
+                    <button class="craft-btn" onclick="Game.setVylovKeep(${keepN + 1})" ${keepN >= p.carp ? 'disabled' : ''} style="font-size:0.7rem; padding:0 8px; background:#1a5a6a;">+</button>
+                    <span style="opacity:0.8;">· ${lang==='en'?'harvestable':'k odlovu'}: <strong>${surplus}</strong></span></div>`;
+                if (surplus <= 0 && !frozen && !draining) html += `<div style="padding:2px 14px 0; font-size:0.7rem; color:#ffe9a8;">${lang==='en'?'All adult carp are kept for breeding — lower the number to harvest.':'Všichni dospělí kapři jsou ponecháni na chov — sniž počet, chceš-li sklízet.'}</div>`;
             }
-            html += `<button class="craft-btn" onclick="Game.feedPiscina()" style="font-size:0.75rem; background:#4a7c59;">🌿 ${t('farmyard.feed')}</button>`;
+            html += `<div style="padding:4px 14px 8px; display:flex; gap:8px; flex-wrap:wrap;">`;
+            if ((p.carp||0) > 0) {
+                html += `<button class="craft-btn" ${harvestOff} onclick="Game.harvestCarp(1)" style="font-size:0.75rem; background:#2a5a3a;">🐠 ${lang==='en'?'Harvest 1':'Sklidit 1'}</button>`;
+                html += `<button class="craft-btn" ${harvestOff} onclick="Game.harvestCarp(${surplus})" style="font-size:0.75rem; background:#2a5a3a;">🐠 ${lang==='en'?'All':'Vše'} (${surplus})</button>`;
+            }
+            html += `<button class="craft-btn" ${feedOff} onclick="Game.feedPiscina()" style="font-size:0.75rem; background:#4a7c59;">🌿 ${t('farmyard.feed')}${fedToday ? ' ✓' : ''}</button>`;
             html += `</div></div>`;
         }
         html += `</div>`;
+
+        // ── ZIMNÍ RYBNÍK (O61-5..O61-7): led, průduchy, odlov pod ledem ─────────
+        if (frozen && p.tier >= 1) {
+            const open = PiscinaManager.openHoles();
+            const maxH = PiscinaManager.maxHoles();
+            const hasIceTech = GameState.researchedTechs.includes('tech_ice_fishing');
+            const hasAxe = !!PiscinaManager._axe();
+            const left = PiscinaManager.iceCatchesLeft();
+            const noHoleDays = Math.floor((p.noHoleMs || 0) / PiscinaManager.DAY_MS);
+            const weak = p.weakUntil && p.weakUntil > now;
+            html += `<div style="margin-top:10px; padding:10px 14px; border-radius:8px; border-left:3px solid #7fb4d4; background:rgba(160,205,235,0.18); font-size:0.78rem;">
+                <div style="font-weight:bold; margin-bottom:4px;">🧊 ${lang==='en'?'Winter pond':'Zimní rybník'}</div>
+                <div style="opacity:0.85; margin-bottom:6px;">${lang==='en'
+                    ? 'The pond is frozen. Fish rest under the ice: they do not grow, feed or breed. An air hole keeps them healthy; without one for a long time they come out of winter weakened (no deaths).'
+                    : 'Rybník je zamrzlý. Ryby odpočívají pod ledem: neporostou, nežerou a nemnoží se. Průduch jim pomáhá; bez něj po dlouhé zimě vyjdou oslabené (bez úhynu).'}</div>
+                <div style="margin-bottom:6px;">${lang==='en'?'Air holes':'Průduchy'}: <strong>${open.length}/${maxH}</strong> · ${lang==='en'?'catches left today':'odlovů dnes zbývá'}: <strong>${left}</strong>
+                    ${(!open.length && noHoleDays >= 3) ? ` · <span style="color:#a05a00;">${lang==='en'?'no hole for '+noHoleDays+' d':'bez průduchu '+noHoleDays+' d'}</span>` : ''}
+                    ${weak ? ` · <span style="color:#a05a00;">${lang==='en'?'fish weakened':'ryby oslabené'}</span>` : ''}</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="craft-btn" onclick="Game.cutPondHole()" ${(open.length < maxH && hasAxe) ? '' : 'disabled'} style="font-size:0.72rem;">🪓 ${lang==='en'?'Cut an air hole':'Prosekat průduch'}</button>
+                    <button class="craft-btn" onclick="Game.catchUnderIce()" ${(hasIceTech && left > 0) ? '' : 'disabled'} style="font-size:0.72rem;">🎣 ${lang==='en'?'Catch under the ice':'Ulovit pod ledem'}</button>
+                </div>
+                ${!hasAxe ? `<div style="opacity:0.65; margin-top:4px; font-style:italic;">${lang==='en'?'You need an axe to cut the ice.':'K prosekání ledu potřebuješ sekeru.'}</div>` : ''}
+                ${!hasIceTech ? `<div style="opacity:0.65; margin-top:4px; font-style:italic;">${lang==='en'?'Catching under the ice needs the ice fishing technique.':'Odlov pod ledem vyžaduje techniku rybolovu pod ledem.'}</div>` : ''}
+            </div>`;
+        }
 
         // ── SPRÁVA RYBNÍKA (gate: tech_piscina_administratio) ──────────────
         // Přehled druhů, nasazení nakoupené ryby, úlovek štiky, sádky, výlov.
@@ -489,15 +592,20 @@ const GardenSystem = {
                 html += `</div>`;
             }
 
-            // Štika — samostatný úlovek (nikdy ne Konvrš, viz Sprint 4)
+            // Štika, pstruh, úhoř — samostatný úlovek (nikdy ne Konvrš, viz Sprint 4; O61-1: pstruh a úhoř dřív nešli vyndat)
             const stikaAdult = fishRows.filter(r => r.stage === 'adult' && r.species === 'stika').reduce((s, r) => s + r.qty, 0);
-            if (stikaAdult > 0) {
+            ['stika', 'pstruh', 'uhor'].forEach(sp => {
+                const qtyAd = fishRows.filter(r => r.stage === 'adult' && r.species === sp).reduce((s, r) => s + r.qty, 0);
+                if (qtyAd <= 0) return;
+                const def = FishDB[sp] || { icon: '🐟', name: sp, name_en: sp };
+                const spName = lang==='en' ? (def.name_en || sp) : (def.name || sp);
+                const off = (frozen || draining) ? 'disabled' : '';
                 html += `<div style="font-size:0.75rem; margin-bottom:8px;">
-                    🐊 ${lang==='en'?'Pike ready':'Štika k ulovení'}: <strong>${stikaAdult}</strong>
-                    <button class="craft-btn" onclick="Game.catchPike(1)" style="font-size:0.7rem; margin-left:6px;">🎣 ${lang==='en'?'Catch 1':'Ulovit 1'}</button>
-                    <button class="craft-btn" onclick="Game.catchPike(${stikaAdult})" style="font-size:0.7rem; margin-left:4px;">${lang==='en'?'All':'Vše'} (${stikaAdult})</button>
+                    ${def.icon} ${spName} ${lang==='en'?'ready':'k ulovení'}: <strong>${qtyAd}</strong>
+                    <button class="craft-btn" ${off} onclick="Game.catchFish('${sp}',1)" style="font-size:0.7rem; margin-left:6px;">🎣 ${lang==='en'?'Catch 1':'Ulovit 1'}</button>
+                    <button class="craft-btn" ${off} onclick="Game.catchFish('${sp}',${qtyAd})" style="font-size:0.7rem; margin-left:4px;">${lang==='en'?'All':'Vše'} (${qtyAd})</button>
                 </div>`;
-            }
+            });
 
             // Sádky — přehled + přesun z rybníka
             const kaprAdultQty = fishRows.filter(r => r.stage === 'adult' && r.species === 'kapr').reduce((s, r) => s + r.qty, 0);
@@ -514,58 +622,60 @@ const GardenSystem = {
                     const qty = GameState.inventory[id] || 0;
                     if (qty > 0) html += `${(typeof iName === 'function') ? iName(id) : id}: <strong>${qty}</strong>&nbsp;&nbsp;`;
                 });
-                if (kaprAdultQty > 0) html += `<button class="craft-btn" onclick="Game.moveToSadky('kapr',${kaprAdultQty})" style="font-size:0.68rem; margin:4px 4px 0 0;">${lang==='en'?'→ Carp to tank':'→ Kapr do sádek'}</button>`;
+                if (kaprAdultQty > 0) html += `<button class="craft-btn" ${PiscinaManager.carpSurplus() > 0 ? '' : 'disabled'} onclick="Game.moveToSadky('kapr',${PiscinaManager.carpSurplus()})" style="font-size:0.68rem; margin:4px 4px 0 0;">${lang==='en'?'→ Carp to tank':'→ Kapr do sádek'}</button>`;
                 if (stikaAdult > 0) html += `<button class="craft-btn" onclick="Game.moveToSadky('stika',${stikaAdult})" style="font-size:0.68rem; margin:4px 0 0;">${lang==='en'?'→ Pike to tank':'→ Štika do sádek'}</button>`;
                 if (caughtCarp > 0) html += `<button class="craft-btn" onclick="Game.stockCaughtFish('carp',${caughtCarp})" style="font-size:0.68rem; margin:4px 4px 0 0;" title="${lang==='en'?'From wild catch':'Z volného úlovku'}">${lang==='en'?'→ Caught carp to tank':'→ Ulovený kapr do sádek'}</button>`;
                 if (caughtStika > 0) html += `<button class="craft-btn" onclick="Game.stockCaughtFish('stika',${caughtStika})" style="font-size:0.68rem; margin:4px 0 0;" title="${lang==='en'?'From wild catch':'Z volného úlovku'}">${lang==='en'?'→ Caught pike to tank':'→ Ulovená štika do sádek'}</button>`;
                 html += `</div>`;
             }
 
-            // Výlov — sezónní event (jen říjen/listopad)
+            // Výlov — sezónní event (jen říjen/listopad). Plán: kolik kaprů se ponechá na chov.
             const vylov = GameState.piscinaVylov;
             const nowMonth = new Date().getMonth() + 1;
             const isAutumn = (nowMonth === 10 || nowMonth === 11);
             html += `<div style="font-size:0.75rem; padding-top:6px; border-top:1px solid rgba(0,0,0,0.08);">`;
             if (vylov && vylov.active) {
-                if (Date.now() >= vylov.readyAt) {
-                    html += `🎣 ${lang==='en'?'The catch awaits at the dam.':'Úlovek čeká na hrázi.'} <button class="craft-btn" onclick="Game.harvestVylov()" style="font-size:0.7rem; margin-left:6px;">${lang==='en'?'Harvest the catch':'Sklidit výlov'}</button>`;
+                const vp = PiscinaManager.vylovProgress();
+                if (vp && vp.ready) {
+                    html += `🎣 ${lang==='en'?'The pond is drained — the catch awaits at the dam.':'Rybník je vypuštěn — úlovek čeká na hrázi.'} <button class="craft-btn" onclick="Game.harvestVylov()" style="font-size:0.7rem; margin-left:6px;">${lang==='en'?'Harvest the catch':'Sklidit výlov'}</button>`;
                 } else {
-                    const daysLeft = Math.max(0, Math.ceil((vylov.readyAt - Date.now()) / 86400000));
-                    html += `🚰 ${lang==='en'?'Sluices draining':'Stavidla vypouští'}... (${daysLeft}d)`;
+                    const hoursLeft = vp ? Math.ceil(vp.msLeft / 3600000) : 0;
+                    html += `🚰 ${lang==='en'?'Sluices draining':'Stavidla vypouští'}... ${Math.round((vp ? vp.x : 0) * 100)} % (${hoursLeft}h)`;
                 }
             } else {
-                html += `<button class="craft-btn" onclick="Game.startVylov()" ${isAutumn ? '' : 'disabled'} style="font-size:0.7rem;">🎣 ${lang==='en'?'Begin the autumn harvest':'Zahájit podzimní výlov'}</button>`;
+                const plan = PiscinaManager.vylovPlan();
+                const blockedTxt = PiscinaManager.vylovBlockedText();
+                html += `<div style="margin-bottom:4px;">🎣 ${lang==='en'?'Autumn harvest plan':'Plán podzimního výlovu'}: ${lang==='en'?'carp':'kapr'} <strong>${plan.carpTake}</strong>`
+                    + (plan.pstruh ? `, ${lang==='en'?'trout':'pstruh'} <strong>${plan.pstruh}</strong>` : '')
+                    + (plan.uhor ? `, ${lang==='en'?'eel':'úhoř'} <strong>${plan.uhor}</strong>` : '') + `</div>`;
+                html += `<div style="margin-bottom:6px; display:flex; align-items:center; gap:6px;">${lang==='en'?'Carp kept for breeding':'Kaprů ponechat na chov'}:
+                    <button class="craft-btn" onclick="Game.setVylovKeep(${plan.keep - 1})" ${plan.keep <= 0 ? 'disabled' : ''} style="font-size:0.7rem; padding:1px 8px;">−</button>
+                    <strong>${plan.keep}</strong>
+                    <button class="craft-btn" onclick="Game.setVylovKeep(${plan.keep + 1})" ${plan.keep >= plan.carp ? 'disabled' : ''} style="font-size:0.7rem; padding:1px 8px;">+</button></div>`;
+                html += `<button class="craft-btn" onclick="Game.startVylov()" ${(isAutumn && !blockedTxt) ? '' : 'disabled'} style="font-size:0.7rem;">🎣 ${lang==='en'?'Begin the autumn harvest':'Zahájit podzimní výlov'}</button>`;
                 if (!isAutumn) html += `<span style="opacity:0.55; margin-left:6px; font-style:italic;">${lang==='en'?'(autumn only)':'(jen na podzim)'}</span>`;
+                else if (blockedTxt) html += `<div style="opacity:0.7; margin-top:4px; font-style:italic;">${blockedTxt}</div>`;
             }
             html += `</div>`;
 
-            // Vyza — jarní tah (gate: tech_piscina_expansio)
-            if (GameState.researchedTechs.includes('tech_piscina_expansio')) {
-                const tahVyz = GameState.piscinaTahVyz;
-                const isSpring = (nowMonth === 3 || nowMonth === 4);
-                const vyzaHave = GameState.inventory['vyza_sadky_fresh'] || 0;
-                html += `<div style="font-size:0.75rem; padding-top:6px; border-top:1px solid rgba(0,0,0,0.08);">`;
-                html += `<div style="opacity:0.7; margin-bottom:4px;">🐋 ${lang==='en'?'Sturgeon run':'Vyzí tah'}</div>`;
-                if (vyzaHave > 0) {
-                    html += `${lang==='en'?'Sturgeon in the tank':'Vyza v sádkách'}: <strong>${vyzaHave}</strong> <button class="craft-btn" onclick="Game.harvestVyza()" style="font-size:0.68rem; margin-left:6px;">${lang==='en'?'Process':'Zpracovat'}</button>`;
-                } else if (tahVyz && tahVyz.active) {
-                    if (Date.now() >= tahVyz.readyAt) {
-                        html += `🌊 ${lang==='en'?'A sturgeon is caught, alive.':'V zátarasu je živá vyza.'} <button class="craft-btn" onclick="Game.harvestTahVyz()" style="font-size:0.7rem; margin-left:6px;">${lang==='en'?'Bring to tank':'Přenést do sádek'}</button>`;
-                    } else {
-                        const daysLeft = Math.max(0, Math.ceil((tahVyz.readyAt - Date.now()) / 86400000));
-                        html += `🌊 ${lang==='en'?'Waiting at the weir':'Čeká se u zátarasu'}... (${daysLeft}d)`;
-                    }
-                } else {
-                    html += `<button class="craft-btn" onclick="Game.startTahVyz()" ${isSpring ? '' : 'disabled'} style="font-size:0.7rem;">🌊 ${lang==='en'?'Set the weir':'Nastražit zátaras'}</button>`;
-                    if (!isSpring) html += `<span style="opacity:0.55; margin-left:6px; font-style:italic;">${lang==='en'?'(spring only)':'(jen na jaře)'}</span>`;
-                }
-                html += `</div>`;
-            }
+            // Vyzí tah (tech_piscina_expansio) — UI skryto: Game.startTahVyz/harvestTahVyz/harvestVyza neexistují
+            // (pond-audit R3, varianta Y-A). Implementace čeká na samostatné MRD (Y-B).
 
             html += `</div>`;
         }
 
         el.innerHTML = html;
+
+        // Hladina klesá/stoupá plynule: po vykreslení posuň suché dno k hodnotě za ~20 s a v tu chvíli překresli.
+        const bed = el.querySelector('.pond-bed');
+        if (bed && Number(bed.dataset.secs) > 0) {
+            requestAnimationFrame(() => requestAnimationFrame(() => { bed.style.height = bed.dataset.next + '%'; }));
+            clearTimeout(this._pondTimer);
+            this._pondTimer = setTimeout(() => {
+                const host = document.getElementById('piscina-container');
+                if (host && host.offsetParent !== null) this.renderPiscina();
+            }, Number(bed.dataset.secs) * 1000);
+        }
 
         // CSS animace — vložit pokud chybí
         if (!document.getElementById('piscina-style')) {
@@ -573,8 +683,8 @@ const GardenSystem = {
             style.id = 'piscina-style';
             style.textContent = [
                 '@keyframes piscinaBubble {',
-                '  0%   { transform: translateY(0) scale(1); opacity:0.6; }',
-                '  60%  { transform: translateY(-25px) scale(1.1); opacity:0.35; }',
+                '  0%   { transform: translateY(0) scale(1); opacity:0.7; }',
+                '  60%  { transform: translateY(-25px) scale(1.1); opacity:0.4; }',
                 '  100% { transform: translateY(-45px) scale(0.7); opacity:0; }',
                 '}',
                 '@keyframes piscinaSwim {',

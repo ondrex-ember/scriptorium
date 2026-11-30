@@ -787,7 +787,7 @@ const ItemsDB = {
     // ═══════════════════════════════════════════════════════════════════════════
     // PISCINA (Rybník) — v8.x
     // ═══════════════════════════════════════════════════════════════════════════
-    "fry": { name: "Plůdek (potěr)", name_en: "Fish Fry", icon: "🫧", type: "mat", desc: "Malý rybí potěr. Vyrůstá v rybníce.", desc_en: "Tiny fish fry. Grows in the pond.", seasonCat: "mokradni_fauna" },
+    "fry": { name: "Plůdek (potěr)", name_en: "Fish Fry", icon: "🥚", type: "mat", desc: "Malý rybí potěr. Vyrůstá v rybníce.", desc_en: "Tiny fish fry. Grows in the pond.", seasonCat: "mokradni_fauna" },
     "carp_young": { name: "Kapr (nedospělý)", name_en: "Young Carp", icon: "🐟", type: "mat", desc: "Nedospělý kapr z výtažníku. Potřebuje čas.", desc_en: "Young carp from the rearing pond. Needs time." },
     "carp": { name: "Kapr tržní", name_en: "Market Carp", icon: "🐠", type: "food_raw", desc: "Dospělý kapr. Na prodej, nebo do sádek.", desc_en: "Adult carp. For sale, or for the holding tank.", seasonCat: "rybolov" },
     "stika": { name: "Štika", name_en: "Pike", icon: "🐊", type: "food_raw", desc: "Dravá ryba. Nasazuje se do rybníka jako přirozená kontrola hejna.", desc_en: "A predatory fish. Stocked in the pond as a natural check on the shoal.", seasonCat: "rybolov" },
@@ -799,7 +799,7 @@ const ItemsDB = {
     "vyza_jikry": { name: "Vyzí jikry", name_en: "Sturgeon Roe", icon: "⚫", type: "food", hunger: 4, desc: "Nasolený kaviár. Teologicky legální i v nejpřísnějším postu — luxus na opatův stůl.", desc_en: "Salted caviar. Theologically permitted even during the strictest fast — a luxury for the abbot's table." },
     "klih": { name: "Vyzí klih", name_en: "Isinglass", icon: "🧊", type: "mat", desc: "Sušený měchýřový klih. Nejčistší pojivo — pro nejdražší knižní vazby, iluminátorské barvy (nemění odstín zlaté a modré) a čiření piva a vína.", desc_en: "Dried swim-bladder glue. The purest binder — for the finest bookbindings, illuminator's pigments (doesn't shift the tone of gold and blue), and fining beer and wine." },
     "stika_sadky_purified": { name: "Štika v sádkách (pročištěná)", name_en: "Pike in the Holding Tank (Purified)", icon: "🐊", type: "food_raw", desc: "Štika po pobytu v sádkách. Bez bahenní pachuti, vyšší cena.", desc_en: "Pike after time in the holding tank. No muddy taste, higher value." },
-    "pstruh": { name: "Pstruh", name_en: "Trout", icon: "🐡", type: "food_raw", desc: "Ryba čisté vody. Vyžaduje dobrou jakost rybníka.", desc_en: "A fish of clean water. Requires good pond quality.", seasonCat: "rybolov" },
+    "pstruh": { name: "Pstruh", name_en: "Trout", icon: "🐡", type: "food_raw", desc: "Ryba čisté, chladné vody. Z rybníka ji lze vylovit při výlovu nebo rybářským úlovkem.", desc_en: "A fish of clean, cool water. Taken from the pond at the harvest or caught by hand.", seasonCat: "rybolov" },
     "uhor": { name: "Úhoř", name_en: "Eel", icon: "🐍", type: "food_raw", desc: "Tučná ryba. Koupí ji rybář.", desc_en: "A fatty fish. The fisherman will buy it.", seasonCat: "rybolov" },
 
     // ═══════════════════════════════════════════════════════════════════════════

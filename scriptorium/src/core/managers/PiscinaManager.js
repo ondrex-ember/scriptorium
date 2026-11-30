@@ -7,7 +7,26 @@
 // Game._piscinaNextId/_piscinaSyncAggregates/SADKY_PURIFY_DAYS/
 // VYLOV_DRAIN_DAYS -> PiscinaManager.* (patřily do této domény,
 // jen byly odkazovány přes Game. prefix).
+//
+// pond-audit-and-winter-mrd-2026-11-30 (O61-1..O61-7): hotfix (výlov na prázdném
+// rybníku, nasazené druhy bez cesty ven), jedno pravidlo krmení (F-A), výlov
+// s ponechanými plemennými rybami, zimní klid a průduchy v ledu. Zimní pravidla
+// jsou herní fikce (historie: Q16 čeká na historika), parametry jsou [hypotéza].
 const PiscinaManager = {
+    // ── Parametry (herní ladění, ne historická data) ────────────────────────
+    DAY_MS: 24 * 3600000,
+    HOLE_OPEN_DAYS: 3,                 // průduch zamrzne po 3 dnech
+    HOLE_CATCHES_PER_DAY: 2,           // odlovů na otevřený průduch a den
+    HOLES_BY_TIER: { 0: 0, 1: 1, 2: 1, 3: 3 },
+    FROST_PAUSE_CAP_DAYS: 5,           // max. doba zimního klidu dohnaná po offline (počasí mimo hru neznáme)
+    NO_HOLE_WEAK_AFTER_DAYS: 14,       // led bez průduchu delší než tohle = oslabené ryby po tání
+    WEAK_DAYS: 7,                      // oslabené ryby: tolik dní bez produkce plůdku
+    VYLOV_KEEP_DEFAULT: 2,             // plemenné kapry ponechané při výlovu
+    FEED_ITEMS: ['worms', 'fiber'],    // jedna řada krmiva pro ruční i automatické krmení
+    FISH_ITEM: { kapr: 'carp', stika: 'stika', pstruh: 'pstruh', uhor: 'uhor' },
+
+    _lang: function () { return (GameState.settings && GameState.settings.language) || 'cs'; },
+
     _piscinaNextId: function () {
         const p = GameState.piscina;
         p._fishIdSeq = (p._fishIdSeq || 0) + 1;
@@ -38,12 +57,89 @@ const PiscinaManager = {
         p.carp = sumQty('adult');
     },
 
+    // ── Pomocné čtečky stavu ────────────────────────────────────────────────
+    _adultQty: function (species) {
+        const p = GameState.piscina;
+        return ((p && p.fish) || []).filter(r => r.stage === 'adult' && r.qty > 0 && (!species || r.species === species)).reduce((s, r) => s + r.qty, 0);
+    },
+
+    // Odebere až qty dospělých kusů druhu (nejstarší řádky první). Vrací skutečně odebraný počet.
+    _takeAdults: function (species, qty) {
+        const p = GameState.piscina;
+        let remaining = Math.max(0, qty);
+        const rows = ((p && p.fish) || []).filter(r => r.stage === 'adult' && r.species === species && r.qty > 0).sort((a, b) => a.enteredStageAt - b.enteredStageAt);
+        for (const row of rows) {
+            if (remaining <= 0) break;
+            const take = Math.min(row.qty, remaining);
+            row.qty -= take;
+            remaining -= take;
+        }
+        return Math.max(0, qty) - remaining;
+    },
+
+    // Chovní kapři (rezerva) a kapři k odlovu. Rezerva platí pro VŠECHNY cesty ven (ruční sklizeň,
+    // sádky, odlov pod ledem, výlov, automat), aby plození nikdy neskončilo omylem.
+    keepCount: function () {
+        return Math.min(PiscinaManager.vylovKeep(), PiscinaManager._adultQty('kapr'));
+    },
+    carpSurplus: function () {
+        return Math.max(0, PiscinaManager._adultQty('kapr') - PiscinaManager.keepCount());
+    },
+    keepNotice: function () {
+        const k = PiscinaManager.keepCount();
+        return PiscinaManager._lang() === 'en'
+            ? '🐠 ' + k + '× carp stay in the pond for breeding (change it in the pond view).'
+            : '🐠 ' + k + '× kapr zůstává v rybníku na chov (změníš to ve správě chovu).';
+    },
+
+    hasFish: function () {
+        const p = GameState.piscina;
+        return !!(p && (p.fish || []).some(r => r.qty > 0));
+    },
+
+    // Led na rybníku = stejné pravidlo jako rybolov pod ledem (ScavengeManager._iceOk:
+    // listopad–březen a ≥ 3 z posledních 5 dní s minimem ≤ −3 °C). Bez dat o počasí false.
+    isFrozen: function () {
+        const p = GameState.piscina;
+        if (!p || p.tier < 1) return false;
+        return typeof ScavengeManager !== 'undefined' && typeof ScavengeManager._iceOk === 'function' && !!ScavengeManager._iceOk();
+    },
+
+    isVylovActive: function () {
+        const v = GameState.piscinaVylov;
+        return !!(v && v.active);
+    },
+
+    _blockedByVylov: function () {
+        if (!PiscinaManager.isVylovActive()) return false;
+        UI.notify(PiscinaManager._lang() === 'en'
+            ? '⏳ The pond is being drained — finish the harvest first.'
+            : '⏳ Rybník se vypouští — nejdřív dokonči výlov.', true);
+        return true;
+    },
+
+    // ── Krmení (O61-2, varianta F-A): jedno pravidlo pro ruční i automatické krmení ──
+    // Hlad = čas od posledního krmení (lastFedAt). Úroveň 0–3 po 24/48/72 h; produkce
+    // plůdku se prodlužuje o 25/50/75 % (interval DAY / (1 − penalizace)).
+    hungerLevel: function (now) {
+        const p = GameState.piscina;
+        if (!p || !p.lastFedAt || !PiscinaManager.hasFish()) return 0;
+        const days = ((now || Date.now()) - p.lastFedAt) / PiscinaManager.DAY_MS;
+        return days < 1 ? 0 : days < 2 ? 1 : days < 3 ? 2 : 3;
+    },
+    hungerPenalty: function (now) { return [0, 0.25, 0.5, 0.75][PiscinaManager.hungerLevel(now)]; },
+
+    feedItem: function () {
+        return PiscinaManager.FEED_ITEMS.find(f => (GameState.inventory[f] || 0) >= 1) || null;
+    },
+
     // Nasadí nakoupenou/darovanou rybu (stika/pstruh/uhor) přímo do rybníka
     // jako dospělý řádek — koupený kus je už vzrostlý, neprochází fry/young.
     // Konzolí testovatelné hned; tlačítko v UI přijde v Sprintu 7.
     stockFish: function (species, qty) {
         const p = GameState.piscina;
         if (p.tier < 3) { UI.notify(t('game.needPiscina1'), true); return; }
+        if (PiscinaManager._blockedByVylov()) return;
         if ((GameState.inventory[species] || 0) < qty) { UI.notify(t('game.missingItem').replace('{item}', ItemsDB[species] ? ItemsDB[species].name : species), true); return; }
         Game.removeItem(species, qty);
         p.fish = p.fish || [];
@@ -85,24 +181,32 @@ const PiscinaManager = {
         p.fish.push({ id: PiscinaManager._piscinaNextId(), species: 'kapr', stage: 'fry', qty: qty, enteredStageAt: Date.now() });
         PiscinaManager._piscinaSyncAggregates();
         Game.save(); UI.renderPiscina();
-        UI.notify('🫧 ' + t('game.fryAdded').replace('{qty}', qty));
+        UI.notify('💧 ' + t('game.fryAdded').replace('{qty}', qty));
     },
 
     feedPiscina: function () {
         const p = GameState.piscina;
         if (p.tier < 1) return;
+        const lang = PiscinaManager._lang();
+        if (PiscinaManager._blockedByVylov()) return;
+        if (PiscinaManager.isFrozen()) {
+            UI.notify(lang === 'en' ? '🧊 The fish rest under the ice and do not feed.' : '🧊 Ryby v zimě pod ledem nežerou.', true);
+            return;
+        }
         // feed-cooldown-fix-mrd (10.8.2026): lastFedAt se dřív jen nastavovalo,
         // nikdy nekontrolovalo — krmitelné donekonečna. Teď 1/den.
-        const DAY = 24 * 60 * 60 * 1000;
-        const lang = (GameState.settings && GameState.settings.language) || 'cs';
+        const DAY = PiscinaManager.DAY_MS;
         if (p.lastFedAt && (Date.now() - p.lastFedAt) < DAY) {
             UI.notify(lang === 'en' ? '⚠️ Already fed today.' : '⚠️ Dnes už jsi nakrmil.', true);
             return;
         }
-        const feedNeeded = p.fry + p.youngCarp + p.carp;
-        if (feedNeeded === 0) { UI.notify(t('game.piscinaEmpty'), true); return; }
-        if ((GameState.inventory['fiber'] || 0) < feedNeeded) { UI.notify(t('game.needFeedFish') + ` (${feedNeeded})`, true); return; }
-        Game.removeItem('fiber', feedNeeded);
+        if (!PiscinaManager.hasFish()) { UI.notify(t('game.piscinaEmpty'), true); return; }
+        const feed = PiscinaManager.feedItem();
+        if (!feed) {
+            UI.notify(lang === 'en' ? '❌ You need feed: worms or fibre (1 per day).' : '❌ Potřebuješ krmivo: červy nebo trávu (1 ks denně).', true);
+            return;
+        }
+        Game.removeItem(feed, 1);
         p.lastFedAt = Date.now();
         Game.save(); UI.renderPiscina();
         UI.notify('🌿 ' + t('game.piscinaFed'));
@@ -118,25 +222,72 @@ const PiscinaManager = {
         p.pendingFry = 0;
         PiscinaManager._piscinaSyncAggregates();
         Game.save(); UI.renderPiscina();
-        UI.notify('🫧 ' + t('game.fryTransferred').replace('{qty}', qty));
+        UI.notify('💧 ' + t('game.fryTransferred').replace('{qty}', qty));
     },
 
     harvestCarp: function (qty) {
         const p = GameState.piscina;
-        qty = Math.min(qty, p.carp);
-        if (qty <= 0) { UI.notify(t('game.noCarp'), true); return; }
-        let remaining = qty;
-        const adultRows = (p.fish || []).filter(r => r.stage === 'adult' && r.species === 'kapr' && r.qty > 0).sort((a, b) => a.enteredStageAt - b.enteredStageAt);
-        for (const row of adultRows) {
-            if (remaining <= 0) break;
-            const take = Math.min(row.qty, remaining);
-            row.qty -= take;
-            remaining -= take;
+        if (PiscinaManager._blockedByVylov()) return;
+        if (PiscinaManager.isFrozen()) { UI.notify(PiscinaManager._lang() === 'en' ? '🧊 The pond is frozen — cut an air hole and catch under the ice.' : '🧊 Rybník je zamrzlý — prosekej průduch a lov pod ledem.', true); return; }
+        const surplus = PiscinaManager.carpSurplus();
+        const limited = qty > surplus && p.carp > 0;
+        qty = Math.min(qty, p.carp, surplus);
+        if (qty <= 0) {
+            UI.notify(p.carp > 0 ? PiscinaManager.keepNotice() : t('game.noCarp'), true);
+            return;
         }
+        PiscinaManager._takeAdults('kapr', qty);
         PiscinaManager._piscinaSyncAggregates();
         Game.addItem('carp', qty);
         Game.save(); UI.renderPiscina();
-        UI.notify('🐠 ' + t('game.carpHarvested').replace('{qty}', qty));
+        UI.notify('🐠 ' + t('game.carpHarvested').replace('{qty}', qty) + (limited ? ' ' + PiscinaManager.keepNotice() : ''));
+    },
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // Zimní klid (O61-5): při ledu se zastaví zrání, produkce plůdku, predace a hlad.
+    // Biologický důvod: v chladné vodě ryby nežerou a neporostou [obecně známé].
+    // Implementace posunem časových razítek o uplynulou dobu — žádné dohánění po tání.
+    // ═══════════════════════════════════════════════════════════════════════════
+    _winterTick: function (p, now, dt) {
+        const DAY = PiscinaManager.DAY_MS;
+        const note = (cs, en) => {
+            if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) NotificationSystem.panel(PiscinaManager._lang() === 'en' ? en : cs, 'info');
+        };
+        if (p.holes && p.holes.length) {
+            const before = p.holes.length;
+            p.holes = p.holes.filter(h => h.openUntil > now);
+            if (p.holes.length < before && PiscinaManager.isFrozen()) note('🧊 Průduch v ledu zamrzl.', '🧊 An air hole has frozen over.');
+        }
+        if (PiscinaManager.isFrozen()) {
+            if (!p.wasFrozen && PiscinaManager.hasFish()) note('🧊 Rybník zamrzl — ryby odpočívají pod ledem. Prosekej průduch.', '🧊 The pond has frozen — the fish rest under the ice. Cut an air hole.');
+            const pause = Math.min(dt, PiscinaManager.FROST_PAUSE_CAP_DAYS * DAY);
+            p.wasFrozen = true;
+            if (pause > 0) {
+                (p.fish || []).forEach(r => { r.enteredStageAt = Math.min(now, r.enteredStageAt + pause); });
+                if (p.lastFryProductionAt) p.lastFryProductionAt = Math.min(now, p.lastFryProductionAt + pause);
+                if (p.lastPredationAt) p.lastPredationAt = Math.min(now, p.lastPredationAt + pause);
+                if (p.lastFedAt) p.lastFedAt = Math.min(now, p.lastFedAt + pause);
+                if (!PiscinaManager.openHoles(now).length) p.noHoleMs = (p.noHoleMs || 0) + pause;
+                PiscinaManager._piscinaSyncAggregates();
+            }
+            return true;
+        }
+        if (p.wasFrozen) {
+            p.wasFrozen = false;
+            // Měkká penalizace (O61-6): dlouhý led bez průduchu = oslabené ryby po tání, bez úhynu.
+            if ((p.noHoleMs || 0) >= PiscinaManager.NO_HOLE_WEAK_AFTER_DAYS * DAY && PiscinaManager.hasFish()) {
+                p.weakUntil = now + PiscinaManager.WEAK_DAYS * DAY;
+                if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) {
+                    NotificationSystem.panel('🧊 ' + (PiscinaManager._lang() === 'en'
+                        ? 'The ice has melted. The fish are weakened after a long winter without an air hole — fry production resumes in a week.'
+                        : 'Led roztál. Ryby jsou po dlouhé zimě bez průduchu oslabené — plůdek se začne množit za týden.'), 'warning');
+                }
+            }
+            else if (PiscinaManager.hasFish()) note('🌤️ Led roztál — ryby se probouzejí, růst i krmení pokračují.', '🌤️ The ice has melted — the fish wake up; growth and feeding resume.');
+            p.noHoleMs = 0;
+            Game.save();
+        }
+        return false;
     },
 
     checkPiscinaGrowth: function () {
@@ -144,6 +295,13 @@ const PiscinaManager = {
         if (!p || p.tier < 1) return;
         p.fish = p.fish || [];
         const now = Date.now();
+        const dt = p.lastGrowthTickAt ? Math.max(0, now - p.lastGrowthTickAt) : 0;
+        p.lastGrowthTickAt = now;
+        // Jednorázová milost: dosud se krmení nikde nevyhodnocovalo, takže staré savy nesmí
+        // po nasazení pravidla začít hladové.
+        if (!p.feedV2) { p.feedV2 = true; p.lastFedAt = now; }
+        if (PiscinaManager._winterTick(p, now, dt)) return;
+
         const WEEK = 7 * 24 * 3600000;
         const WEEKS2 = 14 * 24 * 3600000;
         let changed = false;
@@ -171,16 +329,22 @@ const PiscinaManager = {
             });
         }
 
-        // Tier 3: kaprový rybník produkuje 1 plůdek / 24h — beze změny,
-        // vztaženo k celkovému počtu dospělých, ne k jednotlivým řádkům.
-        const DAY = 24 * 3600000;
-        const carpQty = p.fish.filter(r => r.stage === 'adult').reduce((s, r) => s + r.qty, 0);
+        // Tier 3: kaprový rybník produkuje 1 plůdek / 24h — vztaženo k celkovému počtu
+        // dospělých, ne k jednotlivým řádkům. Hlad interval prodlužuje (F-A), oslabení
+        // po zimě produkci na čas zastaví.
+        const DAY = PiscinaManager.DAY_MS;
+        const carpQty = p.fish.filter(r => r.stage === 'adult' && r.species === 'kapr').reduce((s, r) => s + r.qty, 0);
         if (p.tier >= 3 && carpQty > 0) {
             if (p.lastFryProductionAt === undefined) p.lastFryProductionAt = now;
-            if (now >= p.lastFryProductionAt + DAY) {
-                p.pendingFry = (p.pendingFry || 0) + 1;
+            if (p.weakUntil && now < p.weakUntil) {
                 p.lastFryProductionAt = now;
-                changed = true;
+            } else {
+                const interval = DAY / (1 - PiscinaManager.hungerPenalty(now));
+                if (now >= p.lastFryProductionAt + interval) {
+                    p.pendingFry = (p.pendingFry || 0) + 1;
+                    p.lastFryProductionAt = now;
+                    changed = true;
+                }
             }
         }
 
@@ -197,6 +361,7 @@ const PiscinaManager = {
     checkPiscinaPredation: function () {
         const p = GameState.piscina;
         if (!p || !p.fish) return;
+        if (PiscinaManager.isFrozen()) return;   // zimní klid: časovač posouvá _winterTick
         const stikaCount = p.fish.filter(r => r.stage === 'adult' && r.species === 'stika').reduce((s, r) => s + r.qty, 0);
         if (stikaCount <= 0) return;
         const now = Date.now();
@@ -221,28 +386,27 @@ const PiscinaManager = {
         Game.save();
     },
 
-    // Úlovek štiky — VÝHRADNĚ hráčem/mnichem, nikdy konvršem. Konvrš přiřazený
-    // do Piscina Manufaktura sklízí jen kapra (viz oprava v auto-collect bloku
-    // níže) — tahle funkce se odtud nikdy nevolá, štika se musí lovit ručně.
-    catchPike: function (qty) {
+    // Úlovek ryby z rybníka (štika, pstruh, úhoř) — VÝHRADNĚ hráčem/mnichem, nikdy konvršem.
+    // Konvrš přiřazený do Piscina Manufaktura sklízí jen kapra, štika/pstruh/úhoř
+    // se musí lovit ručně. (O61-1, R4: dřív existovala jen štika, nasazený pstruh a úhoř
+    // z rybníka nešli vyndat.)
+    catchFish: function (species, qty) {
         const p = GameState.piscina;
-        const lang = (GameState.settings && GameState.settings.language) || 'cs';
-        const stikaTotal = (p.fish || []).filter(r => r.stage === 'adult' && r.species === 'stika').reduce((s, r) => s + r.qty, 0);
-        qty = Math.min(qty, stikaTotal);
-        if (qty <= 0) { UI.notify(lang === 'en' ? '❌ No pike to catch.' : '❌ Žádná štika k ulovení.', true); return; }
-        let remaining = qty;
-        const rows = (p.fish || []).filter(r => r.stage === 'adult' && r.species === 'stika' && r.qty > 0).sort((a, b) => a.enteredStageAt - b.enteredStageAt);
-        for (const row of rows) {
-            if (remaining <= 0) break;
-            const take = Math.min(row.qty, remaining);
-            row.qty -= take;
-            remaining -= take;
-        }
+        const lang = PiscinaManager._lang();
+        const itemId = PiscinaManager.FISH_ITEM[species];
+        if (!itemId) return;
+        if (PiscinaManager._blockedByVylov()) return;
+        if (PiscinaManager.isFrozen()) { UI.notify(lang === 'en' ? '🧊 The pond is frozen — cut an air hole and catch under the ice.' : '🧊 Rybník je zamrzlý — prosekej průduch a lov pod ledem.', true); return; }
+        qty = Math.min(qty, PiscinaManager._adultQty(species));
+        if (qty <= 0) { UI.notify(lang === 'en' ? '❌ Nothing to catch.' : '❌ Není co ulovit.', true); return; }
+        PiscinaManager._takeAdults(species, qty);
         PiscinaManager._piscinaSyncAggregates();
-        Game.addItem('stika', qty);
+        Game.addItem(itemId, qty);
         Game.save(); UI.renderPiscina();
-        UI.notify((lang === 'en' ? '🎣 Pike caught ×' : '🎣 Ulovena štika ×') + qty);
+        const name = (typeof iName === 'function') ? iName(itemId) : itemId;
+        UI.notify('🎣 ' + name + ' ×' + qty);
     },
+    catchPike: function (qty) { return PiscinaManager.catchFish('stika', qty); },
 
     // ═══════════════════════════════════════════════════════════════════════════
     // SÁDKY — per-instance zrání ryb po vylovení (reuse vzoru z CheeseSystem.js:
@@ -266,7 +430,7 @@ const PiscinaManager = {
     // moveToSadky volání v GardenSystem.js) — štika je stejně v obou.
     SADKY_SUPPORTED_SPECIES: { carp: 'kapr', stika: 'stika' },
     stockCaughtFish: function (invSpecies, qty) {
-        const lang = (GameState.settings && GameState.settings.language) || 'cs';
+        const lang = PiscinaManager._lang();
         if (!GameState.researchedTechs.includes('tech_piscina_administratio')) { UI.notify(t('game.needDePiscibus'), true); return; }
         const sadkySpecies = this.SADKY_SUPPORTED_SPECIES[invSpecies];
         if (!sadkySpecies) {
@@ -283,17 +447,19 @@ const PiscinaManager = {
         Game.addItem(sadkySpecies + '_sadky_fresh', qty);
         Game.save(); UI.renderPiscina();
         const name = (typeof iName === 'function') ? iName(invSpecies) : invSpecies;
-        UI.notify('🪣 ' + name + ' ×' + qty + ' → ' + (lang === 'en' ? 'holding tank' : 'sádky'));
+        UI.notify('🏺 ' + name + ' ×' + qty + ' → ' + (lang === 'en' ? 'holding tank' : 'sádky'));
     },
 
     moveToSadky: function (species, qty) {
         const p = GameState.piscina;
-        const lang = (GameState.settings && GameState.settings.language) || 'cs';
+        const lang = PiscinaManager._lang();
         if (!GameState.researchedTechs.includes('tech_piscina_administratio')) { UI.notify(t('game.needDePiscibus'), true); return; }
+        if (PiscinaManager._blockedByVylov()) return;
         const rows = (p.fish || []).filter(r => r.stage === 'adult' && r.species === species && r.qty > 0).sort((a, b) => a.enteredStageAt - b.enteredStageAt);
         const total = rows.reduce((s, r) => s + r.qty, 0);
-        qty = Math.min(qty, total);
-        if (qty <= 0) { UI.notify(lang === 'en' ? '❌ Nothing to move to the holding tank.' : '❌ Nic k přesunu do sádek.', true); return; }
+        const cap = species === 'kapr' ? PiscinaManager.carpSurplus() : total;
+        qty = Math.min(qty, total, cap);
+        if (qty <= 0) { UI.notify(species === 'kapr' && total > 0 ? PiscinaManager.keepNotice() : (lang === 'en' ? '❌ Nothing to move to the holding tank.' : '❌ Nic k přesunu do sádek.'), true); return; }
         let remaining = qty;
         for (const row of rows) {
             if (remaining <= 0) break;
@@ -308,7 +474,7 @@ const PiscinaManager = {
         Game.addItem(species + '_sadky_fresh', qty);
         Game.save(); UI.renderPiscina();
         const name = (typeof iName === 'function') ? iName(species) : species;
-        UI.notify('🪣 ' + name + ' ×' + qty + ' → ' + (lang === 'en' ? 'holding tank' : 'sádky'));
+        UI.notify('🏺 ' + name + ' ×' + qty + ' → ' + (lang === 'en' ? 'holding tank' : 'sádky'));
     },
 
     // Denní tick (self-guarded, volaný z tick smyčky vedle checkPiscinaGrowth).
@@ -333,8 +499,8 @@ const PiscinaManager = {
         GameState.piscinaSadky = GameState.piscinaSadky.filter(inst => inst.qty > 0);
         if (advanced > 0) {
             if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) {
-                const lang = (GameState.settings && GameState.settings.language) || 'cs';
-                NotificationSystem.panel('🪣 ' + (lang === 'en'
+                const lang = PiscinaManager._lang();
+                NotificationSystem.panel('🏺 ' + (lang === 'en'
                     ? advanced + '× fish purified in the holding tank.'
                     : advanced + '× ryba se pročistila v sádkách.'), 'info');
             }
@@ -349,15 +515,73 @@ const PiscinaManager = {
     // Gate: tech_piscina_administratio + podzimní měsíc (říjen/listopad, reálné
     // device datum — stejný vzor jako sezónní check ve WellSystem, ne TimeSys
     // hodina/den, protože jde o roční sezónu, ne o hodinu v rámci dne).
-    // KLÍČOVÉ: sklízí jen kapra. Štika se NEsklidí automaticky — zůstává v
-    // rybníce, dokud ji hráč sám neuloví přes catchPike().
+    // Sklízí kapra (nad počtem ponechaným na chov/zimu) a pstruha s úhořem.
+    // Štika se NEsklidí automaticky — zůstává v rybníce jako kontrola hejna,
+    // dokud ji hráč sám neuloví přes catchFish('stika').
     // ═══════════════════════════════════════════════════════════════════════════
 
     VYLOV_DRAIN_DAYS: 3,
 
+    // Kolik kaprů se při výlovu ponechá (plemenní a zimní zásoba). Výchozí 2.
+    vylovKeep: function () {
+        const p = GameState.piscina;
+        const k = (p && typeof p.vylovKeep === 'number') ? p.vylovKeep : PiscinaManager.VYLOV_KEEP_DEFAULT;
+        return Math.max(0, Math.floor(k));
+    },
+    setVylovKeep: function (n) {
+        const p = GameState.piscina;
+        n = Math.max(0, Math.min(Math.floor(Number(n) || 0), PiscinaManager._adultQty('kapr')));
+        p.vylovKeep = n;
+        Game.save(); UI.renderPiscina();
+    },
+    // Co by výlov teď vzal.
+    vylovPlan: function () {
+        const carp = PiscinaManager._adultQty('kapr');
+        const keep = Math.min(PiscinaManager.vylovKeep(), carp);
+        const carpTake = carp - keep;
+        const pstruh = PiscinaManager._adultQty('pstruh');
+        const uhor = PiscinaManager._adultQty('uhor');
+        return { carp: carp, keep: keep, carpTake: carpTake, pstruh: pstruh, uhor: uhor, total: carpTake + pstruh + uhor };
+    },
+    vylovBlockedText: function () {
+        const lang = PiscinaManager._lang();
+        const plan = PiscinaManager.vylovPlan();
+        if (plan.total > 0) return null;
+        if (plan.carp > 0) {
+            return lang === 'en'
+                ? 'All ' + plan.carp + ' adult carp are kept for breeding. Lower the number kept, or wait for more to grow up.'
+                : 'Všech ' + plan.carp + ' dospělých kaprů je ponecháno na chov. Sniž počet ponechaných, nebo počkej, až dorostou další.';
+        }
+        return lang === 'en' ? 'There are no adult fish to harvest in the pond.' : 'V rybníku nejsou dospělé ryby k vylovení.';
+    },
+
+    // Vzhled vypouštění: hladina klesá s uplynulým časem (rychleji na začátku). Jen zobrazení.
+    vylovProgress: function () {
+        const v = GameState.piscinaVylov;
+        if (!v || !v.active) return null;
+        const total = Math.max(1, v.readyAt - v.startedAt);
+        const now = Date.now();
+        const x = Math.min(1, Math.max(0, (now - v.startedAt) / total));
+        return { x: x, level: (1 - x) * (1 - x), msLeft: Math.max(0, v.readyAt - now), ready: now >= v.readyAt };
+    },
+    // Napouštění po sklizni (~24 h, jen zobrazení).
+    refillProgress: function () {
+        const p = GameState.piscina;
+        if (!p || !p.harvestedAt || PiscinaManager.isVylovActive()) return null;
+        const x = (Date.now() - p.harvestedAt) / PiscinaManager.DAY_MS;
+        if (x >= 1 || x < 0) return null;
+        return { x: x, level: x };
+    },
+    waterLevel: function () {
+        const vp = PiscinaManager.vylovProgress();
+        if (vp) return vp.level;
+        const rp = PiscinaManager.refillProgress();
+        return rp ? rp.level : 1;
+    },
+
     startVylov: function () {
         const p = GameState.piscina;
-        const lang = (GameState.settings && GameState.settings.language) || 'cs';
+        const lang = PiscinaManager._lang();
         if (!GameState.researchedTechs.includes('tech_piscina_administratio')) { UI.notify(t('game.needDePiscibus'), true); return; }
         if (p.tier < 3) { UI.notify(t('game.piscinaUpgradeFirst'), true); return; }
         if (GameState.piscinaVylov && GameState.piscinaVylov.active) { UI.notify(t('game.busy'), true); return; }
@@ -366,6 +590,8 @@ const PiscinaManager = {
             UI.notify(lang === 'en' ? '❌ The pond can only be drained in autumn (Oct–Nov).' : '❌ Rybník lze vypustit jen na podzim (říjen–listopad).', true);
             return;
         }
+        const blocked = PiscinaManager.vylovBlockedText();
+        if (blocked) { UI.notify('❌ ' + blocked, true); return; }
         const DAY = 24 * 3600000;
         GameState.piscinaVylov = { active: true, startedAt: Date.now(), readyAt: Date.now() + PiscinaManager.VYLOV_DRAIN_DAYS * DAY, notifiedReady: false };
         Game.save(); UI.renderPiscina();
@@ -380,7 +606,7 @@ const PiscinaManager = {
         if (Date.now() >= v.readyAt) {
             v.notifiedReady = true;
             if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) {
-                const lang = (GameState.settings && GameState.settings.language) || 'cs';
+                const lang = PiscinaManager._lang();
                 NotificationSystem.panel('🎣 ' + (lang === 'en'
                     ? 'The pond has been drained — the catch awaits at the dam.'
                     : 'Rybník je vypuštěn — úlovek čeká na hrázi.'), 'info');
@@ -392,7 +618,7 @@ const PiscinaManager = {
     harvestVylov: function () {
         const p = GameState.piscina;
         const v = GameState.piscinaVylov;
-        const lang = (GameState.settings && GameState.settings.language) || 'cs';
+        const lang = PiscinaManager._lang();
         if (!v || !v.active) { UI.notify(t('game.busy'), true); return; }
         if (Date.now() < v.readyAt) { UI.notify(lang === 'en' ? '⏳ The sluices are still draining.' : '⏳ Stavidla ještě vypouští.', true); return; }
 
@@ -401,25 +627,128 @@ const PiscinaManager = {
             || ((GameState.dormitorium && GameState.dormitorium.brothers) || []).some(b => b.assignedTab === 'piscina');
         const mult = hasHelp ? 1.2 : 1.0;
 
-        // Kapr — VŠECHNY dospělé řádky. Štika (species !== 'kapr') se filtrem
-        // vylučuje záměrně — zůstává v rybníce, ulov je zvlášť přes catchPike().
-        const carpTotal = (p.fish || []).filter(r => r.stage === 'adult' && r.species === 'kapr').reduce((s, r) => s + r.qty, 0);
-        const carpQty = Math.round(carpTotal * mult);
-        (p.fish || []).forEach(r => { if (r.stage === 'adult' && r.species === 'kapr') r.qty = 0; });
+        // Kapr nad počtem ponechaným na chov/zimu; pstruh a úhoř celé. Štika se
+        // filtrem vylučuje záměrně — zůstává v rybníce, ulov je zvlášť.
+        const plan = PiscinaManager.vylovPlan();
+        const carpTaken = PiscinaManager._takeAdults('kapr', plan.carpTake);
+        const carpQty = Math.round(carpTaken * mult);
+        const pstruhQty = PiscinaManager._takeAdults('pstruh', plan.pstruh);
+        const uhorQty = PiscinaManager._takeAdults('uhor', plan.uhor);
         if (carpQty > 0) Game.addItem('carp', carpQty);
+        if (pstruhQty > 0) Game.addItem('pstruh', pstruhQty);
+        if (uhorQty > 0) Game.addItem('uhor', uhorQty);
+        const anything = (carpQty + pstruhQty + uhorQty) > 0;
 
-        // Plevelná ryba/drobní — malý vedlejší výnos, prodá se rovnou chudině (charita, dle historického materiálu)
-        const smallFishCoin = 2 + Math.floor(Math.random() * 4);
-        if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(smallFishCoin, { title: lang === 'en' ? 'Small fish' : 'Drobná ryba', source: lang === 'en' ? 'The poor' : 'Chudina', source_en: 'The poor' });
-        if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('village', 1);
+        // Plevelná ryba/drobní — malý vedlejší výnos, prodá se rovnou chudině (charita, dle historického materiálu).
+        // Jen když se opravdu něco vylovilo (O61-1, R2).
+        let smallFishCoin = 0;
+        if (anything) {
+            smallFishCoin = 2 + Math.floor(Math.random() * 4);
+            if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(smallFishCoin, { title: lang === 'en' ? 'Small fish' : 'Drobná ryba', source: lang === 'en' ? 'The poor' : 'Chudina', source_en: 'The poor' });
+            if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('village', 1);
+        }
 
         PiscinaManager._piscinaSyncAggregates();
         GameState.piscinaVylov = { active: false, startedAt: 0, readyAt: 0, notifiedReady: false };
+        p.harvestedAt = Date.now();   // spouští vizuální napouštění
         Game.save(); UI.renderPiscina();
 
+        const kept = PiscinaManager._adultQty('kapr');
+        const pikeLeft = PiscinaManager._adultQty('stika');
+        const parts_cs = [], parts_en = [];
+        if (carpQty > 0) { parts_cs.push(carpQty + '× kapr'); parts_en.push(carpQty + '× carp'); }
+        if (pstruhQty > 0) { parts_cs.push(pstruhQty + '× pstruh'); parts_en.push(pstruhQty + '× trout'); }
+        if (uhorQty > 0) { parts_cs.push(uhorQty + '× úhoř'); parts_en.push(uhorQty + '× eel'); }
         const msg = lang === 'en'
-            ? `🎣 Autumn harvest: ${carpQty}× carp brought in${hasHelp ? ' (net-haulers\' help)' : ''}. Small fish sold to the poor for ${smallFishCoin} g. Pike remain in the pond — catch them separately.`
-            : `🎣 Podzimní výlov: ${carpQty}× kapr sklizen${hasHelp ? ' (s pomocí sítětařů)' : ''}. Drobná ryba prodána chudině za ${smallFishCoin} g. Štiky zůstávají v rybníce — ulov je zvlášť.`;
+            ? `🎣 Autumn harvest: ${anything ? parts_en.join(', ') : 'nothing to bring in'}${hasHelp && carpQty > 0 ? ' (net-haulers\' help)' : ''}.` +
+              (anything ? ` Small fish sold to the poor for ${smallFishCoin} g.` : '') +
+              (kept > 0 ? ` ${kept}× carp kept in the pond.` : '') + (pikeLeft > 0 ? ' Pike remain in the pond — catch them separately.' : '')
+            : `🎣 Podzimní výlov: ${anything ? parts_cs.join(', ') : 'nebylo co vylovit'}${hasHelp && carpQty > 0 ? ' (s pomocí sítětařů)' : ''}.` +
+              (anything ? ` Drobná ryba prodána chudině za ${smallFishCoin} g.` : '') +
+              (kept > 0 ? ` V rybníku zůstává ${kept}× kapr.` : '') + (pikeLeft > 0 ? ' Štiky zůstávají v rybníce — ulov je zvlášť.' : '');
         UI.notify(msg);
+    },
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // PRŮDUCHY V LEDU (O61-5/O61-7, herní fikce, parametry [hypotéza]):
+    // při ledu lze prosekat průduch (sekera, vigor). Otevřený průduch drží 3 dny, pak zamrzne.
+    // Slouží jako vzduch pro ryby (bez něj po dlouhém ledu oslabení, ne úhyn) a jako vstup
+    // pro odlov pod ledem (tech_ice_fishing): max. 2 kusy na průduch a den, přímo z rybníka.
+    // ═══════════════════════════════════════════════════════════════════════════
+    maxHoles: function () {
+        const p = GameState.piscina;
+        return (p && PiscinaManager.HOLES_BY_TIER[p.tier]) || 0;
+    },
+    openHoles: function (now) {
+        const p = GameState.piscina;
+        now = now || Date.now();
+        return ((p && p.holes) || []).filter(h => h.openUntil > now);
+    },
+    _axe: function () {
+        return ['iron_axe', 'stone_axe'].find(a => (GameState.inventory[a] || 0) > 0) || null;
+    },
+
+    cutHole: function () {
+        const p = GameState.piscina;
+        const lang = PiscinaManager._lang();
+        if (!p || p.tier < 1) { UI.notify(t('game.needPiscina1'), true); return; }
+        if (!PiscinaManager.isFrozen()) { UI.notify(lang === 'en' ? '❌ There is no ice on the pond to cut.' : '❌ Na rybníku není led k prosekání.', true); return; }
+        if (PiscinaManager.openHoles().length >= PiscinaManager.maxHoles()) {
+            UI.notify(lang === 'en' ? '❌ All air holes are already open.' : '❌ Všechny průduchy jsou už otevřené.', true); return;
+        }
+        const axe = PiscinaManager._axe();
+        if (!axe) { UI.notify(lang === 'en' ? '❌ You need an axe to cut the ice.' : '❌ K prosekání ledu potřebuješ sekeru.', true); return; }
+        if (typeof VigorSystem !== 'undefined' && !VigorSystem.canAct()) { UI.notify(t('game.vigor.exhausted'), true); return; }
+        if (typeof VigorSystem !== 'undefined') VigorSystem.onScavenge('ice_cutting', 0);
+        Game.useToolCharge(axe);
+        const now = Date.now();
+        p.holes = p.holes || [];
+        p.holes.push({ openedAt: now, openUntil: now + PiscinaManager.HOLE_OPEN_DAYS * PiscinaManager.DAY_MS, day: '', n: 0 });
+        Game.save(); UI.renderPiscina();
+        UI.notify('🧊 ' + (lang === 'en' ? 'An air hole is cut in the ice.' : 'V ledu je prosekaný průduch.'));
+    },
+
+    // Odlov 1 ks pod ledem z vlastního rybníka (dospělá ryba libovolného druhu, vážené počtem).
+    catchUnderIce: function () {
+        const p = GameState.piscina;
+        const lang = PiscinaManager._lang();
+        if (!GameState.researchedTechs.includes('tech_ice_fishing')) { UI.notify(t('game.needTechAction'), true); return; }
+        if (!PiscinaManager.isFrozen()) { UI.notify(t('game.iceTooThin'), true); return; }
+        const open = PiscinaManager.openHoles();
+        if (!open.length) { UI.notify(lang === 'en' ? '❌ Cut an air hole in the ice first.' : '❌ Nejdřív prosekej průduch v ledu.', true); return; }
+        const today = new Date().toDateString();
+        const hole = open.find(h => (h.day === today ? h.n : 0) < PiscinaManager.HOLE_CATCHES_PER_DAY);
+        if (!hole) { UI.notify(lang === 'en' ? '❌ The holes give no more fish today.' : '❌ Dnes už z průduchů nic nepůjde.', true); return; }
+        // Chovní kapři (rezerva) se pod ledem nelovějí; ostatní druhy a kapři nad rezervou ano.
+        let carpLeft = PiscinaManager.carpSurplus();
+        const cands = [];
+        (p.fish || []).filter(r => r.stage === 'adult' && r.qty > 0 && PiscinaManager.FISH_ITEM[r.species]).forEach(r => {
+            let w = r.qty;
+            if (r.species === 'kapr') { w = Math.min(r.qty, carpLeft); carpLeft -= w; }
+            if (w > 0) cands.push({ row: r, w: w });
+        });
+        const total = cands.reduce((s, c) => s + c.w, 0);
+        if (total <= 0) {
+            UI.notify(PiscinaManager._adultQty('kapr') > 0 ? PiscinaManager.keepNotice() : (lang === 'en' ? '❌ There are no adult fish in the pond.' : '❌ V rybníku nejsou dospělé ryby.'), true);
+            return;
+        }
+        let roll = Math.random() * total;
+        let row = cands[cands.length - 1].row;
+        for (const c of cands) { if (roll < c.w) { row = c.row; break; } roll -= c.w; }
+        row.qty -= 1;
+        if (hole.day !== today) { hole.day = today; hole.n = 0; }
+        hole.n++;
+        PiscinaManager._piscinaSyncAggregates();
+        const itemId = PiscinaManager.FISH_ITEM[row.species];
+        Game.addItem(itemId, 1);
+        Game.save(); UI.renderPiscina();
+        const name = (typeof iName === 'function') ? iName(itemId) : itemId;
+        UI.notify('🎣 ' + name + ' ×1 (' + (lang === 'en' ? 'under the ice' : 'pod ledem') + ')');
+    },
+
+    // Zbývající odlovy dnes přes všechny otevřené průduchy (pro UI).
+    iceCatchesLeft: function () {
+        const today = new Date().toDateString();
+        return PiscinaManager.openHoles().reduce((s, h) => s + Math.max(0, PiscinaManager.HOLE_CATCHES_PER_DAY - (h.day === today ? h.n : 0)), 0);
     },
 };

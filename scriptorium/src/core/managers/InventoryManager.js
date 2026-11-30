@@ -874,7 +874,7 @@ const InventoryManager = {
         const animals = [
             { key: 'henhouse', built: GameState.henhouse && GameState.henhouse.built && GameState.henhouse.hens && GameState.henhouse.hens.length > 0, feedChain: ['grain', 'feed_meal'], feedAmt: 1, name: lang === 'en' ? 'Hens' : 'Slepice', v2: true },
             { key: 'sheepfold', built: GameState.sheepfold && GameState.sheepfold.built && GameState.sheepfold.sheep && GameState.sheepfold.sheep.length > 0, feedChain: ['hay', 'feed_meal'], feedAmt: 1, name: lang === 'en' ? 'Sheep' : 'Ovce', v2: true },
-            { key: 'piscina', built: GameState.piscina && GameState.piscina.tier > 0, feedChain: ['worms'], feedAmt: 1, name: lang === 'en' ? 'Fish' : 'Ryby', v2: false },
+            { key: 'piscina', built: GameState.piscina && GameState.piscina.tier > 0, feedChain: PiscinaManager.FEED_ITEMS, feedAmt: 1, name: lang === 'en' ? 'Fish' : 'Ryby', v2: true },
             { key: 'rabbitry', built: GameState.rabbitry && GameState.rabbitry.built && GameState.rabbitry.animals && GameState.rabbitry.animals.length > 0, feedChain: ['scraps', 'hay'], feedAmt: 1, name: lang === 'en' ? 'Rabbits' : 'Králíci', v2: true },
             { key: 'goatpen', built: GameState.goatpen && GameState.goatpen.built && GameState.goatpen.animals && GameState.goatpen.animals.length > 0, feedChain: ['hay', 'scraps', 'feed_meal'], feedAmt: 1, name: lang === 'en' ? 'Goats' : 'Kozy', v2: true },
             { key: 'cowbyre', built: GameState.cowbyre && GameState.cowbyre.built && GameState.cowbyre.animals && GameState.cowbyre.animals.length > 0, feedChain: ['hay', 'feed_meal'], feedAmt: 1, name: lang === 'en' ? 'Cattle' : 'Skot', v2: true },
@@ -882,6 +882,9 @@ const InventoryManager = {
         ];
         animals.forEach(a => {
             if (!a.built) return;
+
+            // Rybník: v zimě pod ledem, při výlovu a bez ryb se nekrmí (stejné pravidlo jako ruční krmení).
+            if (a.key === 'piscina' && (PiscinaManager.isFrozen() || PiscinaManager.isVylovActive() || !PiscinaManager.hasFish())) return;
 
             if (a.v2) {
                 // v2: hlad se počítá z GameState[pen].lastFedAt přes FarmyardSystem.getMood() —

@@ -1932,12 +1932,17 @@ const ConversiManager = {
                 const kEff = this.conversiEfficiency(fisherman); // TECH DEBT #24 — Oblát rampa
                 let didFeed = false, didTransfer = false, carpCaught = 0;
 
-                // Krmení — spotřebuje fiber podle počtu ryb všech stupňů
-                const feedNeeded = (p.fry || 0) + (p.youngCarp || 0) + (p.carp || 0);
-                if (feedNeeded > 0 && (GameState.inventory['fiber'] || 0) >= feedNeeded) {
-                    Game.removeItem('fiber', feedNeeded);
-                    p.lastFedAt = Date.now();
-                    didWork = true; didFeed = true;
+                // Pond rest: under ice or while draining, the helper neither feeds nor harvests (pond-audit O61-2/O61-5).
+                const pondResting = PiscinaManager.isFrozen() || PiscinaManager.isVylovActive();
+
+                // Krmení — stejné pravidlo jako ruční: 1 ks krmiva (červy/tráva) za den, nejvýš 1× / 24 h
+                if (!pondResting && PiscinaManager.hasFish() && (!p.lastFedAt || (Date.now() - p.lastFedAt) >= DAY)) {
+                    const feedItem = PiscinaManager.feedItem();
+                    if (feedItem) {
+                        Game.removeItem(feedItem, 1);
+                        p.lastFedAt = Date.now();
+                        didWork = true; didFeed = true;
+                    }
                 }
 
                 // Přesun čekajícího plůdku do prvního stupně — vlastní řádek
@@ -1948,14 +1953,15 @@ const ConversiManager = {
                     didWork = true; didTransfer = true;
                 }
 
-                // Sklizeň všech dospělých kaprů — bratr násobí ulovené množství.
+                // Sklizeň dospělých kaprů nad počtem ponechaným na chov (vylovKeep) — bratr násobí ulovené množství.
                 // Filtr na species:'kapr' záměrně — jiné druhy (štika a další
                 // z Trhu/Clientely) tímhle automatem NEsmí projít, jinak by se
                 // sklidily jako 'carp' bez ohledu na skutečný druh (viz Sprint 4).
-                const carpTotal = (p.fish || []).filter(r => r.stage === 'adult' && r.species === 'kapr').reduce((s, r) => s + r.qty, 0);
-                if (carpTotal > 0) {
-                    const qty = Math.max(carpTotal, Math.round(carpTotal * brotherMult * kEff));
-                    (p.fish || []).forEach(r => { if (r.stage === 'adult' && r.species === 'kapr') r.qty = 0; });
+                const carpTotal = PiscinaManager._adultQty('kapr');
+                const carpTake = pondResting ? 0 : Math.max(0, carpTotal - PiscinaManager.vylovKeep());
+                if (carpTake > 0) {
+                    const qty = Math.max(carpTake, Math.round(carpTake * brotherMult * kEff));
+                    PiscinaManager._takeAdults('kapr', carpTake);
                     Game.addItem('carp', qty);
                     didWork = true; carpCaught = qty;
                 }
@@ -1975,7 +1981,7 @@ const ConversiManager = {
                     const parts_cs = [], parts_en = [];
                     if (didFeed) { parts_cs.push('nakrmil ryby'); parts_en.push('fed the fish'); }
                     if (didTransfer) { parts_cs.push('přesunul plůdek'); parts_en.push('moved the fry'); }
-                    if (carpCaught) { parts_cs.push(`vylovil ${carpCaught}× kapra`); parts_en.push(`caught ${carpCaught}× carp`); }
+                    if (carpCaught) { parts_cs.push(`vylovil ${carpCaught}× kapra (na chov nechal ${PiscinaManager.keepCount()})`); parts_en.push(`caught ${carpCaught}× carp (kept ${PiscinaManager.keepCount()} for breeding)`); }
                     this._reportWork(
                         `🐟 ${who} (Piscina): ${parts_cs.join(', ')}.`,
                         `🐟 ${who} (Fishpond): ${parts_en.join(', ')}.`
