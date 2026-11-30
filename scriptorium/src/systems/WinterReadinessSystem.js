@@ -154,6 +154,7 @@ const WinterReadinessSystem = {
         const ref = this.refectory(now);
         if (ref) {
             h += this._row(tt(ref.left > 0 ? 'refectory' : 'refectoryNoDate', { stock: ref.stock, demand: this._num(ref.demand), days: ref.days, left: ref.left }));
+            h += this._row(tt('refectoryRule', { hour: ConversiManager.REFECTORY_FROM_HOUR, cap: ConversiManager.REFECTORY_CATCHUP_CAP }));
             if (ref.warn) h += this._warn(tt('refectoryWarn'));
         }
         const fuel = this.fuel();

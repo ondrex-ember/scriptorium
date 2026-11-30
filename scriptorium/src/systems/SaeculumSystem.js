@@ -1882,6 +1882,12 @@ const SaeculumSystem = {
       h += `<div style="font-size:0.76rem; opacity:0.6; font-style:italic;">${lang === 'en' ? 'No meal served yet.' : 'Zatím se nevařilo.'}</div>`;
     }
 
+    // refectory rule (E0): when the midday meal is due and how many missed meals are made up
+    const _rr = (typeof ConversiManager !== 'undefined') ? ConversiManager : { REFECTORY_FROM_HOUR: 12, REFECTORY_CATCHUP_CAP: 2 };
+    h += `<div style="font-size:0.7rem; opacity:0.65; margin-top:4px;">ℹ️ ${lang === 'en'
+      ? `The midday meal is served from ${_rr.REFECTORY_FROM_HOUR}:00 Prague time. Latecomers still find it laid; at most ${_rr.REFECTORY_CATCHUP_CAP} missed meals are made up.`
+      : `Oběd se podává od ${_rr.REFECTORY_FROM_HOUR}:00 pražského času. Kdo přijde později, najde ho prostřený; zmeškané obědy se doženou, nejvýše ${_rr.REFECTORY_CATCHUP_CAP}.`}</div>`;
+
     // monk-hunger-mrd — deep-link na Vaření (Pracovna), ať hráč může hned
     // zareagovat na docházející zásoby bez ručního hledání v menu.
     h += `<button class="craft-btn" style="margin-top:8px; font-size:0.76rem;"
