@@ -877,9 +877,10 @@ const ConversiManager = {
         return 0.5 * (1 - asc / 200);
     },
 
-    _runRefectory: function () {
-        const lastMeal = GameState.conversiLastMeal || 0;
-        if (Date.now() - lastMeal < 24 * 60 * 60 * 1000) return;
+    // Jedno jídlo refektáře (jedlíci Domu + mniši ze stejné zásoby). isLast = poslední jídlo dané návštěvy:
+    // jen u něj se losuje zběhnutí a jen ono platí pro všechny; dohánění (isLast=false) platí jen pro ty, kdo byli
+    // v Domu už před dnem toho jídla (mealDayNo). Volá _runRefectory.
+    _serveRefectoryMeal: function (isLast, mealDayNo) {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const inv = GameState.inventory || {};
         // V2: nádobí = kapacita (nespotřebovává se). Sklo/keramika = plný efekt, dřevo = základ, bez nádobí = minimum.
@@ -890,6 +891,7 @@ const ConversiManager = {
         const dish = { glass: 0, wood: 0, none: 0 };
         let servedIdx = 0;
         GameState.conversi.forEach(k => {
+            if (!isLast && !this._refectoryCatchUpEligible(k, mealDayNo)) return;
             const foodId = this.REFECTORY_FOODS.find(f => (inv[f] || 0) > 0);
             if (foodId) {
                 inv[foodId] -= 1;
@@ -922,7 +924,7 @@ const ConversiManager = {
         // NEŘEŠENA — samostatný pozdější krok (jinak pro mnichy, jinak pro
         // konvrše — Bouvard 14.8.2026).
         const deserters = [];
-        GameState.conversi.forEach(k => {
+        if (isLast) GameState.conversi.forEach(k => {
             if ((k.unfedStreak || 0) < 3) return;
             const chance = Math.min(0.5, 0.1 * (k.unfedStreak - 2));
             if (Math.random() < chance) deserters.push(k);
@@ -970,9 +972,59 @@ const ConversiManager = {
             }
         });
 
-        const allUnfed = unfed.concat(brothersUnfed);
-        GameState.conversiMealLog = { ts: Date.now(), fed: fed, unfed: unfed, dish: dish, brothersFed: brothersFed, brothersUnfed: brothersUnfed };
+        return { fed: fed, unfed: unfed, dish: dish, brothersFed: brothersFed, brothersUnfed: brothersUnfed };
+    },
+
+    // Refektář E1–E3 (O52, schváleno jako balík 30.11.2026): oběd kalendářního dne (Europe/Prague) je k dispozici
+    // od REFECTORY_FROM_HOUR do konce dne a dál; zmeškané obědy se dohánějí nejvýš REFECTORY_CATCHUP_CAP
+    // na návštěvu (starší dluh se neúčtuje). Žádná 24h brána: oběd se nepřesouvá podle minuty příchodu.
+    REFECTORY_FROM_HOUR: 12,
+    REFECTORY_CATCHUP_CAP: 2,
+
+    _dayNo: function (key) {
+        const p = String(key).split('-');
+        return Math.floor(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)) / 86400000);
+    },
+    _dayKey: function (no) { return new Date(no * 86400000).toISOString().slice(0, 10); },
+
+    // Kolik obědů je teď splatných a ke kterému dni patří poslední z nich. init = Domus ještě nikdy nejedl a
+    // dnešní oběd ještě není splatný: jen se založí počátek (včerejšek se neúčtuje), aby ranní návštěvník nezůstal navždy bez oběda.
+    _refectoryMealsDue: function () {
+        const todayNo = this._dayNo(TimeSys.gameDateKey());
+        const newest = TimeSys.gameHour() >= this.REFECTORY_FROM_HOUR ? todayNo : todayNo - 1;
+        const lastKey = GameState.conversiMealDay || (GameState.conversiLastMeal ? TimeSys.gameDateKey(GameState.conversiLastMeal) : null);
+        if (!lastKey) return newest === todayNo ? { meals: 1, lastDayNo: newest } : { meals: 0, lastDayNo: newest, init: true };
+        const missed = newest - this._dayNo(lastKey);
+        return { meals: Math.max(0, Math.min(missed, this.REFECTORY_CATCHUP_CAP)), lastDayNo: newest };
+    },
+
+    // Dohánění neúčtuje nikomu, kdo v Domu ještě nebyl v den toho jídla (nebo nemá hiredAt).
+    _refectoryCatchUpEligible: function (k, mealDayNo) {
+        return typeof k.hiredAt === 'number' && this._dayNo(TimeSys.gameDateKey(k.hiredAt)) < mealDayNo;
+    },
+
+    _serveRefectoryIfDue: function () {
+        const due = this._refectoryMealsDue();
+        if (due.init) { GameState.conversiMealDay = this._dayKey(due.lastDayNo); return; }
+        if (due.meals > 0) this._runRefectory(due.meals, due.lastDayNo);
+    },
+
+    // meals = počet obědů této návštěvy (výchozí 1), lastDayNo = den posledního z nich (bez něj se nezapisuje conversiMealDay).
+    _runRefectory: function (meals, lastDayNo) {
+        meals = Math.max(1, Math.floor(meals || 1));
+        let r = null;
+        const allUnfedSet = new Set();
+        for (let i = 0; i < meals; i++) {
+            const isLast = (i === meals - 1);
+            r = this._serveRefectoryMeal(isLast, typeof lastDayNo === 'number' ? lastDayNo - (meals - 1 - i) : undefined);
+            r.unfed.concat(r.brothersUnfed).forEach(n => allUnfedSet.add(n));
+        }
+        const lang = (GameState.settings && GameState.settings.language) || 'cs';
+        const fed = r.fed, unfed = r.unfed, dish = r.dish, brothersFed = r.brothersFed, brothersUnfed = r.brothersUnfed;
+        const allUnfed = Array.from(allUnfedSet);
+        GameState.conversiMealLog = { ts: Date.now(), fed: fed, unfed: unfed, dish: dish, brothersFed: brothersFed, brothersUnfed: brothersUnfed, meals: meals };
         GameState.conversiLastMeal = Date.now();
+        if (typeof lastDayNo === 'number') GameState.conversiMealDay = this._dayKey(lastDayNo);
         if (typeof UI !== 'undefined' && UI.notifyPanel) {
             if (allUnfed.length === 0) {
                 const handNote = dish.none > 0 ? (lang === 'en' ? ' Some ate from their hands — dishes are short.' : ' Část jedla z ruky — nádobí nestačí.') : '';
@@ -1449,6 +1501,9 @@ const ConversiManager = {
         // ── Denní režim (Regula) ──
         const dayBlock = this.conversiDayBlock();
 
+        // Refektář: oběd dne je splatný od poledne (Europe/Prague), zmeškané se doženou (strop REFECTORY_CATCHUP_CAP)
+        this._serveRefectoryIfDue();
+
 
         // Officium (6–9): odpočinek + denní mood/loyalty tick — jednou za 24h
         if (dayBlock === 'officium') {
@@ -1487,9 +1542,8 @@ const ConversiManager = {
             if (!onlyTab) return; // na Officiu, automatický tick nedostupný pro úkoly (ruční Collect smí projít)
         }
 
-        // Oběd (12–13): refektář — jídlo z klášterních zásob, jednou za 24h
+        // Oběd (12–13): u stolu, automatický tick úkolů stojí. Samotný refektář (jídlo ze zásob) viz _serveRefectoryIfDue výš.
         if (dayBlock === 'lunch') {
-            this._runRefectory();
             if (!onlyTab) return; // u oběda, automatický tick nedostupný pro úkoly (ruční Collect smí projít)
         }
 
