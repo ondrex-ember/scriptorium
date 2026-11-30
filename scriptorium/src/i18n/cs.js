@@ -1664,7 +1664,7 @@ const STRINGS_cs = {
         stocksTitle: 'Tvé zásoby',
         refectory: '🍲 Refektář: {stock} porcí, potřeba {demand} za den — vystačí nejméně na {days} dní (do 1. 3. zbývá {left})',
         refectoryNoDate: '🍲 Refektář: {stock} porcí, potřeba {demand} za den — vystačí nejméně na {days} dní',
-        refectoryRule: 'Oběd se podává od {hour}:00 pražského času. Kdo přijde později, najde ho prostřený; zmeškané obědy se doženou, nejvýše {cap}.',
+        refectoryRule: 'Oběd se podává od {hour}:00 pražského času. Kdo přijde později, najde ho prostřený; zmeškané obědy se doženou, nejvýše {cap}. Mouční chléb se podává až naposled, když dojde ostatní jídlo.',
         refectoryWarn: '⚠️ Pozor: zásoba nevystačí do jara. Ulov a uvař maso, nebo najdi jiné jídlo.',
         fuel: '🔥 Palivo: zásoba na {hours} h topení (při topení 24 h denně {days} dní)',
         fuelNone: '⚠️ Pozor: žádné palivo — bez ohně nic neuvaříš ani nevyrobíš.',

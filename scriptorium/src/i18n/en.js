@@ -2477,7 +2477,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
         stocksTitle: 'Thy stores',
         refectory: '🍲 Refectory: {stock} portions, {demand} needed daily — lasts at least {days} days ({left} remain until 1 March)',
         refectoryNoDate: '🍲 Refectory: {stock} portions, {demand} needed daily — lasts at least {days} days',
-        refectoryRule: 'The midday meal is served from {hour}:00 Prague time. Latecomers still find it laid; at most {cap} missed meals are made up.',
+        refectoryRule: 'The midday meal is served from {hour}:00 Prague time. Latecomers still find it laid; at most {cap} missed meals are made up. Flour bread is served last, only when no other food is left.',
         refectoryWarn: '⚠️ Beware: the stores will not last till spring. Take game and cook it, or find other food.',
         fuel: '🔥 Fuel: stores for {hours} h of burning ({days} days at 24 h a day)',
         fuelNone: '⚠️ Beware: no fuel — without fire thou canst neither cook nor craft.',

@@ -62,20 +62,24 @@ const InventoryManager = {
             Game.save(); Game.checkEnvironment(); UI.renderAll(); return true;
         } return false;
     },
-    // O51 (winter small fixes MRD, approved 29 Nov 2026): a clean well yields only `spring_water`, so a recipe
-    // that asks for `water` accepts `spring_water` as well. These two helpers are the single place for the rule.
-    // Order matches the farm and the garden: `water` first, then `spring_water`. Every other item is untouched.
+    // O51 (winter small fixes MRD, approved 29 Nov 2026) and C1 (approved 30 Nov 2026): a recipe that asks for an item also
+    // accepts the items listed here, taken after the item itself and in this order. A clean well yields only `spring_water`,
+    // so `water` accepts it; pond fish are fish, so `fish` accepts them (market carp first, pike last).
+    // These two helpers are the single place for the rule. Every other item is untouched.
+    REQ_ALTERNATIVES: { water: ['spring_water'], fish: ['carp', 'pstruh', 'uhor', 'stika'] },
     reqHave: function (id) {
         const inv = GameState.inventory;
-        return (inv[id] || 0) + (id === 'water' ? (inv['spring_water'] || 0) : 0);
+        return (InventoryManager.REQ_ALTERNATIVES[id] || []).reduce((n, alt) => n + (inv[alt] || 0), inv[id] || 0);
     },
     removeReq: function (id, qty) {
-        if (id !== 'water') return InventoryManager.removeItem(id, qty);
-        const fromWater = Math.min(qty, GameState.inventory['water'] || 0);
-        const fromSpring = qty - fromWater;
-        if (fromSpring > (GameState.inventory['spring_water'] || 0)) return false;
-        if (fromWater > 0) InventoryManager.removeItem('water', fromWater);
-        if (fromSpring > 0) InventoryManager.removeItem('spring_water', fromSpring);
+        const alts = InventoryManager.REQ_ALTERNATIVES[id];
+        if (!alts) return InventoryManager.removeItem(id, qty);
+        if (InventoryManager.reqHave(id) < qty) return false;
+        let left = qty;
+        [id].concat(alts).forEach(k => {
+            const take = Math.min(left, GameState.inventory[k] || 0);
+            if (take > 0) { InventoryManager.removeItem(k, take); left -= take; }
+        });
         return true;
     },
     craft: function (id) {

@@ -297,7 +297,7 @@ const CookingSystem = {
                 }
             }
         }
-        if ((GameState.inventory[def.input] || 0) < def.inputQty) {
+        if (InventoryManager.reqHave(def.input) < def.inputQty) {
             if (typeof UI !== 'undefined') UI.notify(lang === 'en' ? 'Not enough raw material.' : 'Nedostatek suroviny.', true);
             return;
         }
@@ -320,7 +320,7 @@ const CookingSystem = {
                 }
             }
         }
-        Game.removeItem(def.input, def.inputQty);
+        InventoryManager.removeReq(def.input, def.inputQty);
         if (def.saltQty) Game.removeItem('salt', def.saltQty);
         if (def.needsItem === 'log') Game.removeItem('log', def.needsItemQty || 1);
         if (def.extraInputs) {
@@ -625,7 +625,7 @@ const CookingSystem = {
         const buildRecipeCard = (key, def) => {
             const outName = (typeof iName === 'function') ? iName(def.output) : def.output;
             const inName = (typeof iName === 'function') ? iName(def.input) : def.input;
-            const have = GameState.inventory[def.input] || 0;
+            const have = InventoryManager.reqHave(def.input);
             const hasBuild = !def.needsBuild || (GameState.storage && GameState.storage[def.needsBuild] && GameState.storage[def.needsBuild].built);
             const missingTool = def.needsTool ? def.needsTool.find(t => (GameState.inventory[t] || 0) < 1) : null;
             const hasTool = !missingTool;

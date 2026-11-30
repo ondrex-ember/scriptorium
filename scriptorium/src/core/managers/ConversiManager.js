@@ -863,7 +863,9 @@ const ConversiManager = {
     },
 
     // Refektář: prostá strava, priorita od nejlevnější; luxus (koláče, pečeně) se NIKDY nebere
-    REFECTORY_FOODS: ['spring_herb_porridge', 'famine_bread', 'burdock_root_baked', 'berries', 'mushroom', 'bread', 'mushroom_soup', 'cooked_fish', 'cooked_meat', 'stew'],
+    // C2a-2 (approved 30 Nov 2026): bread from flour is the only food the farm -> mill -> oven chain makes. It goes last, so it is
+    // eaten only when no other food is left; grade 2 (bread_fine) before grade 1 (bread_fine_1).
+    REFECTORY_FOODS: ['spring_herb_porridge', 'famine_bread', 'burdock_root_baked', 'berries', 'mushroom', 'bread', 'mushroom_soup', 'cooked_fish', 'cooked_meat', 'stew', 'bread_fine', 'bread_fine_1'],
 
     // monk-hunger-mrd (14.8.2026) — strop akumulátoru, ať dluh za dlouhé
     // hladovění nenaroste do nesmyslných čísel (víc než 2 dny dluhu se dál
@@ -875,6 +877,15 @@ const ConversiManager = {
     _brotherPortion: function (b) {
         const asc = (b.traits && typeof b.traits.asceticism === 'number') ? b.traits.asceticism : 0;
         return 0.5 * (1 - asc / 200);
+    },
+
+    // B (approved 30 Nov 2026): winter grace before desertion. The desertion roll starts at the 3rd unfed meal in a row;
+    // from 1 Dec to the end of February (Europe/Prague calendar, TimeSys) it starts at the 5th. The chance formula is unchanged.
+    REFECTORY_DESERT_FROM: 3,
+    REFECTORY_WINTER_DESERT_FROM: 5,
+    _desertFromStreak: function () {
+        const month = parseInt(TimeSys.gameDateKey().slice(5, 7), 10);
+        return (month === 12 || month <= 2) ? this.REFECTORY_WINTER_DESERT_FROM : this.REFECTORY_DESERT_FROM;
     },
 
     // Jedno jídlo refektáře (jedlíci Domu + mniši ze stejné zásoby). isLast = poslední jídlo dané návštěvy:
@@ -924,9 +935,10 @@ const ConversiManager = {
         // NEŘEŠENA — samostatný pozdější krok (jinak pro mnichy, jinak pro
         // konvrše — Bouvard 14.8.2026).
         const deserters = [];
+        const desertFrom = this._desertFromStreak();
         if (isLast) GameState.conversi.forEach(k => {
-            if ((k.unfedStreak || 0) < 3) return;
-            const chance = Math.min(0.5, 0.1 * (k.unfedStreak - 2));
+            if ((k.unfedStreak || 0) < desertFrom) return;
+            const chance = Math.min(0.5, 0.1 * (k.unfedStreak - (desertFrom - 1)));
             if (Math.random() < chance) deserters.push(k);
         });
         deserters.forEach(k => {
