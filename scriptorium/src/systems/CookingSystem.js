@@ -624,7 +624,7 @@ const CookingSystem = {
 
         const buildRecipeCard = (key, def) => {
             const outName = (typeof iName === 'function') ? iName(def.output) : def.output;
-            const inName = (typeof iName === 'function') ? iName(def.input) : def.input;
+            const inName = [def.input].concat(InventoryManager.REQ_ALTERNATIVES[def.input] || []).map(id => (typeof iName === 'function') ? iName(id) : id).join('/');
             const have = InventoryManager.reqHave(def.input);
             const hasBuild = !def.needsBuild || (GameState.storage && GameState.storage[def.needsBuild] && GameState.storage[def.needsBuild].built);
             const missingTool = def.needsTool ? def.needsTool.find(t => (GameState.inventory[t] || 0) < 1) : null;
