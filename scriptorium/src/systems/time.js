@@ -29,6 +29,22 @@ const TimeSys = {
         }
     },
 
+    // Kalendářní den podle Europe/Prague jako 'YYYY-MM-DD' (ts = volitelné časové razítko, výchozí teď).
+    // Pro mechaniky "jednou za kalendářní den" (refektář) — bez závislosti na pásmu zařízení.
+    gameDateKey: function(ts) {
+        const d = (ts === undefined || ts === null) ? new Date() : new Date(ts);
+        try {
+            const parts = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).formatToParts(d);
+            const g = (type) => parts.find(x => x.type === type).value;
+            return g('year') + '-' + g('month') + '-' + g('day');
+        } catch (e) {
+            const z = (n) => (n < 10 ? '0' : '') + n;
+            return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+        }
+    },
+
     getPhase: function() {
         const now = new Date();
         const h = now.getHours() + (now.getMinutes() / 60);
