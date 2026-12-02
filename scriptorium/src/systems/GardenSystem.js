@@ -580,6 +580,42 @@ const GardenSystem = {
             }
             html += `</div>`;
 
+            // Evidence rybníka (pond ledger, 2 Dec 2026): jen počítadla, žádné pravidlo hry z nich nečte.
+            {
+                const sv = PiscinaManager.statsView();
+                const g = (o, k) => o[k] || 0;
+                const spNames = { kapr: lang==='en'?'carp':'kapr', stika: lang==='en'?'pike':'štika', pstruh: lang==='en'?'trout':'pstruh', uhor: lang==='en'?'eel':'úhoř' };
+                const rows = [];
+                const add = (icon, label, k) => { const a = g(sv.cur, k), b = g(sv.total, k); if (a || b) rows.push([icon + ' ' + label, a, b]); };
+                add('🥚', lang==='en'?'Fry produced':'Plůdek vyprodukován', 'fryMade');
+                add('🚫', lang==='en'?'Fry not produced (pond full)':'Plůdek nevznikl (rybník plný)', 'fryCapped');
+                const pk = (o) => g(o, 'pikeEaten_fry') + g(o, 'pikeEaten_young');
+                if (pk(sv.cur) || pk(sv.total)) rows.push(['🐊 ' + (lang==='en'?'Eaten by pike':'Sežráno štikami'), pk(sv.cur), pk(sv.total)]);
+                ['kapr','pstruh','uhor','stika'].forEach(sp => add('🎣', (lang==='en'?'Taken: ':'Odebráno: ') + spNames[sp], 'taken_' + sp));
+                ['pstruh','uhor','stika'].forEach(sp => add('🛒', (lang==='en'?'Stocked: ':'Nasazeno: ') + spNames[sp], 'stocked_' + sp));
+                add('🧊', lang==='en'?'Caught under the ice':'Úlovky pod ledem', 'iceCatches');
+                add('🪣', lang==='en'?'Autumn harvests':'Podzimní výlovy', 'harvests');
+                const pi = PiscinaManager.predationInfo();
+                html += `<div style="margin:2px 0 10px; padding:8px 10px; background:rgba(0,0,0,0.04); border-radius:6px; font-size:0.74rem;">`;
+                html += `<div style="font-weight:bold; margin-bottom:4px;">📒 ${lang==='en'?'Pond ledger':'Evidence rybníka'}</div>`;
+                if (pi) {
+                    const days = pi.nextAt ? Math.max(0, Math.ceil((pi.nextAt - now) / 86400000)) : null;
+                    const when = pi.frozen ? (lang==='en'?'paused by ice':'pozastaveno ledem') : (days === null ? '' : (lang==='en'?`next meal in ${days} d`:`další hostina za ${days} d`));
+                    html += `<div style="margin-bottom:4px;">🐊 ${lang==='en'?'Pike in the pond':'Štik v rybníku'}: <strong>${pi.pike}</strong> — ${lang==='en'?'each eats 1 young or fry a week':'každá sežere týdně 1 mladou rybu nebo plůdek'}${when ? ' (' + when + ')' : ''}${pi.lastAt ? `; ${lang==='en'?'last time':'naposledy'}: <strong>${pi.lastN}</strong>` : ''}</div>`;
+                }
+                if (rows.length) {
+                    html += `<table style="width:100%; border-collapse:collapse; font-size:inherit;"><tr style="opacity:0.65;"><td></td><td style="text-align:right; padding-left:8px;">${sv.year}</td><td style="text-align:right; padding-left:8px;">${lang==='en'?'total':'celkem'}</td></tr>`;
+                    rows.forEach(r => { html += `<tr><td>${r[0]}</td><td style="text-align:right; padding-left:8px;"><strong>${r[1]}</strong></td><td style="text-align:right; padding-left:8px;">${r[2]}</td></tr>`; });
+                    html += `</table>`;
+                    const sp = Object.keys(spNames).filter(k => g(sv.total, 'pikeSp_' + k) > 0).map(k => spNames[k] + ' ' + g(sv.total, 'pikeSp_' + k));
+                    if (sp.length) html += `<div style="margin-top:4px; opacity:0.8;">🐊 ${lang==='en'?'Eaten by pike, by species (total)':'Sežráno štikami podle druhu (celkem)'}: ${sp.join(', ')}</div>`;
+                } else {
+                    html += `<div style="opacity:0.6; font-style:italic;">${lang==='en'?'Nothing recorded yet.':'Zatím nic zaznamenáno.'}</div>`;
+                }
+                html += `<div style="margin-top:4px; opacity:0.55; font-size:0.68rem;">${lang==='en'?'Counted from the day the ledger was introduced; older events are not included.':'Počítá se od zavedení evidence; starší události v ní nejsou.'}</div>`;
+                html += `</div>`;
+            }
+
             // Nasadit nakoupenou rybu — jen nenativní druhy, co má hráč v inventáři
             const stockable = Object.keys(FishDB).filter(sp => !FishDB[sp].native && (GameState.inventory[sp] || 0) > 0);
             if (stockable.length) {

@@ -62,6 +62,32 @@ const PiscinaManager = {
     },
 
     // ── Pomocné čtečky stavu ────────────────────────────────────────────────
+    // ── Pond ledger (2 Dec 2026): counters only, no game rule reads them. `cur` = this calendar year, `total` = since the
+    // ledger exists (older events are not counted). Keys: fryMade, fryCapped, pikeEaten_<fry|young>, pikeSp_<species>,
+    // taken_<species>, stocked_<species>, harvests, iceCatches.
+    _stat: function (key, qty) {
+        const p = GameState.piscina;
+        if (!p || !qty) return;
+        const year = new Date().getFullYear();
+        if (!p.stats) p.stats = { year: year, cur: {}, total: {} };
+        if (p.stats.year !== year) { p.stats.year = year; p.stats.cur = {}; }
+        p.stats.cur[key] = (p.stats.cur[key] || 0) + qty;
+        p.stats.total[key] = (p.stats.total[key] || 0) + qty;
+    },
+    statsView: function () {
+        const s = (GameState.piscina && GameState.piscina.stats) || { year: new Date().getFullYear(), cur: {}, total: {} };
+        return { year: s.year === new Date().getFullYear() ? s.year : new Date().getFullYear(), cur: s.year === new Date().getFullYear() ? s.cur : {}, total: s.total || {} };
+    },
+    // Predation status for the UI: adult pike, and when the next weekly meal is due (null = no pike, or paused by ice).
+    predationInfo: function () {
+        const p = GameState.piscina;
+        const pike = PiscinaManager._adultQty('stika');
+        if (pike <= 0) return null;
+        const WEEK = 7 * PiscinaManager.DAY_MS;
+        const next = p.lastPredationAt ? p.lastPredationAt + WEEK : null;
+        return { pike: pike, frozen: PiscinaManager.isFrozen(), nextAt: next, lastAt: (p.stats && p.stats.pikeLastAt) || 0, lastN: (p.stats && p.stats.pikeLastN) || 0 };
+    },
+
     // All carp counted against CARP_CAP: every stage in the pond plus the fry waiting to be moved.
     carpTotal: function () {
         const p = GameState.piscina;
@@ -158,6 +184,7 @@ const PiscinaManager = {
         Game.removeItem(species, qty);
         p.fish = p.fish || [];
         p.fish.push({ id: PiscinaManager._piscinaNextId(), species: species, stage: 'adult', qty: qty, enteredStageAt: Date.now() });
+        PiscinaManager._stat('stocked_' + species, qty);
         PiscinaManager._piscinaSyncAggregates();
         Game.save(); UI.renderPiscina();
         const name = (typeof iName === 'function') ? iName(species) : species;
@@ -251,6 +278,7 @@ const PiscinaManager = {
             return;
         }
         PiscinaManager._takeAdults('kapr', qty);
+        PiscinaManager._stat('taken_kapr', qty);
         PiscinaManager._piscinaSyncAggregates();
         Game.addItem('carp', qty);
         Game.save(); UI.renderPiscina();
@@ -356,8 +384,11 @@ const PiscinaManager = {
                 const interval = DAY / (1 - PiscinaManager.hungerPenalty(now));
                 if (now >= p.lastFryProductionAt + interval) {
                     const room = PiscinaManager.CARP_CAP - PiscinaManager.carpTotal();
-                    const batch = Math.min(PiscinaManager.fryPerStep(carpQty), room);
+                    const want = PiscinaManager.fryPerStep(carpQty);
+                    const batch = Math.min(want, room);
                     if (batch > 0) { p.pendingFry = (p.pendingFry || 0) + batch; changed = true; }
+                    PiscinaManager._stat('fryMade', batch);
+                    PiscinaManager._stat('fryCapped', want - Math.max(0, batch));
                     p.lastFryProductionAt = now;
                 }
             }
@@ -386,6 +417,7 @@ const PiscinaManager = {
         p.lastPredationAt = now;
 
         let remaining = stikaCount;
+        const eaten = { fry: 0, young: 0 }, eatenSp = {};
         ['young', 'fry'].forEach(stage => {
             if (remaining <= 0) return;
             const rows = p.fish.filter(r => r.stage === stage && r.species !== 'stika' && r.qty > 0)
@@ -395,8 +427,21 @@ const PiscinaManager = {
                 const take = Math.min(row.qty, remaining);
                 row.qty -= take;
                 remaining -= take;
+                eaten[stage] += take;
+                eatenSp[row.species] = (eatenSp[row.species] || 0) + take;
             }
         });
+        const eatenAll = eaten.fry + eaten.young;
+        if (eatenAll > 0) {
+            PiscinaManager._stat('pikeEaten_fry', eaten.fry);
+            PiscinaManager._stat('pikeEaten_young', eaten.young);
+            Object.keys(eatenSp).forEach(sp => PiscinaManager._stat('pikeSp_' + sp, eatenSp[sp]));
+            p.stats.pikeLastAt = now; p.stats.pikeLastN = eatenAll;
+            const lang = PiscinaManager._lang();
+            UI.notify(lang === 'en'
+                ? `🐊 The pike ate ${eatenAll} (${eaten.fry}× fry, ${eaten.young}× young) this week.`
+                : `🐊 Štiky za týden sežraly ${eatenAll} ks (${eaten.fry}× plůdek, ${eaten.young}× mladí).`, true);
+        }
         PiscinaManager._piscinaSyncAggregates();
         Game.save();
     },
@@ -415,6 +460,7 @@ const PiscinaManager = {
         qty = Math.min(qty, PiscinaManager._adultQty(species));
         if (qty <= 0) { UI.notify(lang === 'en' ? '❌ Nothing to catch.' : '❌ Není co ulovit.', true); return; }
         PiscinaManager._takeAdults(species, qty);
+        PiscinaManager._stat('taken_' + species, qty);
         PiscinaManager._piscinaSyncAggregates();
         Game.addItem(itemId, qty);
         Game.save(); UI.renderPiscina();
@@ -668,6 +714,10 @@ const PiscinaManager = {
         if (pstruhQty > 0) Game.addItem('pstruh', pstruhQty);
         if (uhorQty > 0) Game.addItem('uhor', uhorQty);
         const anything = (carpQty + pstruhQty + uhorQty) > 0;
+        if (anything) {
+            PiscinaManager._stat('harvests', 1);
+            PiscinaManager._stat('taken_kapr', carpQty); PiscinaManager._stat('taken_pstruh', pstruhQty); PiscinaManager._stat('taken_uhor', uhorQty);
+        }
 
         // Plevelná ryba/drobní — malý vedlejší výnos, prodá se rovnou chudině (charita, dle historického materiálu).
         // Jen když se opravdu něco vylovilo (O61-1, R2).
@@ -768,6 +818,8 @@ const PiscinaManager = {
         row.qty -= 1;
         if (hole.day !== today) { hole.day = today; hole.n = 0; }
         hole.n++;
+        PiscinaManager._stat('taken_' + row.species, 1);
+        PiscinaManager._stat('iceCatches', 1);
         PiscinaManager._piscinaSyncAggregates();
         const itemId = PiscinaManager.FISH_ITEM[row.species];
         Game.addItem(itemId, 1);
