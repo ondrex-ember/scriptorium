@@ -160,6 +160,7 @@ const CellariumSystem = {
     cooked_fish: 2,
     stew: 4,
     mushroom_soup: 3,
+    fish_soup: 5,
     berry_pie: 3,
     berry_pie_fine: 5,
     berry_pie_fine_1: 8,
@@ -318,7 +319,7 @@ const CellariumSystem = {
     common_codex: 'lore', luxury_codex: 'lore', vellum_codex: 'lore', research: 'lore',
     adversaria: 'lore', vademecum: 'lore', florilegium: 'lore', enchiridion: 'lore', fitted_codex: 'lore',
     bread: 'food', bread_fine: 'food', bread_fine_1: 'food', cooked_meat: 'food', cooked_fish: 'food', stew: 'food',
-    mushroom_soup: 'food', berry_pie: 'food', berry_pie_fine: 'food', berry_pie_fine_1: 'food', honey: 'food',
+    mushroom_soup: 'food', fish_soup: 'food', berry_pie: 'food', berry_pie_fine: 'food', berry_pie_fine_1: 'food', honey: 'food',
     pernik: 'food', preclik: 'food', postni_chleb: 'food',
     goat_cheese_fresh: 'food', goat_cheese_mature: 'food', goat_cheese_aged: 'food',
     sheep_cheese_fresh: 'food', sheep_cheese_mature: 'food', sheep_cheese_aged: 'food',
@@ -365,7 +366,7 @@ const CellariumSystem = {
   },
 
   // CH-2: Postní dny (Chronicon fast flag) — ryby žádané, maso leží
-  FAST_FISH: ['cooked_fish', 'carp'],
+  FAST_FISH: ['cooked_fish', 'carp', 'pstruh', 'stika', 'fish_soup'],
   FAST_MEAT: ['cooked_meat', 'chicken_meat', 'mutton', 'pigeon_squab', 'pigeon_meat'],
 
   _fastMult: function (itemId) {
@@ -1711,7 +1712,7 @@ const CellariumSystem = {
 
     // ── Dvousloupcový layout: NÁKUP | PRODEJ ───────────────────────────────
     const sellLabel = lang === 'en' ? 'SELL' : 'PRODEJ';
-    const TAVERN_ITEMS = ['bread', 'cooked_meat', 'cooked_fish', 'stew', 'mushroom_soup',
+    const TAVERN_ITEMS = ['bread', 'cooked_meat', 'cooked_fish', 'stew', 'mushroom_soup', 'fish_soup',
       'berry_pie', 'honey', 'water', 'potion_heal', 'stamina_tonic',
       'sleep_potion', 'candle',
       'pernik', 'preclik', 'postni_chleb',

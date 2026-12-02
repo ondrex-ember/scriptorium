@@ -490,6 +490,7 @@ const GardenSystem = {
             else {
                 if (hunger > 0) stateLines.push(lang==='en' ? `🍽️ Hungry: fry production −${penPct}%.` : `🍽️ Hladové ryby: produkce plůdku −${penPct} %.`);
                 if (weakLeft > 0) stateLines.push(lang==='en' ? `🧊 Fish weakened after winter: no fry for ${weakLeft} more d.` : `🧊 Ryby oslabené po zimě: plůdek se nemnoží ještě ${weakLeft} d.`);
+                if (PiscinaManager.carpTotal() >= PiscinaManager.CARP_CAP) stateLines.push(lang==='en' ? `🐟 The pond is full (${PiscinaManager.CARP_CAP} carp): no more fry is produced.` : `🐟 Rybník je plný (${PiscinaManager.CARP_CAP} kaprů): plůdek se už netvoří.`);
                 if ((p.carp||0) <= 0 && totalAdultQty > 0) stateLines.push(lang==='en' ? '⚠️ No adult carp — no fry is produced.' : '⚠️ Žádný dospělý kapr — plůdek se netvoří.');
             }
             const stateLine = stateLines.join('<br>');
@@ -503,7 +504,7 @@ const GardenSystem = {
                     ${pendingFry > 0
                         ? `<button class="craft-btn" onclick="Game.transferFry()" style="margin-left:8px; font-size:0.68rem; padding:2px 8px; background:#1a5a6a;">
                             → ${lang==='en'?'Move to breeding pond':'Přesunout do třecího'}</button>`
-                        : (frozen || draining ? '' : `<span style="opacity:0.75; margin-left:6px;">(${lang==='en'?'next in':'další za'} ${nextFryIn}h)</span>`)
+                        : (frozen || draining ? '' : `<span style="opacity:0.75; margin-left:6px;">(+${PiscinaManager.fryPerStep(p.carp||0)}, ${lang==='en'?'next in':'další za'} ${nextFryIn}h)</span>`)
                     }
                 </div>`;
             }

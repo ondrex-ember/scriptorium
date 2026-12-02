@@ -865,7 +865,7 @@ const ConversiManager = {
     // Refektář: prostá strava, priorita od nejlevnější; luxus (koláče, pečeně) se NIKDY nebere
     // C2a-2 (approved 30 Nov 2026): bread from flour is the only food the farm -> mill -> oven chain makes. It goes last, so it is
     // eaten only when no other food is left; grade 2 (bread_fine) before grade 1 (bread_fine_1).
-    REFECTORY_FOODS: ['spring_herb_porridge', 'famine_bread', 'burdock_root_baked', 'berries', 'mushroom', 'bread', 'mushroom_soup', 'cooked_fish', 'cooked_meat', 'stew', 'bread_fine', 'bread_fine_1'],
+    REFECTORY_FOODS: ['spring_herb_porridge', 'famine_bread', 'burdock_root_baked', 'berries', 'mushroom', 'bread', 'mushroom_soup', 'cooked_fish', 'fish_soup', 'cooked_meat', 'stew', 'bread_fine', 'bread_fine_1'],
 
     // monk-hunger-mrd (14.8.2026) — strop akumulátoru, ať dluh za dlouhé
     // hladovění nenaroste do nesmyslných čísel (víc než 2 dny dluhu se dál

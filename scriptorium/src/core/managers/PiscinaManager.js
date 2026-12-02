@@ -22,6 +22,10 @@ const PiscinaManager = {
     NO_HOLE_WEAK_AFTER_DAYS: 14,       // led bez průduchu delší než tohle = oslabené ryby po tání
     WEAK_DAYS: 7,                      // oslabené ryby: tolik dní bez produkce plůdku
     VYLOV_KEEP_DEFAULT: 2,             // plemenné kapry ponechané při výlovu
+    // O61-8 (approved 2 Dec 2026): fry per production step grows with the adult carp, but the carp of the pond
+    // (all stages + fry waiting to be moved) are capped, so the herd cannot grow without limit. Both values are [hypothesis].
+    ADULTS_PER_EXTRA_FRY: 20,          // +1 fry per production step for every 20 adult carp (1 + floor(adults / 20))
+    CARP_CAP: 600,                     // max. carp in the pond (fry + young + adult + fry waiting to be moved)
     FEED_ITEMS: ['worms', 'fiber'],    // jedna řada krmiva pro ruční i automatické krmení
     FISH_ITEM: { kapr: 'carp', stika: 'stika', pstruh: 'pstruh', uhor: 'uhor' },
 
@@ -58,6 +62,16 @@ const PiscinaManager = {
     },
 
     // ── Pomocné čtečky stavu ────────────────────────────────────────────────
+    // All carp counted against CARP_CAP: every stage in the pond plus the fry waiting to be moved.
+    carpTotal: function () {
+        const p = GameState.piscina;
+        return ((p && p.fish) || []).filter(r => r.species === 'kapr').reduce((s, r) => s + r.qty, 0) + ((p && p.pendingFry) || 0);
+    },
+    // Fry produced in one production step for the given number of adult carp.
+    fryPerStep: function (adultCarp) {
+        return 1 + Math.floor(Math.max(0, adultCarp) / PiscinaManager.ADULTS_PER_EXTRA_FRY);
+    },
+
     _adultQty: function (species) {
         const p = GameState.piscina;
         return ((p && p.fish) || []).filter(r => r.stage === 'adult' && r.qty > 0 && (!species || r.species === species)).reduce((s, r) => s + r.qty, 0);
@@ -329,9 +343,9 @@ const PiscinaManager = {
             });
         }
 
-        // Tier 3: kaprový rybník produkuje 1 plůdek / 24h — vztaženo k celkovému počtu
-        // dospělých, ne k jednotlivým řádkům. Hlad interval prodlužuje (F-A), oslabení
-        // po zimě produkci na čas zastaví.
+        // Tier 3: kaprový rybník produkuje plůdek jednou za 24 h; kolik kusů najednou, určuje celkový počet
+        // dospělých (ne jednotlivé řádky): 1 + floor(dospělí / 20), nejvýš do CARP_CAP. Hlad interval
+        // prodlužuje (F-A), oslabení po zimě produkci na čas zastaví.
         const DAY = PiscinaManager.DAY_MS;
         const carpQty = p.fish.filter(r => r.stage === 'adult' && r.species === 'kapr').reduce((s, r) => s + r.qty, 0);
         if (p.tier >= 3 && carpQty > 0) {
@@ -341,9 +355,10 @@ const PiscinaManager = {
             } else {
                 const interval = DAY / (1 - PiscinaManager.hungerPenalty(now));
                 if (now >= p.lastFryProductionAt + interval) {
-                    p.pendingFry = (p.pendingFry || 0) + 1;
+                    const room = PiscinaManager.CARP_CAP - PiscinaManager.carpTotal();
+                    const batch = Math.min(PiscinaManager.fryPerStep(carpQty), room);
+                    if (batch > 0) { p.pendingFry = (p.pendingFry || 0) + batch; changed = true; }
                     p.lastFryProductionAt = now;
-                    changed = true;
                 }
             }
         }

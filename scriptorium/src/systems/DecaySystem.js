@@ -297,6 +297,7 @@ const DecaySystem = {
         cooked_mutton: { rate: 0.15, flies: true },
         cooked_rabbit: { rate: 0.15, flies: true },
         mushroom_soup: { rate: 0.15, flies: true },
+        fish_soup: { rate: 0.15, flies: true },
         spring_herb_porridge: { rate: 0.15, flies: true },
         rosehip_sauce: { rate: 0.15, flies: true },
         crayfish_boiled: { rate: 0.15, flies: true },

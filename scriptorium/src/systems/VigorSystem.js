@@ -162,6 +162,7 @@ const VigorSystem = {
         braised_beef:   32,
         roast_rabbit_dish: 30,
         mushroom_soup:  30,
+        fish_soup:      32,
         smazenice:      28,
         // Víno a hrozny
         mustum:         5,
@@ -206,6 +207,7 @@ const VigorSystem = {
         cured_meat:     5,
         cured_beef:     5,
         mushroom_soup: -5,
+        fish_soup:     -5,
         smazenice:      2,
         pryk:           5,
         vinum:          7,

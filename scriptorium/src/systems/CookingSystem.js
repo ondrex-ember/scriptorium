@@ -155,6 +155,16 @@ const CookingSystem = {
             output: 'stew_koreni', durationH: 1.5, fastBuild: 'cerna_kuchyne', fastBuildDurationH: 1 },
         mushroom_soup: { input: 'mushroom', inputQty: 2, extraInputs: { onion: 1, water: 1 }, needsTool: ['cooking_pot'],
             output: 'mushroom_soup', durationH: 1.5, fastBuild: 'cerna_kuchyne', fastBuildDurationH: 1 },
+        // fish-soup (2.12.2026): any river or pond fish (see InventoryManager.REQ_ALTERNATIVES.fish), white wine, one spice,
+        // thickened with mashed peas or nuts. altInputs = extra items this recipe alone accepts for an ingredient, taken
+        // after the item itself and in this order; extraLabels = the name shown on the card for such an ingredient.
+        // Game fiction until the historian confirms the dish (Q21); no historical claim in the item text.
+        fish_soup: { input: 'fish', inputQty: 1,
+            extraInputs: { vinum: 1, pepr_cerny: 1, peas: 1 },
+            altInputs: { pepr_cerny: ['zazvor', 'skorice', 'hrebicek', 'muskat', 'safran'], peas: ['walnut', 'almond'] },
+            extraLabels: { pepr_cerny: { cs: 'koření', en: 'spice' }, peas: { cs: 'hrách nebo ořechy', en: 'peas or nuts' } },
+            needsTool: ['cooking_pot'], needsTech: 'tech_cooking_2',
+            output: 'fish_soup', durationH: 1.5, fastBuild: 'cerna_kuchyne', fastBuildDurationH: 1 },
         spring_herb_porridge: { input: 'nettle', inputQty: 1, extraInputs: { ground_elder: 1, goosefoot: 1, oats: 1 }, needsTool: ['cooking_pot'],
             output: 'spring_herb_porridge', durationH: 1.5, fastBuild: 'cerna_kuchyne', fastBuildDurationH: 1 },
         rosehip_sauce: { input: 'rosehip', inputQty: 3, extraInputs: { bread: 1 }, needsTool: ['cooking_pot'],
@@ -259,6 +269,23 @@ const CookingSystem = {
         return (rounded % 1 === 0 ? rounded : rounded.toFixed(2).replace(/0$/, '')) + 'h';
     },
 
+    // Ingredient count / removal with the recipe's own alternatives (def.altInputs) on top of the global ones.
+    _reqHaveFor: function(def, id) {
+        const extra = (def.altInputs && def.altInputs[id]) || [];
+        return extra.reduce((n, alt) => n + (GameState.inventory[alt] || 0), InventoryManager.reqHave(id));
+    },
+    _removeReqFor: function(def, id, qty) {
+        const extra = (def.altInputs && def.altInputs[id]) || [];
+        let left = qty;
+        const own = Math.min(left, InventoryManager.reqHave(id));
+        if (own > 0) { InventoryManager.removeReq(id, own); left -= own; }
+        for (const alt of extra) {
+            if (left <= 0) break;
+            const take = Math.min(left, GameState.inventory[alt] || 0);
+            if (take > 0) { InventoryManager.removeItem(alt, take); left -= take; }
+        }
+    },
+
     startCooking: function(typeKey) {
         if (!this.isActive()) return;
         const def = this.COOK_TYPES[typeKey];
@@ -313,8 +340,8 @@ const CookingSystem = {
         // recepty s víc než jednou surovinou (Masový koláč: mouka+koření+sádlo).
         if (def.extraInputs) {
             for (const [id, qty] of Object.entries(def.extraInputs)) {
-                if (InventoryManager.reqHave(id) < qty) {
-                    const nm = (typeof iName === 'function') ? iName(id) : id;
+                if (this._reqHaveFor(def, id) < qty) {
+                    const nm = (def.extraLabels && def.extraLabels[id]) ? def.extraLabels[id][lang === 'en' ? 'en' : 'cs'] : ((typeof iName === 'function') ? iName(id) : id);
                     if (typeof UI !== 'undefined') UI.notify((lang === 'en' ? 'Not enough: ' : 'Nedostatek: ') + nm, true);
                     return;
                 }
@@ -324,7 +351,7 @@ const CookingSystem = {
         if (def.saltQty) Game.removeItem('salt', def.saltQty);
         if (def.needsItem === 'log') Game.removeItem('log', def.needsItemQty || 1);
         if (def.extraInputs) {
-            for (const [id, qty] of Object.entries(def.extraInputs)) InventoryManager.removeReq(id, qty);
+            for (const [id, qty] of Object.entries(def.extraInputs)) this._removeReqFor(def, id, qty);
         }
         const _chef = this._getChef();
         const _chefMult = (_chef && typeof Game !== 'undefined' && Game.dormitoriumBrotherMult) ? Game.dormitoriumBrotherMult(_chef, 'kuchyne') : 1.0;
@@ -631,7 +658,7 @@ const CookingSystem = {
             const hasTool = !missingTool;
             const hasSalt = !def.saltQty || (GameState.inventory['salt'] || 0) >= def.saltQty;
             const hasWood = def.needsItem !== 'log' || (GameState.inventory['log'] || 0) >= (def.needsItemQty || 1);
-            const hasExtraInputs = !def.extraInputs || Object.entries(def.extraInputs).every(([id, qty]) => InventoryManager.reqHave(id) >= qty);
+            const hasExtraInputs = !def.extraInputs || Object.entries(def.extraInputs).every(([id, qty]) => this._reqHaveFor(def, id) >= qty);
             const can = have >= def.inputQty && hasBuild && hasTool && hasSalt && hasWood && hasExtraInputs;
             const effH = this._effectiveDuration(def);
             let reqStr = `${def.inputQty}× ${inName}`;
@@ -639,7 +666,8 @@ const CookingSystem = {
             if (def.needsItem === 'log') reqStr += `, ${def.needsItemQty}× ${(typeof iName === 'function') ? iName('log') : 'dřevo'}`;
             if (def.extraInputs) {
                 Object.entries(def.extraInputs).forEach(([id, qty]) => {
-                    reqStr += `, ${qty}× ${(typeof iName === 'function') ? iName(id) : id}`;
+                    const nm = (def.extraLabels && def.extraLabels[id]) ? def.extraLabels[id][isCs ? 'cs' : 'en'] : ((typeof iName === 'function') ? iName(id) : id);
+                    reqStr += `, ${qty}× ${nm}`;
                 });
             }
             return `<div style="background:rgba(255,255,255,0.09); padding:9px; border-radius:7px; border:1px solid rgba(197,160,89,0.45); margin-bottom:5px;">
