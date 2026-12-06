@@ -116,6 +116,17 @@ const FireplaceSystem = {
     ],
     _coffeeInterval: null,
 
+    // ── Fireside rumours — banderole (foculus-gossip-ui-mrd, 6.12.2026) ──
+    // Own container #foculus-gossip, markup built once. The 1 s tick re-renders the
+    // dashboard via innerHTML, but never touches this block, so there is no flicker
+    // and no layout shift. Ambient only: no numbers, no mechanics.
+    GOSSIP_INTERVAL_MS: 25000,
+    GOSSIP_SWAP_MS: 350,
+    GOSSIP_RECENT_KEEP: 5,
+    GOSSIP_WINDOW: 20, // newest N chronicle entries are eligible
+    _gossip: { entry: null, recent: [], timer: null, paused: false, expanded: false, swapping: false, lang: null },
+    _gossipHooked: false,
+
     hasMeteorologica: function() {
         return !!(GameState.researchedTechs && GameState.researchedTechs.includes('tech_meteorologica'));
     },
@@ -393,35 +404,231 @@ const FireplaceSystem = {
         env += `</div>`;
         h += env;
 
-        // ── Zvěsti u ohně (foculus-gossip-mrd, 14.9.2026) — čistě ambientní,
-        // žádné číslo, žádná mechanika: náhodná zpráva z Chroniconu (kraj),
-        // jako by ji někdo zaslechl a přinesl ke krbu. Jen když je oheň
-        // zapálený a jen občas, ať to nepřekrývá zbytek panelu. ──
-        const gossip = FireplaceSystem._gossipLine();
-        if (gossip) {
-            h += `<div style="${card}font-style:italic;opacity:0.8;font-size:0.85rem;">
-                <span style="opacity:0.6;">🔥 ${lang === 'en' ? '...rumours drift among us tonight:' : '...dnes večer mezi námi poletují zvěsti:'}</span>
-                <div style="margin-top:4px;">${gossip}</div>
-            </div>`;
-        }
-
+        // Fireside rumours are no longer part of the dashboard — see _renderGossip()
+        // (own container, rendered outside the 1 s innerHTML rebuild).
         return h;
     },
 
-    // Vytáhne náhodný záznam z posledních zpráv Chroniconu (kraj) a vrátí
-    // ho jako ambientní řádek — bez čísel, bez odkazu na tension/eventy,
-    // čistě flavor. Vrací null, když není co (žádný snapshot, prázdná
-    // kronika, oheň nehoří, nebo prostě padla kostka proti).
-    _gossipLine: function() {
+    // ═══ Fireside rumours (banderole) ═══════════════════════════════════════
+    // Eligible entries: newest GOSSIP_WINDOW records of the Chronicon region
+    // chronicle (same source as before). Null when there is nothing to show
+    // (no snapshot, empty chronicle, fire out).
+    _gossipEntries: function() {
         if (!GameState.fire || GameState.fire.fuelMs <= 0) return null;
-        if (Math.random() > 0.35) return null; // jen občas, ne při každém otevření
         const snap = (typeof ChroniconSystem !== 'undefined') ? ChroniconSystem._snap : null;
         const chronicle = snap && Array.isArray(snap.chronicle) ? snap.chronicle : null;
         if (!chronicle || !chronicle.length) return null;
-        const recent = chronicle.slice(-20);
-        const entry = recent[Math.floor(Math.random() * recent.length)];
+        return chronicle.slice(-this.GOSSIP_WINDOW);
+    },
+
+    _gossipId: function(entry) {
+        if (typeof ChroniconSystem !== 'undefined' && ChroniconSystem._entryId) return ChroniconSystem._entryId(entry);
+        return entry.text_cs || entry.text || '';
+    },
+
+    _gossipText: function(entry) {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
-        return (lang === 'en' ? (entry.text_en || entry.text) : (entry.text_cs || entry.text)) || null;
+        return (lang === 'en' ? (entry.text_en || entry.text) : (entry.text_cs || entry.text)) || '';
+    },
+
+    // Random entry that was not shown among the last GOSSIP_RECENT_KEEP picks.
+    _pickGossip: function(entries) {
+        const g = this._gossip;
+        let pool = entries.filter(e => g.recent.indexOf(this._gossipId(e)) === -1);
+        if (!pool.length) {
+            const curId = g.entry ? this._gossipId(g.entry) : null;
+            pool = entries.filter(e => this._gossipId(e) !== curId);
+        }
+        if (!pool.length) pool = entries;
+        return pool[Math.floor(Math.random() * pool.length)];
+    },
+
+    _gossipBox: function() {
+        const host = document.getElementById('foculus-gossip');
+        return host ? host.querySelector('.gossip') : null;
+    },
+
+    _gossipMarkup: function() {
+        return `<div class="gossip" data-embers="3">
+            <span class="gossip-ember"></span><span class="gossip-ember"></span><span class="gossip-ember"></span>
+            <div class="gossip-sway">
+                <div class="gossip-paper" role="note" tabindex="0"
+                    onclick="FireplaceSystem.nextGossip()"
+                    onkeydown="FireplaceSystem._gossipKey(event)"
+                    onpointerenter="FireplaceSystem._gossipHover(event, true)"
+                    onpointerleave="FireplaceSystem._gossipHover(event, false)">
+                    <div class="gossip-head">
+                        <span class="gossip-title"></span>
+                        <span class="gossip-hint"></span>
+                        <button type="button" class="gossip-more" onclick="FireplaceSystem.toggleGossipMore(event)"></button>
+                    </div>
+                    <div class="gossip-body"><div class="gossip-text"></div></div>
+                    <div class="gossip-timer"><i></i></div>
+                </div>
+                <div class="gossip-tail"></div>
+            </div>
+        </div>`;
+    },
+
+    _gossipApplyLabels: function(box) {
+        const g = this._gossip;
+        box.querySelector('.gossip-title').textContent = '🔥 ' + t('fireplace.gossipHeader');
+        box.querySelector('.gossip-hint').textContent = t('fireplace.gossipHint');
+        box.querySelector('.gossip-more').textContent = t(g.expanded ? 'fireplace.gossipLess' : 'fireplace.gossipMore');
+    },
+
+    // Shows "more" only when the text is actually clamped (4 lines).
+    _gossipMeasure: function() {
+        const box = this._gossipBox();
+        if (!box || this._gossip.expanded) return;
+        const el = box.querySelector('.gossip-text');
+        box.classList.toggle('clamped', (el.scrollHeight - el.clientHeight) > 2);
+    },
+
+    // Called from render(). Builds the markup once, then only syncs state:
+    // ember count, language, visibility. Never rebuilds the text on its own.
+    _renderGossip: function() {
+        const host = document.getElementById('foculus-gossip');
+        if (!host) return;
+        const g = this._gossip;
+        const entries = this._gossipEntries();
+        if (!entries) {
+            clearTimeout(g.timer); g.timer = null;
+            host.style.display = 'none';
+            return;
+        }
+        if (!host.firstElementChild) {
+            host.innerHTML = this._gossipMarkup();
+            g.lang = null;
+        }
+        host.style.display = 'block';
+        const box = host.firstElementChild;
+
+        if (!this._gossipHooked) {
+            this._gossipHooked = true;
+            document.addEventListener('visibilitychange', () => FireplaceSystem._gossipRestartTimer());
+            window.addEventListener('resize', () => FireplaceSystem._gossipMeasure());
+        }
+
+        // fuel level → ember count (cosmetic)
+        const pct = (GameState.fire.fuelMs / this.MAX_FUEL_MS) * 100;
+        const embers = String(pct > 60 ? 3 : (pct > 25 ? 2 : 1));
+        if (box.dataset.embers !== embers) box.dataset.embers = embers;
+
+        const lang = (GameState.settings && GameState.settings.language) || 'cs';
+        const langChanged = g.lang !== lang;
+        if (langChanged) {
+            g.lang = lang;
+            this._gossipApplyLabels(box);
+            if (g.entry) box.querySelector('.gossip-text').textContent = this._gossipText(g.entry);
+        }
+
+        if (!g.entry) {
+            this._gossipShow(this._pickGossip(entries), false);
+        } else if (!g.timer && !g.paused && !g.expanded && !document.hidden) {
+            this._gossipRestartTimer();
+        }
+        this._gossipMeasure();
+    },
+
+    // Swaps the text. animate=true → fade out/in (opacity+transform only).
+    _gossipShow: function(entry, animate) {
+        const g = this._gossip;
+        const box = this._gossipBox();
+        if (!box) return;
+        const textEl = box.querySelector('.gossip-text');
+        const apply = () => {
+            g.entry = entry;
+            g.expanded = false;
+            box.classList.remove('expanded');
+            g.recent.push(this._gossipId(entry));
+            while (g.recent.length > this.GOSSIP_RECENT_KEEP) g.recent.shift();
+            textEl.textContent = this._gossipText(entry);
+            this._gossipApplyLabels(box);
+            requestAnimationFrame(() => this._gossipMeasure());
+        };
+        const reduced = document.body.classList.contains('design-pokorna')
+            || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (!animate || reduced || !g.entry) {
+            apply();
+            this._gossipRestartTimer();
+            return;
+        }
+        if (g.swapping) return;
+        g.swapping = true;
+        textEl.classList.add('out');
+        setTimeout(() => {
+            apply();
+            textEl.classList.remove('out');
+            textEl.classList.add('in');
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                textEl.classList.remove('in');
+                g.swapping = false;
+            }));
+            this._gossipRestartTimer();
+        }, this.GOSSIP_SWAP_MS);
+    },
+
+    // (Re)starts the countdown to the next rumour. Paused while hovered (mouse),
+    // expanded, or the tab is hidden.
+    _gossipRestartTimer: function() {
+        const g = this._gossip;
+        clearTimeout(g.timer);
+        g.timer = null;
+        const box = this._gossipBox();
+        if (!box) return;
+        const bar = box.querySelector('.gossip-timer i');
+        bar.style.transition = 'none';
+        bar.style.transform = 'scaleX(1)';
+        const paused = g.paused || g.expanded || document.hidden;
+        box.classList.toggle('paused', paused);
+        if (paused) return;
+        const ms = this.GOSSIP_INTERVAL_MS;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            bar.style.transition = `transform ${ms}ms linear`;
+            bar.style.transform = 'scaleX(0)';
+        }));
+        g.timer = setTimeout(() => {
+            g.timer = null;
+            const b = this._gossipBox();
+            const entries = this._gossipEntries();
+            // Subtab hidden or fire out → skip; render() re-arms the timer when visible again.
+            if (!b || !entries || b.offsetParent === null) return;
+            this._gossipShow(this._pickGossip(entries), true);
+        }, ms);
+    },
+
+    nextGossip: function() {
+        const entries = this._gossipEntries();
+        if (!entries) return;
+        this._gossipShow(this._pickGossip(entries), true);
+    },
+
+    toggleGossipMore: function(ev) {
+        if (ev) ev.stopPropagation();
+        const g = this._gossip;
+        const box = this._gossipBox();
+        if (!box) return;
+        g.expanded = !g.expanded;
+        box.classList.toggle('expanded', g.expanded);
+        this._gossipApplyLabels(box);
+        this._gossipRestartTimer();
+    },
+
+    _gossipKey: function(ev) {
+        if (ev.target !== ev.currentTarget) return; // let the "more" button handle its own keys
+        if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            this.nextGossip();
+        }
+    },
+
+    // Mouse hover pauses rotation. Touch is ignored on purpose — a touch tap
+    // would otherwise leave the rumour paused forever (no pointerleave).
+    _gossipHover: function(ev, on) {
+        if (ev && ev.pointerType && ev.pointerType !== 'mouse') return;
+        this._gossip.paused = on;
+        this._gossipRestartTimer();
     },
 
     // ── Čajový rituál: stavový automat idle → brewing(43s) → ready → idle ──
@@ -1110,10 +1317,13 @@ const FireplaceSystem = {
                 this._ensureCoffeeInterval();
             }
             if (typeof IncenseSystem !== 'undefined') IncenseSystem.render();
+            this._renderGossip();
         } else {
             if (techNotice) techNotice.style.display = 'block';
             if (dash) dash.style.display = 'none';
             if (teaEl) teaEl.style.display = 'none';
+            const gossipHost = document.getElementById('foculus-gossip');
+            if (gossipHost) gossipHost.style.display = 'none';
             const incenseEl = document.getElementById('incense-panel');
             if (incenseEl) incenseEl.style.display = 'none';
         }
