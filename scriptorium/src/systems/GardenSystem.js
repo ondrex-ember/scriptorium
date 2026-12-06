@@ -2069,6 +2069,16 @@ const GardenSystem = {
         waterWindowMs: 4 * 86400000,
         output: 'hops',
         rhizome: 'hop_rhizome',
+        // hop-rhizome-sourcing-mrd (6.12.2026, Bouvard): rhizome kinds. 'proven' = cut from a bush known to
+        // bear cones (abbot, own cut). The others are a gamble: the sex only shows at flowering.
+        rhizomeKinds: [
+            { id: 'hop_rhizome',        kind: 'proven', maleChance: 0 },
+            { id: 'hop_rhizome_market', kind: 'market', maleChance: 0.2 },
+            { id: 'hop_rhizome_wild',   kind: 'wild',   maleChance: 0.5 },
+        ],
+        revealFraction: 1 / 3,  // flowering = a third of ripeDays after planting (~50 days)
+        pruneRhizomes: 4,       // rhizomes from one rooted bush at the spring cut
+        debtDays: 60,           // abbot's debt: deadline counted from the first harvest
         tierTechs: [null, 'tech_humulus', 'tech_humulus_maior', 'tech_humulus_magnus'],
         tierParcels: [null, null, 'chmelnice_ii', 'chmelnice_iii'],
     },
@@ -2083,6 +2093,10 @@ const GardenSystem = {
                 windowEnd: 0,
                 pruned: false,
                 lastWateredAt: 0,
+                rooted: false,    // true after the bush's first harvest: only then it can be cut for rhizomes
+                unproven: false,  // market/wild rhizome whose sex is not known yet
+                male: false,      // pre-rolled at planting; revealed at flowering
+                source: null,     // 'market' | 'wild' while unproven
             });
         }
     },
@@ -2113,6 +2127,56 @@ const GardenSystem = {
         slot.windowEnd = 0;
         slot.pruned = false;
         slot.lastWateredAt = 0;
+        slot.rooted = false;
+        slot.unproven = false;
+        slot.male = false;
+        slot.source = null;
+    },
+
+    // Which rhizome kind "Plant" uses: the player's pick if he still has it, else the first kind in stock.
+    _hopPlantKind: function() {
+        const kinds = this.CHMELNICE_CFG.rhizomeKinds;
+        const have = (k) => (GameState.inventory[k.id] || 0) > 0;
+        const pick = GameState.ui && GameState.ui.hopPlantKind;
+        return kinds.find(k => k.kind === pick && have(k)) || kinds.find(have) || null;
+    },
+
+    setHopPlantKind: function(kind) {
+        if (!GameState.ui) GameState.ui = {};
+        GameState.ui.hopPlantKind = kind;
+        this.renderChmelnice();
+    },
+
+    // Marks a freshly planted slot. The male roll is stored now, so a reload cannot change it.
+    _hopMarkKind: function(slot, kind) {
+        slot.unproven = kind.maleChance > 0;
+        slot.male = slot.unproven && Math.random() < kind.maleChance;
+        slot.source = slot.unproven ? kind.kind : null;
+    },
+
+    // Flowering: the bush shows its sex. A male bush bears no cones and its pollen would spoil the crop.
+    _hopReveal: function(slot) {
+        if (slot.male) {
+            this._hopResetSlot(slot, 'empty');
+            UI.notifyPanel('⚠️ ' + t('chmelnice.sexMale'), 'warning', true);
+            Game.addKronikaEntry('important',
+                t('chmelnice.kronikaMale'), t('chmelnice.kronikaMaleEn'), t('chmelnice.kronikaMaleLa'));
+        } else {
+            slot.unproven = false;
+            slot.source = null;
+            UI.notifyPanel('✅ ' + t('chmelnice.sexFemale'), 'success');
+        }
+    },
+
+    // The abbot's rhizomes come with a debt (letter l31). The deadline starts with the first harvest.
+    _hopDebtStart: function() {
+        const f = GameState.flags;
+        if (!f || f.hopSadDebt !== 'promised') return;
+        f.hopSadDebt = 'commissioned';
+        f.hopSadDebtDeadline = Date.now() + this.CHMELNICE_CFG.debtDays * 86400000;
+        UI.notifyPanel('📜 ' + t('chmelnice.debtStarted').replace('{days}', this.CHMELNICE_CFG.debtDays), 'info');
+        Game.addKronikaEntry('important',
+            t('chmelnice.kronikaDebt'), t('chmelnice.kronikaDebtEn'), t('chmelnice.kronikaDebtLa'));
     },
 
     plantHop: function(idx) {
@@ -2120,26 +2184,31 @@ const GardenSystem = {
         const cfg = this.CHMELNICE_CFG;
         if (!slot) return;
         if (slot.state !== 'empty') { UI.notify(t('chmelnice.occupied'), true); return; }
-        if ((GameState.inventory[cfg.rhizome] || 0) < 1) { UI.notify(t('chmelnice.noRhizome'), true); return; }
-        Game.removeItem(cfg.rhizome, 1);
+        const kind = this._hopPlantKind();
+        if (!kind) { UI.notify(t('chmelnice.noRhizome'), true); return; }
+        Game.removeItem(kind.id, 1);
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
         const now = Date.now();
         // Outside the planting window (Mar–Apr) the rhizome is set dormant and wakes in spring
         const month = new Date().getMonth() + 1;
         if (month < 3 || month > 4) {
             this._hopResetSlot(slot, 'dormant');
+            this._hopMarkKind(slot, kind);
             Game.save();
             this.renderChmelnice();
-            UI.notify(t('chmelnice.dormantSet'));
+            UI.notify(slot.unproven ? t('chmelnice.dormantSetUnsexed') : t('chmelnice.dormantSet'));
             return;
         }
         this._hopResetSlot(slot, 'planted');
+        this._hopMarkKind(slot, kind);
         slot.plantedAt = now;
         slot.ripeAt = now + cfg.ripeDays * 86400000;
         slot.windowEnd = now + (cfg.ripeDays + cfg.windowDays) * 86400000;
         Game.save();
         this.renderChmelnice();
-        UI.notify(t('chmelnice.planted'));
+        UI.notify(slot.unproven
+            ? t('chmelnice.plantedUnsexed').replace('{n}', Math.round(cfg.ripeDays * cfg.revealFraction))
+            : t('chmelnice.planted'));
     },
 
     pruneHop: function(idx) {
@@ -2148,8 +2217,10 @@ const GardenSystem = {
         if (slot.pruned) { UI.notify(t('chmelnice.alreadyPruned'), true); return; }
         const month = new Date().getMonth() + 1;
         if (month < 3 || month > 4) { UI.notify(t('chmelnice.pruneSpring'), true); return; }
+        // Only a rooted bush (one that has been harvested once) gives cuttings
+        if (!slot.rooted) { UI.notify(t('chmelnice.pruneNotRooted'), true); return; }
         slot.pruned = true;
-        const n = Math.random() < 0.5 ? 2 : 1; // mirror pruneVine
+        const n = this.CHMELNICE_CFG.pruneRhizomes;
         Game.addItem(this.CHMELNICE_CFG.rhizome, n);
         UI.notify(t('chmelnice.prunedNotify').replace('{n}', n));
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
@@ -2214,6 +2285,13 @@ const GardenSystem = {
             t('chmelnice.kronikaHarvestLa').replace('{name}', itemName).replace('{n}', qty)
         );
 
+        // The bush has proved itself: it is female and rooted (cuttings from now on), and the abbot's debt clock starts
+        slot.rooted = true;
+        slot.unproven = false;
+        slot.male = false;
+        slot.source = null;
+        this._hopDebtStart();
+
         // Perennial: the root overwinters (mirror harvestVine)
         slot.state = 'dormant';
         Game.save();
@@ -2229,6 +2307,14 @@ const GardenSystem = {
 
         GameState.chmelnice.forEach(slot => {
             if (slot.state === 'empty') return;
+
+            // Flowering of an unproven bush: its sex shows (about a third of ripeDays after planting)
+            if (slot.unproven && (slot.state === 'planted' || slot.state === 'growing')
+                && now >= slot.plantedAt + cfg.ripeDays * cfg.revealFraction * 86400000) {
+                this._hopReveal(slot);
+                changed = true;
+                if (slot.state === 'empty') return;
+            }
 
             // Dormant -> planted: spring (March–April)
             if (slot.state === 'dormant' && month >= 3 && month <= 4) {
@@ -2263,6 +2349,28 @@ const GardenSystem = {
         });
 
         if (changed) Game.save();
+    },
+
+    // "Where to get rhizomes": every source, the sex rule, and the state of the abbot's debt.
+    _renderHopSources: function() {
+        const f = GameState.flags || {};
+        const st = f.hopSadDebt;
+        let abbot;
+        if (st === 'promised') abbot = t('chmelnice.srcAbbotPromised');
+        else if (st === 'commissioned') {
+            const left = Math.max(0, Math.ceil(((f.hopSadDebtDeadline || 0) - Date.now()) / 86400000));
+            abbot = t('chmelnice.srcAbbotCommissioned').replace('{n}', left);
+        }
+        else if (st === 'delivered') abbot = t('chmelnice.srcAbbotDelivered');
+        else if (st === 'failed') abbot = t('chmelnice.srcAbbotFailed');
+        else if (st === 'declined') abbot = t('chmelnice.srcAbbotDeclined');
+        else abbot = f.porta_active ? t('chmelnice.srcAbbotWaiting') : t('chmelnice.srcAbbotNoPorta');
+        const rows = [abbot, t('chmelnice.srcMarket'), t('chmelnice.srcCut'), t('chmelnice.srcWild')];
+        return `<div style="margin-bottom:16px; padding:12px 14px; background:rgba(197,160,89,0.06); border-radius:6px;">
+            <div style="font-weight:bold; font-size:0.85rem; margin-bottom:6px;">${t('chmelnice.helpTitle')}</div>
+            <div style="font-size:0.74rem; opacity:0.8; margin-bottom:8px;">${t('chmelnice.helpSex')}</div>
+            ${rows.map(r => `<div style="font-size:0.74rem; margin-top:4px;">${r}</div>`).join('')}
+        </div>`;
     },
 
     renderChmelnice: function() {
@@ -2307,12 +2415,26 @@ const GardenSystem = {
         // 3) Yard open
         const slots = cfg.tierSlots[tier];
         const tierName = t('chmelnice.tier' + tier);
-        const rhizomes = GameState.inventory[cfg.rhizome] || 0;
+        const kindCount = (kd) => GameState.inventory[kd.id] || 0;
+        const plantKind = this._hopPlantKind();
+        const canPlant = !!plantKind;
         const wClass = 'craft-btn';
         let html = `<div style="margin-bottom:12px; font-size:0.85rem; opacity:0.75; font-style:italic;">
             ${t('chmelnice.desc').replace('{tier}', tier).replace('{name}', tierName).replace('{slots}', slots)}
         </div>`;
-        html += this._zahradaStatsBar(lang, [`🌱 ${t('chmelnice.rhizomes').replace('{n}', rhizomes)}`]);
+        html += this._zahradaStatsBar(lang, [`🌱 ${t('chmelnice.rhizomesKinds')
+            .replace('{proven}', kindCount(cfg.rhizomeKinds[0]))
+            .replace('{market}', kindCount(cfg.rhizomeKinds[1]))
+            .replace('{wild}', kindCount(cfg.rhizomeKinds[2]))}`]);
+
+        // Which rhizome kind the "Plant" button uses (shown only when more than one kind is in stock)
+        const stocked = cfg.rhizomeKinds.filter(kd => kindCount(kd) > 0);
+        if (stocked.length > 1) {
+            html += `<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px; font-size:0.78rem;">
+                <span style="opacity:0.7;">${t('chmelnice.plantKindLabel')}</span>
+                ${stocked.map(kd => `<button class="craft-btn" onclick="GardenSystem.setHopPlantKind('${kd.kind}')" style="font-size:0.72rem; ${plantKind && plantKind.kind === kd.kind ? 'outline:2px solid var(--accent-gold);' : 'opacity:0.7;'}">${t('chmelnice.kind_' + kd.kind)} (${kindCount(kd)}) — ${t('chmelnice.risk_' + kd.kind)}</button>`).join('')}
+            </div>`;
+        }
 
         const now = Date.now();
         html += '<div class="garden-grid" style="margin-bottom:16px;">';
@@ -2325,18 +2447,23 @@ const GardenSystem = {
             if (slot.state === 'empty') {
                 content = `<div class="plot-soil" style="opacity:0.3">🪴</div>
                            <div class="text-sm">${t('chmelnice.empty')}</div>`;
-                btn = `<button class="${wClass}" onclick="GardenSystem.plantHop(${idx})" ${rhizomes > 0 ? '' : 'disabled'}>🌿 ${t('chmelnice.plant')}</button>`;
+                btn = `<button class="${wClass}" onclick="GardenSystem.plantHop(${idx})" ${canPlant ? '' : 'disabled'}>🌿 ${t('chmelnice.plant')}</button>`;
             } else if (slot.state === 'planted' || slot.state === 'growing') {
                 const elapsed = (now - slot.plantedAt) / 86400000;
                 const pct = Math.min(100, Math.round(elapsed / cfg.ripeDays * 100));
                 const daysLeft = Math.max(0, Math.ceil(cfg.ripeDays - elapsed));
                 const recentlyWatered = (now - (slot.lastWateredAt || 0)) <= cfg.waterWindowMs;
+                const revealDays = Math.max(0, Math.ceil(cfg.ripeDays * cfg.revealFraction - elapsed));
+                const sexLine = slot.unproven
+                    ? `<div style="font-size:0.66rem; color:#b9770e;">🔍 ${t('chmelnice.sexUnknown').replace('{n}', revealDays)}</div>` : '';
+                const lockLine = (!slot.rooted && !slot.pruned)
+                    ? `<div style="font-size:0.64rem; opacity:0.55;">✂️ ${t('chmelnice.pruneLocked')}</div>` : '';
                 content = `<div style="font-size:1.2rem;">🌿</div>
                            <div style="height:3px;background:rgba(0,0,0,0.1);border-radius:2px;margin:3px 0;">
                              <div style="height:100%;width:${pct}%;background:var(--accent-gold);border-radius:2px;"></div>
                            </div>
-                           <div style="font-size:0.68rem;opacity:0.6;">${daysLeft}d ${recentlyWatered ? '💧' : ''}</div>`;
-                btn = `<button class="${wClass}" onclick="GardenSystem.pruneHop(${idx})" ${slot.pruned ? 'disabled' : ''}>✂️ ${t('chmelnice.prune')}${slot.pruned ? ' ✓' : ''}</button>
+                           <div style="font-size:0.68rem;opacity:0.6;">${daysLeft}d ${recentlyWatered ? '💧' : ''}</div>${sexLine}${lockLine}`;
+                btn = `<button class="${wClass}" onclick="GardenSystem.pruneHop(${idx})" ${(slot.pruned || !slot.rooted) ? 'disabled' : ''}>✂️ ${t('chmelnice.prune')}${slot.pruned ? ' ✓' : ''}</button>
                        <button class="${wClass}" onclick="GardenSystem.waterHop(${idx})" ${recentlyWatered ? 'disabled' : ''} style="font-size:0.72rem; margin-top:3px;">💧 ${t('chmelnice.water')}${recentlyWatered ? ' ✓' : ''}</button>
                        ${uproot('margin-top:3px;')}`;
             } else if (slot.state === 'ripe') {
@@ -2350,12 +2477,15 @@ const GardenSystem = {
                 btn = uproot();
             } else if (slot.state === 'dormant') {
                 content = `<div style="font-size:1.2rem;">❄️</div>
-                           <div class="text-sm">${t('chmelnice.dormant')}</div>`;
+                           <div class="text-sm">${t('chmelnice.dormant')}</div>
+                           ${slot.unproven ? `<div style="font-size:0.66rem; color:#b9770e;">🔍 ${t('chmelnice.sexUnknownDormant')}</div>` : ''}`;
                 btn = uproot();
             }
             html += `<div class="garden-plot">${content}<div style="margin-top:auto">${btn}</div></div>`;
         }
         html += '</div>';
+
+        html += this._renderHopSources();
 
         // Next-tier requirements (read-only checklist; parcels are bought in Cellarium — Land)
         if (tier < 3) {

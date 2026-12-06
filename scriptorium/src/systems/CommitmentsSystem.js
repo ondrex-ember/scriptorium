@@ -1069,7 +1069,7 @@ const CommitmentsSystem = {
 
         let timeLine;
         if (daysLeft === null) {
-            timeLine = lang === 'en' ? 'No fixed deadline' : 'Bez pevné lhůty';
+            timeLine = lang === 'en' ? (c.noDeadline_en || 'No fixed deadline') : (c.noDeadline_cs || 'Bez pevné lhůty');
         } else if (daysLeft < 0) {
             timeLine = `<span style="color:#c0392b;">${lang==='en' ? 'Overdue' : 'Po lhůtě'}</span>`;
         } else if (daysLeft <= 3) {
@@ -1079,7 +1079,17 @@ const CommitmentsSystem = {
         }
 
         let fulfillLine = '';
-        if (c.requiredItem) {
+        if (c.alternatives && c.alternatives.length) {
+            // Two (or more) alternative conditions: the player chooses at delivery which one to pay.
+            fulfillLine = '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">' + c.alternatives.map((alt, i) => {
+                const have = GameState.inventory[alt.id] || 0;
+                const label = lang === 'en' ? (alt.label_en || alt.label_cs) : alt.label_cs;
+                return `<button class="craft-btn" style="font-size:0.76rem;" ${have >= alt.qty ? '' : 'disabled'}
+                    onclick="CommitmentsSystem.fulfill('${c.flagKey}', ${i})">
+                    📜 ${lang==='en'?'Deliver':'Odevzdat'}: ${label} ×${alt.qty} (${have}/${alt.qty})
+                </button>`;
+            }).join('') + '</div>';
+        } else if (c.requiredItem) {
             const have = GameState.inventory[c.requiredItem.id] || 0;
             const enough = have >= c.requiredItem.qty;
             const itemName = (typeof iName === 'function') ? iName(c.requiredItem.id) : c.requiredItem.id;
@@ -1188,18 +1198,21 @@ const CommitmentsSystem = {
     // zakazky-centralizace-mrd, Fáze 1 (26.7.2026) — univerzální odbavení
     // libovolné zakázky s requiredItem (nahrazuje ad-hoc "L8" dopisy).
     // flagKey identifikuje KTEROU zakázku (unikátní per commitment blok).
-    fulfill: function (flagKey) {
+    fulfill: function (flagKey, altIdx) {
         if (typeof LettersDB === 'undefined') return;
         const letter = LettersDB.find(l => l.commitment && l.commitment.flagKey === flagKey);
         const c = letter && letter.commitment;
-        if (!c || !c.requiredItem) return;
+        // A commitment with `alternatives` is paid with the chosen alternative; otherwise the single requiredItem (unchanged).
+        const alt = (c && c.alternatives) ? c.alternatives[altIdx || 0] : null;
+        const req = alt || (c && c.requiredItem);
+        if (!c || !req) return;
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
-        const have = GameState.inventory[c.requiredItem.id] || 0;
-        if (have < c.requiredItem.qty) {
+        const have = GameState.inventory[req.id] || 0;
+        if (have < req.qty) {
             if (typeof UI !== 'undefined') UI.notify(lang==='en' ? '⚠️ Not enough in stock.' : '⚠️ Nemáš dost na skladě.', true);
             return;
         }
-        Game.removeItem(c.requiredItem.id, c.requiredItem.qty);
+        Game.removeItem(req.id, req.qty);
         if (c.reward) {
             if (c.reward.grose && typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
                 CellariumSystem.addGrose(c.reward.grose);
@@ -1213,7 +1226,8 @@ const CommitmentsSystem = {
         GameState.flags[flagKey] = c.deliveredValue || 'delivered';
         GameState.flags[flagKey + 'DeliveredAt'] = Date.now();
         const forWhom = lang === 'en' ? (c.forWhom_en || c.forWhom_cs) : c.forWhom_cs;
-        const what = lang === 'en' ? (c.what_en || c.what_cs) : c.what_cs;
+        const altTxt = alt ? ' (' + (lang === 'en' ? (alt.label_en || alt.label_cs) : alt.label_cs) + ' ×' + alt.qty + ')' : '';
+        const what = (lang === 'en' ? (c.what_en || c.what_cs) : c.what_cs) + altTxt;
         if (typeof UI !== 'undefined') UI.notify('📜 ' + (lang==='en' ? 'Delivered: ' : 'Odbaveno: ') + what);
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important',
             '📜 Zakázka odevzdána: ' + forWhom + ' — ' + what + '.',

@@ -716,6 +716,8 @@ const CellariumSystem = {
       { itemId: 'grain', basePrice: 4, dailyStock: 15 }, // obilí — bulk komodita, sníženo (systém kvality zrna, anti-grind)
       { itemId: 'flour_2', basePrice: 9, dailyStock: 4 },  // mouka 2. třídy — vyplatí se vypěstovat vlastní přes mlýn, ne kupovat
       { itemId: 'hops', basePrice: 18, dailyStock: 15 }, // chmel — vzácnější
+      // hop-rhizome-sourcing-mrd (6.12.2026): oddenek z trhu = hra o pohlaví keře (20 % samčí), jen mimo podzim/zimu
+      { itemId: 'hop_rhizome_market', basePrice: 25, dailyStock: { autumn: 0, winter: 0, other: 3 }, req_tech: 'tech_humulus', noteKey: 'chmelnice.marketNote' },
       // Osivo pro pole
       { itemId: 'seeds_rye', basePrice: 5, dailyStock: 40 },
       { itemId: 'seeds_wheat', basePrice: 6, dailyStock: 30 },
@@ -1021,6 +1023,7 @@ const CellariumSystem = {
       const soldOut = !hasStock
         ? `<div style="font-size:0.7rem; color:#f44336; margin-top:2px;">${lang === 'en' ? '📦 Sold out' : '📦 Vyprodáno'}</div>`
         : '';
+      const noteLine = entry.noteKey ? `<div style="font-size:0.68rem; opacity:0.7; margin-top:2px;">ℹ️ ${t(entry.noteKey)}</div>` : '';
       return `
         <div style="padding:8px 10px; background:rgba(197,160,89,0.06);
                     border-radius:6px; border:1px solid rgba(197,160,89,0.2);
@@ -1030,6 +1033,7 @@ const CellariumSystem = {
           <div style="flex:1; min-width:0;">
             <div style="font-weight:bold; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${name}${stockLabel}</div>
             <div style="font-size:0.72rem; opacity:0.65;">${price} 💰</div>
+            ${noteLine}
             ${soldOut}
           </div>
           <button onclick="CellariumSystem.buyItem('${entity}','${entry.itemId}')"

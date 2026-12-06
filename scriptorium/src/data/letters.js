@@ -858,6 +858,91 @@ const LettersDB = [
     ]
   },
 
+  // ── L31 — Opat: chmelová sáď z Olomouce (hop-rhizome-sourcing-mrd, 6.12.2026) ──
+  // Dar čtyř prověřených oddenků na jaře; na oplátku po první sklizni chmel NEBO pivo (dvě alternativní podmínky).
+  // Lhůta (60 dní) začíná první sklizní chmele — viz GardenSystem._hopDebtStart.
+  {
+    id: 'l31_opat_chmelova_sad',
+    sender_cs: 'Opat', sender_en: 'The Abbot',
+    seal: 'abbot',
+    title_cs: 'List opatův o chmelové sádi',
+    title_en: 'A Letter from the Abbot on Hop Cuttings',
+    text_cs: '„Bratře, slyšel jsem o tvé chmelnici. Sáď se neřeže v zimě, ale na jaře, až se kořen probudí. V Olomouci má naši chmelnici na starosti bratr Řehoř a po řezu mu vždy zbude víc, než potřebuje. Pošlu ti čtyři oddenky zabalené ve vlhkém mechu, z keřů, o nichž víme, že nesou plod. Dům, který přijal, má také vracet: až budeš chmel poprvé sklízet, pošli do Olomouce tři míry chmele, nebo sud svého piva — do šedesáti dnů po první sklizni. Nesplněný dluh se pamatuje. — Bernard“',
+    text_en: '"Brother, I have heard of your hop yard. Cuttings are not cut in winter but in spring, when the root wakes. In Olomouc Brother Řehoř keeps our hop yard, and after the cut there is always more than he needs. I shall send you four rhizomes wrapped in damp moss, from bushes we know bear cones. A house that has received should also give back: when you first harvest hops, send to Olomouc three measures of hops, or a cask of your ale — within sixty days of the first harvest. An unpaid debt is remembered. — Bernard"',
+    trigger: function () {
+      const f = GameState.flags || {};
+      if (f.hopSadDebt) return false; // already answered
+      const pet = GameState.abbotPetition && GameState.abbotPetition.chmelnice;
+      if (!(pet && pet.status === 'approved')) return false;
+      const m = new Date().getMonth() + 1;
+      const released = !!(GameState.letters && GameState.letters.firstSeen && GameState.letters.firstSeen['l31_opat_chmelova_sad']);
+      return (m >= 3 && m <= 4) || released; // a released letter stays until it is answered
+    },
+    commitment: {
+      flagKey: 'hopSadDebt',
+      deadlineFlagKey: 'hopSadDebtDeadline',
+      activeStatuses: ['promised', 'commissioned'],
+      forWhom_cs: 'Opat (Olomouc)', forWhom_en: 'The Abbot (Olomouc)',
+      what_cs: 'Odvod za chmelovou sáď po první sklizni', what_en: 'Return for the hop cuttings after the first harvest',
+      noDeadline_cs: 'Lhůta začne první sklizní chmele', noDeadline_en: 'The deadline starts with the first hop harvest',
+      reward_cs: 'Ecclesia +2', reward_en: 'Ecclesia +2',
+      risk_cs: 'Ecclesia −2 a Církevní pověst −1 při zmeškání lhůty', risk_en: 'Ecclesia −2 and Clergy reputation −1 if the deadline is missed',
+      alternatives: [
+        { id: 'hops', qty: 3, label_cs: 'Chmel', label_en: 'Hops' },
+        { id: 'prima_cervisia', qty: 6, label_cs: 'Sud piva', label_en: 'A cask of ale' }
+      ],
+      reward: { influenceKey: 'church', influenceAmt: 2 },
+      penalty: { influenceKey: 'church', influenceAmt: -2 },
+      deliveredValue: 'delivered',
+    },
+    choices: [
+      { label_cs: '🌱 Přijmout sáď i závazek', label_en: '🌱 Accept the cuttings and the debt',
+        effect: function () {
+          if (!GameState.flags) GameState.flags = {};
+          GameState.flags.hopSadDebt = 'promised';
+          if (typeof Game !== 'undefined' && Game.addItem) Game.addItem('hop_rhizome', 4);
+          if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important',
+            '🌱 Z Olomouce dorazily čtyři oddenky chmele. Za ně se po první sklizni dluží tři míry chmele, nebo sud piva.',
+            '🌱 Four hop rhizomes arrived from Olomouc. After the first harvest, three measures of hops or a cask of ale are owed for them.',
+            '🌱 Quattuor rhizomata lupuli Olomucio advenerunt.');
+        },
+        notify_cs: 'Čtyři oddenky v inventáři: zasaď je v březnu–dubnu. Po první sklizni odevzdej tři míry chmele, nebo sud piva (šest piv), v záložce Zakázky. Lhůta: 60 dní od první sklizně.',
+        notify_en: 'Four rhizomes in your inventory: plant them in March–April. After the first harvest, deliver three measures of hops or a cask of ale (six ales) in the Commissions tab. Deadline: 60 days from the first harvest.' },
+      { label_cs: '🙏 S díky odmítnout', label_en: '🙏 Decline with thanks',
+        effect: function () {
+          if (!GameState.flags) GameState.flags = {};
+          GameState.flags.hopSadDebt = 'declined';
+        },
+        notify_cs: 'Opat chápe. Oddenky si obstaráš jinak: z Trhu, z lužního lesa, nebo vlastním řezem.',
+        notify_en: 'The Abbot understands. You will find rhizomes elsewhere: the market, the floodplain wood, or your own cuttings.' }
+    ]
+  },
+
+  // ── L31b — Zmeškaná lhůta (hopSadDebt: commissioned + po deadline) ──
+  {
+    id: 'l31b_opat_sad_zmeskani',
+    sender_cs: 'Opat', sender_en: 'The Abbot',
+    seal: 'abbot',
+    title_cs: 'List opatův o nesplněném dluhu',
+    title_en: 'A Letter from the Abbot on an Unpaid Debt',
+    text_cs: '„Bratře, v Olomouci jsme čekali. Chmel ani pivo nedošlo. Sáď jsem ti dal ochotně, příště budu rozvážnější. — Bernard“',
+    text_en: '"Brother, we waited in Olomouc. Neither hops nor ale arrived. I gave you the cuttings gladly; next time I shall be more careful. — Bernard"',
+    trigger: function () {
+      const f = GameState.flags || {};
+      return f.hopSadDebt === 'commissioned' && (f.hopSadDebtDeadline || 0) > 0 && Date.now() > f.hopSadDebtDeadline;
+    },
+    choices: [
+      { label_cs: '🕯️ Sklopit hlavu', label_en: '🕯️ Bow the head',
+        effect: function () {
+          GameState.flags.hopSadDebt = 'failed';
+          if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('church', -2);
+          if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addReputation) PersonaSystem.addReputation('cirkev', -1);
+        },
+        notify_cs: 'Dluh nesplněn. (Ecclesia −2, Církevní pověst −1)',
+        notify_en: 'The debt went unpaid. (Ecclesia −2, Clergy reputation −1)' }
+    ]
+  },
+
   // ── D2 — Farář ze sousední vsi: kancionál pro chudou farnost ──
   {
     id: 'd2_farar_kancional',
