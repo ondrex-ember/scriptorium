@@ -391,6 +391,7 @@ const ScavengeManager = {
             ]);
             Game.addItem(_forPick.id, _forPick.qty);
             if (this._seasonRoll('viticis_baco', 0.02)) Game.addItem('viticis_baco', 1);
+            if (this._seasonRoll('hop_rhizome', 0.02)) Game.addItem('hop_rhizome', 1);
             // v8.x: Zelenina a koření při sběru potravy
             if (this._seasonRoll('garlic', 0.05)) Game.addItem('garlic', 1);
             if (this._seasonRoll('leek', 0.04)) Game.addItem('leek', 1);
@@ -629,6 +630,7 @@ const ScavengeManager = {
             Game.addItem(_resinPick.id, _resinPick.qty);
             if (this._seasonRoll('linden_blossom', 0.05)) Game.addItem('linden_blossom', 1);
             if (this._seasonRoll('viticis_baco', 0.03)) Game.addItem('viticis_baco', 1);
+            if (this._seasonRoll('hop_rhizome', 0.03)) Game.addItem('hop_rhizome', 1);
             // Kadidlo: smrková a borová pryskyřice
             if (this._seasonRoll('resin_spruce', 0.40)) Game.addItem('resin_spruce', 1);
             if (this._seasonRoll('resin_pine', 0.25)) Game.addItem('resin_pine', 1);

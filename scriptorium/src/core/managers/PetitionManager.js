@@ -172,6 +172,19 @@ const PetitionManager = {
             }
         }
 
+        // Validace podmínek — Chmelnice (tier 1: jen opatovo svolení, bez
+        // pozemku; tier 2/3: parcela, mirror land_prazdroj), chmelnice-mrd v0.3.
+        if (type === 'chmelnice') {
+            if (!(GameState.researchedTechs && GameState.researchedTechs.includes('tech_humulus'))) {
+                UI.notify(t('abbotPetition.chmelnice.denied_tech'), true); return;
+            }
+        }
+        if (type === 'land_chmelnice_ii' || type === 'land_chmelnice_iii') {
+            if (!(GameState.flags && GameState.flags.pozemky_active)) {
+                UI.notify(t('abbotPetition.' + type + '.denied_regalia'), true); return;
+            }
+        }
+
         // Validace podmínek — pro Kovárnu tier 2 (zvonařská výhrň), bell-
         // casting-mrd.md v0.1 (21.9.2026). Mirror kovarna/pivovar přesně,
         // NAVÍC vyžaduje storage.kovarna.built — je to rozšíření existující
@@ -277,7 +290,7 @@ const PetitionManager = {
         const now = Date.now();
         const DAY_MS = 86400000;
 
-        ['fodina', 'fornax', 'furnus', 'land_dvur_pekarsky', 'kovarna', 'land_u_hradby', 'land_prazdroj', 'pivovar', 'columbarium', 'domus_ii', 'domus_iii', 'probost', 'mercenaries', 'land_zvonarsky_dvur', 'kovarna_ii', 'land_kolarensky_dvur'].forEach(type => {
+        ['fodina', 'fornax', 'furnus', 'land_dvur_pekarsky', 'kovarna', 'land_u_hradby', 'land_prazdroj', 'pivovar', 'columbarium', 'domus_ii', 'domus_iii', 'probost', 'mercenaries', 'land_zvonarsky_dvur', 'kovarna_ii', 'land_kolarensky_dvur', 'chmelnice', 'land_chmelnice_ii', 'land_chmelnice_iii'].forEach(type => {
             const pet = GameState.abbotPetition[type];
             if (!pet || pet.status !== 'pending') return;
             if (now - pet.submittedAt < DAY_MS) return;
@@ -338,6 +351,14 @@ const PetitionManager = {
             }
 
             if (type === 'land_kolarensky_dvur') {
+                if (!(GameState.flags && GameState.flags.pozemky_active)) deniedKey = 'denied_regalia';
+            }
+
+            if (type === 'chmelnice') {
+                if (!(GameState.researchedTechs && GameState.researchedTechs.includes('tech_humulus'))) deniedKey = 'denied_tech';
+            }
+
+            if (type === 'land_chmelnice_ii' || type === 'land_chmelnice_iii') {
                 if (!(GameState.flags && GameState.flags.pozemky_active)) deniedKey = 'denied_regalia';
             }
 

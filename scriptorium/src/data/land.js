@@ -128,4 +128,26 @@ const LandParcelsDB = {
         desc: 'Přístavek k Dvoru u hradební zdi, s jámou pro hliněné formy a místem, kam se zvon po odlití uloží chladnout — beze spěchu, týdny, ne dny.',
         desc_en: "An annex to the Wall-side Yard, with a pit for clay moulds and a place to set the bell to cool after casting — unhurried, weeks rather than days.",
     },
+    // chmelnice-mrd v0.3 (22.9.2026), scope approved 6.12.2026 — Hop Yard tiers
+    // 2 and 3, mirror prazdroj/zvonarsky_dvur (own abbotPetition.land_<id>
+    // before purchase). Price/phase are MRD proposals [hypotéza], to be tuned.
+    // No tags: the `slunce` tag text is about vine slopes, not hop poles.
+    chmelnice_ii: {
+        name: 'Chmelnice u potoka', name_en: 'The Brookside Hop Yard',
+        tags: [],
+        slotsCapacity: 1,
+        price: 150,
+        phase: 3,
+        desc: 'Úrodná půda při potoku nad klášterními poli, dost místa na dlouhé řady tyčí. Keře tu mají vlhko u kořenů a vítr jim neláme šlahouny.',
+        desc_en: 'Rich soil beside a brook above the monastery fields, room enough for long rows of poles. The bines keep damp roots here, and the wind does not tear them.',
+    },
+    chmelnice_iii: {
+        name: 'Velká chmelnice', name_en: 'The Great Hop Yard',
+        tags: [],
+        slotsCapacity: 1,
+        price: 300,
+        phase: 5,
+        desc: 'Rozlehlý svah s hlubokou půdou, kde se vejdou stovky tyčí a sušárna při cestě. Z takové chmelnice se dá zásobovat víc než jeden pivovar.',
+        desc_en: 'A broad slope of deep soil with room for hundreds of poles and a drying loft by the road. A yard like this can supply more than one brewery.',
+    },
 };

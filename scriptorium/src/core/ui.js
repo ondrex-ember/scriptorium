@@ -309,6 +309,7 @@ const UI = {
         { elId: 'garden-tab-piscina', fn: () => { if (typeof GardenSystem !== 'undefined') GardenSystem.renderPiscina(); } },
         { elId: 'garden-tab-pole', fn: () => { if (typeof GardenSystem !== 'undefined') GardenSystem.renderFieldTab(); } },
         { elId: 'garden-tab-vinohrad', fn: () => { if (typeof GardenSystem !== 'undefined') GardenSystem.renderVinohrad(); } },
+        { elId: 'garden-tab-chmelnice', fn: () => { if (typeof GardenSystem !== 'undefined') GardenSystem.renderChmelnice(); } },
     ],
 
     refreshVisibleSubtabs: function () {

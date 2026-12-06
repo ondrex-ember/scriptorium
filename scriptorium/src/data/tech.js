@@ -625,6 +625,34 @@ const TechTree = [
     unlocks: [], requires: ["tech_de_re_rustica"]
   },
 
+  // ── CHMELNICE (Hop Yard) — chmelnice-mrd v0.3, 3 tiers (4 / 10 / 20 slots) ──
+  // Costs 15/28/42 are proposals [hypotéza]. Historical wording hedged on purpose:
+  // the 1088 Vyšehrad charter and the Charles IV. seedling-export measures are
+  // repeated by hop-industry sites without an archival reference (checked 6.12.2026).
+  {
+    id: "tech_humulus", name: "Humulus — Chmel", name_en: "Humulus — The Hop",
+    cost: 15,
+    desc: "Chmel se v českých zemích pěstoval už v době románské, u klášterů i na dvorech vrchnosti; vyšehradská listina, tradičně datovaná do roku 1088, ukládá odvádět chmelový desátek. Odemkne: záložku Chmelnice v Zahradě (první úroveň, 4 záhony — chmelnici musí nejdřív povolit opat).",
+    desc_en: "Hops were grown in the Czech lands as early as the Romanesque period, at monasteries and on lordly estates; the Vyšehrad charter, traditionally dated 1088, orders a hop tithe. Unlocks: the Hop Yard tab in the Garden (first tier, 4 plots — the Abbot must first allow the yard).",
+    unlocks: [], requires: ["tech_de_re_rustica"]
+  },
+
+  {
+    id: "tech_humulus_maior", name: "Humulus Maior — Řady na tyčích", name_en: "Humulus Maior — Rows on Poles",
+    cost: 28,
+    desc: "Chmel se vede po vysokých tyčích v dlouhých řadách; keř má víc slunce a větru a sklízí se snáz. Odemkne: druhou úroveň Chmelnice (10 záhonů) — vyžaduje vlastní pozemek.",
+    desc_en: "Hops are trained up tall poles in long rows; each bine gets more sun and air and is easier to pick. Unlocks: the second Hop Yard tier (10 plots) — requires a parcel of its own.",
+    unlocks: [], requires: ["tech_humulus"]
+  },
+
+  {
+    id: "tech_humulus_magnus", name: "Humulus Magnus — Velká chmelnice", name_en: "Humulus Magnus — The Great Hop Yard",
+    cost: 42,
+    desc: "Hospodaření ve velkém: řezání, tyčování i sklizeň na desítkách záhonů najednou. Klášter může zásobovat chmelem i okolí. Odemkne: třetí úroveň Chmelnice (20 záhonů) — vyžaduje vlastní pozemek.",
+    desc_en: "Farming at scale: pruning, poling and picking across dozens of plots at once. The monastery can supply hops to the neighbourhood too. Unlocks: the third Hop Yard tier (20 plots) — requires a parcel of its own.",
+    unlocks: [], requires: ["tech_humulus_maior"]
+  },
+
   {
     id: "tech_vinifikace", name: "Ars Vinificandi", name_en: "Ars Vinificandi",
     cost: 22,

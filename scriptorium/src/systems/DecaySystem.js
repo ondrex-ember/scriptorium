@@ -258,6 +258,7 @@ const DecaySystem = {
         viticis_tramin: { rate: 0.02 },
         viticis_modry_janek: { rate: 0.02 },
         viticis_baco: { rate: 0.02 },
+        hop_rhizome: { rate: 0.02 },
         // dried_herb_spice_book (0.01)
         book_binding: { rate: 0.01 },
         book_cover: { rate: 0.01 },

@@ -183,6 +183,8 @@ const GardenSystem = {
         if (poleEl) poleEl.style.display = tab === 'pole' ? '' : 'none';
         const vineaEl = document.getElementById('garden-tab-vinohrad');
         if (vineaEl) vineaEl.style.display = tab === 'vinohrad' ? '' : 'none';
+        const chmelEl = document.getElementById('garden-tab-chmelnice');
+        if (chmelEl) chmelEl.style.display = tab === 'chmelnice' ? '' : 'none';
         this._activeTab = tab;
         document.querySelectorAll('#screen-garden .filter-btn').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
@@ -193,6 +195,7 @@ const GardenSystem = {
         if (tab === 'piscina')  GardenSystem.renderPiscina();
         if (tab === 'pole')     GardenSystem.renderFieldTab();
         if (tab === 'vinohrad') GardenSystem.renderVinohrad();
+        if (tab === 'chmelnice') GardenSystem.renderChmelnice();
         // Kočka — init při prvním otevření Zahrady + kontrola, zda sídlí na tomto subtabu
         if (typeof ScriptoriumCat !== 'undefined') { ScriptoriumCat.show(); ScriptoriumCat.onTabSwitch(); }
     },
@@ -2046,6 +2049,335 @@ const GardenSystem = {
         });
 
         if (changed) Game.save();
+    },
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // CHMELNICE (Hop Yard) — chmelnice-mrd v0.3; scope approved 6.12.2026 (Bouvard)
+    // Vinea state machine mirror, single crop (hops), no varieties, no guild.
+    // Three tiers (4 / 10 / 20 plots): tier 1 = tech_humulus + abbotPetition.chmelnice;
+    // tier 2 = tech_humulus_maior + parcel chmelnice_ii; tier 3 = tech_humulus_magnus +
+    // parcel chmelnice_iii (the book for tier 3 is still pending — added later).
+    // Numeric values below are proposals [hypotéza] — one place to tune them.
+    // ═══════════════════════════════════════════════════════════════════════════
+    CHMELNICE_CFG: {
+        tierSlots: [0, 4, 10, 20],
+        maxSlots: 20,
+        ripeDays: 150,          // planted Mar–Apr -> ripe Aug–Sep
+        windowDays: 21,         // harvest window before overripe
+        baseYield: 2,           // mirror Vinea
+        prunedBonus: 1,         // mirror Vinea
+        waterWindowMs: 4 * 86400000,
+        output: 'hops',
+        rhizome: 'hop_rhizome',
+        tierTechs: [null, 'tech_humulus', 'tech_humulus_maior', 'tech_humulus_magnus'],
+        tierParcels: [null, null, 'chmelnice_ii', 'chmelnice_iii'],
+    },
+
+    _initChmelnice: function() {
+        if (!GameState.chmelnice) GameState.chmelnice = [];
+        while (GameState.chmelnice.length < this.CHMELNICE_CFG.maxSlots) {
+            GameState.chmelnice.push({
+                state: 'empty',   // empty | planted | growing | ripe | overripe | dormant
+                plantedAt: 0,
+                ripeAt: 0,
+                windowEnd: 0,
+                pruned: false,
+                lastWateredAt: 0,
+            });
+        }
+    },
+
+    // 0 = locked; 1..3 = tier reached. Tiers are cumulative.
+    _chmelniceTier: function() {
+        const cfg = this.CHMELNICE_CFG;
+        const techs = GameState.researchedTechs || [];
+        const pet = GameState.abbotPetition && GameState.abbotPetition.chmelnice;
+        if (!(techs.includes(cfg.tierTechs[1]) && pet && pet.status === 'approved')) return 0;
+        const owned = (id) => !!(GameState.landParcels && GameState.landParcels[id] && GameState.landParcels[id].status === 'owned');
+        if (!(techs.includes(cfg.tierTechs[2]) && owned(cfg.tierParcels[2]))) return 1;
+        if (!(techs.includes(cfg.tierTechs[3]) && owned(cfg.tierParcels[3]))) return 2;
+        return 3;
+    },
+
+    _hopSlot: function(idx) {
+        this._initChmelnice();
+        const slots = this.CHMELNICE_CFG.tierSlots[this._chmelniceTier()];
+        if (!(idx >= 0 && idx < slots)) return null;
+        return GameState.chmelnice[idx];
+    },
+
+    _hopResetSlot: function(slot, state) {
+        slot.state = state;
+        slot.plantedAt = 0;
+        slot.ripeAt = 0;
+        slot.windowEnd = 0;
+        slot.pruned = false;
+        slot.lastWateredAt = 0;
+    },
+
+    plantHop: function(idx) {
+        const slot = this._hopSlot(idx);
+        const cfg = this.CHMELNICE_CFG;
+        if (!slot) return;
+        if (slot.state !== 'empty') { UI.notify(t('chmelnice.occupied'), true); return; }
+        if ((GameState.inventory[cfg.rhizome] || 0) < 1) { UI.notify(t('chmelnice.noRhizome'), true); return; }
+        Game.removeItem(cfg.rhizome, 1);
+        if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
+        const now = Date.now();
+        // Outside the planting window (Mar–Apr) the rhizome is set dormant and wakes in spring
+        const month = new Date().getMonth() + 1;
+        if (month < 3 || month > 4) {
+            this._hopResetSlot(slot, 'dormant');
+            Game.save();
+            this.renderChmelnice();
+            UI.notify(t('chmelnice.dormantSet'));
+            return;
+        }
+        this._hopResetSlot(slot, 'planted');
+        slot.plantedAt = now;
+        slot.ripeAt = now + cfg.ripeDays * 86400000;
+        slot.windowEnd = now + (cfg.ripeDays + cfg.windowDays) * 86400000;
+        Game.save();
+        this.renderChmelnice();
+        UI.notify(t('chmelnice.planted'));
+    },
+
+    pruneHop: function(idx) {
+        const slot = this._hopSlot(idx);
+        if (!slot || slot.state === 'empty') return;
+        if (slot.pruned) { UI.notify(t('chmelnice.alreadyPruned'), true); return; }
+        const month = new Date().getMonth() + 1;
+        if (month < 3 || month > 4) { UI.notify(t('chmelnice.pruneSpring'), true); return; }
+        slot.pruned = true;
+        const n = Math.random() < 0.5 ? 2 : 1; // mirror pruneVine
+        Game.addItem(this.CHMELNICE_CFG.rhizome, n);
+        UI.notify(t('chmelnice.prunedNotify').replace('{n}', n));
+        if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
+        Game.save();
+        this.renderChmelnice();
+    },
+
+    waterHop: function(idx) {
+        const slot = this._hopSlot(idx);
+        if (!slot || (slot.state !== 'planted' && slot.state !== 'growing' && slot.state !== 'ripe')) return;
+        if ((Date.now() - (slot.lastWateredAt || 0)) <= this.CHMELNICE_CFG.waterWindowMs) {
+            UI.notify(t('chmelnice.alreadyWatered'), true); return;
+        }
+        const techs = GameState.researchedTechs || [];
+        const waterCost = techs.includes('tech_field_irrigation') ? 1 : 2;
+        if ((GameState.inventory['water'] || 0) < waterCost) { UI.notify(t('chmelnice.noWater'), true); return; }
+        Game.removeItem('water', waterCost);
+        if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
+        slot.lastWateredAt = Date.now();
+        Game.save();
+        this.renderChmelnice();
+        UI.notify(t('chmelnice.watered'));
+    },
+
+    uprootHop: function(idx) {
+        const slot = this._hopSlot(idx);
+        if (!slot || slot.state === 'empty') return;
+        if (!confirm(t('chmelnice.uprootConfirm'))) return;
+        this._hopResetSlot(slot, 'empty');
+        Game.save();
+        this.renderChmelnice();
+        UI.notify(t('chmelnice.uprooted'));
+    },
+
+    harvestHop: function(idx) {
+        const slot = this._hopSlot(idx);
+        const cfg = this.CHMELNICE_CFG;
+        if (!slot || slot.state !== 'ripe') { UI.notify(t('chmelnice.notReady'), true); return; }
+
+        let qty = cfg.baseYield + (slot.pruned ? cfg.prunedBonus : 0);
+
+        // Drought / watering — same 4-day window and multipliers as Vinea
+        let isDry = false;
+        try {
+            if (typeof WeatherSystem !== 'undefined' && WeatherSystem.countDryDays) {
+                isDry = WeatherSystem.countDryDays(3).dry >= 3;
+            }
+        } catch (e) {}
+        const wasWatered = (Date.now() - (slot.lastWateredAt || 0)) <= cfg.waterWindowMs;
+        let mult = 1.0;
+        if (isDry && !wasWatered) mult = 0.5;
+        else if (!isDry && wasWatered) mult = 2.0;
+        qty = Math.max(1, Math.round(qty * mult));
+
+        Game.addItem(cfg.output, qty);
+        if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
+        const itemName = (typeof iName === 'function') ? iName(cfg.output) : cfg.output;
+        UI.notify(t('chmelnice.harvested').replace('{name}', itemName).replace('{n}', qty));
+        Game.addKronikaEntry('important',
+            t('chmelnice.kronikaHarvest').replace('{name}', itemName).replace('{n}', qty),
+            t('chmelnice.kronikaHarvestEn').replace('{name}', itemName).replace('{n}', qty),
+            t('chmelnice.kronikaHarvestLa').replace('{name}', itemName).replace('{n}', qty)
+        );
+
+        // Perennial: the root overwinters (mirror harvestVine)
+        slot.state = 'dormant';
+        Game.save();
+        this.renderChmelnice();
+    },
+
+    checkChmelniceGrowth: function() {
+        if (!GameState.chmelnice) return;
+        const cfg = this.CHMELNICE_CFG;
+        const now = Date.now();
+        const month = new Date().getMonth() + 1;
+        let changed = false;
+
+        GameState.chmelnice.forEach(slot => {
+            if (slot.state === 'empty') return;
+
+            // Dormant -> planted: spring (March–April)
+            if (slot.state === 'dormant' && month >= 3 && month <= 4) {
+                slot.state = 'planted';
+                slot.plantedAt = now;
+                slot.ripeAt = now + cfg.ripeDays * 86400000;
+                slot.windowEnd = now + (cfg.ripeDays + cfg.windowDays) * 86400000;
+                slot.pruned = false;
+                changed = true;
+                return;
+            }
+            // Planted -> growing after 7 days
+            if (slot.state === 'planted' && now >= slot.plantedAt + 7 * 86400000) {
+                slot.state = 'growing';
+                changed = true;
+            }
+            // Growing -> ripe
+            if (slot.state === 'growing' && now >= slot.ripeAt) {
+                slot.state = 'ripe';
+                changed = true;
+            }
+            // Ripe -> overripe when the window has passed
+            if (slot.state === 'ripe' && now >= slot.windowEnd) {
+                slot.state = 'overripe';
+                changed = true;
+            }
+            // Overripe -> dormant in winter (November–February)
+            if (slot.state === 'overripe' && (month >= 11 || month <= 2)) {
+                slot.state = 'dormant';
+                changed = true;
+            }
+        });
+
+        if (changed) Game.save();
+    },
+
+    renderChmelnice: function() {
+        const el = document.getElementById('chmelnice-container');
+        if (!el) return;
+        this._initChmelnice();
+        const lang = (GameState.settings && GameState.settings.language) || 'cs';
+        const cfg = this.CHMELNICE_CFG;
+        const techs = GameState.researchedTechs || [];
+        const card = (inner) => `
+            <div style="padding:20px 16px;">
+                <div style="background:rgba(197,160,89,0.08); border:1px solid rgba(197,160,89,0.3); border-radius:10px; padding:20px; margin-bottom:16px;">
+                    <div style="font-size:2rem; margin-bottom:10px;">🌿</div>
+                    <h3 style="margin:0 0 8px 0; font-size:1rem;">${t('chmelnice.title')}</h3>
+                    ${inner}
+                </div>
+            </div>`;
+        const note = (txt) => `<div style="font-size:0.8rem; padding:8px 12px; background:rgba(197,160,89,0.1); border-radius:6px; border-left:3px solid var(--accent-gold);">${txt}</div>`;
+
+        // 1) Tech not known
+        if (!techs.includes(cfg.tierTechs[1])) {
+            el.innerHTML = card(`
+                <p style="font-size:0.85rem; opacity:0.75; margin:0 0 12px 0; font-style:italic;">${t('chmelnice.lockedDesc')}</p>
+                ${note('🔒 ' + t('chmelnice.lockedNeedTech'))}`);
+            return;
+        }
+
+        // 2) Tech known, Abbot has not allowed the yard yet
+        const tier = this._chmelniceTier();
+        if (tier === 0) {
+            const pet = GameState.abbotPetition && GameState.abbotPetition.chmelnice;
+            const st = pet ? pet.status : 'none';
+            const action = (st === 'pending')
+                ? `<span style="font-size:0.85rem; opacity:0.7;">${t('chmelnice.petitionPending')}</span>`
+                : `<button class="craft-btn" onclick="Game.submitAbbotPetition('chmelnice'); GardenSystem.renderChmelnice();">${t('chmelnice.petitionBtn')}</button>`;
+            el.innerHTML = card(`
+                <p style="font-size:0.85rem; opacity:0.75; margin:0 0 12px 0; font-style:italic;">${t('chmelnice.needPetition')}</p>
+                ${action}`);
+            return;
+        }
+
+        // 3) Yard open
+        const slots = cfg.tierSlots[tier];
+        const tierName = t('chmelnice.tier' + tier);
+        const rhizomes = GameState.inventory[cfg.rhizome] || 0;
+        const wClass = 'craft-btn';
+        let html = `<div style="margin-bottom:12px; font-size:0.85rem; opacity:0.75; font-style:italic;">
+            ${t('chmelnice.desc').replace('{tier}', tier).replace('{name}', tierName).replace('{slots}', slots)}
+        </div>`;
+        html += this._zahradaStatsBar(lang, [`🌱 ${t('chmelnice.rhizomes').replace('{n}', rhizomes)}`]);
+
+        const now = Date.now();
+        html += '<div class="garden-grid" style="margin-bottom:16px;">';
+        for (let idx = 0; idx < slots; idx++) {
+            const slot = GameState.chmelnice[idx];
+            let content = '';
+            let btn = '';
+            const uproot = (extra) => `<button class="craft-btn" onclick="GardenSystem.uprootHop(${idx})" style="background:#8b4a3a; font-size:0.72rem; ${extra || ''}">🪴 ${t('chmelnice.uproot')}</button>`;
+
+            if (slot.state === 'empty') {
+                content = `<div class="plot-soil" style="opacity:0.3">🪴</div>
+                           <div class="text-sm">${t('chmelnice.empty')}</div>`;
+                btn = `<button class="${wClass}" onclick="GardenSystem.plantHop(${idx})" ${rhizomes > 0 ? '' : 'disabled'}>🌿 ${t('chmelnice.plant')}</button>`;
+            } else if (slot.state === 'planted' || slot.state === 'growing') {
+                const elapsed = (now - slot.plantedAt) / 86400000;
+                const pct = Math.min(100, Math.round(elapsed / cfg.ripeDays * 100));
+                const daysLeft = Math.max(0, Math.ceil(cfg.ripeDays - elapsed));
+                const recentlyWatered = (now - (slot.lastWateredAt || 0)) <= cfg.waterWindowMs;
+                content = `<div style="font-size:1.2rem;">🌿</div>
+                           <div style="height:3px;background:rgba(0,0,0,0.1);border-radius:2px;margin:3px 0;">
+                             <div style="height:100%;width:${pct}%;background:var(--accent-gold);border-radius:2px;"></div>
+                           </div>
+                           <div style="font-size:0.68rem;opacity:0.6;">${daysLeft}d ${recentlyWatered ? '💧' : ''}</div>`;
+                btn = `<button class="${wClass}" onclick="GardenSystem.pruneHop(${idx})" ${slot.pruned ? 'disabled' : ''}>✂️ ${t('chmelnice.prune')}${slot.pruned ? ' ✓' : ''}</button>
+                       <button class="${wClass}" onclick="GardenSystem.waterHop(${idx})" ${recentlyWatered ? 'disabled' : ''} style="font-size:0.72rem; margin-top:3px;">💧 ${t('chmelnice.water')}${recentlyWatered ? ' ✓' : ''}</button>
+                       ${uproot('margin-top:3px;')}`;
+            } else if (slot.state === 'ripe') {
+                content = `<div style="font-size:1.4rem;">🌿</div>
+                           <div class="text-sm" style="color:#5a9a5a;font-weight:600;">${t('chmelnice.ready')}</div>`;
+                btn = `<button class="${wClass}" onclick="GardenSystem.harvestHop(${idx})" style="background:#4a7c59;">🌿 ${t('chmelnice.harvest')}</button>
+                       ${uproot('margin-top:3px;')}`;
+            } else if (slot.state === 'overripe') {
+                content = `<div style="font-size:1.4rem;">🍂</div>
+                           <div class="text-sm" style="color:#c0392b;">${t('chmelnice.overripe')}</div>`;
+                btn = uproot();
+            } else if (slot.state === 'dormant') {
+                content = `<div style="font-size:1.2rem;">❄️</div>
+                           <div class="text-sm">${t('chmelnice.dormant')}</div>`;
+                btn = uproot();
+            }
+            html += `<div class="garden-plot">${content}<div style="margin-top:auto">${btn}</div></div>`;
+        }
+        html += '</div>';
+
+        // Next-tier requirements (read-only checklist; parcels are bought in Cellarium — Land)
+        if (tier < 3) {
+            const next = tier + 1;
+            const rows = [];
+            const techId = cfg.tierTechs[next];
+            const hasTech = techs.includes(techId);
+            rows.push([hasTech, t('chmelnice.reqTech').replace('{name}', (typeof tName === 'function') ? tName(techId) : techId)]);
+            const parcelId = cfg.tierParcels[next];
+            const owned = !!(GameState.landParcels && GameState.landParcels[parcelId] && GameState.landParcels[parcelId].status === 'owned');
+            const parcel = (typeof LandParcelsDB !== 'undefined') ? LandParcelsDB[parcelId] : null;
+            const parcelName = parcel ? (lang === 'en' ? (parcel.name_en || parcel.name) : parcel.name) : parcelId;
+            rows.push([owned, t('chmelnice.reqLand').replace('{name}', parcelName)]);
+            html += `<div style="padding:12px 14px; background:rgba(197,160,89,0.06); border-radius:6px;">
+                <div style="font-weight:bold; font-size:0.85rem; margin-bottom:6px;">${t('chmelnice.nextTier').replace('{name}', t('chmelnice.tier' + next)).replace('{slots}', cfg.tierSlots[next])}</div>
+                ${rows.map(r => `<div style="font-size:0.72rem; ${r[0] ? 'opacity:0.7;' : 'color:#c0392b;'}">${r[0] ? '✓' : '✗'} ${r[1]}</div>`).join('')}
+            </div>`;
+        } else {
+            html += `<div style="font-size:0.75rem; opacity:0.6; font-style:italic;">${t('chmelnice.maxTier')}</div>`;
+        }
+
+        el.innerHTML = html;
     },
 
     renderFieldTab: function() {
