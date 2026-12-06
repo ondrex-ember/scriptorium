@@ -2172,6 +2172,21 @@
             .gossip-text { transition: none; }
         }
 
+        /* fuel buttons (6.12.2026): the labels "+ Name (qty)" overflowed the fixed-width buttons.
+           2x2 grid, smaller side padding, text may wrap (the qty then drops to the next line). */
+        .fuel-btn-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .fuel-btn-row .filter-btn {
+            white-space: normal !important;
+            padding: 5px 6px !important;
+            line-height: 1.25;
+            text-align: center;
+            min-width: 0;
+        }
+
         /* svetlo-detail-mrd (9.8.2026): poetické popisky světel — výchozí
            1 řádek + tečičky, klik odhalí celý text. */
         .coquina-light-desc {
@@ -4626,16 +4641,16 @@
                                         style="height:100%; width:0%; background:#ffbd40; transition:width 0.5s, background-color 0.5s;">
                                     </div>
                                 </div>
-                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <div class="fuel-btn-row">
                                     <button class="filter-btn" onclick="FireplaceSystem.addFuel('stick')"
-                                        id="btn-fuel-stick" style="flex:1; min-width:80px;">+ Větev</button>
+                                        id="btn-fuel-stick">+ Větev</button>
                                     <button class="filter-btn" onclick="FireplaceSystem.addFuel('log')"
-                                        id="btn-fuel-log" style="flex:1; min-width:80px;">+ Poleno</button>
+                                        id="btn-fuel-log">+ Poleno</button>
                                     <button class="filter-btn" onclick="FireplaceSystem.addFuel('charcoal')"
-                                        id="btn-fuel-charcoal" style="flex:1; min-width:80px;"
+                                        id="btn-fuel-charcoal"
                                         title="+8h, nejdéle hoří">+ Uhlí</button>
                                     <button class="filter-btn" onclick="FireplaceSystem.addFuel('wood')"
-                                        id="btn-fuel-wood" style="flex:1; min-width:80px;" title="+2h">+ Dřevo</button>
+                                        id="btn-fuel-wood" title="+2h">+ Dřevo</button>
                                 </div>
                             </div>
                             <!-- foculus-gossip-ui-mrd (6.12.2026): zvěsti jako 3. sloupec vedle paliva;

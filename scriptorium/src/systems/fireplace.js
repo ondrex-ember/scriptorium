@@ -1297,27 +1297,27 @@ const FireplaceSystem = {
                 btnStick.disabled = !hasStick || !canFitStick;
                 btnStick.style.opacity = (!hasStick || !canFitStick) ? '0.5' : '1';
                 const sQty = GameState.inventory['stick'] || 0;
-                btnStick.textContent = `+ ${iName('stick')} (${sQty})`;
+                btnStick.textContent = `+\u00A0${iName('stick')} (${sQty})`;
             }
             if (btnLog) {
                 btnLog.disabled = !hasLog || !canFitLog;
                 btnLog.style.opacity = (!hasLog || !canFitLog) ? '0.5' : '1';
                 const lQty = GameState.inventory['log'] || 0;
-                btnLog.textContent = `+ ${iName('log')} (${lQty})`;
+                btnLog.textContent = `+\u00A0${iName('log')} (${lQty})`;
             }
             const btnCharcoal = document.getElementById('btn-fuel-charcoal');
             if (btnCharcoal) {
                 btnCharcoal.disabled = !hasCharcoal || !canFitCharcoal;
                 btnCharcoal.style.opacity = (!hasCharcoal || !canFitCharcoal) ? '0.5' : '1';
                 const cQty = GameState.inventory['charcoal'] || 0;
-                btnCharcoal.textContent = `+ ${iName('charcoal')} (${cQty})`;
+                btnCharcoal.textContent = `+\u00A0${iName('charcoal')} (${cQty})`;
             }
             const btnWood = document.getElementById('btn-fuel-wood');
             if (btnWood) {
                 btnWood.disabled = !hasWood || !canFitWood;
                 btnWood.style.opacity = (!hasWood || !canFitWood) ? '0.5' : '1';
                 const wQty = GameState.inventory['wood'] || 0;
-                btnWood.textContent = `+ ${iName('wood')} (${wQty})`;
+                btnWood.textContent = `+\u00A0${iName('wood')} (${wQty})`;
             }
         } else {
             panel.style.display = 'block';
