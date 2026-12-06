@@ -34,12 +34,17 @@ const CervisiariaSystem = {
         return GameState.cervisiaInstances;
     },
 
-    // Voláno z recipe craft hooku při vaření nové várky (brew_prima_cervisia
-    // / brew_cervisia_nigra). Praxí-počítadlo pro tech_braxatio_nigra gate
-    // (InventoryManager.researchTech) žije tady, ne v Athanoru — počítá
-    // VELKÉ várky, ne malé Athanor kusy (jiný účel než Athanor counter).
+    // Voláno z recipe craft hooku PO JEDNÉ INSTANCI NA KUS (craftQty×), viz
+    // InventoryManager.craft. Počítadlo várek tady NESMÍ být — jedna várka
+    // by se počítala 6× (oprava 6.12.2026, schváleno Bouvard).
     registerInstance: function (baseType) {
         this._ensureState().push({ baseType: baseType, createdAt: Date.now(), phase: 'fresh' });
+    },
+
+    // Voláno z craft hooku JEDNOU za várku. Praxí-počítadlo pro tech_braxatio_nigra
+    // gate (InventoryManager.study) — počítá VELKÉ várky Prima Cervisia, ne kusy
+    // a ne Athanor várky (jiný účel než athanorBeerCraftCount).
+    registerBrew: function (baseType) {
         if (baseType === 'prima_cervisia') {
             GameState.cervisiariaBrewCount = (GameState.cervisiariaBrewCount || 0) + 1;
         }
@@ -65,10 +70,7 @@ const CervisiariaSystem = {
             if ((GameState.inventory.kvasnice || 0) < 1 && typeof Game !== 'undefined' && Game.addItem) {
                 Game.addItem('kvasnice', 1);
                 if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) {
-                    const lang = (GameState.settings && GameState.settings.language) || 'cs';
-                    NotificationSystem.panel('🫧 ' + (lang === 'en'
-                        ? 'You set aside a little yeast foam from the fermenting wort — enough to start the first brew.'
-                        : 'Odložil jsi trochu kvasnic z kvasící mladiny — stačí na první várku.'), 'info');
+                    NotificationSystem.panel('🥣 ' + t('brewery.yeastStarter'), 'info');
                 }
                 if (typeof Game !== 'undefined' && Game.save) Game.save();
             }
@@ -94,15 +96,22 @@ const CervisiariaSystem = {
             }
         });
 
+        // Hotové instance už nic nedělají — pivo samo žije v inventáři (bare item
+        // prima_cervisia / cervisia_nigra), instance jen hlídala fáze. Zahodit je,
+        // ať sav i tenhle cyklus nerostou donekonečna. Nezná-li se baseType, nechat.
+        const before = list.length;
+        GameState.cervisiaInstances = list.filter(inst => {
+            const def = this.CERVISIA_TYPES[inst.baseType];
+            return !def || inst.phase !== (def.agedDays ? 'aged' : 'mature');
+        });
+        const pruned = before - GameState.cervisiaInstances.length;
+
         if (advanced > 0) {
             if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) {
-                const lang = (GameState.settings && GameState.settings.language) || 'cs';
-                NotificationSystem.panel('🍺 ' + (lang === 'en'
-                    ? advanced + '× beer matured further.'
-                    : advanced + '× pivo dozrálo do další fáze.'), 'info');
+                NotificationSystem.panel('🍺 ' + t('brewery.matured').replace('{n}', advanced), 'info');
             }
-            if (typeof Game !== 'undefined' && Game.save) Game.save();
         }
+        if ((advanced > 0 || pruned > 0) && typeof Game !== 'undefined' && Game.save) Game.save();
     },
 
     _advance: function (inst, newPhase) {
@@ -115,79 +124,116 @@ const CervisiariaSystem = {
         inst.phase = newPhase;
     },
 
-    // ── UI — sub-sekce uvnitř Pivovar tabu. Mirror CheeseSystem.render
-    // (craft karty nahoře + rozbalovací "Zrání" panel s progress bary). ────
+    // ── UI — sub-sekce uvnitř Pivovar tabu. Karty jsou grid položky (rozložení
+    // dělá CellariumSystem.renderPivovarTab): "Vařit" + jedna hero karta na druh
+    // piva. Instance = 1 kus, takže se pro zobrazení seskupují do várek
+    // (BatchGroup) a hotové kusy se nevykreslují (počet bere z inventáře).
+    // Texty v i18n (brewery.*). ───────────────────────────────────────────────
     render: function () {
         if (!(this.isActive('prima_cervisia') || this.isActive('cervisia_nigra'))) return '';
-        const lang = (GameState.settings && GameState.settings.language) || 'cs';
-        const list = this._ensureState();
-        let h = '';
+        return this._renderBrewCard()
+            + this._renderTypeCard('prima_cervisia')
+            + this._renderTypeCard('cervisia_nigra');
+    },
 
+    setBatchesOpen: function (baseType, open) {
+        if (!GameState.ui) GameState.ui = {};
+        if (!GameState.ui.brewBatchesOpen) GameState.ui.brewBatchesOpen = {};
+        GameState.ui.brewBatchesOpen[baseType] = !!open;
+        Game.save();
+    },
+
+    _renderBrewCard: function () {
         const brewRecipeIds = ['brew_prima_cervisia', 'brew_cervisia_nigra'];
         const brewRecipes = brewRecipeIds
             .map(id => (typeof RecipesDB !== 'undefined') ? RecipesDB.find(r => r.id === id) : null)
             .filter(r => r && (!r.locked || (GameState.unlockedRecipes || []).includes(r.id)));
+        if (brewRecipes.length === 0) return '';
 
-        if (brewRecipes.length > 0) {
-            h += `<div style="background:rgba(0,0,0,0.05); padding:14px; border-radius:10px; border-left:3px solid var(--accent-gold); margin-bottom:12px;">`;
-            h += `<h4 style="margin:0 0 10px 0; color:var(--ink-primary);">🍺 ${lang === 'en' ? 'Brew' : 'Vařit'}</h4>`;
-            h += `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:6px;">`;
-            brewRecipes.forEach(r => {
-                const prod = (typeof ItemsDB !== 'undefined') ? ItemsDB[r.output] : null;
-                if (!prod) return;
-                let can = true; let reqStr = '';
-                Object.entries(r.req).forEach(([id, amt]) => {
-                    const has = InventoryManager.reqHave(id);
-                    const missing = (amt > 0 && has < amt) || (amt === 0 && !has);
-                    if (missing) can = false;
-                    const nm = (typeof iName === 'function') ? iName(id) : id;
-                    reqStr += `${amt === 0 ? (lang === 'en' ? 'req.' : 'nutno mít') : amt + 'x'} ${nm}, `;
-                });
-                reqStr = reqStr.slice(0, -2);
-                const outName = (typeof iName === 'function') ? iName(r.output) : r.output;
-                h += `<div style="background:rgba(255,255,255,0.4); padding:10px; border-radius:8px; border:1px solid rgba(197,160,89,0.3);">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                          <div>
-                            <div style="font-size:0.82rem; font-weight:bold;">${prod.icon} ${outName}</div>
-                            <div style="font-size:0.7rem; opacity:0.65;">${reqStr}</div>
-                          </div>
-                          <button class="craft-btn" onclick="Game.craft('${r.id}')" ${can ? '' : 'disabled'} style="font-size:0.75rem;">🍺 ${lang === 'en' ? 'Brew' : 'Vařit'}</button>
-                        </div>
-                      </div>`;
+        let h = `<div style="background:rgba(0,0,0,0.05); padding:14px; border-radius:10px; border-left:3px solid var(--accent-gold);">`;
+        h += `<h4 style="margin:0 0 10px 0; color:var(--ink-primary);">🍺 ${t('brewery.brew')}</h4>`;
+        h += `<div style="display:grid; grid-template-columns:1fr; gap:6px;">`;
+        brewRecipes.forEach(r => {
+            const prod = (typeof ItemsDB !== 'undefined') ? ItemsDB[r.output] : null;
+            if (!prod) return;
+            let can = true; let reqStr = '';
+            Object.entries(r.req).forEach(([id, amt]) => {
+                const has = InventoryManager.reqHave(id);
+                const missing = (amt > 0 && has < amt) || (amt === 0 && !has);
+                if (missing) can = false;
+                const nm = (typeof iName === 'function') ? iName(id) : id;
+                reqStr += `${amt === 0 ? t('brewery.reqLabel') : amt + 'x'} ${nm}, `;
             });
-            h += `</div></div>`;
-        }
-
-        if (list.length === 0) return h;
-        if (!GameState.ui) GameState.ui = {};
-        const open = GameState.ui.cervisiariaAgingOpen !== false;
-        h += `<details ${open ? 'open' : ''} ontoggle="GameState.ui.cervisiariaAgingOpen = this.open; Game.save();" style="margin-top:14px; background:rgba(0,0,0,0.03); border-radius:8px; border-left:3px solid var(--accent-gold);">`;
-        h += `<summary style="cursor:pointer; padding:10px 14px; font-size:0.92rem; font-weight:bold; list-style:none; user-select:none; display:flex; align-items:center; justify-content:space-between; gap:6px; color:var(--ink-primary);">
-                <span>🍺 ${lang === 'en' ? 'Fermenting & Aging' : 'Kvašení a zrání'}</span><span style="opacity:0.5; font-weight:normal;">▾</span>
-              </summary>`;
-        h += `<div style="padding:4px 14px 14px;">`;
-        list.forEach(inst => {
-            const def = this.CERVISIA_TYPES[inst.baseType];
-            if (!def) return;
-            const ageMs = Date.now() - inst.createdAt;
-            const ageDays = ageMs / this.DAY_MS;
-            const curId = this._itemIdForPhase(inst.baseType, inst.phase);
-            const name = (typeof iName === 'function') ? iName(curId) : inst.baseType;
-            let targetDays, label;
-            if (inst.phase === 'fresh') { targetDays = def.matureDays; label = lang === 'en' ? 'to Mature' : 'do zralého'; }
-            else if (inst.phase === 'mature' && def.agedDays) { targetDays = def.agedDays; label = lang === 'en' ? 'to Aged' : 'do vyzrálého'; }
-            else { h += `<div style="background:rgba(0,0,0,0.05); padding:10px 12px; border-radius:8px; margin-bottom:6px; font-size:0.8rem;">✅ ${name} — ${lang === 'en' ? 'fully aged' : 'plně vyzrálé'}</div>`; return; }
-            const pct = Math.min(100, Math.round(ageDays / targetDays * 100));
-            const remainDays = Math.max(0, Math.ceil(targetDays - ageDays));
-            h += `<div style="background:rgba(0,0,0,0.05); padding:12px; border-radius:8px; border-left:3px solid var(--accent-gold); margin-bottom:8px;">
-                    <div style="font-size:0.85rem; font-weight:bold; margin-bottom:6px;">${name}</div>
-                    <div style="background:rgba(0,0,0,0.1); border-radius:4px; height:8px;">
-                      <div style="width:${pct}%; background:var(--accent-gold); height:8px; border-radius:4px; transition:width 0.3s;"></div>
+            reqStr = reqStr.slice(0, -2);
+            const outName = (typeof iName === 'function') ? iName(r.output) : r.output;
+            h += `<div style="background:rgba(255,255,255,0.4); padding:10px; border-radius:8px; border:1px solid rgba(197,160,89,0.3);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <div>
+                        <div style="font-size:0.82rem; font-weight:bold;">${prod.icon} ${outName}</div>
+                        <div style="font-size:0.7rem; opacity:0.65;">${reqStr}</div>
+                      </div>
+                      <button class="craft-btn" onclick="Game.craft('${r.id}')" ${can ? '' : 'disabled'} style="font-size:0.75rem; white-space:nowrap;">🍺 ${t('brewery.brew')}</button>
                     </div>
-                    <div style="font-size:0.72rem; opacity:0.65; margin-top:4px;">${remainDays} ${lang === 'en' ? 'days' : 'dní'} ${label}</div>
                   </div>`;
         });
-        h += `</div></details>`;
+        h += `</div></div>`;
+        return h;
+    },
+
+    // Hero karta jednoho druhu piva: pipeline s počty dávek, nejbližší událost,
+    // a (jen při >1 várce) sbalený seznam várek.
+    _renderTypeCard: function (baseType) {
+        const def = this.CERVISIA_TYPES[baseType];
+        if (!def || !this.isActive(baseType)) return '';
+        const finalPhase = def.agedDays ? 'aged' : 'mature';
+        const pending = this._ensureState().filter(i => i.baseType === baseType && i.phase !== finalPhase);
+        const stock = GameState.inventory[baseType] || 0;
+        if (pending.length === 0 && stock === 0) return '';
+
+        const now = Date.now();
+        const nFresh = pending.filter(i => i.phase === 'fresh').length;
+        const nMature = pending.length - nFresh;
+
+        const batches = BatchGroup.cluster(pending, i => i.phase).map(b => {
+            const target = (b.first.phase === 'fresh') ? def.matureDays : def.agedDays;
+            const ageDays = (now - b.createdAt) / this.DAY_MS;
+            return {
+                count: b.count,
+                label: t(b.first.phase === 'fresh' ? 'brewery.toMature' : 'brewery.toAged'),
+                pct: Math.min(100, Math.round(ageDays / target * 100)),
+                remainDays: Math.max(0, Math.ceil(target - ageDays)),
+                remain: target - ageDays,
+            };
+        }).sort((a, b) => a.remain - b.remain);
+
+        const chip = (label, n) => `<span style="padding:3px 10px; border-radius:14px; font-size:0.76rem; background:rgba(255,255,255,0.4); border:1px solid rgba(197,160,89,${n > 0 ? '0.7' : '0.25'}); opacity:${n > 0 ? '1' : '0.5'}; white-space:nowrap;">${label} <strong>${n}</strong></span>`;
+        const arrow = `<span style="opacity:0.4;">›</span>`;
+        const chips = [chip(t('brewery.phaseFresh'), nFresh)];
+        if (def.agedDays) chips.push(chip(t('brewery.phaseMature'), nMature));
+        chips.push(chip(t('brewery.phaseStock'), stock));
+
+        const name = (typeof iName === 'function') ? iName(baseType) : baseType;
+        let h = `<div style="background:rgba(0,0,0,0.05); padding:14px; border-radius:10px; border-left:3px solid var(--accent-gold);">`;
+        h += `<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:10px;">
+                <h4 style="margin:0; color:var(--ink-primary);">🍺 ${name} <span style="font-weight:normal; font-size:0.76rem; opacity:0.6;">${t('brewery.kind_' + baseType)}</span></h4>
+                ${pending.length > 0 ? `<span style="font-size:0.74rem; opacity:0.65; white-space:nowrap;">${t('brewery.inProgress').replace('{n}', pending.length)}</span>` : ''}
+              </div>`;
+        h += `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px;">${chips.join(arrow)}</div>`;
+
+        if (batches.length > 0) {
+            const n = batches[0];
+            h += `<div style="font-size:0.72rem; opacity:0.6; margin-bottom:3px;">${t('brewery.nearest')}</div>`;
+            h += BatchGroup.row(n);
+        }
+
+        if (batches.length > 1) {
+            const open = !!(GameState.ui && GameState.ui.brewBatchesOpen && GameState.ui.brewBatchesOpen[baseType]);
+            h += `<details ${open ? 'open' : ''} ontoggle="CervisiariaSystem.setBatchesOpen('${baseType}', this.open)" style="margin-top:8px;">`;
+            h += `<summary style="cursor:pointer; font-size:0.78rem; opacity:0.8; user-select:none;">${t('brewery.batches')} (${batches.length})</summary>`;
+            h += `<div style="padding-top:8px;">${batches.map(b => BatchGroup.row(b)).join('')}</div>`;
+            h += `</details>`;
+        }
+        h += `</div>`;
         return h;
     },
 };

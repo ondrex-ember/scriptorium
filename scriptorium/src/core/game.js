@@ -859,6 +859,15 @@ const Game = {
                     Game.checkOrchardGrowth();
                     if (typeof GardenSystem !== 'undefined') GardenSystem.checkFieldGrowth();
                     if (typeof GardenSystem !== 'undefined') GardenSystem.checkVineaGrowth();
+                    // Pivovar — jednou za minutu přerenderovat VIDITELNÝ tab (progress bary,
+                    // fáze várek). Levné: karty jsou seskupené do várek, ne po kusech.
+                    // pivovar-ui-batches (6.12.2026), mirror Pekárna refresh výš.
+                    if ((GameState.cervisiaInstances && GameState.cervisiaInstances.length > 0) || (GameState.maltInstances && GameState.maltInstances.length > 0)) {
+                        const _pivEl = document.getElementById('home-pivovar-content');
+                        if (_pivEl && _pivEl.offsetParent !== null && typeof CellariumSystem !== 'undefined' && CellariumSystem.renderPivovarTab) {
+                            _pivEl.innerHTML = CellariumSystem.renderPivovarTab();
+                        }
+                    }
                     // Winter warning — one panel entry per year (15 Oct – 30 Nov)
                     if (typeof ScavengeManager !== 'undefined' && ScavengeManager.winterNoticeTick) ScavengeManager.winterNoticeTick();
                     // Felis Monastica — denní tick (self-guarded 24h)

@@ -47,21 +47,27 @@ const MaltSystem = {
             inst.phase = 'mature';
             advanced++;
         });
-        if (advanced > 0 && typeof Game !== 'undefined' && Game.save) Game.save();
+        // Hotová instance už nic nedělá (slad je v inventáři jako 'malt') — zahodit,
+        // ať sav i tenhle cyklus nerostou donekonečna. Render čte jen fáze 'fresh'.
+        const before = list.length;
+        GameState.maltInstances = list.filter(inst => inst.phase === 'fresh');
+        const pruned = before - GameState.maltInstances.length;
+        if ((advanced > 0 || pruned > 0) && typeof Game !== 'undefined' && Game.save) Game.save();
     },
 
     // ── UI — sub-sekce uvnitř Pivovar tabu. Mirror LimeSystem._renderStage
     // (craft tlačítko + progress bary pro fresh vsádky + souhrn z inventáře,
-    // ne ze stale instance pole). ──────────────────────────────────────────
+    // ne ze stale instance pole). Instance (1 kus = 1 záznam) se pro zobrazení
+    // seskupují do várek přes BatchGroup — jeden řádek na várku, ne na kus.
+    // Texty v i18n (brewery.*). ───────────────────────────────────────────────
     render: function () {
         if (!this.isActive()) return '';
-        const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const list = this._ensureState().filter(inst => inst.phase === 'fresh');
         const r = (typeof RecipesDB !== 'undefined') ? RecipesDB.find(x => x.id === 'malt_barley') : null;
         const haveMalt = GameState.inventory['malt'] || 0;
 
-        let h = `<div style="background:rgba(0,0,0,0.05); padding:14px; border-radius:10px; border-left:3px solid var(--accent-gold); margin-bottom:12px;">`;
-        h += `<h4 style="margin:0 0 10px 0; color:var(--ink-primary);">🌱 ${lang === 'en' ? 'Malt House' : 'Sladovna'}</h4>`;
+        let h = `<div style="background:rgba(0,0,0,0.05); padding:14px; border-radius:10px; border-left:3px solid var(--accent-gold);">`;
+        h += `<h4 style="margin:0 0 10px 0; color:var(--ink-primary);">🌱 ${t('brewery.maltHouse')}</h4>`;
 
         if (r) {
             let can = true; let reqStr = '';
@@ -70,30 +76,30 @@ const MaltSystem = {
                 const missing = (amt > 0 && has < amt) || (amt === 0 && !has);
                 if (missing) can = false;
                 const nm = (typeof iName === 'function') ? iName(id) : id;
-                reqStr += `${amt === 0 ? (lang === 'en' ? 'req.' : 'nutno mít') : amt + 'x'} ${nm}, `;
+                reqStr += `${amt === 0 ? t('brewery.reqLabel') : amt + 'x'} ${nm}, `;
             });
             reqStr = reqStr.slice(0, -2);
             h += `<div style="font-size:0.78rem; opacity:0.65; margin-bottom:8px;">${reqStr}</div>`;
-            h += `<button class="craft-btn" onclick="Game.craft('${r.id}')" ${can ? '' : 'disabled'} style="width:100%; font-size:0.82rem; margin-bottom:10px;">🌱 ${lang === 'en' ? 'Steep & Malt' : 'Namočit a sladovat'}</button>`;
+            h += `<button class="craft-btn" onclick="Game.craft('${r.id}')" ${can ? '' : 'disabled'} style="width:100%; font-size:0.82rem; margin-bottom:10px;">🌱 ${t('brewery.steepAndMalt')}</button>`;
         }
 
-        if (list.length === 0) {
-            h += `<div style="font-size:0.78rem; opacity:0.5; font-style:italic; margin-bottom:6px;">${lang === 'en' ? 'Nothing malting.' : 'Momentálně nic nesladuje.'}</div>`;
+        const now = Date.now();
+        const batches = BatchGroup.cluster(list, () => 'fresh');
+        if (batches.length === 0) {
+            h += `<div style="font-size:0.78rem; opacity:0.5; font-style:italic; margin-bottom:6px;">${t('brewery.nothingMalting')}</div>`;
         } else {
-            list.forEach(inst => {
-                const ageDays = (Date.now() - inst.createdAt) / this.DAY_MS;
-                const pct = Math.min(100, Math.round(ageDays / this.MATURE_DAYS * 100));
-                const remainDays = Math.max(0, Math.ceil(this.MATURE_DAYS - ageDays));
-                h += `<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:0.78rem;">
-                    <div style="flex:1; background:rgba(0,0,0,0.1); border-radius:4px; height:8px;">
-                        <div style="width:${pct}%; background:var(--accent-gold); height:8px; border-radius:4px; transition:width 0.3s;"></div>
-                    </div>
-                    <span style="opacity:0.65; white-space:nowrap;">${remainDays}d</span>
-                </div>`;
+            batches.forEach(b => {
+                const ageDays = (now - b.createdAt) / this.DAY_MS;
+                h += BatchGroup.row({
+                    count: b.count,
+                    label: t('brewery.batch'),
+                    pct: Math.min(100, Math.round(ageDays / this.MATURE_DAYS * 100)),
+                    remainDays: Math.max(0, Math.ceil(this.MATURE_DAYS - ageDays)),
+                });
             });
         }
 
-        h += `<div style="font-size:0.72rem; opacity:0.6; margin-top:4px;">${lang === 'en' ? 'In stock' : 'Máš hotovo'}: ${haveMalt}× 🌾</div>`;
+        h += `<div style="font-size:0.72rem; opacity:0.6; margin-top:4px;">${t('brewery.maltInStock')}: ${haveMalt}× 🌾</div>`;
         h += `</div>`;
         return h;
     },

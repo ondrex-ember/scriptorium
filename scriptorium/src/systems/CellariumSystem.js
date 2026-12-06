@@ -2695,29 +2695,30 @@ const CellariumSystem = {
   // živýmu vzoru). Sladovna a var (slad→pivo) navazují jako budoucí
   // krok — tady jen samotná budova a placeholder, dokud nejsou hotové.
   renderPivovarTab: function () {
-    const lang = (GameState.settings && GameState.settings.language) || 'cs';
     let h = `<div style="background:rgba(0,0,0,0.05); padding:14px; border-radius:10px; border-left:3px solid var(--accent-gold); margin-bottom:12px;">
-      <h4 style="margin:0 0 8px 0; color:var(--ink-primary);">🍺 ${lang === 'en' ? 'Pivovar — the Brewery' : 'Pivovar'}</h4>
+      <h4 style="margin:0 0 8px 0; color:var(--ink-primary);">🍺 ${t('brewery.title')}</h4>
       <div style="font-size:0.82rem; opacity:0.75; font-style:italic;">
-        ${lang === 'en'
-        ? 'A copper kettle over its own hearth — beer brewed not by the cupful, but by the barrel.'
-        : 'Měděný kotel nad vlastní pecí — pivo se tu nevaří na doušky, ale na sudy.'}
+        ${t('brewery.subtitle')}
       </div>
     </div>`;
 
     if (!(GameState.storage && GameState.storage.pivovar && GameState.storage.pivovar.built)) {
-      h += `<div style="opacity:0.6; font-style:italic; font-size:0.82rem;">${lang === 'en' ? 'Pivovar not yet built.' : 'Pivovar ještě není postaven.'}</div>`;
+      h += `<div style="opacity:0.6; font-style:italic; font-size:0.82rem;">${t('brewery.notBuilt')}</div>`;
       return h;
     }
 
+    // Desktop: karty vedle sebe (auto-fill, min 340px), mobil: jeden sloupec.
+    // pivovar-ui-batches (6.12.2026).
+    h += `<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:12px; align-items:start;">`;
     h += MaltSystem.render();
     h += CervisiariaSystem.render();
+    h += `</div>`;
     if (typeof MaltSystem === 'undefined' || !MaltSystem.isActive()) {
-      h += `<div style="opacity:0.6; font-style:italic; font-size:0.82rem;">${lang === 'en' ? 'The kettle stands ready — malting knowledge (Regalia → Maltatio) is still to come.' : 'Kotel stojí připravený — sladovnické řemeslo (Regálie → Sladovnictví) teprve přijde.'}</div>`;
+      h += `<div style="opacity:0.6; font-style:italic; font-size:0.82rem; margin-top:12px;">${t('brewery.needMalting')}</div>`;
     } else if (typeof CervisiariaSystem === 'undefined' || !(CervisiariaSystem.isActive('prima_cervisia') || CervisiariaSystem.isActive('cervisia_nigra'))) {
-      h += `<div style="opacity:0.6; font-style:italic; font-size:0.82rem;">${lang === 'en' ? 'Malt is ready — but no one here yet knows the craft of yeast (Fermentum), nor how to brew at scale (Braxatio).' : 'Slad je hotový — ale nikdo zatím nezná řemeslo kvasu (Kvas), ani jak vařit ve velkém (Vaření ve velkém).'}</div>`;
+      h += `<div style="opacity:0.6; font-style:italic; font-size:0.82rem; margin-top:12px;">${t('brewery.needBrewing')}</div>`;
     } else {
-      h += this._renderPivovarSaleHint(lang);
+      h += this._renderPivovarSaleHint((GameState.settings && GameState.settings.language) || 'cs');
     }
     return h;
   },

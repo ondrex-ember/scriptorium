@@ -75,6 +75,7 @@ const JS_MAIN = [
     'src/systems/IceCellarSystem.js', // winter-decay-ice-cellar-mrd v0.3 (I1) — Ice Pit, cold chain for DecaySystem
     'src/systems/CheeseSystem.js',
     'src/systems/LimeSystem.js',
+    'src/systems/BatchGroup.js',   // pivovar-ui-batches (6.12.2026) — render-only seskupení várek (Malt/Cervisiaria)
     'src/systems/MaltSystem.js',   // sladovna-mrd.md v0.2 (7.9.2026) — barley→malt, mirror LimeSystem
     'src/systems/CervisiariaSystem.js', // pivovar-velkovyroba-mrd.md v0.7 (7.9.2026) — slad→pivo, mirror CheeseSystem
     'src/systems/MillSystem.js',           // Vodní mlýn — provoz (mlynar-vlastni-mlyn-mrd.md §4.7)

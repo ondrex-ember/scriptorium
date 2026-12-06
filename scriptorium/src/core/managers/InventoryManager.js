@@ -440,6 +440,7 @@ const InventoryManager = {
             const _beerBase = { brew_prima_cervisia: 'prima_cervisia', brew_cervisia_nigra: 'cervisia_nigra' }[r.id];
             if (_beerBase) {
                 for (let _bi = 0; _bi < craftQty; _bi++) CervisiariaSystem.registerInstance(_beerBase);
+                CervisiariaSystem.registerBrew(_beerBase); // 1× za várku, ne za kus
             }
         }
         // Analytics – zaznamenej craft
