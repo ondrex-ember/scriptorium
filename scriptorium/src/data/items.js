@@ -822,8 +822,8 @@ const ItemsDB = {
     // Mezistupně velkovýroby (Pivovar) — mirror CheeseSystem fresh/mature/
     // aged, ale finální fáze mapuje na existující bare item (prima_cervisia/
     // cervisia_nigra), ne na _mature příponu — sedí s GuildsDB.affectedGoods.
-    "prima_cervisia_fresh": { name: "Kvasící pivo (světlé)", name_en: "Fermenting Ale (light)", icon: "🫗", type: "mat", desc: "Slad a chmel ve varu, čerstvě zakvašené. Ještě nehotové.", desc_en: "Malt and hops on the boil, freshly fermented. Not yet ready." },
-    "cervisia_nigra_fresh": { name: "Kvasící pivo (tmavé)", name_en: "Fermenting Ale (dark)", icon: "🫗", type: "mat", desc: "Dvojnásobná dávka sladu ve varu. Čeká na dlouhé kvašení.", desc_en: "A double measure of malt on the boil. Awaiting a long fermentation." },
+    "prima_cervisia_fresh": { name: "Kvasící pivo (světlé)", name_en: "Fermenting Ale (light)", icon: "🍺", type: "mat", desc: "Slad a chmel ve varu, čerstvě zakvašené. Ještě nehotové.", desc_en: "Malt and hops on the boil, freshly fermented. Not yet ready." },
+    "cervisia_nigra_fresh": { name: "Kvasící pivo (tmavé)", name_en: "Fermenting Ale (dark)", icon: "🍺", type: "mat", desc: "Dvojnásobná dávka sladu ve varu. Čeká na dlouhé kvašení.", desc_en: "A double measure of malt on the boil. Awaiting a long fermentation." },
     "cervisia_nigra_mature": { name: "Zrající pivo (tmavé)", name_en: "Maturing Ale (dark)", icon: "🛢️", type: "mat", desc: "Zkvašené, ale ještě ne vyzrálé — leží v sudu a čeká.", desc_en: "Fermented, but not yet aged — lying in the barrel, waiting." },
     // prima_cervisia_lepsi — Athanor bonus recept po vyzkoumání tech_fermentum
     // (kvasnice navíc, lepší výstup), §1.2/1.3 stejné MRD.

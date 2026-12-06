@@ -2498,6 +2498,55 @@ Megenberg records their spring migration — from the sea, upriver, to spawn. In
 **GAME EFFECT:** Reading this book (together with the matching research) unlocks the spring **Sturgeon Run** in the Piscina — without knowing when to expect the giants, the weir stays empty.`
         },
         {
+            // chmelnice-mrd v0.3 — Tier 3 book (approved 6.12.2026, Bouvard). Facts kept to what
+            // was verified: written 1151–1158, at least nine manuscripts survive (earliest 13th c.),
+            // hops described as bitter and preserving a drink, and as stirring black bile (melancholy).
+            // NOT claimed: the chapter title, any Bohemian copy, any cultivation advice.
+            // Reading unlocks tech_humulus_magnus (same pattern as liber_de_cultura_vitis). Tier 3
+            // in GardenSystem still needs tech_humulus_maior, both parcels and the tier-1 petition.
+            id: 'book_physica_hildegardis',
+            title: 'Physica: O povaze rostlin a tvorů',
+            title_en: 'Physica: On the Nature of Plants and Creatures',
+            category: 'technical',
+            unlockDay: 317,
+            unlockResearch: 60,
+            unlocksTech: ['tech_humulus_magnus'],
+            icon: '🌿',
+            author: 'Hildegarda z Bingenu († 1179)',
+            author_en: 'Hildegard of Bingen (d. 1179)',
+            year: '1151–1158 (opisováno)',
+            content: `**Chmel, který chrání nápoj**
+
+Abatyše Hildegarda z Bingenu sepsala v polovině 12. století *Physicu*, soubor poznatků o rostlinách, stromech, kamenech, rybách, ptácích i kovech. O chmelu se v ní píše, že je hořký a že přidán do nápoje jej chrání před zkažením; zároveň, že u člověka rozněcuje černou žluč, tedy melancholii.
+
+**Příručka to není**
+
+O tyčích, řezu, rozestupech ani sklizni tu nenajdeš nic. *Physica* říká, co chmel je a k čemu je v nápoji dobrý. Jak jej pěstovat ve velkém, se musí klášter naučit sám.
+
+**Opis, ne tisk**
+
+V roce 1465 koluje jen rukopisně. Dochovalo se jich nejméně devět, nejstarší z 13. století; které kláštery je měly, dnes přesně nevíme.
+
+*Kdo chce chmelem živit víc než vlastní stůl, musí vědět, co v něm je.*
+
+**HERNÍ EFEKT:** Přečtením odemkneš technologii **Humulus Magnus — Velká chmelnice** (třetí úroveň Chmelnice, 20 záhonů — vyžaduje i vlastní pozemek).`,
+            content_en: `**The Hop That Guards the Drink**
+
+The abbess Hildegard of Bingen wrote the *Physica* in the middle of the 12th century, a collection of knowledge about plants, trees, stones, fish, birds and metals. Of the hop it says that it is bitter and that, added to a drink, it protects it from spoiling; and also that in a person it stirs black bile, that is, melancholy.
+
+**Not a Handbook**
+
+You will find nothing here about poles, pruning, spacing or picking. The *Physica* says what the hop is and what it is good for in a drink. How to grow it at scale, a monastery must learn for itself.
+
+**A Copy, Not a Print**
+
+In 1465 it circulates only in manuscript. At least nine copies survive, the oldest from the 13th century; which monasteries held them, we cannot say exactly today.
+
+*Whoever would feed more than his own table with hops must know what is in them.*
+
+**GAME EFFECT:** Reading it unlocks the tech **Humulus Magnus — The Great Hop Yard** (the third Hop Yard tier, 20 plots — also requires a parcel of your own).`
+        },
+        {
             id: 'book_cennini_libro_dellarte',
             title: "Il libro dell'arte: O barvách a zlatu",
             title_en: "Il libro dell'arte: On Colours and Gold",
