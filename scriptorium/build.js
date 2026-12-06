@@ -45,6 +45,7 @@ const JS_MAIN = [
     'src/data/porta-correspondence.js', // OutgoingLettersDB — odchozí korespondence
     'src/data/conversi.js',         // ConversiRosterDB, ConversiTraitsDB, ConversiBondsDB
     'src/data/gossipTemplates.js',  // GossipTemplatesDB — Foculus gossip mill templates
+    'src/data/gossipNames.js',      // GossipNamesDB — Czech declension table for names used in gossip
     'src/data/dormitorium.js',      // DormitoriumRosterDB, DormitoriumSpecializationDB
     'src/data/contacts.js',         // ContactsDB (Clientela)
     'src/data/guilds.js',           // GuildsDB (Cechy) — K1 infrastruktura

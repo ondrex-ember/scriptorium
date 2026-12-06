@@ -954,7 +954,8 @@ const ConversiManager = {
             Game.addKronikaEntry('important',
                 '🚪 ' + k.name + ' zběhl z kláštera. Hlad byl silnější než slib.',
                 '🚪 ' + k.name + ' has deserted the monastery. Hunger proved stronger than the vow.',
-                '🚪 ' + k.name + ' fugit.'
+                '🚪 ' + k.name + ' fugit.',
+                { k: 'conversus_deserted', who: k.name }
             );
         });
 
