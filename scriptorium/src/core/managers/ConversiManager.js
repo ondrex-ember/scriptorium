@@ -537,7 +537,7 @@ const ConversiManager = {
                 if (risky) {
                     const lost = Math.min(3, Math.floor(Math.random() * 3) + 1);
                     UI.notifyPanel('🏴 ' + (lang === 'en' ? 'Robbers took ' + k.name + "'s haul on the road." : 'Lapkové oloupili ' + k.name + ' na cestě.'), 'warning');
-                    Game.addKronikaEntry('minor', '🏴 Lapkové oloupili ' + k.name + ' na zpáteční cestě.', '🏴 Robbers waylaid ' + k.name + ' on the road home.', '🏴 Latrones ' + k.name + ' spoliaverunt.');
+                    Game.addKronikaEntry('minor', '🏴 Lapkové oloupili ' + k.name + ' na zpáteční cestě.', '🏴 Robbers waylaid ' + k.name + ' on the road home.', '🏴 Latrones ' + k.name + ' spoliaverunt.', { k: 'scavenge_robbed', who: k.name });
                 } else {
                     let itemId = this.CONVERSI_SCAVENGE_LOOT[Math.floor(Math.random() * this.CONVERSI_SCAVENGE_LOOT.length)];
                     if (this.CONVERSI_SCAVENGE_PLANTS.includes(itemId) && typeof ScavengeManager !== 'undefined'
@@ -550,7 +550,7 @@ const ConversiManager = {
                     k.fatigue = Math.min(100, k.fatigue + 10);
                     yieldTxt = qty + '× ' + itemId;
                     UI.notifyPanel('🌾 ' + (lang === 'en' ? k.name + ' returned from scavenging with ' + yieldTxt + '.' : k.name + ' se vrátil ze scavenge s ' + yieldTxt + '.'), 'success');
-                    Game.addKronikaEntry('minor', '🌾 ' + k.name + ' přinesl ze scavenge ' + yieldTxt + '.', '🌾 ' + k.name + ' brought ' + yieldTxt + ' from scavenging.', '🌾 ' + k.name + ' rediit.');
+                    Game.addKronikaEntry('minor', '🌾 ' + k.name + ' přinesl ze scavenge ' + yieldTxt + '.', '🌾 ' + k.name + ' brought ' + yieldTxt + ' from scavenging.', '🌾 ' + k.name + ' rediit.', { k: 'scavenge_ok', who: k.name });
                 }
             } else if (taskId === 'zvonarna') {
                 // bell-casting-mrd v0.1 (21.9.2026) — bronz (5) už spotřebován

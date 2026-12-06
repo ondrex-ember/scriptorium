@@ -46,15 +46,18 @@ const ChronicleManager = {
         GameState.kronikaDailyBuffer = { date: buf.date, gains: {} };
     },
 
-    addKronikaEntry: function (type, cs, en, la) {
+    // meta (optional): machine-readable tag for readers such as GossipMill, e.g. { k: 'scavenge_ok', who: 'Name' }.
+    addKronikaEntry: function (type, cs, en, la, meta) {
         if (!GameState.kronika) GameState.kronika = [];
-        GameState.kronika.push({
+        const entry = {
             ts: Date.now(),
             type: type,
             cs: cs,
             en: en,
             la: la
-        });
+        };
+        if (meta) entry.meta = meta;
+        GameState.kronika.push(entry);
         if (GameState.kronika.length > 500) {
             GameState.kronika = GameState.kronika.slice(-500);
         }

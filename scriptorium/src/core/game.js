@@ -1388,7 +1388,7 @@ const Game = {
 
 
     // ═══ D9: Kronika (addKronikaEntry) — extrahováno do ChronicleManager.js ═══
-    addKronikaEntry: function (type, cs, en, la) { return ChronicleManager.addKronikaEntry(type, cs, en, la); },
+    addKronikaEntry: function (type, cs, en, la, meta) { return ChronicleManager.addKronikaEntry(type, cs, en, la, meta); },
 
 
 };

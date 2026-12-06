@@ -44,6 +44,7 @@ const JS_MAIN = [
     'src/data/letters.js',          // LettersDB
     'src/data/porta-correspondence.js', // OutgoingLettersDB — odchozí korespondence
     'src/data/conversi.js',         // ConversiRosterDB, ConversiTraitsDB, ConversiBondsDB
+    'src/data/gossipTemplates.js',  // GossipTemplatesDB — Foculus gossip mill templates
     'src/data/dormitorium.js',      // DormitoriumRosterDB, DormitoriumSpecializationDB
     'src/data/contacts.js',         // ContactsDB (Clientela)
     'src/data/guilds.js',           // GuildsDB (Cechy) — K1 infrastruktura
@@ -85,6 +86,7 @@ const JS_MAIN = [
     'src/systems/well.js',
     'src/systems/terrain.js',        // TerrainSystem — únava krajiny
     'src/systems/fireplace.js',
+    'src/systems/GossipMill.js',     // Foculus gossip mill (extends the banderole, read-only)
     'src/systems/IncenseSystem.js',
     'src/systems/GardenSystem.js',
     'src/systems/FarmyardSystem.js',

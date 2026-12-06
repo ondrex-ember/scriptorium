@@ -124,6 +124,7 @@ const FireplaceSystem = {
     GOSSIP_SWAP_MS: 350,
     GOSSIP_RECENT_KEEP: 5,
     GOSSIP_WINDOW: 20, // newest N chronicle entries are eligible
+    GOSSIP_MILL_SHARE: 0.4, // chance per rotation that GossipMill is asked first (null → Chronicon entries)
     _gossip: { entry: null, recent: [], timer: null, paused: false, expanded: false, swapping: false, lang: null },
     _gossipHooked: false,
 
@@ -417,11 +418,13 @@ const FireplaceSystem = {
         if (!GameState.fire || GameState.fire.fuelMs <= 0) return null;
         const snap = (typeof ChroniconSystem !== 'undefined') ? ChroniconSystem._snap : null;
         const chronicle = snap && Array.isArray(snap.chronicle) ? snap.chronicle : null;
-        if (!chronicle || !chronicle.length) return null;
+        // Fire lit but no chronicle yet → [] (GossipMill may still have something to tell).
+        if (!chronicle || !chronicle.length) return [];
         return chronicle.slice(-this.GOSSIP_WINDOW);
     },
 
     _gossipId: function(entry) {
+        if (entry._mill) return entry.id;
         if (typeof ChroniconSystem !== 'undefined' && ChroniconSystem._entryId) return ChroniconSystem._entryId(entry);
         return entry.text_cs || entry.text || '';
     },
@@ -431,9 +434,22 @@ const FireplaceSystem = {
         return (lang === 'en' ? (entry.text_en || entry.text) : (entry.text_cs || entry.text)) || '';
     },
 
+    // GossipMill rumour (original, hearsay-delayed) or null.
+    _millEntry: function(force) {
+        if (typeof GossipMill === 'undefined') return null;
+        if (!force && Math.random() >= this.GOSSIP_MILL_SHARE) return null;
+        const m = GossipMill.next();
+        return m ? { id: m.id, text_cs: m.text_cs, text_en: m.text_en, _mill: true } : null;
+    },
+
     // Random entry that was not shown among the last GOSSIP_RECENT_KEEP picks.
+    // GossipMill goes first (share GOSSIP_MILL_SHARE, always when there are no Chronicon
+    // entries); returns null only when neither source has anything.
     _pickGossip: function(entries) {
         const g = this._gossip;
+        const mill = this._millEntry(!entries.length);
+        if (mill) return mill;
+        if (!entries.length) return null;
         let pool = entries.filter(e => g.recent.indexOf(this._gossipId(e)) === -1);
         if (!pool.length) {
             const curId = g.entry ? this._gossipId(g.entry) : null;
@@ -507,6 +523,10 @@ const FireplaceSystem = {
             host.style.display = 'none';
             return;
         }
+        if (!entries.length && !g.entry && typeof GossipMill === 'undefined') {
+            host.style.display = 'none';
+            return;
+        }
         if (!host.firstElementChild) {
             host.innerHTML = this._gossipMarkup();
             g.lang = null;
@@ -534,7 +554,9 @@ const FireplaceSystem = {
         }
 
         if (!g.entry) {
-            this._gossipShow(this._pickGossip(entries), false);
+            const first = this._pickGossip(entries);
+            if (first) this._gossipShow(first, false);
+            else host.style.display = 'none';
         } else if (!g.timer && !g.paused && !g.expanded && !document.hidden) {
             this._gossipRestartTimer();
         }
@@ -604,14 +626,16 @@ const FireplaceSystem = {
             const entries = this._gossipEntries();
             // Subtab hidden or fire out → skip; render() re-arms the timer when visible again.
             if (!b || !entries || b.offsetParent === null) return;
-            this._gossipShow(this._pickGossip(entries), true);
+            const next = this._pickGossip(entries);
+            if (next) this._gossipShow(next, true);
         }, ms);
     },
 
     nextGossip: function() {
         const entries = this._gossipEntries();
         if (!entries) return;
-        this._gossipShow(this._pickGossip(entries), true);
+        const next = this._pickGossip(entries);
+        if (next) this._gossipShow(next, true);
     },
 
     toggleGossipMore: function(ev) {
