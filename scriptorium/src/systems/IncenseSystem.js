@@ -107,7 +107,8 @@ const IncenseSystem = {
         // Tech gate
         const techUnlocked = GameState.researchedTechs && GameState.researchedTechs.includes('tech_thuribulum');
         if (!techUnlocked) {
-            el.innerHTML = '<div style="opacity:0.5; font-style:italic; font-size:0.85rem;">' + t('fireplace.incenseLocked') + '</div>';
+            const lockedHtml = '<div style="opacity:0.5; font-style:italic; font-size:0.85rem;">' + t('fireplace.incenseLocked') + '</div>';
+            if (el._lastHtml !== lockedHtml) { el._lastHtml = lockedHtml; el.innerHTML = lockedHtml; }
             el.style.display = 'block';
             return;
         }
@@ -144,7 +145,8 @@ const IncenseSystem = {
             }
         }
 
-        el.innerHTML = html;
+        // Write only on change — render() runs every 1 s tick (see FireplaceSystem._setHtml).
+        if (el._lastHtml !== html) { el._lastHtml = html; el.innerHTML = html; }
         el.style.display = 'block';
     },
 

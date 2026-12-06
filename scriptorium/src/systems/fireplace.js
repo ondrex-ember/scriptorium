@@ -485,6 +485,16 @@ const FireplaceSystem = {
         box.classList.toggle('clamped', (el.scrollHeight - el.clientHeight) > 2);
     },
 
+    // Writes innerHTML only when the markup actually changed. tick() calls render()
+    // every second; rebuilding identical DOM drops hover, focus and text selection and
+    // can swallow a click that straddles the rebuild. Any real state change still
+    // produces different markup, so the DOM is rewritten exactly as before in that case.
+    _setHtml: function(el, html) {
+        if (el._lastHtml === html) return;
+        el._lastHtml = html;
+        el.innerHTML = html;
+    },
+
     // Called from render(). Builds the markup once, then only syncs state:
     // ember count, language, visibility. Never rebuilds the text on its own.
     _renderGossip: function() {
@@ -1301,7 +1311,7 @@ const FireplaceSystem = {
         if (hasTech) {
             if (techNotice) techNotice.style.display = 'none';
             if (dash) {
-                dash.innerHTML = this._renderDashboard();
+                this._setHtml(dash, this._renderDashboard());
                 dash.style.display = 'block';
             }
             if (teaEl) {
@@ -1309,9 +1319,9 @@ const FireplaceSystem = {
                 this._checkTeaDone();
                 this._ensureCoffeeState();
                 this._checkCoffeeDone();
-                teaEl.innerHTML = this._renderTea() + this._renderCoffee() + this._renderSweep()
+                this._setHtml(teaEl, this._renderTea() + this._renderCoffee() + this._renderSweep()
                     + (typeof DryingSystem !== 'undefined' ? DryingSystem.renderFoculus() : '')
-                    + this._renderPipe();
+                    + this._renderPipe());
                 teaEl.style.display = 'block';
                 this._ensureTeaInterval();
                 this._ensureCoffeeInterval();

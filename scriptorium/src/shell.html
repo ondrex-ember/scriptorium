@@ -1945,13 +1945,13 @@
         }
 
         /* ═══ Foculus — zvěsti u ohně (banderola) — foculus-gossip-ui-mrd, 6.12.2026 ═══
-           Pevná rezervovaná výška (4 řádky) → žádný layout shift při výměně textu.
+           Pevná rezervovaná výška (3 řádky) → žádný layout shift při výměně textu.
            Animace jen opacity/transform. Papír má vlastní barvy (světlý/tmavý),
            protože --ink-primary se v tmavých tématech obrací. */
         .gossip {
             position: relative;
-            margin: 22px 12px 8px 16px;
-            --gossip-lines: 4;
+            margin: 6px 12px 20px 14px;
+            --gossip-lines: 3;
             --g-paper-a: #f8ecc9;
             --g-paper-b: #efdfb4;
             --g-tail-a: #efdfb4;
@@ -4609,10 +4609,8 @@
                                     style="position:absolute; bottom:0; left:0; right:0; height:70px;">
                                 </div>
                             </div>
-                            <!-- foculus-gossip-ui-mrd (6.12.2026): pravý sloupec = palivo + banderola se zvěstmi -->
-                            <div style="flex:1; min-width:220px; display:flex; flex-direction:column;">
                             <div id="fireplace-fuel-panel"
-                                style="display:none; padding:12px; border:1px solid var(--ink-secondary); border-radius:8px;">
+                                style="display:none; flex:1; min-width:220px; padding:12px; border:1px solid var(--ink-secondary); border-radius:8px;">
                                 <div
                                     style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:4px;">
                                     <strong id="fireplace-status-text" style="color:var(--ink-secondary);"></strong>
@@ -4640,8 +4638,9 @@
                                         id="btn-fuel-wood" style="flex:1; min-width:80px;" title="+2h">+ Dřevo</button>
                                 </div>
                             </div>
-                            <div id="foculus-gossip" style="display:none;"></div>
-                            </div>
+                            <!-- foculus-gossip-ui-mrd (6.12.2026): zvěsti jako 3. sloupec vedle paliva;
+                                 na užším displeji se flex-wrap zalomí pod ohniště/palivo -->
+                            <div id="foculus-gossip" style="display:none; flex:1; min-width:260px;"></div>
                         </div>
                         <div id="foculus-tech-locked"
                             style="display:none; margin-top:16px; padding:16px; border:1px dashed rgba(197,160,89,0.4); border-radius:8px; text-align:center; background:rgba(0,0,0,0.15);">
