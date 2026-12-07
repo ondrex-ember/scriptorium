@@ -856,7 +856,7 @@ const CalendarSystem = {
                     const pickId = unread[Math.floor(Math.random() * unread.length)];
                     const pickBook = LibraryDB.books.find(b => b.id === pickId);
                     GameState.library.lentReading = { bookId: pickId, assignedAt: Date.now() };
-                    const bookTitle = pickBook ? (lang === 'en' ? pickBook.title_en : pickBook.title) : pickId;
+                    const bookTitle = pickBook ? LibraryHelpers.bookTitle(pickBook, lang) : pickId;
                     NotificationSystem.panel(L('cal_lenten_reading.notify_assigned').replace('{book}', bookTitle), 'system');
                 }
             }
@@ -883,7 +883,7 @@ const CalendarSystem = {
                     if (typeof VigorSystem !== 'undefined') VigorSystem.add(Math.round(30 * w));
                     Game.addItem('research', 30);
                     const pickBook = LibraryDB.books.find(b => b.id === lr.bookId);
-                    const bookTitle = pickBook ? (lang === 'en' ? pickBook.title_en : pickBook.title) : lr.bookId;
+                    const bookTitle = pickBook ? LibraryHelpers.bookTitle(pickBook, lang) : lr.bookId;
                     NotificationSystem.panel(L('cal_lenten_reading.notify_completed').replace('{book}', bookTitle), 'system');
                 }
                 delete GameState.library.lentReading;

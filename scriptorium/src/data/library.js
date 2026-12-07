@@ -6,43 +6,62 @@ const FontSpecimensDB = {
             fontClass: 'font-fraktur',
             fontName: 'Textura Quadrata (Mohučský tisk, 1455)',
             sample: 'In principio erat Verbum · et Verbum erat apud Deum · et Deus erat Verbum',
-            context: 'Tímto písmem sázel Gutenberg svou 42řádkovou Bibli. Každá litera byla ručně rytá v olovu. Fust toto písmo zdědil spolu s dílnou.'
+            context: 'Tímto písmem sázel Gutenberg svou 42řádkovou Bibli. Každá litera byla ručně rytá v olovu. Fust toto písmo zdědil spolu s dílnou.',
+            fontName_en: 'Textura Quadrata (Mainz print, 1455)',
+            context_en: 'Gutenberg set his 42-line Bible in this type. Every letter was hand-cut and cast in lead. Fust inherited the type together with the workshop.'
         },
         'book_jenson_spy': {
             fontClass: 'font-antiqua',
             fontName: 'Venetian Antiqua (Nicolas Jenson, Benátky 1470)',
             sample: 'Ars sine scientia nihil est · Věda bez umění není nic',
-            context: 'Jenson vytvořil písmo inspirované humanistickými rukopisy. Tak čitelné, že sloužilo jako vzor pro Times New Roman, Garamond i Century.'
+            context: 'Jenson vytvořil písmo inspirované humanistickými rukopisy. Tak čitelné, že sloužilo jako vzor pro Times New Roman, Garamond i Century.',
+            fontName_en: 'Venetian Antiqua (Nicolas Jenson, Venice 1470)',
+            sample_en: 'Ars sine scientia nihil est · Art without science is nothing',
+            context_en: 'Jenson created a type inspired by humanist manuscript hands. It was so legible that it served as a model for later romans such as Garamond.'
         },
         'book_manutius': {
             fontClass: 'font-italic',
             fontName: 'Corsiva / Italika (Francesco Griffo pro Aldus Manutius, 1501)',
             sample: 'Festina lente · Spěchej pomalu · Virgilii opera omnia',
-            context: 'Griffo navrhl kurzívu aby napodobil úsporný rukopis kancelářů. Manutius ji použil pro kapesní edice Vergilia – první „paperbacky" světa.'
+            context: 'Griffo navrhl kurzívu aby napodobil úsporný rukopis kancelářů. Manutius ji použil pro kapesní edice Vergilia – první „paperbacky" světa.',
+            fontName_en: 'Cursive / Italic (Francesco Griffo for Aldus Manutius, 1501)',
+            sample_en: 'Festina lente · Make haste slowly · Virgilii opera omnia',
+            context_en: 'Griffo designed the italic to imitate the economical hand of chancery clerks. Manutius used it for his pocket editions of Virgil — the world\'s first \"paperbacks\".'
         },
         'book_scribes_war': {
             fontClass: 'font-uncial',
             fontName: 'Unciála (Klášterní písmo, 4.–8. stol.)',
             sample: 'Nunc scripsi totum · pro Christo da mihi potum',
-            context: 'Tímto písmem kopíroval sv. Kolumbán i jeho irští mniši. Věta nahoře je autentický výkřik středověkého písaře z 9. století: „Teď jsem dopsal vše – pro Krista dejte mi napít!"'
+            context: 'Tímto písmem kopíroval sv. Kolumbán i jeho irští mniši. Věta nahoře je autentický výkřik středověkého písaře z 9. století: „Teď jsem dopsal vše – pro Krista dejte mi napít!"',
+            fontName_en: 'Uncial (monastic script, 4th–8th c.)',
+            context_en: 'St Columbanus and his Irish monks copied in this script. The line above is an authentic cry of a medieval scribe of the 9th century: \"Now I have written it all — for Christ\'s sake, give me a drink!\"'
         },
         'book_de_arte_predicandi': {
             fontClass: 'font-fraktur',
             fontName: 'Rotunda / Gotická Rotunda (Mohučský prvotisk, 1465)',
             sample: 'Verbum Dei manet in aeternum · Slovo Boží trvá věčně',
-            context: 'Méně hranatá než Textura – oblíbená v jižní Evropě. Prvotisky z Mohuče kombinovaly oba styly podle toho, kdo sázel.'
+            context: 'Méně hranatá než Textura – oblíbená v jižní Evropě. Prvotisky z Mohuče kombinovaly oba styly podle toho, kdo sázel.',
+            fontName_en: 'Rotunda / Gothic Rotunda (Mainz incunabula, 1465)',
+            sample_en: 'Verbum Dei manet in aeternum · The Word of God endures forever',
+            context_en: 'Less angular than Textura and popular in southern Europe. Incunabula from Mainz combined both styles, depending on who was setting the type.'
         },
         'book_kutnohorska_bible': {
             fontClass: 'font-fraktur',
             fontName: 'Česká Švabach (Kutnohorská tiskárna, 1489)',
             sample: 'Na počátku stvořil Bůh nebe i zemi · a země byla nesličná a prázdná',
-            context: 'Švabach je zaoblenou verzí textury. Martin z Tišnova použil toto písmo pro první českou tištěnou Bibli. Dodnes se používá v německých pivních restauracích.'
+            context: 'Švabach je zaoblenou verzí textury. Martin z Tišnova použil toto písmo pro první českou tištěnou Bibli. Dodnes se používá v německých pivních restauracích.',
+            fontName_en: 'Bohemian Schwabacher (Kutná Hora press, 1489)',
+            sample_en: 'In the beginning God created heaven and earth · and the earth was formless and void',
+            context_en: 'Schwabacher is a rounded version of Textura. Martin of Tišnov used this type for the first printed Czech Bible. It is still used in German beer halls today.'
         },
         'book_olomouc_misal': {
             fontClass: 'font-antiqua',
             fontName: 'Humanistická Minuskula (Olomoucká tiskárna, 1488)',
             sample: 'Kyrie eleison · Christe eleison · Pane smiluj se',
-            context: 'Konrad Stahel a Mathias Preinlein přivezli do Olomouce humanistické písmo přímo z Benátek. Misál měl 420 výtisků – 20 na pergamenu pro katedrály.'
+            context: 'Konrad Stahel a Mathias Preinlein přivezli do Olomouce humanistické písmo přímo z Benátek. Misál měl 420 výtisků – 20 na pergamenu pro katedrály.',
+            fontName_en: 'Humanist Minuscule (Olomouc press, 1488)',
+            sample_en: 'Kyrie eleison · Christe eleison · Lord, have mercy',
+            context_en: 'Konrad Stahel and Mathias Preinlein brought the humanist type to Olomouc straight from Venice. The missal ran to 420 copies — 20 of them on parchment for the cathedrals.'
         },
     },
 
@@ -52,31 +71,42 @@ const FontSpecimensDB = {
             fontClass: 'font-uncial',
             fontName: 'Insular Majuskula (Irské kláštery, 7. stol.)',
             sample: 'Quoniam quidem multi conati sunt ordinare narrationem',
-            context: 'Iluminátoři psali unciálou a zdobili iniciály zlatem a lazuritem. Pigmenty míchali s vaječným bílkem (tempera). Jeptiška s modrými zuby v Dalheimu olizovala štětec namočený v lapis lazuli.'
+            context: 'Iluminátoři psali unciálou a zdobili iniciály zlatem a lazuritem. Pigmenty míchali s vaječným bílkem (tempera). Jeptiška s modrými zuby v Dalheimu olizovala štětec namočený v lapis lazuli.',
+            fontName_en: 'Insular Majuscule (Irish monasteries, 7th c.)',
+            context_en: 'Illuminators wrote in uncial and decorated initials with gold and lapis lazuli. They mixed pigments with egg white (tempera). A nun with blue teeth at Dalheim licked a brush dipped in lapis lazuli.'
         },
         'tech_gallic_ink': {
             fontClass: 'font-antiqua',
             fontName: 'Karolinská Minuskula (9. stol., za Karla Velikého)',
             sample: 'Atramentum ex gallae vitrioloque confectum permanet in saecula',
-            context: 'Železitoduběnkový inkoust (atramentum) je kyselý – po 80 letech prožírá pergamen. Proto dnes vidíme v rukopisech díry. Karel Veliký standardizoval toto písmo pro celou říši.'
+            context: 'Železitoduběnkový inkoust (atramentum) je kyselý – po 80 letech prožírá pergamen. Proto dnes vidíme v rukopisech díry. Karel Veliký standardizoval toto písmo pro celou říši.',
+            fontName_en: 'Carolingian Minuscule (9th c., under Charlemagne)',
+            context_en: 'Iron-gall ink (atramentum) is acidic — after 80 years it eats through the parchment, which is why we see holes in manuscripts today. Charlemagne standardised this script for the whole empire.'
         },
         'tech_printing_basics': {
             fontClass: 'font-fraktur',
             fontName: 'Textura Quadrata (Gutenbergův vzor, Mohuč 1450)',
             sample: 'Biblia Sacra Vulgata · Anno Domini MCDLV · Moguntiae impressa',
-            context: 'Gutenberg záměrně kopíroval rukopisnou texturu aby tiskoviny vypadaly jako drahé ručně psané knihy. Kupci si měsíce nevšimli rozdílu.'
+            context: 'Gutenberg záměrně kopíroval rukopisnou texturu aby tiskoviny vypadaly jako drahé ručně psané knihy. Kupci si měsíce nevšimli rozdílu.',
+            fontName_en: 'Textura Quadrata (Gutenberg\'s model, Mainz 1450)',
+            context_en: 'Gutenberg deliberately copied the handwritten textura so that printed books looked like expensive hand-written ones. Buyers did not notice the difference for months.'
         },
         'tech_privilegium': {
             fontClass: 'font-italic',
             fontName: 'Aldine Italika (Standard humanistického tisku, po 1501)',
             sample: 'Jiří Melantrich z Aventina · Tiskař Jeho Milosti Císařské',
-            context: 'Tiskařské privilegium znamenalo výhradní právo na tisk v regionu. Melantrich ho získal v roce 1552 a přesunul tiskárnu na Staré Město. Italika jako znak vzdělanosti a humanismu.'
+            context: 'Tiskařské privilegium znamenalo výhradní právo na tisk v regionu. Melantrich ho získal v roce 1552 a přesunul tiskárnu na Staré Město. Italika jako znak vzdělanosti a humanismu.',
+            fontName_en: 'Aldine Italic (humanist printing standard, after 1501)',
+            sample_en: 'Jiří Melantrich of Aventin · Printer to His Imperial Majesty',
+            context_en: 'A printing privilege meant the exclusive right to print in a region. Melantrich obtained it in 1552 and moved his press to the Old Town. Italic as a mark of learning and humanism.'
         },
         'tech_vellum_mastery': {
             fontClass: 'font-uncial',
             fontName: 'Unciála na pergamenu (4.–9. stol.)',
             sample: 'Membrana ex ovium pellibus · pergamena · arte facta',
-            context: 'Na pergamen se psalo jiným tlakem než na papír. Husí brk musel být přesně seříznutý. Písaři drželi brk v levé ruce a nožík (peciolus) v pravé – na okamžité škrabání chyb.'
+            context: 'Na pergamen se psalo jiným tlakem než na papír. Husí brk musel být přesně seříznutý. Písaři drželi brk v levé ruce a nožík (peciolus) v pravé – na okamžité škrabání chyb.',
+            fontName_en: 'Uncial on parchment (4th–9th c.)',
+            context_en: 'Parchment was written on with a different pressure than paper. The goose quill had to be cut precisely. Scribes held the quill in the left hand and the knife (peciolus) in the right — for instant scraping of mistakes.'
         },
     }
 };
@@ -143,7 +173,9 @@ Llull died in 1316, by legend a martyr on a mission to North Africa — though h
             unlockDay: 118,
             icon: '🏺',
             author: 'Pseudo-Geber (latinský autor 13.–14. století; možná Pavel z Taranta)',
+            author_en: 'Pseudo-Geber (Latin author of the 13th–14th century; possibly Paul of Taranto)',
             year: 'před r. 1310 (Summa perfectionis)',
+            year_en: 'before 1310 (Summa perfectionis)',
             content: `**Jméno z Bagdádu, ruka z latinské Evropy**
 
 Pod jménem „Geber“ kolovala v latinském světě 13. a 14. století řada alchymistických spisů. Jméno patří Džábiru ibn Hajjánovi, arabskému učenci z 8. století — dnešní badatelé ale vědí, že latinské spisy napsal někdo jiný a mnohem později. Hlavní z nich, *Summa perfectionis magisterii* („Souhrn dokonalosti díla“), vznikla nejspíš krátce před rokem 1310. Autor zůstává neznámý; zvažuje se Pavel z Taranta.
@@ -181,7 +213,9 @@ In 1465 these works circulate only in manuscript. The earliest printed edition o
             unlockDay: 52,
             icon: '⚗️',
             author: 'Nicolaus Salernitanus (totožnost nejistá)',
+            author_en: 'Nicolaus Salernitanus (identity uncertain)',
             year: 'přelom 11. a 12. století (odhady kolísají)',
+            year_en: 'turn of the 11th and 12th century (estimates vary)',
             content: `**Kniha, kterou si opisovali lékaři celé Evropy**
 
 *Antidotarium Nicolai* je sbírka lékařských receptů ze Salerna, nejspíš z přelomu 11. a 12. století, ač odhady datace kolísají. Kdo byl onen „Nicolaus“, nikdo spolehlivě neví — Salernský lékař, učitel tamní lékařské školy, nebo dokonce jen jméno, pod nímž se dílo šířilo. Vycházelo pravděpodobně z ještě staršího anonymního spisu *Antidotarius magnus*.
@@ -397,6 +431,7 @@ S nadsázkou se mezi historiky říká, že to byl právě on, kdo svou neúnavn
             icon: '💎',
             author: 'Tajný mistr Sklářského cechu',
             year: '13.-18. století',
+            year_en: '13th–18th century',
             content: `**Tajemství lesního křišťálu**
 
 Málokdo tuší, že zatímco Evropa krvácela ve válkách o území, probíhala paralelně ještě jedna, mnohem tišší, ale o to lukrativnější válka – válka o světlo. [cite_start]České lesní sklářství zažívalo boom už od **13. století** a patřilo k tomu absolutně nejlepšímu v celé Evropě. [cite: 76, 77] Hutě skryté hluboko v pohraničních hvozdech (Šumava, Jizerské hory) měly nevyčerpatelný zdroj dřeva pro pece a kvalitní potaš z popela, což dávalo českému sklu typickou čistotu a tvrdost. 
@@ -423,6 +458,7 @@ Navzdory zabijákům se však Čechům díky špionům, kupcům a uprchlíkům p
             icon: '📜',
             author: 'Aurelius Augustinus (tisk: Fust & Schöffer)',
             year: 'před 1467',
+            year_en: 'before 1467',
             content: `**Nejstarší knižní drahokam ve fondu VKOL**
 
 Představte si knihu, která pamatuje samotný úsvit tištěného slova. [cite_start]Toto je vzácný tisk z dílny **Johanna Fusta a Petera Schöffera** – ano, přesně těch dvou bezskrupulózních obchodníků, kteří v soudním procesu roku 1455 okradli bezmocného Gutenberga o jeho životní vynález, tiskařskou dílnu i rozpracovanou Bibli. [cite: 89, 90]
@@ -500,6 +536,7 @@ Zásadní dilema: Extrémní dosah textu vs. neomezená trvanlivost média? [cit
             icon: '🏛️',
             author: 'Neznámý tiskař v Plzni',
             year: '1468 (nebo 1484?)',
+            year_en: '1468 (or 1484?)',
             content: `**Prvenství zahalené tajemstvím**
 
 Dlouhá staletí jsme byli hrdí na to, že český knihtisk začal neuvěřitelně brzy. Slavná *Kronika trojánská*, vytištěná neznámým tiskařem v Plzni, hrdě nese v textu letopočet 1468. Pokud by to byla pravda, patřili bychom k absolutním průkopníkům knihtisku v Evropě. 
@@ -602,6 +639,7 @@ Je to naprosto dokonalá a mrazivá ukázka moci knihtisku a médií obecně: Po
             icon: '✒️',
             author: 'Děkan Kosmas',
             year: 'cca 1125',
+            year_en: 'c. 1125',
             content: `**První český historik, nebo první propagandista?**
 
 Kosmas, děkan pražské kapituly, sepsal své mistrovské dílo *Chronica Boemorum* latinsky na sklonku svého života. Je to vůbec nejstarší česká kronika a základní kámen naší historie. Přináší nám příběhy o praotci Čechovi, Krokovi, Libuši a Přemyslu Oráčovi.
@@ -620,6 +658,7 @@ Ale pozor! Kosmas nebyl nezávislý novinář. Byl to zapřisáhlý katolík a p
             icon: '⚔️',
             author: 'Neznámý šlechtic',
             year: 'cca 1314',
+            year_en: 'c. 1314',
             content: `**První česky psaná kronika**
 
 Zatímco Kosmas psal pro učené kněze latinsky, takzvaný Dalimil napsal svou kroniku česky a ve verších, aby se dala snadno recitovat a pamatovat. Kdo to byl? Jméno Dalimil je omyl pozdějších historiků. Skutečným autorem byl neznámý, zahořklý a radikální český šlechtic.
@@ -638,6 +677,7 @@ Kniha je doslova prodchnutá xenofobií a nenávistí vůči Němcům a cizinců
             icon: '⚖️',
             author: 'Petr I. z Rožmberka (připisováno)',
             year: 'začátek 14. století',
+            year_en: 'early 14th century',
             content: `**Právo psané mečem a majetkem**
 
 Jde o nejstarší česky psaný právní text vůbec. Nejedná se o královský zákoník, ale o soukromý soupis zvykového práva (tzv. zemského práva), který si pro sebe nechala sepsat mocná jihočeská šlechta – Vítkovci a Rožmberkové. 
@@ -712,6 +752,7 @@ Tento tisk posunul čarodějnictví z roviny lokálních pověr do roviny kací�
             icon: '🏰',
             author: 'Bartoš Písař',
             year: 'cca 1532',
+            year_en: 'c. 1532',
             content: `**Investigativní novinář 16. století**
 
 Bartoš Písař byl úředník s proříznutou pusou a ostrým perem. Jeho *Kronika pražská* není oslavou králů, ale brutálně upřímným popisem povstání pražských měšťanů proti králi Ferdinandu I. Habsburskému (rok 1524 a dění kolem vůdce Jana Hlavsy).
@@ -730,6 +771,7 @@ Bartoš detailně popisoval korupci, intriky konšelů a zradu na radnici. Jmeno
             icon: '🕸️',
             author: 'Petr Chelčický',
             year: '1450 (tisk 1521)',
+            year_en: '1450 (printed 1521)',
             content: `**Odmítnutí moci a násilí**
 
 Petr Chelčický byl samouk, venkovský myslitel a radikál. Zatímco husité prolévali krev ve jménu Boží pravdy, on sepsal *Síť víry pravé*. V ní absolutně odmítl jakékoliv násilí, dokonce i obranné. Odmítl rozdělení společnosti na trojí lid (církev, šlechta, poddaní).
@@ -750,6 +792,7 @@ Podle jeho metafory je církev a stát jako těžká velryba, která trhá jemno
             icon: '🎶',
             author: 'Neznámí husitští kantoři',
             year: 'kolem 1420',
+            year_en: 'c. 1420',
             content: `**Zbraň hromadného ničení v notách**
 
 Tento rukopisný zpěvník nalezený na půdě fary v Jistebnici je jedním z nejcennějších pokladů naší hudební historie. Právě zde je zaznamenán text a notace bojového chorálu *Ktož jsú boží bojovníci*.
@@ -788,6 +831,7 @@ Je zde vtipný tiskařský detail. Výroba dřevořezů byla drahá, a tak tiska
             icon: '👽',
             author: 'Neznámý',
             year: 'počátek 15. století',
+            year_en: 'early 15th century',
             content: `**Záhada za 600 zlatých**
 
 Tento podivný, ručně psaný rukopis je plný kreseb neexistujících rostlin, nahých koupajících se žen a astrologických diagramů. Je napsán neznámým písmem, neznámým jazykem a dodnes ho nedokázaly rozluštit ani ty nejvýkonnější superpočítače a kryptologové NSA.
@@ -842,6 +886,7 @@ Kniha jako první vědecky popisuje, jak razit štoly, jak fungují větrací st
             icon: '🧪',
             author: 'Edward Kelley (připisováno)',
             year: 'konec 16. století',
+            year_en: 'late 16th century',
             content: `**Zlato z olova a sliby**
 
 Anglický alchymista Edward Kelley okouzlil dvůr Rudolfa II. Tvrdil, že vlastní zbytek červeného prášku z hrobu biskupa v Glastonbury, pomocí kterého dokáže transmutovat kovy. Jeho rukopisy (často mu zpětně připisované) slibovaly odhalení Kamene mudrců.
@@ -917,6 +962,7 @@ Byla to sbírka mystických, duchovních písní, ale složených tak geniálně
             icon: '🛡️',
             author: 'Bohuslav Balbín',
             year: 'napsáno 1672 (tisk až 1775)',
+            year_en: 'written 1672 (not printed until 1775)',
             content: `**Jezuita, který miloval svůj národ**
 
 Bohuslav Balbín byl jezuita, historik a hluboký vlastenec. Viděl, jak český jazyk upadá, jak je vytlačován z úřadů i škol a jak se za něj šlechta začíná stydět. V utajení, plný hněvu a smutku, sepsal své nejslavnější dílo: *Rozprava na obranu jazyka slovanského, zvláště pak českého*.
@@ -953,6 +999,7 @@ Právě díky obrovským nákladům těchto tištěných kalendářů se začal 
             icon: '👹',
             author: 'Herman Inkluz (dle paleografické analýzy)',
             year: 'počátek 13. století',
+            year_en: 'early 13th century',
             content: `**KAPITOLA I: Fyzická nemožnost a 160 obětovaných zvířat**
 
 Codex Gigas (doslova "Obří kniha") není jen knihou, je to monument, který se vzpírá lidskému chápání. Její rozměry jsou děsivé: 92 cm na výšku, 50 cm na šířku a váha úctyhodných 75 kilogramů. K jejímu přemístění jsou zapotřebí dva silní muži. Kniha nebyla vytištěna, je to čistý rukopis. Aby vůbec mohl vzniknout pergamen pro jejích 312 dochovaných listů, muselo být staženo z kůže odhadem 160 oslů nebo telat. 
@@ -987,6 +1034,7 @@ Při zničujícím požáru stockholmského královského paláce Tre Kronor v r
             icon: '⚖️',
             author: 'Heinrich Kramer',
             year: '1486 (první tisk)',
+            year_en: '1486 (first printing)',
             content: `**KAPITOLA I: Ponížený inkvizitor**
 
 Abychom pochopili vznik nejvražednější knihy v dějinách Evropy, musíme pochopit jejího tvůrce. Heinrich Kramer nebyl žádný ctihodný světec, ale fanatický dominikánský inkvizitor, plný paranoie a hluboké, patologické nenávisti k ženám. 
@@ -1058,6 +1106,7 @@ Tento text doslova zachránil český jazyk. O dvě stě let později, když vla
             icon: '👽',
             author: 'Neznámý (odhadováno 1404–1438)',
             year: 'objeveno 1912',
+            year_en: 'rediscovered 1912',
             content: `**KAPITOLA I: Knižní duch ve Ville Mondragone**
 
 V roce 1912 prohledával polsko-americký antikvář Wilfrid Voynich sbírku starých knih v jezuitské koleji ve Ville Mondragone nedaleko Říma. Jezuité potřebovali peníze na opravu budovy a tajně odprodávali část svého archivu. Mezi starými folianty narazil Voynich na knihu, jakou nikdy v životě neviděl. 
@@ -1124,6 +1173,7 @@ Skutečná genialita tohoto vytištěného kodexu se ukázala v testu časem. Za
             icon: '💀',
             author: 'Křišťan z Prachatic',
             year: 'počátek 15. století',
+            year_en: 'early 15th century',
             content: `**KAPITOLA I: Hvězdy a miasma**
 
 Když ve středověku udeřila morová rána, města se proměnila v předpeklí. Lidé padali mrtví na ulicích a vozy nestíhaly odvážet těla. V této atmosféře naprosté beznaděje a hrůzy hledal lid záchranu. Tu jim nabídl Křišťan z Prachatic, brilantní astronom, rektor pražské univerzity a blízký přítel Mistra Jana Husa.
@@ -1216,6 +1266,7 @@ Zafungovala. Kniha poskytla protestantským kurfiřtům právní a morální zá
             icon: '🕵️',
             author: 'Královská kronika & Tajné archivy',
             year: '1458 (mise) / 1470 (tisk)',
+            year_en: '1458 (mission) / 1470 (printing)',
             content: `**KAPITOLA I: Králova paranoia a tajná mise**
 
 Píše se říjen 1458 a do Paříže dorazily naprosto šokující zvěsti. Francouzský král Karel VII. se doslechl o "mohučském zázraku". Špioni mu hlásili, že kdesi v Německu jistí muži jménem Gutenberg a Fust dokážou vyrábět knihy bez pomoci husího brka, a to neuvěřitelnou rychlostí pomocí zvláštních kovových písmen a mechanického lisu. 
@@ -1422,6 +1473,7 @@ Byl to konec krásného, tichého klášterního světa iluminací, ale zárove�
             icon: '🔮',
             author: 'Tajná dvorská kronika',
             year: 'konec 16. století',
+            year_en: 'late 16th century',
             content: `**KAPITOLA I: Císař utíká do melancholie**
 
 Píše se rok 1583. Svatá říše římská je ohrožována rozpínající se Osmanskou říší a náboženskými spory. Císař Rudolf II., panovník excentrický, vzdělaný, ale trpící hlubokou dědičnou melancholií a paranoiou, dělá nečekaný krok. Rozhodne se přesunout celý svůj obrovský císařský dvůr z Vídně na bezpečný Pražský hrad.
@@ -1492,6 +1544,7 @@ Tato neuvěřitelně silná literární terapie zachránila Komenského před š
             icon: '🎹',
             author: 'Theophilus Presbyter',
             year: 'cca 1100–1120',
+            year_en: 'c. 1100–1120',
             content: `**Mnich, který uměl vše**
 
 Theophilus Presbyter — pravděpodobně německý benediktinský mnich — napsal na počátku 12. století dílo, které nemá v tehdejší Evropě obdoby. Schedula Diversarum Artium (Příručka rozmanitých umění) je třísvazková encyklopedie řemeslných technik: malířství, sklářství a kovářství. Ale skrývá i něco, co dnes badatele překvapuje — podrobný návod na stavbu varhan.
@@ -1524,6 +1577,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
             icon: '🌿',
             author: 'Ibn Butlan (latinský překlad: italské školy, 13. stol.)',
             year: 'cca 1050 (překlad cca 1250)',
+            year_en: 'c. 1050 (translation c. 1250)',
             content: `**Arabská moudrost v latinském hávu**
 
 Původní spis napsal bagdádský křesťanský lékař Ibn Butlan kolem roku 1050. Byl to praktický zdravotní průvodce — přesné tabulky o 280 potravinách, bylinách, nádobách a podmínkách prostředí. Co kdy jíst, co uchovávat, za jakého počasí, v jaké míře. Středověká dietetika v nejčistší podobě.
@@ -1564,6 +1618,7 @@ This knowledge shaped monastic architecture. The cella — a cool, vaulted cella
             icon: '🧀',
             author: 'Palladius Rutilius Taurus Aemilianus',
             year: 'cca 4. stol. n. l.',
+            year_en: 'c. 4th century AD',
             content: `**Praktik, ne teoretik**
 
 Zatímco Columella psal o hospodářství jako filozof, Palladius psal jako muž, který si od rána do večera špiní ruce. Jeho Opus Agriculturae je rozdělené podle měsíců v roce — co dělat v lednu, co v červenci. Žádné velké úvahy o důstojnosti rolnické práce, jen suchý, přesný návod. Středověcí opati ho milovali přesně pro tuhle stručnost: kniha, kterou si bratr cellarius mohl otevřít ráno a hned vědět, co má dělat.
@@ -1603,7 +1658,9 @@ Palladius wrote nothing of Olomouc or Moravia — he wrote of a Roman estate a t
             unlockDay: 170,
             icon: '📕',
             author: 'Bartolomeo Sacchi, zvaný Platina, papežský sekretář',
+            author_en: 'Bartolomeo Sacchi, called Platina, papal secretary',
             year: 'sepsáno 1465 (dosud nevytištěno — tisk přijde až po 1470)',
+            year_en: 'written 1465 (not yet printed — printing comes only after 1470)',
             content: `**Rukopis přímo z tohoto roku**
 
 Žádná kniha v tomhle skriptoriu není tak čerstvá. Bartolomeo Sacchi — Platina, po svém rodišti Piadena — sloužil jako sekretář papežů Pia II. a Pavla II., než se stal vatikánským knihovníkem. Právě letos, roku 1465, dokončil deset knih O počestném požitku a zdraví. Do tisku to půjde až za pět let; teď to koluje jen jako rukopis mezi těmi, kdo mají styky do Říma.
@@ -1643,7 +1700,9 @@ The brother who leafs through this book holds proof that even a monastic kitchen
             unlockDay: 110,
             icon: '📗',
             author: 'sebráno Michaelem de Leone, protonotářem würzburského biskupa',
+            author_en: 'compiled by Michael de Leone, protonotary of the Bishop of Würzburg',
             year: 'sestaveno koncem 40. let 14. století, Würzburg',
+            year_en: 'compiled at the end of the 1340s, Würzburg',
             content: `**Sběratel, ne kuchař**
 
 Michael de Leone knihu nenapsal — sesbíral ji. Jako protonotář würzburského biskupa měl přístup k receptům, co kolovaly po kuchyních biskupského dvora, a dal je zapsat dohromady s písněmi a jinými texty do svého domácího sborníku. Je to první kuchařská kniha v němčině vůbec, a hned na začátku říká, k čemu je:
@@ -1683,7 +1742,9 @@ The brother who copies this book is not copying instructions for surviving winte
             unlockDay: 60,
             icon: '⚖️',
             author: 'Ibn Butlán z Bagdádu (lat. překlad ze 13. stol.)',
+            author_en: 'Ibn Butlan of Baghdad (Latin translation of the 13th century)',
             year: 'sepsáno 11. stol., přeloženo do latiny kolem 1250–1266',
+            year_en: 'written 11th century, translated into Latin c. 1250–1266',
             content: `**Z Bagdádu na sicilský dvůr**
 
 Ibn Butlán, křesťanský lékař působící v Bagdádu, sepsal ve 11. století Taqwím as-Sihha — "Tabulkový soupis zdraví". Dílo zůstalo dvě stě let v arabštině, než je kolem poloviny 13. století dal přeložit do latiny sicilský a neapolský dvůr. Latinský název — Tacuinum — je jen zkomolené arabské "taqwím", tabulka. A tabulkou to skutečně je: takřka 280 položek, každá s vlastní "přirozeností" — horká, či studená, vlhká, či suchá — podle staré humorální nauky, co ovládala evropskou medicínu od Galéna až po tenhle klášter.
@@ -1724,6 +1785,7 @@ From this follows advice that reads like a building manual, not a medical text: 
             icon: '🧂',
             author: "Petrus de Crescentiis (Pietro de' Crescenzi)",
             year: 'psáno 1304–1309 (opis z mnišské tradice, ne tisk)',
+            year_en: 'written 1304–1309 (copy from the monastic tradition, not printed)',
             content: `**Statkářův rukopis, ne kuchařka**
 
 Stejný Petrus de Crescentiis, co psal o včelách, věnoval jinou knihu svého díla i chovu a zabíjení dobytka — Ruralia Commoda není kuchařka pro panskou tabuli, je to hospodářský manuál pro toho, kdo musí přežít zimu. Čerpá, jako všude jinde ve svém díle, z Catona, Varrona, Columelly a Palladia — starých římských hospodářů, kteří věděli, že hladová zima zabije klášter stejně spolehlivě jako mor, jen pomaleji.
@@ -1772,6 +1834,7 @@ Crescenzi does not write for a wealthy estate — he writes for anyone with a ya
             icon: '🐝',
             author: "Petrus de Crescentiis (Pietro de' Crescenzi)",
             year: 'psáno 1304–1309 (opis z mnišské tradice, ne tisk)',
+            year_en: 'written 1304–1309 (copy from the monastic tradition, not printed)',
             content: `**Bolognský soudce na venkovském statku**
 
 Petrus de Crescentiis nebyl mnich ani učenec z kláštera — byl to bolognský právník, kterej se po letech u soudu stáhl na svůj venkovský statek a sepsal tam mezi lety 1304 a 1309 dílo Ruralia Commoda, dvanáctero knih o hospodářství od polí po sady, od dobytka po ryby. Čerpal z Catona, Varrona, Columelly a Palladia — starých římských autorů — ale přidal i vlastní zkušenost hospodáře. Kniha se rozšířila po celé Evropě v opisech dřív, než ji kdokoli vytiskl; do roku 1465 koluje jako rukopisný kodex, ne jako tisk — mnišské skriptorium ji zná z opisu, ne z lisu.
@@ -1820,6 +1883,7 @@ Unlike the drier Palladius, Crescenzi stresses something more: the hive asks for
             icon: '🐦',
             author: "Petrus de Crescentiis (Pietro de' Crescenzi)",
             year: 'psáno 1304–1309 (opis z mnišské tradice, ne tisk)',
+            year_en: 'written 1304–1309 (copy from the monastic tradition, not printed)',
             // L6 (hunting-ladder-catalog-mrd v0.8, §17): only verified claims, no invented quotes.
             // Wikipedia (Pietro de' Crescenzi): date, 12 books, Columella, Albertus Magnus, Book X "Hunting and fishing";
             // Arrigoni Martelli, Reinardus 27 (2015), abstract: commercial fowling, prestige food, marginal income, oral tradition;
@@ -1861,6 +1925,7 @@ The Fourth Lateran Council of 1215 forbade clerics to hunt or to catch birds. A 
             author: 'Gaston III., hrabě z Foix (Gaston Fébus)',
             author_en: 'Gaston III, Count of Foix (Gaston Fébus)',
             year: 'psáno 1387–1389 (rukopisný opis, ne tisk)',
+            year_en: 'written 1387–1389 (manuscript copy, not printed)',
             // Wolf content ahead of the wolf season (wolves-audit-and-mrd 2026-11-29, Bouvard 29.11.2026).
             // Only claims checked on 2026-11-29 (all secondary; no chapter numbers, no invented quotes):
             // - Wikipedia "Livre de chasse" and Morgan Library (MS M.1044): author, written 1387-89, in French,
@@ -1917,6 +1982,7 @@ How a French copy came to the monastery library is not written down anywhere.
             icon: '🕊️',
             author: 'Palladius Rutilius Taurus Aemilianus',
             year: 'cca 4. stol. n. l.',
+            year_en: 'c. 4th century AD',
             content: `**Stejný autor, jiná kapitola**
 
 Sýření mléka nebylo jedinou praktickou otázkou, kterou se Palladius ve svém Opus Agriculturae zabýval. Kniha první věnuje samostatnou kapitolu stavbě holubníku — a píše o ní stejně věcně jako o všem ostatním, skoro jako inženýr. Zdi věže musí být zevnitř i zvenčí dokonale hladké a nabílené vápnem; jinak po nich vyleze kuna nebo had a vybere hnízda dřív, než se holubi vzpamatují. Uvnitř řady výklenků — columbaria — v přesných rozměrech, aby měl pár dost místa a soused sousedovi nekazil hnízdo zobáním.
@@ -1956,7 +2022,9 @@ Palladius wrote of a Roman estate a thousand years earlier, but his advice trave
             unlockDay: 0,
             icon: '📜',
             author: 'Šihāb al-Dín al-Nuwayrí (zprostředkováno janovskými a benátskými kupci)',
+            author_en: 'Shihab al-Din al-Nuwayri (transmitted by Genoese and Venetian merchants)',
             year: '14. stol. (latinský výtah, doba opisu neznámá)',
+            year_en: '14th century (Latin abridgement, date of copy unknown)',
             content: `**Pošta, jakou Evropa neznala**
 
 Zatímco evropské kláštery chovaly holuby hlavně na maso, vejce a hnůj, na Blízkém východě fungovala celá staletí organizovaná státní holubí pošta zvaná Barid. Al-Nuwayrí, egyptský úředník čtrnáctého století, popsal ve své obrovské encyklopedii Nihájat al-arab logistiku téhle sítě do posledního detailu — a zlomek toho textu, přeložený a zprostředkovaný janovskými kupci, se dostal i sem.
@@ -2052,6 +2120,7 @@ Charles IV had the treatise translated into Czech. In 15th-century Bohemia, Cres
             author: 'Lucius Iunius Moderatus Columella',
             author_en: 'Columella',
             year: 'cca 60–65 n.l.',
+            year_en: 'c. AD 60–65',
             content: `**Muž, který psal o všem**
 
 Lucius Iunius Moderatus Columella byl římský voják a statkář z Hispánie, který v 1. století sepsal dvanáctidílné *De Re Rustica* — nejucelenější římskou encyklopedii hospodářství, jaká se dochovala. Osmá kniha mění téma od polí a vinic k tomu, čemu Římané říkali *pastio villatica* — chov na statku: drůbež, holubníky, a rybníky.
@@ -2105,6 +2174,7 @@ Copies of Columella circulated monastic libraries across Europe as a standard ag
             author: 'Albertus Magnus (Albert Veliký)',
             author_en: 'Albertus Magnus',
             year: 'cca 1258–1262',
+            year_en: 'c. 1258–1262',
             content: `**Muž, který se ptal proč**
 
 Albert Veliký — dominikánský mnich, učitel Tomáše Akvinského, patron přírodovědců — napsal na sklonku 13. století dílo, které nemělo v tehdejší Evropě obdoby. De Animalibus bylo dvacetsedmisvazkové pojednání o zvířatech, jejich povaze, chování a anatomii. Ale co z něj dělalo výjimečné dílo, nebyla pouhá kompilace starých autorit.
@@ -2169,6 +2239,7 @@ Scribes in the Olomouc scriptorium knew Albert's work. It formed part of the can
             icon: '💰',
             author: 'Francesco Balducci Pegolotti (Florencie)',
             year: 'cca 1335–1343',
+            year_en: 'c. 1335–1343',
             content: `**Rukopis, který znal cenu všeho**
 
 Francesco Balducci Pegolotti byl agentem florentské bankovní rodiny Bardi a obchodoval po celé Evropě, Levantě a dokonce až do Číny. Svůj zápisník — La Pratica della Mercatura — psal průběžně jako praktickou příručku pro obchodníky na cestách. Není to filozofie ani teologie. Je to tvrdá realita trhů.
@@ -2474,6 +2545,7 @@ But hear this too, brother, and weigh it well: the devil does not sleep even in 
             icon: '🐋',
             author: 'Konrad von Megenberg',
             year: 'cca 1350 (opisováno do 15. stol.)',
+            year_en: 'c. 1350 (copied into the 15th century)',
             content: `**První přírodopis v mateřském jazyce**
 
 Konrad von Megenberg sepsal ve 14. století *Buch der Natur* — první přírodovědnou encyklopedii psanou německy, ne latinsky. Opis měl skoro každý větší klášter ve střední Evropě. Kapitola *Von den Fischen* (O rybách) popisuje i dva obry: **Huso** (vyzu) a **Sturio** (jesetera).
@@ -2515,6 +2587,7 @@ Megenberg records their spring migration — from the sea, upriver, to spawn. In
             author: 'Hildegarda z Bingenu († 1179)',
             author_en: 'Hildegard of Bingen (d. 1179)',
             year: '1151–1158 (opisováno)',
+            year_en: '1151–1158 (copied)',
             content: `**Chmel, který chrání nápoj**
 
 Abatyše Hildegarda z Bingenu sepsala v polovině 12. století *Physicu*, soubor poznatků o rostlinách, stromech, kamenech, rybách, ptácích i kovech. O chmelu se v ní píše, že je hořký a že přidán do nápoje jej chrání před zkažením; zároveň, že u člověka rozněcuje černou žluč, tedy melancholii.
@@ -2555,6 +2628,7 @@ In 1465 it circulates only in manuscript. At least nine copies survive, the olde
             icon: '🎨',
             author: 'Cennino Cennini',
             year: 'cca 1400',
+            year_en: 'c. 1400',
             content: `**Řemeslo psané pro učně**
 
 Cennino Cennini sepsal kolem roku 1400 *Il libro dell'arte* — praktickou příručku malířského a iluminátorského řemesla, psanou ne pro učence, ale pro učně. Přesně proto přežila a šířila se po celé Evropě.
@@ -2588,6 +2662,7 @@ Cennini describes *colla di pesce* — fish (sturgeon) glue — as essential for
             author: 'Neznámý cechovní mistr',
             author_en: 'An unknown guild master',
             year: '15. století',
+            year_en: '15th century',
             content: `**Cechovní vědění, ne klášterní**
 
 Strasburský rukopis je nejvýznamnější německy psaný cechovní receptář 15. století, hojně opisovaný a šířený po střední Evropě. Na rozdíl od klášterních spisů nevznikl v skriptoriu, ale v dílně — a přesto skončil i v klášterních knihovnách, protože sládci a vinaři byli mniši stejně jako písaři.
@@ -2652,14 +2727,14 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
 
     // Kategorie pro filtrování
     categories: {
-        'history': { name: 'Historie Tisku', icon: '📜', desc: 'Krvavé počátky, zrady a triumfy prvních tiskařů.' },
-        'innovation': { name: 'Inovace', icon: '💡', desc: 'Technologické milníky, které navždy změnily tvář knih.' },
-        'conflict': { name: 'Konflikty', icon: '⚔️', desc: 'Cenzura, války písařů a zničené knihovny.' },
-        'local': { name: 'Praha & Čechy', icon: '🏰', desc: 'Tajemství pražských uliček a českých luhů.' },
-        'viticis': { name: 'Vinohradnictví', icon: '🍇', desc: 'Réva, víno a tajemství klášterních vinohradů.' },
-        'technical': { name: 'Řemesla a vědění', icon: '🔧', desc: 'Traktáty o řemeslech, technikách a přírodní vědě.' },
-        'coquina': { name: 'Kuchařství', icon: '🍲', desc: 'Recepty, byliny a tajemství klášterní kuchyně.' },
-        'valetudo': { name: 'Zdraví a péče', icon: '🩺', desc: 'Léčitelství, infirmárium a péče o tělo i duši.' }
+        'history': { name: 'Historie Tisku', name_en: 'History of the Press', icon: '📜', desc: 'Krvavé počátky, zrady a triumfy prvních tiskařů.', desc_en: 'The bloody beginnings, betrayals and triumphs of the first printers.' },
+        'innovation': { name: 'Inovace', name_en: 'Innovations', icon: '💡', desc: 'Technologické milníky, které navždy změnily tvář knih.', desc_en: 'Technological milestones that changed the face of books forever.' },
+        'conflict': { name: 'Konflikty', name_en: 'Conflicts', icon: '⚔️', desc: 'Cenzura, války písařů a zničené knihovny.', desc_en: 'Censorship, wars of the scribes and ruined libraries.' },
+        'local': { name: 'Praha & Čechy', name_en: 'Prague & Bohemia', icon: '🏰', desc: 'Tajemství pražských uliček a českých luhů.', desc_en: 'Secrets of the Prague lanes and the Bohemian meadows.' },
+        'viticis': { name: 'Vinohradnictví', name_en: 'Viticulture', icon: '🍇', desc: 'Réva, víno a tajemství klášterních vinohradů.', desc_en: 'The vine, wine and the secrets of the monastery vineyards.' },
+        'technical': { name: 'Řemesla a vědění', name_en: 'Crafts & Learning', icon: '🔧', desc: 'Traktáty o řemeslech, technikách a přírodní vědě.', desc_en: 'Treatises on crafts, techniques and natural science.' },
+        'coquina': { name: 'Kuchařství', name_en: 'Culinary Arts', icon: '🍲', desc: 'Recepty, byliny a tajemství klášterní kuchyně.', desc_en: 'Recipes, herbs and the secrets of the monastery kitchen.' },
+        'valetudo': { name: 'Zdraví a péče', name_en: 'Health & Care', icon: '🩺', desc: 'Léčitelství, infirmárium a péče o tělo i duši.', desc_en: 'Healing, the infirmary and the care of body and soul.' }
     },
 
     // BIBLIOGRAFICKÉ FORMÁTY & BRATRA MARKA (M.A.R.C.)
@@ -2672,16 +2747,22 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
             name: '2° Folio (Foliant)',
             name_en: '2° Folio',
             foldDesc: '1 lom archu (2 listy / 4 strany)',
+            foldDesc_en: '1 fold, 2 leaves / 4 pages',
             heightRange: '38–48 cm',
             minHeight: 38,
             maxHeight: 52,
             weight: 'Těžký svazek (5–14 kg)',
+            weight_en: 'Heavy volume (5–14 kg)',
             recommendedShelf: 'pluteus_inferior',
             shelfName: 'Spodní zpevněný pult (Pluteus Inferior)',
+            shelfName_en: 'Lower Heavy Pluteus (Pluteus Inferior)',
             icon: '📜',
             material: 'Pergamen / Těžký hadrový papír',
+            material_en: 'Parchment / Heavy rag paper',
             desc: 'Velkoformátový svazek pro kancionály, atlasy a teologické sumy. Často opatřen řetězem (catena) proti krádeži.',
-            shelvingRule: 'Vyžaduje masivní dubové plutei dole. Při umístění na vyšší polici hrozí prohnutí a zřícení regálu!'
+            desc_en: 'A large-format volume for graduals, atlases and theological summae. Often fitted with a chain (catena) against theft.',
+            shelvingRule: 'Vyžaduje masivní dubové plutei dole. Při umístění na vyšší polici hrozí prohnutí a zřícení regálu!',
+            shelvingRule_en: 'Requires massive oak plutei at the bottom. On a higher shelf it threatens to bend and collapse the stack!'
         },
         'quarto': {
             id: 'quarto',
@@ -2689,16 +2770,22 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
             name: '4° Quarto (Čtvrtka)',
             name_en: '4° Quarto',
             foldDesc: '2 lomy archu (4 listy / 8 stran)',
+            foldDesc_en: '2 folds, 4 leaves / 8 pages',
             heightRange: '26–35 cm',
             minHeight: 26,
             maxHeight: 35,
             weight: 'Střední svazek (1.5–3.5 kg)',
+            weight_en: 'Medium volume (1.5–3.5 kg)',
             recommendedShelf: 'pluteus_medius',
             shelfName: 'Střední police (Pluteus Medius)',
+            shelfName_en: 'Middle Shelf (Pluteus Medius)',
             icon: '📕',
             material: 'Hadrový papír / Jemný pergamen',
+            material_en: 'Rag paper / Fine parchment',
             desc: 'Reprezentativní formát městských kronik, herbářů, právnických kompendií a univerzitních spisů.',
-            shelvingRule: 'Optimální pro střední řady regálů. Přehledný hřbet a pohodlná manipulace při studiu.'
+            desc_en: 'The representative format of town chronicles, herbals, legal compendia and university writings.',
+            shelvingRule: 'Optimální pro střední řady regálů. Přehledný hřbet a pohodlná manipulace při studiu.',
+            shelvingRule_en: 'Ideal for the middle rows of shelving. A clear spine and comfortable handling during study.'
         },
         'octavo': {
             id: 'octavo',
@@ -2706,16 +2793,22 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
             name: '8° Octavo (Osmerka)',
             name_en: '8° Octavo',
             foldDesc: '3 lomy archu (8 listů / 16 stran)',
+            foldDesc_en: '3 folds, 8 leaves / 16 pages',
             heightRange: '16–25 cm',
             minHeight: 16,
             maxHeight: 25,
             weight: 'Příruční svazek (0.5–1.2 kg)',
+            weight_en: 'Handbook volume (0.5–1.2 kg)',
             recommendedShelf: 'pluteus_superior',
             shelfName: 'Horní police (Pluteus Superior)',
+            shelfName_en: 'Upper Shelf (Pluteus Superior)',
             icon: '📘',
             material: 'Italský hlazený papír',
+            material_en: 'Italian burnished paper',
             desc: 'Standardní příruční formát pro řeholní předpisy, komentáře, traktáty a denní četbu bratří.',
-            shelvingRule: 'Lehké svazky patřící do horních polic. Snadné vyjmutí jednou rukou.'
+            desc_en: "The standard handbook format for monastic rules, commentaries, treatises and the brothers' daily reading.",
+            shelvingRule: 'Lehké svazky patřící do horních polic. Snadné vyjmutí jednou rukou.',
+            shelvingRule_en: 'Light volumes belonging on the upper shelves. Easy to take out with one hand.'
         },
         'duodecimo': {
             id: 'duodecimo',
@@ -2723,16 +2816,22 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
             name: '12° Duodecimo (Kapesní svazek / Sedecimo)',
             name_en: '12° Duodecimo',
             foldDesc: '4 lomy archu (12–16 listů / 24–32 stran)',
+            foldDesc_en: '4 folds, 12–16 leaves / 24–32 pages',
             heightRange: '10–15 cm',
             minHeight: 10,
             maxHeight: 15,
             weight: 'Kapesní svazek (< 0.4 kg)',
+            weight_en: 'Pocket volume (< 0.4 kg)',
             recommendedShelf: 'scrinium_parvum',
             shelfName: 'Kapesní zásuvka (Scrinium Parvum)',
+            shelfName_en: 'Pocket Drawer (Scrinium Parvum)',
             icon: '📙',
             material: 'Jemný tenký papír / Florencie',
+            material_en: 'Fine thin paper / Florence',
             desc: 'Kapesní formát pro osobní brevíře, cestovní itineráře, enchiridia a vademeca.',
-            shelvingRule: 'Drobné svazky musí být uloženy v uzamykatelné zásuvce nebo skříňce, aby nezapadly za velké folianty.'
+            desc_en: 'A pocket format for personal breviaries, travel itineraries, enchiridia and vademecums.',
+            shelvingRule: 'Drobné svazky musí být uloženy v uzamykatelné zásuvce nebo skříňce, aby nezapadly za velké folianty.',
+            shelvingRule_en: 'Small volumes must be kept in a lockable drawer or cabinet so they do not slip behind the large folios.'
         }
     },
 
@@ -2749,7 +2848,8 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
             // zbytek defaultně octavo) — folio/quarto/duodecimo stačí malý
             // základ, octavo (pluteus_superior) potřebuje víc.
             capacity: 3,
-            desc: 'Masivní dubové desky ukotvené v podlaze se železnými tyčemi pro připoutání foliantů (libri catenati).'
+            desc: 'Masivní dubové desky ukotvené v podlaze se železnými tyčemi pro připoutání foliantů (libri catenati).',
+            desc_en: 'Massive oak boards anchored in the floor with iron rods for chaining the folios (libri catenati).'
         },
         'pluteus_medius': {
             id: 'pluteus_medius',
@@ -2758,7 +2858,8 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
             format: 'quarto',
             icon: '📚',
             capacity: 3,
-            desc: 'Střední řada polic ve výšce očí pro čtvrtkové kodexy, kroniky a ilustrované přírodovědné spisy.'
+            desc: 'Střední řada polic ve výšce očí pro čtvrtkové kodexy, kroniky a ilustrované přírodovědné spisy.',
+            desc_en: 'A middle row of shelves at eye level for quarto codices, chronicles and illustrated natural-history works.'
         },
         'pluteus_superior': {
             id: 'pluteus_superior',
@@ -2767,7 +2868,8 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
             format: 'octavo',
             icon: '📖',
             capacity: 15,
-            desc: 'Vyvýšené police pro osmerky, řehole a teologické komentáře. Přístupné z dřevěných knihovních schůdků.'
+            desc: 'Vyvýšené police pro osmerky, řehole a teologické komentáře. Přístupné z dřevěných knihovních schůdků.',
+            desc_en: 'Raised shelves for octavos, monastic rules and theological commentaries. Reached from wooden library steps.'
         },
         'scrinium_parvum': {
             id: 'scrinium_parvum',
@@ -2776,14 +2878,19 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
             format: 'duodecimo',
             icon: '🗄️',
             capacity: 3,
-            desc: 'Uzamykatelná zásuvka s plstěným polstrováním pro kapesní modlitební knížky a vzácná vademeca.'
+            desc: 'Uzamykatelná zásuvka s plstěným polstrováním pro kapesní modlitební knížky a vzácná vademeca.',
+            desc_en: 'A lockable drawer with felt padding for pocket prayer books and rare vademecums.'
         }
     },
 
     // Deterministické generování nebo dohledání bohatých Markových metadat pro knihu
-    getBookCatalogData: function (bookOrId) {
+    // `lang` ('cs'|'en') picks the display language of every user-facing field; defaults to the game language.
+    // In 'cs' every value is exactly what it was before the EN mirror existed (exam heading compare is unchanged).
+    getBookCatalogData: function (bookOrId, lang) {
         const book = typeof bookOrId === 'string' ? this.books.find(b => b.id === bookOrId) : bookOrId;
         if (!book) return null;
+        const L = lang || (typeof GameState !== 'undefined' && GameState.settings && GameState.settings.language) || 'cs';
+        const en = L === 'en';
 
         // Určení formátu dle ID nebo charakteru díla
         const id = book.id;
@@ -2797,133 +2904,228 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
         let headingTitle = book.title;
         let incipit = 'Incipit textus sancti...';
 
+        // EN mirror of the display fields. Language-neutral values (Latin titles, bibliographic
+        // headings, numeric dimensions) are copied as-is; Czech values get an English counterpart.
+        const titleEn = LibraryHelpers.bookTitle(book, 'en');
+        const authorEn = LibraryHelpers.bookAuthor(book, 'en');
+        let dimensions_en = dimensions;
+        let folios_en = folios;
+        let binding_en = 'Cowhide over beech boards, one brass clasp';
+        let placeOfOrigin_en = 'Olomouc / Scriptorium of St Maurice';
+        let headingAuthor_en = authorEn || 'Anonymus';
+        let headingTitle_en = titleEn;
+        let incipit_en = incipit;
+
         // Specifické profily historických děl
         if (id === 'book_codex_gigas') {
             formatKey = 'folio';
             dimensions = '92 × 50 × 22 cm (Obří foliant)';
+            dimensions_en = '92 × 50 × 22 cm (Giant folio)';
             folios = '312 ff. pergamenových (z 160 oslích kůží)';
+            folios_en = '312 parchment ff. (from 160 donkey hides)';
             weightKg = 75.0;
             binding = 'Dřevěné desky potažené kůží s masivními kovovými rohy a puklami';
+            binding_en = 'Wooden boards covered in leather with massive metal corners and bosses';
             placeOfOrigin = 'Podlažice u Chrudimi (Benediktinský klášter)';
+            placeOfOrigin_en = 'Podlažice near Chrudim (Benedictine monastery)';
             headingAuthor = 'Hermannus Inclusus (Heřman Poustevník)';
+            headingAuthor_en = 'Hermannus Inclusus (Herman the Recluse)';
             headingTitle = 'Codex Gigas : Biblia sacra et chronica Boemorum cum figura Diaboli';
+            headingTitle_en = 'Codex Gigas : Biblia sacra et chronica Boemorum cum figura Diaboli';
             incipit = 'In principio creavit Deus caelum et terram...';
+            incipit_en = 'In principio creavit Deus caelum et terram...';
         } else if (id === 'book_schedel') {
             formatKey = 'folio';
             dimensions = '46 × 32 × 7 cm (Velké folio)';
+            dimensions_en = '46 × 32 × 7 cm (Large folio)';
             folios = '[20], 299, [6] ff. : 1809 dřevořezů';
+            folios_en = '[20], 299, [6] ff. : 1809 woodcuts';
             weightKg = 6.8;
             binding = 'Vepřovice s bohatým slepotiskem na dubovém dřevě';
+            binding_en = 'Pigskin with rich blind-tooling over oak boards';
             placeOfOrigin = 'Nürnberg : Anton Koberger';
+            placeOfOrigin_en = 'Nuremberg : Anton Koberger';
             headingAuthor = 'Schedel, Hartmann, 1440–1514';
+            headingAuthor_en = 'Schedel, Hartmann, 1440–1514';
             headingTitle = 'Liber chronicarum : cum figuris et ymaginibus ab inicio mundi';
+            headingTitle_en = 'Liber chronicarum : cum figuris et ymaginibus ab inicio mundi';
             incipit = 'In principio creavit Deus caelum et terram in principio erat verbum...';
+            incipit_en = 'In principio creavit Deus caelum et terram in principio erat verbum...';
         } else if (id === 'book_bible_prazska' || id === 'book_kralice' || id === 'book_kralicka_bible' || id === 'book_kutnohorska_bible') {
             formatKey = 'folio';
             dimensions = '39 × 28 × 9 cm (Folio)';
+            dimensions_en = '39 × 28 × 9 cm (Folio)';
             folios = '610 ff. : 2 sloupce, iniciály v miniu';
+            folios_en = '610 ff. : 2 columns, minium initials';
             weightKg = 7.4;
             binding = 'Kůže na prkně se 2 litými sponami a kováním';
+            binding_en = 'Leather over boards with 2 cast clasps and fittings';
             placeOfOrigin = 'Praha / Kutná Hora / Kralice';
+            placeOfOrigin_en = 'Praha / Kutná Hora / Kralice';
             headingAuthor = 'Biblia Bohemica';
+            headingAuthor_en = 'Biblia Bohemica';
             headingTitle = `${book.title} / ze staročeských pramenů`;
+            headingTitle_en = `${titleEn} / from Old Czech sources`;
             incipit = 'Na počátku stvořil Bůh nebe i zemi...';
+            incipit_en = 'In the beginning God created the heaven and the earth...';
         } else if (id === 'book_agricola') {
             formatKey = 'folio';
             dimensions = '36 × 25 × 5 cm (Folio)';
+            dimensions_en = '36 × 25 × 5 cm (Folio)';
             folios = '[12], 538 s., [72] s. : 292 dřevořezů';
+            folios_en = '[12], 538 pp., [72] pp. : 292 woodcuts';
             weightKg = 4.2;
             binding = 'Hladká pergamenová vazba s tkanicemi';
+            binding_en = 'Plain parchment binding with ties';
             placeOfOrigin = 'Basilej : Hieronymus Froben';
+            placeOfOrigin_en = 'Basel : Hieronymus Froben';
             headingAuthor = 'Agricola, Georgius, 1494–1555';
+            headingAuthor_en = 'Agricola, Georgius, 1494–1555';
             headingTitle = 'De re metallica libri XII : quibus officia, instrumenta, machinae...';
+            headingTitle_en = 'De re metallica libri XII : quibus officia, instrumenta, machinae...';
             incipit = 'Cum saepe mecum cogitarem de metallica re...';
+            incipit_en = 'Cum saepe mecum cogitarem de metallica re...';
         } else if (id === 'book_ars_magna') {
             formatKey = 'folio';
             dimensions = '38 × 26 × 4 cm (Folio s otočnými koly)';
+            dimensions_en = '38 × 26 × 4 cm (Folio with rotating wheels)';
             folios = '[6], 214 ff. : kolorovaná rota kombinatorika';
+            folios_en = '[6], 214 ff. : coloured combinatorial wheels';
             weightKg = 3.9;
             binding = 'Slepotisková useň, 2 spony, štítek na přední desce';
+            binding_en = 'Blind-tooled leather, 2 clasps, label on the front board';
             placeOfOrigin = 'Mallorca / Paříž';
+            placeOfOrigin_en = 'Majorca / Paris';
             headingAuthor = 'Llull, Ramon, 1232–1316';
+            headingAuthor_en = 'Llull, Ramon, 1232–1316';
             headingTitle = 'Ars magna generalis et ultima : cum tabulis rotarum combinatoriarum';
+            headingTitle_en = 'Ars magna generalis et ultima : cum tabulis rotarum combinatoriarum';
             incipit = 'Incipit liber qui vocatur Ars Magna et generalis...';
+            incipit_en = 'Incipit liber qui vocatur Ars Magna et generalis...';
         } else if (id === 'book_mattioli_herbar' || id === 'book_cerny_herbar') {
             formatKey = 'quarto';
             dimensions = '32 × 23 × 6 cm (Velké quarto)';
+            dimensions_en = '32 × 23 × 6 cm (Large quarto)';
             folios = '[8], 480 ff. : dřevořezy bylin';
+            folios_en = '[8], 480 ff. : woodcuts of herbs';
             weightKg = 3.2;
             binding = 'Vepřovice s renesančními rolami a mosaznými rohy';
+            binding_en = 'Pigskin with Renaissance rolls and brass corners';
             placeOfOrigin = 'Praha : Jiří Melantrich z Aventina';
+            placeOfOrigin_en = 'Prague : Jiří Melantrich of Aventin';
             headingAuthor = 'Mattioli, Pietro Andrea, 1501–1577';
+            headingAuthor_en = 'Mattioli, Pietro Andrea, 1501–1577';
             headingTitle = 'Herbář jinak Bylinář velmi užitečný / z latiny přeložil Tadeáš Hájek z Hájku';
+            headingTitle_en = 'Herbář jinak Bylinář velmi užitečný [A very useful Herbal] / translated from Latin by Tadeáš Hájek of Hájek';
             incipit = 'Všecky byliny a stromy k užitku lidskému stvořeny jsou...';
+            incipit_en = 'All herbs and trees are created for human use...';
         } else if (id === 'book_kosmas' || id === 'book_dalimil' || id === 'book_zbraslav' || id === 'book_hajek_kronika' || id === 'book_kronika_trojanska') {
             formatKey = 'quarto';
             dimensions = '29 × 20 × 4 cm (Quarto)';
+            dimensions_en = '29 × 20 × 4 cm (Quarto)';
             folios = '184 ff. : kaligrafická bastarda, rubrikace';
+            folios_en = '184 ff. : calligraphic bastarda, rubrication';
             weightKg = 2.1;
             binding = 'Tmavá useň s ornamentálním tlačením a sponami';
+            binding_en = 'Dark leather with ornamental tooling and clasps';
             placeOfOrigin = 'Praha / Plzeň / Zbraslav';
+            placeOfOrigin_en = 'Prague / Pilsen / Zbraslav';
             headingAuthor = book.author || 'Anonymus Bohemus';
+            headingAuthor_en = authorEn || 'Anonymus Bohemus';
             headingTitle = `${book.title} / edita secundum antiquos codices`;
+            headingTitle_en = `${titleEn} / edita secundum antiquos codices`;
             incipit = 'Incipit Chronica Boemorum vetustissima...';
+            incipit_en = 'Incipit Chronica Boemorum vetustissima...';
         } else if (id === 'book_koldin' || id === 'book_majestas' || id === 'book_rozmberk' || id === 'book_malleus' || id === 'book_malleus_maleficarum') {
             formatKey = 'quarto';
             dimensions = '31 × 22 × 5 cm (Quarto)';
+            dimensions_en = '31 × 22 × 5 cm (Quarto)';
             folios = '[14], 320 ff. : právnická glosa';
+            folios_en = '[14], 320 ff. : legal gloss';
             weightKg = 2.6;
             binding = 'Tuhá vazba s dřevěnými deskami a řetězovým očkem';
+            binding_en = 'Rigid binding with wooden boards and a chain eyelet';
             placeOfOrigin = 'Praha / Špýr';
+            placeOfOrigin_en = 'Prague / Speyer';
             headingAuthor = book.author || 'Koldín z Koldína, Pavel Kristián, 1530–1589';
+            headingAuthor_en = authorEn || 'Koldín z Koldína, Pavel Kristián, 1530–1589';
             headingTitle = `${book.title} : Iura municipalia regni Bohemiae`;
+            headingTitle_en = `${titleEn} : Iura municipalia regni Bohemiae`;
             incipit = 'Cum iustitia sit constans et perpetua voluntas...';
+            incipit_en = 'Cum iustitia sit constans et perpetua voluntas...';
         } else if (id === 'book_manutius') {
             formatKey = 'duodecimo';
             dimensions = '14 × 9 × 2 cm (12° Kapesní aldinka)';
+            dimensions_en = '14 × 9 × 2 cm (12° Pocket Aldine)';
             folios = '112 ff. : nová kurzíva / italika';
+            folios_en = '112 ff. : the new italic';
             weightKg = 0.22;
             binding = 'Měkký pergamenný obal s koženými tkanicemi';
+            binding_en = 'Limp parchment wrapper with leather ties';
             placeOfOrigin = 'Benátky : In aedibus Aldi Manutii';
+            placeOfOrigin_en = 'Venice : In aedibus Aldi Manutii';
             headingAuthor = 'Manutius, Aldus, 1449–1515';
+            headingAuthor_en = 'Manutius, Aldus, 1449–1515';
             headingTitle = 'Opera classica in forma enchiridii / impressa manu Aldina';
+            headingTitle_en = 'Opera classica in forma enchiridii / impressa manu Aldina';
             incipit = 'Festina lente. Lectori salutem dicit Aldus...';
+            incipit_en = 'Festina lente. Lectori salutem dicit Aldus...';
         } else if (id === 'book_voynich' || id === 'book_voynichuv_rukopis') {
             formatKey = 'duodecimo';
             dimensions = '15 × 11 × 4 cm (Kapesní kodex nerozluštitelný)';
+            dimensions_en = '15 × 11 × 4 cm (Pocket codex, undeciphered)';
             folios = '102 ff. pergamenových : neznámé písmo a rostliny';
+            folios_en = '102 parchment ff. : unknown script and plants';
             weightKg = 0.38;
             binding = 'Prostý starý pergamen bez nápisů';
+            binding_en = 'Plain old parchment without inscriptions';
             placeOfOrigin = 'Neznámé skriptorium (Střední Evropa)';
+            placeOfOrigin_en = 'Unknown scriptorium (Central Europe)';
             headingAuthor = 'Ignotus Auctor (Neznámý tvůrce)';
+            headingAuthor_en = 'Ignotus Auctor (Unknown creator)';
             headingTitle = 'Codex Voynich : Cypher Manuscript of botanical and cosmological tables';
+            headingTitle_en = 'Codex Voynich : Cypher Manuscript of botanical and cosmological tables';
             incipit = 'Fachys ykal ar ataiin shol shory cthegos...';
+            incipit_en = 'Fachys ykal ar ataiin shol shory cthegos...';
         } else if (id === 'book_michna_loutna' || id === 'book_kristan_mor' || id === 'book_klaudyan' || id === 'book_faust_secret') {
             formatKey = 'duodecimo';
             dimensions = '13 × 9 × 1.8 cm (12° Duodecimo)';
+            dimensions_en = '13 × 9 × 1.8 cm (12° Duodecimo)';
             folios = '64 ff. : notový záznam a modlitby';
+            folios_en = '64 ff. : musical notation and prayers';
             weightKg = 0.18;
             binding = 'Papírová lepenka potažená brokátem';
+            binding_en = 'Paperboard covered with brocade';
             placeOfOrigin = 'Praha / Jindřichův Hradec';
+            placeOfOrigin_en = 'Prague / Jindřichův Hradec';
             headingAuthor = book.author || 'Michna z Otradovic, Adam, ca 1600–1676';
+            headingAuthor_en = authorEn || 'Michna z Otradovic, Adam, ca 1600–1676';
             headingTitle = `${book.title} : Písně a modlitby`;
+            headingTitle_en = `${titleEn} : Songs and prayers`;
             incipit = 'Předmluva k pobožnému čtenáři a hudebníku...';
+            incipit_en = 'Preface to the devout reader and musician...';
         } else {
             // Výchozí zařazení dle kategorie
             if (book.category === 'history' || book.category === 'viticis') {
                 formatKey = 'quarto';
                 dimensions = '28 × 19 × 3.8 cm (4° Quarto)';
+                dimensions_en = '28 × 19 × 3.8 cm (4° Quarto)';
                 folios = '196 ff.';
+                folios_en = '196 ff.';
                 weightKg = 1.9;
             } else if (book.category === 'technical' || book.category === 'conflict') {
                 formatKey = 'quarto';
                 dimensions = '27 × 18 × 3.2 cm (4° Quarto)';
+                dimensions_en = '27 × 18 × 3.2 cm (4° Quarto)';
                 folios = '162 ff.';
+                folios_en = '162 ff.';
                 weightKg = 1.6;
             } else {
                 formatKey = 'octavo';
                 dimensions = '20 × 13 × 2.8 cm (8° Octavo)';
+                dimensions_en = '20 × 13 × 2.8 cm (8° Octavo)';
                 folios = '124 ff.';
+                folios_en = '124 ff.';
                 weightKg = 0.75;
             }
         }
@@ -2936,8 +3138,9 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
         const catShort = (book.category || 'gen').substring(0, 4).toUpperCase();
         const callNumber = `${fmt.id.substring(0, 3).toUpperCase()}-${catShort}-${String(catIdx).padStart(2, '0')}`;
 
-        // Secundo folio
-        const paras = (book.content || '').split('\n\n').map(p => p.trim()).filter(Boolean);
+        // Secundo folio — cut from the content in the display language
+        const content = en ? LibraryHelpers.bookContent(book, 'en') : book.content;
+        const paras = (content || '').split('\n\n').map(p => p.trim()).filter(Boolean);
         let secundoFolio = '';
         if (paras.length > 1) {
             const clean = paras[1].replace(/\*\*/g, '').replace(/^[^\wÀ-ž]+/, '');
@@ -2947,32 +3150,58 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
             secundoFolio = paras[0].split(/\s+/).slice(0, 5).join(' ') + '…';
         }
 
+        // Period label: a work first dated after the card's year (1465) is shown by century
+        // instead of an exact date, and the card admits it (period + anachronism flag).
+        const yearNums = (String(book.year || '').match(/\d{4}/g) || []).map(Number);
+        const firstYear = yearNums[0] || 0;
+        const lastYear = yearNums[yearNums.length - 1] || 0;
+        // A "discovered/rediscovered" year dates the finding, not the work — never a period of origin.
+        const anachronism = !!firstYear && firstYear > 1465 && !/objeveno/i.test(String(book.year));
+        const ordEn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+        const c1 = Math.ceil(firstYear / 100), c2 = Math.ceil(lastYear / 100);
+        const period = anachronism
+            ? (en ? (c1 === c2 ? `${ordEn(c1)} century` : `${ordEn(c1)}–${ordEn(c2)} century`)
+                : (c1 === c2 ? `${c1}. století` : `${c1}.–${c2}. století`))
+            : null;
+        const yearLabel = anachronism ? period : (en ? LibraryHelpers.bookYear(book, 'en') : book.year);
+
+        const pick = (cs, enVal) => en ? enVal : cs;
+        const catName = en ? ((this.categories[book.category] && this.categories[book.category].name_en) || book.category)
+            : ((this.categories[book.category] && this.categories[book.category].name) || book.category);
+        const authorOut = en ? (authorEn || 'Anonymus') : (book.author || 'Anonymus');
+        const fmtView = LibraryHelpers.localize(fmt, L);
+
         return {
             bookId: book.id,
-            title: book.title,
-            author: book.author || 'Anonymus',
+            title: pick(book.title, titleEn),
+            author: authorOut,
             category: book.category,
             year: book.year,
+            yearLabel: yearLabel,
+            period: period,
+            anachronism: anachronism,
             formatKey: formatKey,
-            format: fmt,
+            format: fmtView,
             callNumber: callNumber,
             signatureBartolomej: String(((typeof UI !== 'undefined' && UI.BARTOLOMEJ_TRIDA) ? UI.BARTOLOMEJ_TRIDA[book.category] : 100) + catIdx),
-            dimensions: dimensions,
-            folios: folios,
+            dimensions: pick(dimensions, dimensions_en),
+            folios: pick(folios, folios_en),
             weightKg: weightKg,
-            binding: binding,
-            placeOfOrigin: placeOfOrigin,
+            binding: pick(binding, binding_en),
+            placeOfOrigin: pick(placeOfOrigin, placeOfOrigin_en),
             secundoFolio: secundoFolio,
-            incipit: incipit,
+            incipit: pick(incipit, incipit_en),
             // Markova struktura
             marc: {
                 tag084: callNumber,
-                fieldAuthor: headingAuthor,
-                fieldTitle: `${headingTitle} / ${book.author || 'anonymus'}`,
-                fieldOrigin: `${placeOfOrigin}, ${book.year || 'Anno Domini 1465'}`,
-                fieldPhysical: `${folios} ; ${dimensions}`,
-                fieldNote: `Vazba: ${binding}. Provenience: Knihovna kláštera v Olomouci. Secundo folio: "${secundoFolio}"`,
-                fieldSubject: `Kategorie: ${(this.categories[book.category] && this.categories[book.category].name) || book.category} | Středověké rukopisy a prvotisky`
+                fieldAuthor: pick(headingAuthor, headingAuthor_en),
+                fieldTitle: en ? `${headingTitle_en} / ${authorEn || 'anonymus'}` : `${headingTitle} / ${book.author || 'anonymus'}`,
+                fieldOrigin: en ? `${placeOfOrigin_en}, ${yearLabel || 'Anno Domini 1465'}` : `${placeOfOrigin}, ${anachronism ? yearLabel : (book.year || 'Anno Domini 1465')}`,
+                fieldPhysical: en ? `${folios_en} ; ${dimensions_en}` : `${folios} ; ${dimensions}`,
+                fieldNote: en ? `Binding: ${binding_en}. Provenance: Library of the monastery in Olomouc. Secundo folio: "${secundoFolio}"`
+                    : `Vazba: ${binding}. Provenience: Knihovna kláštera v Olomouci. Secundo folio: "${secundoFolio}"`,
+                fieldSubject: en ? `Category: ${catName} | Medieval manuscripts and incunabula`
+                    : `Kategorie: ${catName} | Středověké rukopisy a prvotisky`
             }
         };
     }

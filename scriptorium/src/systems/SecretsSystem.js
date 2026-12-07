@@ -826,7 +826,7 @@ const SecretsSystem = {
           </p>
           <p style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 20px;">${t('scrinium.locked_hint')}</p>
           <div style="display: flex; gap: 8px; justify-content: center;">
-            <input type="password" id="scrinium-pw" placeholder="Heslo..."
+            <input type="password" id="scrinium-pw" placeholder="${t('scrinium.pw_placeholder')}"
                    style="padding: 8px 12px; border: 1px solid rgba(0,0,0,0.2); border-radius: 3px; font-family: 'Crimson Text'; font-size: 1rem; background: var(--bg-card); color: var(--ink-primary);"
                    onkeydown="if(event.key==='Enter') SecretsSystem.tryPassword('scrinium', '${elementId || 'scrinium-content'}')">
             <button onclick="SecretsSystem.tryPassword('scrinium', '${elementId || 'scrinium-content'}')" class="craft-btn">🔓</button>
@@ -877,7 +877,7 @@ const SecretsSystem = {
           </p>
           <p style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 20px; line-height: 1.5;">Dveře nejsou zamčené proto, že by za nimi nic nebylo. Klíč, kniha, nebo vlastní bolest — každá cesta otevírá jinak. Ten, kdo hledá s trpělivostí, najde.</p>
           <div style="display: flex; gap: 8px; justify-content: center;">
-            <input type="password" id="athanor-pw" placeholder="Heslo..."
+            <input type="password" id="athanor-pw" placeholder="${t('scrinium.pw_placeholder')}"
                    style="padding: 8px 12px; border: 1px solid rgba(0,0,0,0.2); border-radius: 3px; font-family: 'Crimson Text'; font-size: 1rem; background: var(--bg-card); color: var(--ink-primary);"
                    onkeydown="if(event.key==='Enter') SecretsSystem.tryPassword('athanor', '${elementId || 'home-athanor-content'}')">
             <button onclick="SecretsSystem.tryPassword('athanor', '${elementId || 'home-athanor-content'}')" class="craft-btn">🔓</button>
@@ -906,7 +906,7 @@ const SecretsSystem = {
       if (type === 'scrinium') this.renderScriniumScreen(elementId);
       else this.renderAthanorScreen(elementId);
     } else {
-      if (typeof UI !== 'undefined') UI.notify('❌ Heslo není správné.', true);
+      if (typeof UI !== 'undefined') UI.notify('❌ ' + t('scrinium.pw_wrong'), true);
       input.value = '';
     }
   },

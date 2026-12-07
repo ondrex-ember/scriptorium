@@ -136,6 +136,7 @@ LibraryDB.books.push({
     icon: '😈',
     author: 'Neznámý heretik a alchymista',
     year: 'L.P. 1580',
+    year_en: 'A.D. 1580',
     content: `**Kdo byl skutečný doktor Faust?**
 
 Historická legenda s hrůzou vypráví, že učenec a astrolog Johann Georg Faust (1480–1540), reálná postava putující renesančním Německem, upsal svou nesmrtelnou duši mocnému démonu Mefistofelovi. Výměnou za to získal 24 let absolutního pozemského vědění, bohatství a nadpřirozené moci, než si ho čerti odnesli do pekel.
@@ -177,6 +178,7 @@ LibraryDB.books.push({
     author: 'Vyprávěno u fortny, zapsal bratr, co tomu nevěřil',
     author_en: 'Told at the gatehouse, written down by a brother who did not believe it',
     year: 'bez datace — jen řeč lidí',
+    year_en: 'undated — only what people say',
     year_en: 'undated — mere talk',
     content: `**Co přinesl ten kramář z jihu**
 
@@ -578,6 +580,50 @@ const LibraryStateTemplate = {
 // ================================================
 
 const LibraryHelpers = {
+    // Book display resolvers — the single source for title / author / year in a given language.
+    // Chain: STRINGS_en.library_lore.books[id] → book.*_en → STRINGS_cs.library_lore.books[id] → book.*
+    // Accepts a book object or a book id. `lang` is optional (defaults to the game language).
+    _bookField: function (book, field, lang) {
+        if (typeof book === 'string') book = LibraryDB.books.find(b => b.id === book);
+        if (!book) return '';
+        const l = lang || (typeof GameState !== 'undefined' && GameState.settings && GameState.settings.language) || 'cs';
+        const dict = l === 'en' ? STRINGS_en : STRINGS_cs;
+        return dict.library_lore?.books?.[book.id]?.[field] ||
+            (l === 'en' && book[field + '_en']) ||
+            STRINGS_cs.library_lore?.books?.[book.id]?.[field] ||
+            book[field];
+    },
+    // Shallow copy of a data object with every `X` replaced by `X_en` when lang is 'en' and X_en exists.
+    localize: function (obj, lang) {
+        const l = lang || (typeof GameState !== 'undefined' && GameState.settings && GameState.settings.language) || 'cs';
+        if (!obj || l !== 'en') return obj;
+        const out = Object.assign({}, obj);
+        Object.keys(obj).forEach(k => {
+            if (k.endsWith('_en')) {
+                const base = k.slice(0, -3);
+                if (obj[k] !== undefined && obj[k] !== null) out[base] = obj[k];
+            }
+        });
+        return out;
+    },
+    // Names written at play time are stored per language (`<field>_cs` / `<field>_en`) next to the legacy
+    // single-language `<field>`, which stays as the fallback for older saves.
+    storedName: function (obj, field, lang) {
+        if (!obj) return '';
+        const l = lang || (typeof GameState !== 'undefined' && GameState.settings && GameState.settings.language) || 'cs';
+        return obj[field + '_' + l] || obj[field] || '';
+    },
+    borrowerName: function (loan, lang) { return LibraryHelpers.storedName(loan, 'borrowerName', lang); },
+    bookContent: function (book, lang) { return LibraryHelpers._bookField(book, 'content', lang); },
+    bookTitle: function (book, lang) { return LibraryHelpers._bookField(book, 'title', lang); },
+    bookAuthor: function (book, lang) { return LibraryHelpers._bookField(book, 'author', lang); },
+    bookYear: function (book, lang) {
+        if (typeof book === 'string') book = LibraryDB.books.find(b => b.id === book);
+        if (!book) return '';
+        const l = lang || (typeof GameState !== 'undefined' && GameState.settings && GameState.settings.language) || 'cs';
+        return (l === 'en' && book.year_en) || book.year;
+    },
+
     // Kontrola, které knihy jsou odemčené
     checkLibraryUnlocks: function () {
         if (!GameState.library) {
@@ -1019,7 +1065,7 @@ const LibraryHelpers = {
         c.lastMaintained = Date.now();
         Game.save();
         const book = LibraryDB.books.find(b => b.id === bookId);
-        const title = book ? (lang === 'en' ? (book.title_en || book.title) : book.title) : bookId;
+        const title = book ? LibraryHelpers.bookTitle(book, lang) : bookId;
         UI.notify(lang === 'en' ? `📕 Repaired: "${title}".` : `📕 Opraveno: "${title}".`);
     },
 
@@ -1043,7 +1089,11 @@ const LibraryHelpers = {
             if (loan.lost || now < loan.dueAt) return; // ještě neni splatné, nebo už vyřešeno
             const book = LibraryDB.books.find(b => b.id === bookId);
             const lang = (GameState.settings && GameState.settings.language) || 'cs';
-            const title = book ? (lang === 'en' ? (book.title_en || book.title) : book.title) : bookId;
+            const title = book ? LibraryHelpers.bookTitle(book, lang) : bookId;
+            const titleCs = book ? LibraryHelpers.bookTitle(book, 'cs') : bookId;
+            const titleEn = book ? LibraryHelpers.bookTitle(book, 'en') : bookId;
+            const nameCs = LibraryHelpers.borrowerName(loan, 'cs');
+            const nameEn = LibraryHelpers.borrowerName(loan, 'en');
 
             if (loan.internal) {
                 const brother = (GameState.dormitorium && GameState.dormitorium.brothers || []).find(b => b.id === loan.brotherId);
@@ -1052,11 +1102,12 @@ const LibraryHelpers = {
                     if (typeof brother.traits.focus === 'number') brother.traits.focus = Math.min(100, brother.traits.focus + 1);
                 }
                 if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
-                    Game.addKronikaEntry('minor', `📖 ${loan.borrowerName} vrací "${title}" do knihovny.`, `📖 ${loan.borrowerName} returns "${title}" to the library.`, `📖 Frater librum reddidit.`);
+                    Game.addKronikaEntry('minor', `📖 ${nameCs} vrací "${titleCs}" do knihovny.`, `📖 ${nameEn} returns "${titleEn}" to the library.`, `📖 Frater librum reddidit.`);
                 }
                 if (!GameState.library.loanHistory) GameState.library.loanHistory = [];
                 GameState.library.loanHistory.push({
                     bookId: bookId, bookTitle: title, contactId: null, borrowerName: loan.borrowerName,
+                    borrowerName_cs: nameCs, borrowerName_en: nameEn,
                     loanedAt: loan.loanedAt, resolvedAt: now, problem: false, internal: true,
                 });
                 if (GameState.library.loanHistory.length > 50) GameState.library.loanHistory.shift();
@@ -1072,7 +1123,7 @@ const LibraryHelpers = {
                     if (PersonaSystem.addReputation) PersonaSystem.addReputation(axis, 2);
                 }
                 if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
-                    Game.addKronikaEntry('minor', `📥 "${title}" se vrací od ${loan.borrowerName}, v pořádku.`, `📥 "${title}" returns from ${loan.borrowerName}, unharmed.`, `📥 Liber restitutus est.`);
+                    Game.addKronikaEntry('minor', `📥 "${titleCs}" se vrací od ${nameCs}, v pořádku.`, `📥 "${titleEn}" returns from ${nameEn}, unharmed.`, `📥 Liber restitutus est.`);
                 }
                 // Secundo Folio audit — Cluster B (knihovna-rozsireni-mrd,
                 // 29.8.2026). Tichý roll při vrácení, žádná okamžitá reakce
@@ -1084,6 +1135,7 @@ const LibraryHelpers = {
                     if (!GameState.library.suspectedForgery) GameState.library.suspectedForgery = {};
                     GameState.library.suspectedForgery[bookId] = {
                         contactId: loan.contactId, borrowerName: loan.borrowerName, deposit: loan.deposit || 0,
+                        borrowerName_cs: nameCs, borrowerName_en: nameEn,
                     };
                 }
                 delete loans[bookId];
@@ -1093,13 +1145,14 @@ const LibraryHelpers = {
                     if (PersonaSystem.addReputation) PersonaSystem.addReputation(axis, -4);
                 }
                 if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
-                    Game.addKronikaEntry('important', `📕 "${title}" se od ${loan.borrowerName} nevrátila.`, `📕 "${title}" was never returned by ${loan.borrowerName}.`, `📕 Liber non rediit.`);
+                    Game.addKronikaEntry('important', `📕 "${titleCs}" se od ${nameCs} nevrátila.`, `📕 "${titleEn}" was never returned by ${nameEn}.`, `📕 Liber non rediit.`);
                 }
                 loan.lost = true;
             }
             if (!GameState.library.loanHistory) GameState.library.loanHistory = [];
             GameState.library.loanHistory.push({
                 bookId: bookId, bookTitle: title, contactId: loan.contactId, borrowerName: loan.borrowerName,
+                borrowerName_cs: nameCs, borrowerName_en: nameEn,
                 loanedAt: loan.loanedAt, resolvedAt: now, problem: !returned,
             });
             if (GameState.library.loanHistory.length > 50) GameState.library.loanHistory.shift();
@@ -1143,7 +1196,7 @@ const LibraryHelpers = {
             const bookId = pool[Math.floor(Math.random() * pool.length)];
             const book = LibraryDB.books.find(b => b.id === bookId);
             const lang = (GameState.settings && GameState.settings.language) || 'cs';
-            const title = book ? (lang === 'en' ? (book.title_en || book.title) : book.title) : bookId;
+            const title = book ? LibraryHelpers.bookTitle(book, lang) : bookId;
             const days = 1 + Math.floor(Math.random() * 3);
             const reqId = 'internal_loan_' + Date.now();
 
@@ -1267,7 +1320,7 @@ const LibraryHelpers = {
         delete GameState.library.loanedBooks[bookId];
         Game.save();
         const book = LibraryDB.books.find(b => b.id === bookId);
-        const title = book ? (lang === 'en' ? (book.title_en || book.title) : book.title) : bookId;
+        const title = book ? LibraryHelpers.bookTitle(book, lang) : bookId;
         UI.notify(lang === 'en' ? `🖋️ Bartoloměj found a replacement: "${title}".` : `🖋️ Bartoloměj sehnal náhradu: "${title}".`);
     },
 
@@ -1286,12 +1339,13 @@ const LibraryHelpers = {
             if (PersonaSystem.addReputation) PersonaSystem.addReputation(axis, -4);
         }
         if (rec.deposit > 0 && typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
-            CellariumSystem.addGrose(rec.deposit, { title: lang === 'en' ? 'Forgery compensation' : 'Kompenzace za padělek', source: rec.borrowerName, source_en: rec.borrowerName });
+            CellariumSystem.addGrose(rec.deposit, { title: lang === 'en' ? 'Forgery compensation' : 'Kompenzace za padělek', source: LibraryHelpers.borrowerName(rec, 'cs'), source_en: LibraryHelpers.borrowerName(rec, 'en') });
         }
         const book = LibraryDB.books.find(b => b.id === bookId);
-        const title = book ? (lang === 'en' ? (book.title_en || book.title) : book.title) : bookId;
+        const titleCs = book ? LibraryHelpers.bookTitle(book, 'cs') : bookId;
+        const titleEn = book ? LibraryHelpers.bookTitle(book, 'en') : bookId;
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
-            Game.addKronikaEntry('important', `⚖️ ${rec.borrowerName} konfrontován kvůli "${title}" — secundo folio nesedělo.`, `⚖️ ${rec.borrowerName} confronted over "${title}" — the secundo folio did not match.`, `⚖️ Fraus deprehensa est.`);
+            Game.addKronikaEntry('important', `⚖️ ${LibraryHelpers.borrowerName(rec, 'cs')} konfrontován kvůli "${titleCs}" — secundo folio nesedělo.`, `⚖️ ${LibraryHelpers.borrowerName(rec, 'en')} confronted over "${titleEn}" — the secundo folio did not match.`, `⚖️ Fraus deprehensa est.`);
         }
         delete GameState.library.suspectedForgery[bookId];
         Game.save();
@@ -1354,13 +1408,7 @@ const LibraryHelpers = {
 
             // Trik pro získání názvu knihy rovnou ze slovníku
             const currentLang = (typeof GameState !== 'undefined' && GameState.settings && GameState.settings.language) || 'cs';
-            const dict = currentLang === 'en' ? STRINGS_en : STRINGS_cs;
-
-            // Robustní fallback: STRINGS_en → book._en pole → STRINGS_cs → LibraryDB
-            const bookTitle = dict.library_lore?.books?.[randomBook.id]?.title ||
-                (currentLang === 'en' && randomBook.title_en) ||
-                STRINGS_cs.library_lore?.books?.[randomBook.id]?.title ||
-                randomBook.title;
+            const bookTitle = LibraryHelpers.bookTitle(randomBook, currentLang);
 
             UI.notifyPanel(`${t('library_lore.npc_scribe.notify_book')} "${bookTitle}"`, 'system');
 
@@ -1412,12 +1460,8 @@ const LibraryHelpers = {
             UI.notify(t('library_lore.npc_scribe.notify_empty'));
             return;
         }
-        const dict = lang === 'en' ? STRINGS_en : STRINGS_cs;
         const bookChoices = locked.map(book => {
-            const bookTitle = dict.library_lore?.books?.[book.id]?.title ||
-                (lang === 'en' && book.title_en) ||
-                STRINGS_cs.library_lore?.books?.[book.id]?.title ||
-                book.title;
+            const bookTitle = LibraryHelpers.bookTitle(book, lang);
             return {
                 label: bookTitle,
                 type: 'default',
@@ -1777,11 +1821,11 @@ Teď víš, chlapče, proč mě tvůj lis tolik bolí. Nejde o řemeslo. Jde o s
 
         getRanks: function () {
             return [
-                { id: 'rank_novice', minExp: 0, title: 'Novic Armaria', title_en: 'Novice Cataloguer', icon: '🧑‍🦲', perk: 'Základní zkouška formátů a měření' },
-                { id: 'rank_scriptor', minExp: 50, title: 'Scriptor Titulorum (Písař záhlaví)', title_en: 'Scriptor of Headings', icon: '📜', perk: 'Zpřístupněn Řád bratra Marka — ověřování autorské autority' },
-                { id: 'rank_bibliothecarius', minExp: 150, title: 'Bibliothecarius Ordinarius', title_en: 'Monastery Librarian', icon: '📘', perk: 'Odolnost fondu +25 % proti opotřebení' },
-                { id: 'rank_magister', minExp: 300, title: 'Magister Registrorum', title_en: 'Master of Registers', icon: '🏛️', perk: 'Odolnost fondu +50 %, bonus +20 % k odměnám za výpůjčky' },
-                { id: 'rank_archon', minExp: 500, title: 'Vrchní Armarius Olomoucký', title_en: 'Grand Armarius 1465', icon: '👑', perk: 'Maximální prestiž fondu, zlaté pečetní razítko a trvalá ochrana' },
+                { id: 'rank_novice', minExp: 0, title: 'Novic Armaria', title_en: 'Novice Cataloguer', icon: '🧑‍🦲', perk: 'Základní zkouška formátů a měření', perk_en: 'Basic exam of formats and measurement' },
+                { id: 'rank_scriptor', minExp: 50, title: 'Scriptor Titulorum (Písař záhlaví)', title_en: 'Scriptor of Headings', icon: '📜', perk: 'Zpřístupněn Řád bratra Marka — ověřování autorské autority', perk_en: "Brother Marek's Order unlocked — verification of author authority" },
+                { id: 'rank_bibliothecarius', minExp: 150, title: 'Bibliothecarius Ordinarius', title_en: 'Monastery Librarian', icon: '📘', perk: 'Odolnost fondu +25 % proti opotřebení', perk_en: 'Fond durability +25 % against wear' },
+                { id: 'rank_magister', minExp: 300, title: 'Magister Registrorum', title_en: 'Master of Registers', icon: '🏛️', perk: 'Odolnost fondu +50 %, bonus +20 % k odměnám za výpůjčky', perk_en: 'Fond durability +50 %, +20 % bonus to loan rewards' },
+                { id: 'rank_archon', minExp: 500, title: 'Vrchní Armarius Olomoucký', title_en: 'Grand Armarius 1465', icon: '👑', perk: 'Maximální prestiž fondu, zlaté pečetní razítko a trvalá ochrana', perk_en: 'Maximum fond prestige, golden seal stamp and permanent protection' },
             ];
         },
 

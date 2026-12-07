@@ -90,7 +90,7 @@ const StudovnaSystem = {
         }
         h += `<div style="text-align:center; padding:14px 10px; border-radius:8px; border:1px solid rgba(197,160,89,0.25); background:${guest ? 'rgba(197,160,89,0.08)' : 'rgba(0,0,0,0.03)'};">
                 <div style="font-size:1.6rem;">${guest ? '🏰' : '💺'}</div>
-                <div style="font-size:0.75rem; font-weight:bold; margin-top:6px;">${guest ? guest.name : (lang==='en'?'Guest':'Host')}</div>
+                <div style="font-size:0.75rem; font-weight:bold; margin-top:6px;">${guest ? LibraryHelpers.storedName(guest, 'name', lang) : (lang==='en'?'Guest':'Host')}</div>
                 <div style="font-size:0.6rem; opacity:0.6; margin-top:2px;">${guestSub}</div>
               </div>`;
 
@@ -112,7 +112,7 @@ const StudovnaSystem = {
                 const d = new Date(v.date);
                 const monthLat = (typeof CalendarSystem !== 'undefined') ? CalendarSystem.MONTHS_LAT[d.getMonth()] : '';
                 h += `<div style="font-size:0.7rem; opacity:0.65; padding:2px 0;">
-                        ${v.name} — <em>${v.bookTitle}</em> <span style="opacity:0.6;">(${monthLat} ${d.getDate()})</span>
+                        ${LibraryHelpers.storedName(v, 'name', lang)} — <em>${v.bookId ? LibraryHelpers.bookTitle(v.bookId, lang) : v.bookTitle}</em> <span style="opacity:0.6;">(${monthLat} ${d.getDate()})</span>
                       </div>`;
             });
             h += `</div>`;

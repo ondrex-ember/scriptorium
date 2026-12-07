@@ -5,6 +5,9 @@ const LangSystem = {
         // 1. html[lang] attribute
         document.documentElement.lang = lang;
 
+        // 1b. Chronicle view override is session-only — a game language change resets it
+        if (typeof UI !== 'undefined') UI._kronikaViewLang = null;
+
         // 2. Nav buttons — zachovat icon <span>, nahradit text
         const navMap = { 'nav-home':L.nav.home, 'nav-garden':L.nav.garden, 'nav-craft':L.nav.craft, 'nav-inv':L.nav.inv, 'nav-lore':L.nav.lore, 'nav-library':L.nav.library };
         Object.entries(navMap).forEach(([id, text]) => {

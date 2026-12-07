@@ -871,15 +871,8 @@ const UI = {
     showCatalogModal: function (book) {
         if (!book) return;
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
-        const dict = lang === 'en' ? STRINGS_en : STRINGS_cs;
-        const bookTitle = dict.library_lore?.books?.[book.id]?.title ||
-            (lang === 'en' && book.title_en) ||
-            STRINGS_cs.library_lore?.books?.[book.id]?.title ||
-            book.title;
-        const bookAuthor = dict.library_lore?.books?.[book.id]?.author ||
-            (lang === 'en' && book.author_en) ||
-            STRINGS_cs.library_lore?.books?.[book.id]?.author ||
-            book.author;
+        const bookTitle = LibraryHelpers.bookTitle(book, lang);
+        const bookAuthor = LibraryHelpers.bookAuthor(book, lang);
 
         // Signatura — stovka dle kategorie + pořadí knihy v ní. Deterministicky
         // spočtené z existujícího pole knih, ne uložené, žádná nová data.
@@ -889,7 +882,7 @@ const UI = {
         const signature = String(trida + (idx || 1));
 
         // Secundo folio — první slova druhého odstavce obsahu, ne ručně psané pole.
-        const paras = (book.content || '').split('\n\n').map(p => p.trim()).filter(Boolean);
+        const paras = (LibraryHelpers.bookContent(book, lang) || '').split('\n\n').map(p => p.trim()).filter(Boolean);
         let secundoFolio = '';
         if (paras.length > 1) {
             const clean = paras[1].replace(/\*\*/g, '').replace(/^[^\wÀ-ž]+/, '');
@@ -916,7 +909,7 @@ const UI = {
         NotificationSystem.modal({
             icon: '📇',
             title: t('library_lore.catalog_title'),
-            text: `${bookTitle}\n${bookAuthor}${book.year ? ', ' + book.year : ''}\n${catName}`,
+            text: `${bookTitle}\n${bookAuthor}${book.year ? ', ' + LibraryHelpers.bookYear(book, lang) : ''}\n${catName}`,
             choices: [{ label: t('library_lore.catalog_close'), type: 'primary', effect: () => { } }]
         });
         setTimeout(() => {
@@ -1952,7 +1945,7 @@ const UI = {
                 if (!hasRead) {
                     canResearch = false;
                     const bookDef = (typeof LibraryDB !== 'undefined' && LibraryDB.books) ? LibraryDB.books.find(b => b.id === tech.requiresBook) : null;
-                    const bookName = bookDef ? ((lang !== 'cs' && bookDef.title_en) ? bookDef.title_en : bookDef.title) : tech.requiresBook;
+                    const bookName = bookDef ? LibraryHelpers.bookTitle(bookDef, lang) : tech.requiresBook;
                     reqText += `<div class="text-sm text-danger">📖 ${lang === 'en' ? 'Requires reading:' : 'Vyžaduje přečtení:'} ${bookName}</div>`;
                 }
             }
@@ -3345,17 +3338,10 @@ const UI = {
 
                 if (isUnlocked) {
                     const currentLang = (typeof GameState !== 'undefined' && GameState.settings && GameState.settings.language) || 'cs';
-                    const dict = currentLang === 'en' ? STRINGS_en : STRINGS_cs;
 
-                    // Robustní fallback: STRINGS_en → book._en pole → STRINGS_cs → LibraryDB
-                    const bookTitle = dict.library_lore?.books?.[book.id]?.title ||
-                        (currentLang === 'en' && book.title_en) ||
-                        STRINGS_cs.library_lore?.books?.[book.id]?.title ||
-                        book.title;
-                    const bookAuthor = dict.library_lore?.books?.[book.id]?.author ||
-                        (currentLang === 'en' && book.author_en) ||
-                        STRINGS_cs.library_lore?.books?.[book.id]?.author ||
-                        book.author;
+                    // Fallback chain lives in LibraryHelpers: STRINGS_en → book._en → STRINGS_cs → LibraryDB
+                    const bookTitle = LibraryHelpers.bookTitle(book, currentLang);
+                    const bookAuthor = LibraryHelpers.bookAuthor(book, currentLang);
 
                     // eye_strain (monastery-decay-mrd) — 6h čtecí odpočet na pozadí
                     const readTimer = GameState.library.readingTimer;
@@ -3395,7 +3381,7 @@ const UI = {
                             </div>
                             <div style="flex:1;">
                                 <strong>${bookTitle}</strong> ${isRead ? '✓' : ''} ${_bookProt ? `<span title="${_bookProtTitle}">${_bookProtIcon}</span>` : ''} ${_bookDamaged ? '<span title="' + (currentLang === 'en' ? 'Damaged — needs repair' : 'Poškozeno — potřebuje opravu') + '">📕</span>' : ''} ${_bookLoan ? (_bookLoan.internal ? `<span title="${currentLang === 'en' ? 'Being read by ' + _bookLoan.borrowerName : 'Čte si ji ' + _bookLoan.borrowerName}">📖</span>` : `<span title="${currentLang === 'en' ? 'Out on loan to ' + _bookLoan.borrowerName : 'Zapůjčeno: ' + _bookLoan.borrowerName}">📤</span>`) : ''} ${_bookForgery ? `<span title="${currentLang === 'en' ? 'Secundo folio mismatch — possible forgery' : 'Secundo folio nesedí — možný padělek'}">🔍</span>` : ''}
-                                <div class="text-sm">${bookAuthor} (${book.year})</div>
+                                <div class="text-sm">${bookAuthor} (${LibraryHelpers.bookYear(book, currentLang)})</div>
                             </div>
                             ${hasCatalogus ? `<button class="craft-btn" style="font-size:0.75rem;padding:4px 8px;min-width:auto;" onclick="UI.showCatalogModal(LibraryDB.books.find(b=>b.id==='${book.id}'))" title="${t('library_lore.btn_catalog')}">📇</button>` : ''}
                             <button class="craft-btn" onclick="LibraryHelpers.readBook('${book.id}')" ${btnDisabled}>
@@ -3522,7 +3508,7 @@ const UI = {
             custos = nextTxt.replace(/^[^\wÀ-ž]+/, '').split(/\s+/).slice(0, 3).join(' ');
         }
 
-        const title = lang === 'en' ? (book.title_en || book.title) : book.title;
+        const title = LibraryHelpers.bookTitle(book, lang);
         const closeLabel = lang === 'en' ? 'Close' : 'Zavřít';
         const prevLabel = lang === 'en' ? '‹ Previous' : '‹ Zpět';
         const nextLabel = lang === 'en' ? 'Next ›' : 'Dál ›';
@@ -3575,14 +3561,8 @@ const UI = {
         const dict = currentLang === 'en' ? STRINGS_en : STRINGS_cs;
 
         // Robustní fallback: STRINGS_en → book._en pole → STRINGS_cs → LibraryDB
-        const bookTitle = dict.library_lore?.books?.[book.id]?.title ||
-            (currentLang === 'en' && book.title_en) ||
-            STRINGS_cs.library_lore?.books?.[book.id]?.title ||
-            book.title;
-        const bookAuthor = dict.library_lore?.books?.[book.id]?.author ||
-            (currentLang === 'en' && book.author_en) ||
-            STRINGS_cs.library_lore?.books?.[book.id]?.author ||
-            book.author;
+        const bookTitle = LibraryHelpers.bookTitle(book, currentLang);
+        const bookAuthor = LibraryHelpers.bookAuthor(book, currentLang);
         const bookContent = dict.library_lore?.books?.[book.id]?.content ||
             (currentLang === 'en' && book.content_en) ||
             STRINGS_cs.library_lore?.books?.[book.id]?.content ||
@@ -3609,7 +3589,7 @@ const UI = {
                     <div style="font-size:3rem;margin-bottom:10px;">${book.icon}</div>
                     <h2 style="margin:0;color:var(--accent-gold);">${bookTitle}</h2>
                     <div style="color:var(--ink-secondary);margin-top:5px;">
-                        ${bookAuthor} | ${book.year}
+                        ${bookAuthor} | ${LibraryHelpers.bookYear(book, currentLang)}
                     </div>
                 </div>
                 
@@ -3623,11 +3603,11 @@ const UI = {
                 </div>
 
                 ${(() => {
-                const spec = FontSpecimensDB.books[book.id];
-                if (!spec) return '';
+                const spec = LibraryHelpers.localize(FontSpecimensDB.books[book.id], currentLang);
+                if (!FontSpecimensDB.books[book.id]) return '';
                 return `
                     <div class="font-specimen">
-                        <div class="font-specimen-label">✒️ Písmo té doby</div>
+                        <div class="font-specimen-label">${t('fontSpec.title')}</div>
                         <div class="font-specimen-name">${spec.fontName}</div>
                         <div class="font-specimen-text ${spec.fontClass}">${spec.sample}</div>
                         <div class="font-specimen-context">${spec.context}</div>
@@ -3637,7 +3617,7 @@ const UI = {
                 <div style="text-align:center;margin-top:30px;">
                     <button onclick="this.parentElement.parentElement.parentElement.remove()" 
                             class="craft-btn">
-                        Zavřít
+                        ${t('fontSpec.close')}
                     </button>
                 </div>
             </div>
@@ -4043,12 +4023,12 @@ const UI = {
                     <div style="font-size:0.78rem;opacity:0.8;">
                       ${damaged.length > 0 ? (lang === 'en' ? `📕 ${damaged.length} damaged, unreadable until repaired` : `📕 ${damaged.length} poškozeno, nelze číst do opravy`) : ''}
                       ${worn.length > 0 ? ` · ${lang === 'en' ? worn.length + ' worn' : worn.length + ' opotřebeno'}` : ''}
-                      ${damaged.length === 0 && worn.length === 0 ? (lang === 'en' ? '✓ Fond in good order' : '✓ Fond v pořádku') : ''}
+                      ${damaged.length === 0 && worn.length === 0 ? (lang === 'en' ? '✓ Holdings in good order' : '✓ Fond v pořádku') : ''}
                     </div>
                     ${damaged.length > 0 ? `<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">
                       ${damaged.map(id => {
                 const b = LibraryDB.books.find(bk => bk.id === id);
-                const title = b ? (lang === 'en' ? (b.title_en || b.title) : b.title) : id;
+                const title = b ? LibraryHelpers.bookTitle(b, lang) : id;
                 return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.75rem;">
                           <span>📕 ${title}</span>
                           <button class="craft-btn" style="font-size:0.7rem;padding:2px 6px;min-width:auto;" onclick="LibraryHelpers.repairBook('${id}');UI.renderVypujckyTab();">${lang === 'en' ? 'Repair' : 'Opravit'}</button>
@@ -4072,11 +4052,11 @@ const UI = {
                         <div style="display:flex;flex-direction:column;gap:8px;">
                           ${forgeryIds.map(id => {
                     const b = LibraryDB.books.find(bk => bk.id === id);
-                    const title = b ? (lang === 'en' ? (b.title_en || b.title) : b.title) : id;
+                    const title = b ? LibraryHelpers.bookTitle(b, lang) : id;
                     const rec = forgeries[id];
                     const note = lang === 'en'
-                        ? `Returned from ${rec.borrowerName} — the secundo folio does not quite match. A forgery?`
-                        : `Vrácena od ${rec.borrowerName} — secundo folio úplně nesedí. Padělek?`;
+                        ? `Returned from ${LibraryHelpers.borrowerName(rec, lang)} — the secundo folio does not quite match. A forgery?`
+                        : `Vrácena od ${LibraryHelpers.borrowerName(rec, lang)} — secundo folio úplně nesedí. Padělek?`;
                     return `<div style="font-size:0.78rem;">
                               <div style="margin-bottom:4px;">📇 <strong>${title}</strong><br><span style="opacity:0.75;">${note}</span></div>
                               <div style="display:flex;gap:8px;">
@@ -4105,9 +4085,9 @@ const UI = {
                     ${internalIds.length > 0 ? `<div style="display:flex;flex-direction:column;gap:4px;">
                       ${internalIds.map(id => {
                 const b = LibraryDB.books.find(bk => bk.id === id);
-                const title = b ? (lang === 'en' ? (b.title_en || b.title) : b.title) : id;
+                const title = b ? LibraryHelpers.bookTitle(b, lang) : id;
                 const daysLeft = Math.max(0, Math.ceil((loans[id].dueAt - Date.now()) / (24 * 3600000)));
-                return `<div style="font-size:0.75rem;padding:2px 0;">📖 ${title} — <span style="opacity:0.7;">${loans[id].borrowerName}, ${lang === 'en' ? daysLeft + 'd left' : 'zbývá ' + daysLeft + ' dní'}</span></div>`;
+                return `<div style="font-size:0.75rem;padding:2px 0;">📖 ${title} — <span style="opacity:0.7;">${LibraryHelpers.borrowerName(loans[id], lang)}, ${lang === 'en' ? daysLeft + 'd left' : 'zbývá ' + daysLeft + ' dní'}</span></div>`;
             }).join('')}
                     </div>` : ''}
                   </div>`;
@@ -4132,25 +4112,25 @@ const UI = {
                     ${outIds.length > 0 ? `<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;">
                       ${outIds.map(id => {
                     const b = LibraryDB.books.find(bk => bk.id === id);
-                    const title = b ? (lang === 'en' ? (b.title_en || b.title) : b.title) : id;
+                    const title = b ? LibraryHelpers.bookTitle(b, lang) : id;
                     const daysLeft = Math.max(0, Math.ceil((loans[id].dueAt - Date.now()) / (24 * 3600000)));
-                    return `<div style="font-size:0.75rem;padding:2px 0;">📤 ${title} — <span style="opacity:0.7;">${loans[id].borrowerName}, ${lang === 'en' ? daysLeft + 'd left' : 'zbývá ' + daysLeft + ' dní'}</span></div>`;
+                    return `<div style="font-size:0.75rem;padding:2px 0;">📤 ${title} — <span style="opacity:0.7;">${LibraryHelpers.borrowerName(loans[id], lang)}, ${lang === 'en' ? daysLeft + 'd left' : 'zbývá ' + daysLeft + ' dní'}</span></div>`;
                 }).join('')}
                     </div>` : ''}
                     ${lostIds.length > 0 ? `<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;">
                       ${lostIds.map(id => {
                     const b = LibraryDB.books.find(bk => bk.id === id);
-                    const title = b ? (lang === 'en' ? (b.title_en || b.title) : b.title) : id;
+                    const title = b ? LibraryHelpers.bookTitle(b, lang) : id;
                     const cost = ((typeof LibraryHelpers !== 'undefined' && LibraryHelpers.getScribePrice) ? LibraryHelpers.getScribePrice() : 10) * 2;
                     return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.75rem;">
-                          <span>📕 ${title} <span style="opacity:0.6;">(${loans[id].borrowerName})</span></span>
+                          <span>📕 ${title} <span style="opacity:0.6;">(${LibraryHelpers.borrowerName(loans[id], lang)})</span></span>
                           <button class="craft-btn" style="font-size:0.7rem;padding:2px 6px;min-width:auto;" onclick="LibraryHelpers.buybackLoanedBook('${id}');UI.renderVypujckyTab();">${lang === 'en' ? 'Recover' : 'Vykoupit'} (${cost}× 📜)</button>
                         </div>`;
                 }).join('')}
                     </div>` : ''}` : ''}
                     ${history.length > 0 ? `<div style="border-top:1px solid rgba(197,160,89,0.2);padding-top:6px;">
                       <div style="font-size:0.72rem;opacity:0.6;margin-bottom:4px;">${lang === 'en' ? 'Recent history' : 'Nedávná historie'}</div>
-                      ${history.map(hh => `<div style="font-size:0.7rem;opacity:0.65;padding:1px 0;">${hh.problem ? '⚠️' : (hh.internal ? '📖' : '✓')} ${hh.bookTitle} — ${hh.borrowerName}</div>`).join('')}
+                      ${history.map(hh => `<div style="font-size:0.7rem;opacity:0.65;padding:1px 0;">${hh.problem ? '⚠️' : (hh.internal ? '📖' : '✓')} ${hh.bookId ? LibraryHelpers.bookTitle(hh.bookId, lang) : hh.bookTitle} — ${LibraryHelpers.borrowerName(hh, lang)}</div>`).join('')}
                     </div>` : ''}
                   </div>`;
             }
@@ -4650,7 +4630,8 @@ const UI = {
         }
     },
 
-    showFontSpecimenModal: function (techName, spec) {
+    showFontSpecimenModal: function (techName, rawSpec) {
+        const spec = LibraryHelpers.localize(rawSpec, (GameState.settings && GameState.settings.language) || 'cs');
         const existing = document.getElementById('font-specimen-modal');
         if (existing) existing.remove();
         const modal = document.createElement('div');
@@ -4659,8 +4640,8 @@ const UI = {
         modal.innerHTML = `
             <div style="background:var(--bg-parchment);border:2px solid var(--accent-gold);padding:28px;max-width:480px;width:92%;box-shadow:0 0 60px rgba(0,0,0,0.8);animation:fadeIn 0.4s;">
                 <div style="text-align:center;margin-bottom:16px;">
-                    <div style="font-size:0.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--ink-secondary);">Odemčeno · ${techName}</div>
-                    <h3 style="color:var(--accent-gold);margin:8px 0 0 0;font-size:1rem;">✒️ Písmo té doby</h3>
+                    <div style="font-size:0.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--ink-secondary);">${t('fontSpec.unlocked')} · ${techName}</div>
+                    <h3 style="color:var(--accent-gold);margin:8px 0 0 0;font-size:1rem;">${t('fontSpec.title')}</h3>
                 </div>
                 <div class="font-specimen">
                     <div class="font-specimen-name">${spec.fontName}</div>
@@ -4668,7 +4649,7 @@ const UI = {
                     <div class="font-specimen-context">${spec.context}</div>
                 </div>
                 <div style="text-align:center;margin-top:20px;">
-                    <button onclick="document.getElementById('font-specimen-modal').remove()" class="craft-btn">Zavřít</button>
+                    <button onclick="document.getElementById('font-specimen-modal').remove()" class="craft-btn">${t('fontSpec.close')}</button>
                 </div>
             </div>`;
         document.body.appendChild(modal);
@@ -4896,13 +4877,13 @@ const UI = {
     // ─── KRONIKA ─────────────────────────────────────────────────────
     _kronikaPage: 0,
     _kronikaFilter: 'all',  // 'all' | 'local' | 'chronicon'
+    _kronikaViewLang: null, // session-only view override ('cs'|'en'|'la'); null = follow game language
 
     renderKronika: function (page) {
         const el = document.getElementById('library-kronika-content');
         if (!el) return;
 
         if (!GameState.kronika) GameState.kronika = [];
-        if (!GameState.kronikaSavedLang) GameState.kronikaSavedLang = 'cs';
 
         const hasArsChr = (GameState.researchedTechs || []).includes('tech_ars_chronicae');
         if (!hasArsChr) {
@@ -4916,7 +4897,9 @@ const UI = {
         }
 
         const PER_PAGE = 20;
-        const lang = GameState.kronikaSavedLang || 'cs';
+        // Chronicle follows the game language; the buttons below are a session-only view override.
+        const gameLang = GameState.settings.language || 'cs';
+        const lang = UI._kronikaViewLang || gameLang;
         if (page !== undefined) UI._kronikaPage = page;
 
         // Filtrování
@@ -4948,13 +4931,13 @@ const UI = {
         }
 
         function getText(entry, lang) {
-            if (lang === 'la') return entry.la || entry.cs;
+            if (lang === 'la') return entry.la || (gameLang === 'en' ? entry.en : null) || entry.cs;
             if (lang === 'en') return entry.en || entry.cs;
             return entry.cs;
         }
 
         const langBtns = ['cs', 'en', 'la'].map(l => `
-            <button onclick="GameState.kronikaSavedLang='${l}'; Game.save(); UI.renderKronika();"
+            <button onclick="UI._kronikaViewLang='${l}'; UI.renderKronika();"
                 style="padding:4px 10px; border-radius:4px; cursor:pointer; font-size:0.8rem;
                        background:${lang === l ? 'var(--btn-active, #5a3e1b)' : 'transparent'};
                        color:${lang === l ? '#fff' : 'var(--ink-secondary)'};
@@ -5110,25 +5093,25 @@ UI.openCatalogModal = function (bookId, defaultTab) {
                     </div>
 
                     <div style="margin-bottom:12px;">
-                        <div style="font-size:0.8rem;text-transform:uppercase;color:#7c5f2b;font-weight:bold;">Titulus / Název:</div>
+                        <div style="font-size:0.8rem;text-transform:uppercase;color:#7c5f2b;font-weight:bold;">${t('catalogue.card.titulus')}</div>
                         <div style="font-size:1.15rem;font-weight:bold;color:#1a0f05;margin-top:2px;">${catData.title}</div>
                     </div>
 
                     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:12px;margin-bottom:14px;background:rgba(139,111,60,0.06);padding:10px;border-radius:4px;">
                         <div>
-                            <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">Auctor / Původce:</div>
+                            <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">${t('catalogue.card.auctor')}</div>
                             <div style="font-weight:bold;">${catData.author}</div>
                         </div>
                         <div>
-                            <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">Formatum / Archový lom:</div>
+                            <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">${t('catalogue.card.formatum')}</div>
                             <div style="font-weight:bold;color:#8b6f3c;">${catData.format.name} (${catData.format.foldDesc})</div>
                         </div>
                         <div>
-                            <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">Mensura & Folia / Rozměry:</div>
+                            <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">${t('catalogue.card.mensura')}</div>
                             <div>${catData.dimensions} • ${catData.folios}</div>
                         </div>
                         <div>
-                            <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">Vazba & Ochrana:</div>
+                            <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">${t('catalogue.card.binding')}</div>
                             <div>${catData.binding}</div>
                         </div>
                     </div>
@@ -5137,11 +5120,12 @@ UI.openCatalogModal = function (bookId, defaultTab) {
                         <strong>Incipit:</strong> <em>"${catData.incipit}"</em><br>
                         <strong>Secundo Folio:</strong> <em>"${catData.secundoFolio}"</em>
                     </div>
+                    ${catData.anachronism ? `<div style="margin-bottom:12px;padding:6px 10px;background:rgba(180,83,9,0.1);border-left:3px solid #b45309;font-size:0.8rem;font-style:italic;">${t('catalogue.card.anachronism').replace('{period}', catData.period)}</div>` : ''}
 
                     <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #8b6f3c;padding-top:10px;font-size:0.8rem;color:#554020;">
-                        <div>Regálové uložení: <strong>${record && record.shelfId ? (LibraryDB.shelves[record.shelfId]?.name || record.shelfId) : (record ? '⚠️ nezaloženo (plná police)' : catData.format.shelfName)}</strong></div>
+                        <div>${t('catalogue.card.shelving')} <strong>${record && record.shelfId ? (LibraryHelpers.localize(LibraryDB.shelves[record.shelfId])?.name || record.shelfId) : (record ? ''+t('catalogue.card.notShelved')+'' : catData.format.shelfName)}</strong></div>
                         <div style="border:2px solid #8b2b2b;color:#8b2b2b;padding:2px 8px;border-radius:3px;font-weight:bold;transform:rotate(-2deg);">
-                            ${isCatalogued ? '✓ VERIFICATUM 1465' : 'NEZAEVIDOVÁNO'}
+                            ${isCatalogued ? '✓ VERIFICATUM 1465' : t('catalogue.card.stampUnrecorded')}
                         </div>
                     </div>
                 </div>
@@ -5151,25 +5135,25 @@ UI.openCatalogModal = function (bookId, defaultTab) {
             return `
                 <div style="background:#202022;border:1px solid #444;padding:18px;border-radius:6px;color:#e0e0e0;font-family:monospace;font-size:0.85rem;">
                     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #555;padding-bottom:8px;margin-bottom:12px;">
-                        <span style="color:#60a5fa;font-weight:bold;">REJSTŘÍK BRATRA MARKA</span>
+                        <span style="color:#60a5fa;font-weight:bold;">${t('catalogue.card.rdaTitle')}</span>
                         <span style="color:#a3e635;background:rgba(163,230,53,0.15);padding:2px 6px;border-radius:3px;">Anno 1465</span>
                     </div>
 
                     <div style="display:flex;flex-direction:column;gap:8px;line-height:1.4;">
                         <div><strong style="color:#f59e0b;">M.I  </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag084} </div>
-                        <div><strong style="color:#f59e0b;">M.II </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag100} <span style="color:#94a3b8;">$e</span> autor</div>
-                        <div><strong style="color:#f59e0b;">M.III</strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag245}</div>
-                        <div><strong style="color:#f59e0b;">M.IV </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag260}</div>
-                        <div><strong style="color:#f59e0b;">M.V  </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag300}</div>
-                        <div><strong style="color:#f59e0b;">M.VI </strong> <span style="color:#94a3b8;">$a</span> text </div>
-                        <div><strong style="color:#f59e0b;">M.VII</strong> <span style="color:#94a3b8;">$a</span> bez média </div>
-                        <div><strong style="color:#f59e0b;">M.VIII</strong> <span style="color:#94a3b8;">$a</span> svazek </div>
-                        <div><strong style="color:#f59e0b;">M.IX </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag500}</div>
-                        <div><strong style="color:#f59e0b;">M.X  </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag650}</div>
+                        <div><strong style="color:#f59e0b;">M.II </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldAuthor} <span style="color:#94a3b8;">$e</span> ${t('catalogue.card.rdaAuthor')}</div>
+                        <div><strong style="color:#f59e0b;">M.III</strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldTitle}</div>
+                        <div><strong style="color:#f59e0b;">M.IV </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldOrigin}</div>
+                        <div><strong style="color:#f59e0b;">M.V  </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldPhysical}</div>
+                        <div><strong style="color:#f59e0b;">M.VI </strong> <span style="color:#94a3b8;">$a</span> ${t('catalogue.card.rdaText')} </div>
+                        <div><strong style="color:#f59e0b;">M.VII</strong> <span style="color:#94a3b8;">$a</span> ${t('catalogue.card.rdaNoMedia')} </div>
+                        <div><strong style="color:#f59e0b;">M.VIII</strong> <span style="color:#94a3b8;">$a</span> ${t('catalogue.card.rdaVolume')} </div>
+                        <div><strong style="color:#f59e0b;">M.IX </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldNote}</div>
+                        <div><strong style="color:#f59e0b;">M.X  </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldSubject}</div>
                     </div>
 
                     <div style="margin-top:14px;border-top:1px solid #444;padding-top:10px;color:#9ca3af;font-size:0.78rem;">
-                        💡 Bratr Marek trvá na tom, že tuhle soustavu vymyslel sám, čistě z lásky k pořádku. Nikdo neví proč, ale funguje — a nápadně připomíná něco, co bude mít svět až za pár staletí.
+                        ${t('catalogue.card.rdaJoke')}
                     </div>
                 </div>
             `;
@@ -5177,36 +5161,36 @@ UI.openCatalogModal = function (bookId, defaultTab) {
             // Měření, formát a regálové uložení
             return `
                 <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:16px;border-radius:6px;">
-                    <div style="font-weight:bold;font-size:1rem;margin-bottom:8px;color:#fcd34d;">📐 Fyzická inspekce & Formátový regál</div>
+                    <div style="font-weight:bold;font-size:1rem;margin-bottom:8px;color:#fcd34d;">${t('catalogue.card.measureTitle')}</div>
                     <div style="font-size:0.85rem;color:#d1d5db;margin-bottom:14px;">
-                        Každý svazek v klášterní knihovně je zařazen dle <strong>velikosti a lomu archu</strong>, aby těžká folia nepoškozovala menší traktáty a police unesly jejich váhu.
+                        ${t('catalogue.card.measureIntro')}
                     </div>
 
                     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;margin-bottom:16px;">
                         <div style="background:rgba(0,0,0,0.25);padding:10px;border-radius:4px;border-left:3px solid #f59e0b;">
-                            <div style="font-size:0.75rem;color:#9ca3af;">Výška hřbetu:</div>
+                            <div style="font-size:0.75rem;color:#9ca3af;">${t('catalogue.card.spineHeight')}</div>
                             <div style="font-size:1.1rem;font-weight:bold;color:#fef3c7;">${catData.dimensions}</div>
                         </div>
                         <div style="background:rgba(0,0,0,0.25);padding:10px;border-radius:4px;border-left:3px solid #10b981;">
-                            <div style="font-size:0.75rem;color:#9ca3af;">Váha svazku:</div>
+                            <div style="font-size:0.75rem;color:#9ca3af;">${t('catalogue.card.weight')}</div>
                             <div style="font-size:1.1rem;font-weight:bold;color:#d1fae5;">~${catData.weightKg} kg</div>
                         </div>
                         <div style="background:rgba(0,0,0,0.25);padding:10px;border-radius:4px;border-left:3px solid #3b82f6;">
-                            <div style="font-size:0.75rem;color:#9ca3af;">Doporučený regál:</div>
+                            <div style="font-size:0.75rem;color:#9ca3af;">${t('catalogue.card.recShelf')}</div>
                             <div style="font-size:0.9rem;font-weight:bold;color:#bfdbfe;">${catData.format.shelfName}</div>
                         </div>
                     </div>
 
                     <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);padding:10px;border-radius:5px;font-size:0.82rem;color:#fde68a;margin-bottom:16px;">
-                        📌 <strong>Pravidlo formátového řazení:</strong> ${catData.format.shelvingRule}
+                        📌 ${t('catalogue.card.shelvingRule')} ${catData.format.shelvingRule}
                     </div>
 
                     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
                         <button class="craft-btn" style="background:#b45309;color:#fff;border-color:#d97706;padding:8px 14px;font-weight:bold;" onclick="UI.openCataloguingExam('${bookId}')">
-                            📇 ${isCatalogued ? 'Přezkoumat a překatalogizovat' : 'Spustit katalogizační zkoušku Armaria'}
+                            📇 ${isCatalogued ? t('catalogue.card.examRedo') : t('catalogue.card.examNew')}
                         </button>
                         <button class="craft-btn" style="padding:8px 14px;" onclick="UI.quickShelvePrompt('${bookId}')">
-                            🗄️ Přemístit do jiného regálu
+                            🗄️ ${t('catalogue.card.moveShelf')}
                         </button>
                     </div>
                 </div>
@@ -5218,7 +5202,7 @@ UI.openCatalogModal = function (bookId, defaultTab) {
         <div style="background:var(--bg-card, #251d16);border:2px solid var(--accent-gold, #c5a059);border-radius:10px;max-width:700px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 12px 30px rgba(0,0,0,0.7);padding:20px;box-sizing:border-box;color:var(--text-main, #eee);">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:15px;border-bottom:1px solid rgba(197,160,89,0.3);padding-bottom:10px;">
                 <div>
-                    <div style="font-size:0.78rem;text-transform:uppercase;color:var(--accent-gold);letter-spacing:1px;">Katalogizační karta svazku</div>
+                    <div style="font-size:0.78rem;text-transform:uppercase;color:var(--accent-gold);letter-spacing:1px;">${t('catalogue.card.title')}</div>
                     <div style="font-size:1.3rem;font-weight:bold;margin-top:2px;">📇 ${catData.title}</div>
                 </div>
                 <button style="background:none;border:none;color:#aaa;font-size:1.4rem;cursor:pointer;padding:0 5px;" onclick="document.getElementById('${modalId}').remove()">✕</button>
@@ -5227,13 +5211,13 @@ UI.openCatalogModal = function (bookId, defaultTab) {
             <!-- Tab Buttons -->
             <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;">
                 <button id="cat-tab-btn-1465" class="craft-btn ${activeTab === '1465' ? 'active' : ''}" style="font-size:0.8rem;padding:5px 10px;" onclick="UI.switchCatalogModalTab('${bookId}', '1465')">
-                    📜 Klášterní lístek 1465
+                    ${t('catalogue.card.tab1465')}
                 </button>
                 <button id="cat-tab-btn-rda" class="craft-btn ${activeTab === 'rda' ? 'active' : ''}" style="font-size:0.8rem;padding:5px 10px;" onclick="UI.switchCatalogModalTab('${bookId}', 'rda')">
-                    📇 Rejstřík bratra Marka
+                    ${t('catalogue.card.tabRda')}
                 </button>
                 <button id="cat-tab-btn-measure" class="craft-btn ${activeTab === 'measure' ? 'active' : ''}" style="font-size:0.8rem;padding:5px 10px;" onclick="UI.switchCatalogModalTab('${bookId}', 'measure')">
-                    ⚖️ Měření & Regál (${catData.format.code})
+                    ${t('catalogue.card.tabMeasure')} (${catData.format.code})
                 </button>
             </div>
 
@@ -5244,7 +5228,7 @@ UI.openCatalogModal = function (bookId, defaultTab) {
 
             <!-- Footer actions -->
             <div style="margin-top:18px;display:flex;justify-content:flex-end;gap:10px;">
-                <button class="craft-btn" style="padding:6px 14px;" onclick="document.getElementById('${modalId}').remove()">Zavřít</button>
+                <button class="craft-btn" style="padding:6px 14px;" onclick="document.getElementById('${modalId}').remove()">${t('catalogue.card.close')}</button>
             </div>
         </div>
     `;
@@ -5277,24 +5261,24 @@ UI.switchCatalogModalTab = function (bookId, tab) {
                     <span style="background:#8b6f3c;color:#fff;padding:3px 8px;border-radius:4px;font-weight:bold;font-size:0.85rem;">${catData.callNumber}</span>
                 </div>
                 <div style="margin-bottom:12px;">
-                    <div style="font-size:0.8rem;text-transform:uppercase;color:#7c5f2b;font-weight:bold;">Titulus / Název:</div>
+                    <div style="font-size:0.8rem;text-transform:uppercase;color:#7c5f2b;font-weight:bold;">${t('catalogue.card.titulus')}</div>
                     <div style="font-size:1.15rem;font-weight:bold;color:#1a0f05;margin-top:2px;">${catData.title}</div>
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:12px;margin-bottom:14px;background:rgba(139,111,60,0.06);padding:10px;border-radius:4px;">
                     <div>
-                        <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">Auctor / Původce:</div>
+                        <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">${t('catalogue.card.auctor')}</div>
                         <div style="font-weight:bold;">${catData.author}</div>
                     </div>
                     <div>
-                        <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">Formatum / Archový lom:</div>
+                        <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">${t('catalogue.card.formatum')}</div>
                         <div style="font-weight:bold;color:#8b6f3c;">${catData.format.name} (${catData.format.foldDesc})</div>
                     </div>
                     <div>
-                        <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">Mensura & Folia / Rozměry:</div>
+                        <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">${t('catalogue.card.mensura')}</div>
                         <div>${catData.dimensions} • ${catData.folios}</div>
                     </div>
                     <div>
-                        <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">Vazba & Ochrana:</div>
+                        <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">${t('catalogue.card.binding')}</div>
                         <div>${catData.binding}</div>
                     </div>
                 </div>
@@ -5302,10 +5286,11 @@ UI.switchCatalogModalTab = function (bookId, tab) {
                     <strong>Incipit:</strong> <em>"${catData.incipit}"</em><br>
                     <strong>Secundo Folio:</strong> <em>"${catData.secundoFolio}"</em>
                 </div>
+                    ${catData.anachronism ? `<div style="margin-bottom:12px;padding:6px 10px;background:rgba(180,83,9,0.1);border-left:3px solid #b45309;font-size:0.8rem;font-style:italic;">${t('catalogue.card.anachronism').replace('{period}', catData.period)}</div>` : ''}
                 <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #8b6f3c;padding-top:10px;font-size:0.8rem;color:#554020;">
-                    <div>Regálové uložení: <strong>${record && record.shelfId ? (LibraryDB.shelves[record.shelfId]?.name || record.shelfId) : (record ? '⚠️ nezaloženo (plná police)' : catData.format.shelfName)}</strong></div>
+                    <div>${t('catalogue.card.shelving')} <strong>${record && record.shelfId ? (LibraryHelpers.localize(LibraryDB.shelves[record.shelfId])?.name || record.shelfId) : (record ? ''+t('catalogue.card.notShelved')+'' : catData.format.shelfName)}</strong></div>
                     <div style="border:2px solid #8b2b2b;color:#8b2b2b;padding:2px 8px;border-radius:3px;font-weight:bold;transform:rotate(-2deg);">
-                        ${isCatalogued ? '✓ VERIFICATUM 1465' : 'NEZAEVIDOVÁNO'}
+                        ${isCatalogued ? '✓ VERIFICATUM 1465' : t('catalogue.card.stampUnrecorded')}
                     </div>
                 </div>
             </div>
@@ -5314,50 +5299,50 @@ UI.switchCatalogModalTab = function (bookId, tab) {
         area.innerHTML = `
             <div style="background:#202022;border:1px solid #444;padding:18px;border-radius:6px;color:#e0e0e0;font-family:monospace;font-size:0.85rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #555;padding-bottom:8px;margin-bottom:12px;">
-                    <span style="color:#60a5fa;font-weight:bold;">REJSTŘÍK BRATRA MARKA</span>
+                    <span style="color:#60a5fa;font-weight:bold;">${t('catalogue.card.rdaTitle')}</span>
                     <span style="color:#a3e635;background:rgba(163,230,53,0.15);padding:2px 6px;border-radius:3px;">LEADER 01465nam a2200349 c 4500</span>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;line-height:1.4;">
                     <div><strong style="color:#f59e0b;">M.I  </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag084} </div>
-                    <div><strong style="color:#f59e0b;">M.II </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag100} <span style="color:#94a3b8;">$e</span> autor</div>
-                    <div><strong style="color:#f59e0b;">M.III</strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag245}</div>
-                    <div><strong style="color:#f59e0b;">M.IV </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag260}</div>
-                    <div><strong style="color:#f59e0b;">M.V  </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag300}</div>
-                    <div><strong style="color:#f59e0b;">M.VI </strong> <span style="color:#94a3b8;">$a</span> text </div>
-                    <div><strong style="color:#f59e0b;">M.VII</strong> <span style="color:#94a3b8;">$a</span> bez média </div>
-                    <div><strong style="color:#f59e0b;">M.VIII</strong> <span style="color:#94a3b8;">$a</span> svazek </div>
-                    <div><strong style="color:#f59e0b;">M.IX </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag500}</div>
-                    <div><strong style="color:#f59e0b;">M.X  </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.tag650}</div>
+                    <div><strong style="color:#f59e0b;">M.II </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldAuthor} <span style="color:#94a3b8;">$e</span> ${t('catalogue.card.rdaAuthor')}</div>
+                    <div><strong style="color:#f59e0b;">M.III</strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldTitle}</div>
+                    <div><strong style="color:#f59e0b;">M.IV </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldOrigin}</div>
+                    <div><strong style="color:#f59e0b;">M.V  </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldPhysical}</div>
+                    <div><strong style="color:#f59e0b;">M.VI </strong> <span style="color:#94a3b8;">$a</span> ${t('catalogue.card.rdaText')} </div>
+                    <div><strong style="color:#f59e0b;">M.VII</strong> <span style="color:#94a3b8;">$a</span> ${t('catalogue.card.rdaNoMedia')} </div>
+                    <div><strong style="color:#f59e0b;">M.VIII</strong> <span style="color:#94a3b8;">$a</span> ${t('catalogue.card.rdaVolume')} </div>
+                    <div><strong style="color:#f59e0b;">M.IX </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldNote}</div>
+                    <div><strong style="color:#f59e0b;">M.X  </strong> <span style="color:#94a3b8;">$a</span> ${catData.marc.fieldSubject}</div>
                 </div>
             </div>
         `;
     } else {
         area.innerHTML = `
             <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:16px;border-radius:6px;">
-                <div style="font-weight:bold;font-size:1rem;margin-bottom:8px;color:#fcd34d;">📐 Fyzická inspekce & Formátový regál</div>
+                <div style="font-weight:bold;font-size:1rem;margin-bottom:8px;color:#fcd34d;">${t('catalogue.card.measureTitle')}</div>
                 <div style="font-size:0.85rem;color:#d1d5db;margin-bottom:14px;">
-                    Každý svazek v klášterní knihovně je zařazen dle <strong>velikosti a lomu archu</strong>, aby těžká folia nepoškozovala menší traktáty a police unesly jejich váhu.
+                    ${t('catalogue.card.measureIntro')}
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;margin-bottom:16px;">
                     <div style="background:rgba(0,0,0,0.25);padding:10px;border-radius:4px;border-left:3px solid #f59e0b;">
-                        <div style="font-size:0.75rem;color:#9ca3af;">Výška hřbetu:</div>
+                        <div style="font-size:0.75rem;color:#9ca3af;">${t('catalogue.card.spineHeight')}</div>
                         <div style="font-size:1.1rem;font-weight:bold;color:#fef3c7;">${catData.dimensions}</div>
                     </div>
                     <div style="background:rgba(0,0,0,0.25);padding:10px;border-radius:4px;border-left:3px solid #10b981;">
-                        <div style="font-size:0.75rem;color:#9ca3af;">Váha svazku:</div>
+                        <div style="font-size:0.75rem;color:#9ca3af;">${t('catalogue.card.weight')}</div>
                         <div style="font-size:1.1rem;font-weight:bold;color:#d1fae5;">~${catData.weightKg} kg</div>
                     </div>
                     <div style="background:rgba(0,0,0,0.25);padding:10px;border-radius:4px;border-left:3px solid #3b82f6;">
-                        <div style="font-size:0.75rem;color:#9ca3af;">Doporučený regál:</div>
+                        <div style="font-size:0.75rem;color:#9ca3af;">${t('catalogue.card.recShelf')}</div>
                         <div style="font-size:0.9rem;font-weight:bold;color:#bfdbfe;">${catData.format.shelfName}</div>
                     </div>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
                     <button class="craft-btn" style="background:#b45309;color:#fff;border-color:#d97706;padding:8px 14px;font-weight:bold;" onclick="UI.openCataloguingExam('${bookId}')">
-                        📇 ${isCatalogued ? 'Přezkoumat a překatalogizovat' : 'Spustit katalogizační zkoušku Armaria'}
+                        📇 ${isCatalogued ? t('catalogue.card.examRedo') : t('catalogue.card.examNew')}
                     </button>
                     <button class="craft-btn" style="padding:8px 14px;" onclick="UI.quickShelvePrompt('${bookId}')">
-                        🗄️ Přemístit do jiného regálu
+                        🗄️ ${t('catalogue.card.moveShelf')}
                     </button>
                 </div>
             </div>
@@ -5429,8 +5414,8 @@ UI.openCataloguingExam = function (bookId) {
             
             <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #8b6f3c;padding-bottom:10px;margin-bottom:16px;">
                 <div>
-                    <span style="font-size:0.75rem;text-transform:uppercase;color:#f59e0b;letter-spacing:1.5px;font-weight:bold;">Katalogizační zkouška Armaria 1465</span>
-                    <h3 style="margin:2px 0 0 0;font-size:1.3rem;color:#fef3c7;">📇 Evidence svazku: ${catData.title}</h3>
+                    <span style="font-size:0.75rem;text-transform:uppercase;color:#f59e0b;letter-spacing:1.5px;font-weight:bold;">${t('catalogue.exam.header')}</span>
+                    <h3 style="margin:2px 0 0 0;font-size:1.3rem;color:#fef3c7;">📇 ${t('catalogue.exam.entry')} ${catData.title}</h3>
                 </div>
                 <button style="background:none;border:none;color:#aaa;font-size:1.4rem;cursor:pointer;" onclick="document.getElementById('${examModalId}').remove()">✕</button>
             </div>
@@ -5439,10 +5424,10 @@ UI.openCataloguingExam = function (bookId) {
             <div style="background:rgba(0,0,0,0.3);border:1px solid #5a4432;border-radius:6px;padding:12px;margin-bottom:16px;font-size:0.85rem;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
                 <div style="font-size:2rem;">📖</div>
                 <div style="flex:1;">
-                    <div style="color:#fcd34d;font-weight:bold;">Fyzická ohledávka na pultu:</div>
+                    <div style="color:#fcd34d;font-weight:bold;">${t('catalogue.exam.inspection')}</div>
                     <div style="color:#d1d5db;margin-top:2px;">
-                        Výška hřbetu: <strong>${catData.dimensions}</strong> • Rozsah: <strong>${catData.folios}</strong> • Váha: <strong>~${catData.weightKg} kg</strong><br>
-                        Vazba: <em>${catData.binding}</em> • Secundo folio: <em>"${catData.secundoFolio}"</em>
+                        ${t('catalogue.exam.spineHeight')}: <strong>${catData.dimensions}</strong> • ${t('catalogue.exam.scope')}: <strong>${catData.folios}</strong> • ${t('catalogue.exam.weight')}: <strong>~${catData.weightKg} kg</strong><br>
+                        ${t('catalogue.exam.binding')}: <em>${catData.binding}</em> • Secundo folio: <em>"${catData.secundoFolio}"</em>
                     </div>
                 </div>
             </div>
@@ -5452,18 +5437,18 @@ UI.openCataloguingExam = function (bookId) {
                 <!-- KROK I: Formát knihy dle archového lomu -->
                 <div style="background:rgba(139,111,60,0.1);padding:12px;border-radius:6px;border-left:4px solid #f59e0b;">
                     <label style="display:block;font-weight:bold;font-size:0.92rem;color:#fef3c7;margin-bottom:6px;">
-                        I. Urči bibliografický formát (Size-Format) dle výšky a lomu archu:
+                        ${t('catalogue.exam.step1')}
                     </label>
                     <select id="exam-format" style="width:100%;background:#1c140e;color:#fff;border:1px solid #8b6f3c;padding:8px;border-radius:4px;font-size:0.9rem;" required>
-                        <option value="">-- Vyberte formát knihy --</option>
-                        ${formatKeys.map(k => `<option value="${k}">${formats[k].name} — ${formats[k].heightRange} (${formats[k].foldDesc})</option>`).join('')}
+                        <option value="">${t('catalogue.exam.pickFormat')}</option>
+                        ${formatKeys.map(k => { const f = LibraryHelpers.localize(formats[k]); return `<option value="${k}">${f.name} — ${f.heightRange} (${f.foldDesc})</option>`; }).join('')}
                     </select>
                 </div>
 
                 <!-- KROK II: Autorská autorita (dle bratra Marka) -->
                 <div style="background:rgba(139,111,60,0.1);padding:12px;border-radius:6px;border-left:4px solid #3b82f6;">
                     <label style="display:block;font-weight:bold;font-size:0.92rem;color:#fef3c7;margin-bottom:6px;">
-                        II. Ověř unifikované autorské záhlaví (dle Markova rejstříku):
+                        ${t('catalogue.exam.step2')}
                     </label>
                     <input type="text" id="exam-author" value="${catData.author}" style="width:100%;background:#1c140e;color:#fff;border:1px solid #8b6f3c;padding:8px;border-radius:4px;font-size:0.9rem;" required>
                 </div>
@@ -5471,35 +5456,35 @@ UI.openCataloguingExam = function (bookId) {
                 <!-- KROK III: Věcný oborový třídník (dle bratra Marka) -->
                 <div style="background:rgba(139,111,60,0.1);padding:12px;border-radius:6px;border-left:4px solid #10b981;">
                     <label style="display:block;font-weight:bold;font-size:0.92rem;color:#fef3c7;margin-bottom:6px;">
-                        III. Zařaď do klášterního věcného třídníku (dle Markova rejstříku):
+                        ${t('catalogue.exam.step3')}
                     </label>
                     <select id="exam-category" style="width:100%;background:#1c140e;color:#fff;border:1px solid #8b6f3c;padding:8px;border-radius:4px;font-size:0.9rem;" required>
-                        <option value="">-- Vyberte oborovou třídu --</option>
-                        ${catKeys.map(k => `<option value="${k}" ${k === catData.category ? 'selected' : ''}>${categories[k].icon} ${categories[k].name} (${categories[k].desc})</option>`).join('')}
+                        <option value="">${t('catalogue.exam.pickCategory')}</option>
+                        ${catKeys.map(k => { const c = LibraryHelpers.localize(categories[k]); return `<option value="${k}" ${k === catData.category ? 'selected' : ''}>${c.icon} ${c.name} (${c.desc})</option>`; }).join('')}
                     </select>
                 </div>
 
                 <!-- KROK IV: Formátové regálové uložení -->
                 <div style="background:rgba(139,111,60,0.1);padding:12px;border-radius:6px;border-left:4px solid #a855f7;">
                     <label style="display:block;font-weight:bold;font-size:0.92rem;color:#fef3c7;margin-bottom:6px;">
-                        IV. Zvol správný regál pro bezpečné uložení (Shelving Stacks):
+                        ${t('catalogue.exam.step4')}
                     </label>
                     <select id="exam-shelf" style="width:100%;background:#1c140e;color:#fff;border:1px solid #8b6f3c;padding:8px;border-radius:4px;font-size:0.9rem;" required>
-                        <option value="">-- Vyberte polici nebo skříňku --</option>
+                        <option value="">${t('catalogue.exam.pickShelf')}</option>
                         ${shelfKeys.map(k => {
         const occ = (shelfStateForExam[k] || []).length;
         const cap = LibraryHelpers.LibraryCatalogSystem.getShelfCapacity(k);
         const full = occ >= cap;
-        return `<option value="${k}" ${full ? 'disabled' : ''}>${shelves[k].icon} ${shelves[k].name} (${occ}/${cap}${full ? ' — plná' : ''})</option>`;
+        return `<option value="${k}" ${full ? 'disabled' : ''}>${shelves[k].icon} ${LibraryHelpers.localize(shelves[k]).name} (${occ}/${cap}${full ? t('catalogue.exam.full') : ''})</option>`;
     }).join('')}
                     </select>
                 </div>
 
                 <!-- Tlačítka -->
                 <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:10px;border-top:1px solid #5a4432;padding-top:14px;">
-                    <button type="button" class="craft-btn" onclick="document.getElementById('${examModalId}').remove()">Zrušit</button>
+                    <button type="button" class="craft-btn" onclick="document.getElementById('${examModalId}').remove()">${t('catalogue.exam.cancel')}</button>
                     <button type="submit" class="craft-btn" style="background:#b45309;color:#fff;font-weight:bold;padding:10px 20px;font-size:0.95rem;box-shadow:0 4px 10px rgba(0,0,0,0.4);">
-                        📇 Vystavit a orazítkovat katalogizační lístek
+                        ${t('catalogue.exam.submit')}
                     </button>
                 </div>
             </form>
@@ -5560,18 +5545,18 @@ UI.submitCatalogExam = function (e, bookId) {
             
             <!-- Knihovní razítko razítkovací efekt -->
             <div style="position:absolute;top:20px;right:25px;border:3px solid ${notShelved ? '#b45309' : '#991b1b'};color:${notShelved ? '#b45309' : '#991b1b'};padding:6px 14px;font-weight:bold;font-size:1.1rem;letter-spacing:1px;border-radius:6px;transform:rotate(-8deg);box-shadow:0 0 10px rgba(153,27,27,0.2);">
-                ${notShelved ? '⚠️ ZAPSÁNO, NEZALOŽENO' : '✓ ZAEVIDOVÁNO 1465'}
+                ${notShelved ? t('catalogue.result.stampNotShelved') : t('catalogue.result.stampOk')}
             </div>
 
-            <div style="font-size:0.8rem;text-transform:uppercase;color:#7c5f2b;font-weight:bold;letter-spacing:1px;">Výsledek katalogizační zkoušky</div>
+            <div style="font-size:0.8rem;text-transform:uppercase;color:#7c5f2b;font-weight:bold;letter-spacing:1px;">${t('catalogue.result.title')}</div>
             <h2 style="margin:4px 0 12px 0;font-size:1.4rem;color:#1c1106;">📇 ${result.ratingTitle}</h2>
 
             ${notShelved ? `<div style="background:rgba(180,83,9,0.12);border:2px solid #b45309;padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:0.88rem;font-weight:bold;color:#7c3a09;">
-                ⚠️ Svazek je zapsán v katalogu, ale police byla plná — fyzicky se nezaložil nikam. Najdeš ho v hlavním seznamu Knih (tlačítko 📇), odkud ho po koupi dalšího regálu založíš přes 🗄️.
+                ${t('catalogue.result.notShelvedNote')}
             </div>` : ''}
 
             <div style="background:rgba(139,111,60,0.08);border:1px solid #8b6f3c;padding:12px;border-radius:6px;margin-bottom:16px;">
-                <div style="font-weight:bold;font-size:0.95rem;margin-bottom:6px;">Hodnocení kritérií (${result.score} / ${result.totalSteps}):</div>
+                <div style="font-weight:bold;font-size:0.95rem;margin-bottom:6px;">${t('catalogue.result.criteria').replace('{score}', result.score).replace('{total}', result.totalSteps)}</div>
                 <ul style="margin:0;padding-left:20px;font-size:0.85rem;line-height:1.5;">
                     ${result.details.map(d => `<li>${d}</li>`).join('')}
                 </ul>
@@ -5579,15 +5564,15 @@ UI.submitCatalogExam = function (e, bookId) {
 
             <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;margin-bottom:16px;text-align:center;">
                 <div style="background:rgba(255,255,255,0.7);padding:8px;border-radius:6px;border:1px solid #8b6f3c;">
-                    <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">Získané XP:</div>
+                    <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">${t('catalogue.result.xp')}</div>
                     <div style="font-size:1.2rem;font-weight:bold;color:#b45309;">+${result.expEarned} XP</div>
                 </div>
                 <div style="background:rgba(255,255,255,0.7);padding:8px;border-radius:6px;border:1px solid #8b6f3c;">
-                    <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">Výzkum:</div>
+                    <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">${t('catalogue.result.research')}</div>
                     <div style="font-size:1.2rem;font-weight:bold;color:#2563eb;">+${result.researchReward} ⚗️</div>
                 </div>
                 <div style="background:rgba(255,255,255,0.7);padding:8px;border-radius:6px;border:1px solid #8b6f3c;">
-                    <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">Groše z pokladny:</div>
+                    <div style="font-size:0.75rem;color:#7c5f2b;font-weight:bold;">${t('catalogue.result.grose')}</div>
                     <div style="font-size:1.2rem;font-weight:bold;color:#15803d;">+${result.groshenReward} 💰</div>
                 </div>
             </div>
@@ -5595,17 +5580,17 @@ UI.submitCatalogExam = function (e, bookId) {
             <div style="background:#e8dcbe;padding:10px 14px;border-radius:6px;font-size:0.85rem;margin-bottom:18px;display:flex;align-items:center;gap:10px;">
                 <span style="font-size:1.6rem;">${rankInfo.current.icon}</span>
                 <div>
-                    <div>Aktuální hodnost: <strong>${rankInfo.current.title}</strong> (${rankInfo.exp} XP)</div>
-                    <div style="font-size:0.75rem;color:#6b5329;margin-top:2px;">Výhoda: ${rankInfo.current.perk}</div>
+                    <div>${t('catalogue.result.rank')} <strong>${LibraryHelpers.localize(rankInfo.current).title}</strong> (${rankInfo.exp} XP)</div>
+                    <div style="font-size:0.75rem;color:#6b5329;margin-top:2px;">${t('catalogue.result.perk')} ${LibraryHelpers.localize(rankInfo.current).perk}</div>
                 </div>
             </div>
 
             <div style="display:flex;justify-content:space-between;align-items:center;">
                 <button class="craft-btn" style="padding:6px 12px;" onclick="UI.openCatalogModal('${bookId}', '1465'); document.getElementById('${resModalId}').remove();">
-                    📜 Zobrazit hotový lístek
+                    ${t('catalogue.result.showCard')}
                 </button>
                 <button class="craft-btn" style="background:#8b6f3c;color:#fff;font-weight:bold;padding:8px 18px;" onclick="document.getElementById('${resModalId}').remove(); UI.renderCatalogTab();">
-                    Hotovo
+                    ${t('catalogue.result.done')}
                 </button>
             </div>
         </div>
@@ -5670,11 +5655,11 @@ UI.renderCatalogTab = function () {
             <div>
                 <div style="font-size:0.7rem;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#e0b566;">${lang === 'en' ? "Armarius's Cataloguing Office 1465 • Brother Marek's Order" : 'Katalogizační kancelář Armaria 1465 • Řád bratra Marka'}</div>
                 <div style="font-size:1.05rem;font-weight:bold;">${lang === 'en' ? rankInfo.current.title_en : rankInfo.current.title}</div>
-                <div style="font-size:0.72rem;opacity:0.75;">${lang === 'en' ? 'Experience' : 'Zkušenost'}: <strong>${rankInfo.exp} XP</strong> • ${lang === 'en' ? 'Perk' : 'Perk'}: ${rankInfo.current.perk}</div>
+                <div style="font-size:0.72rem;opacity:0.75;">${lang === 'en' ? 'Experience' : 'Zkušenost'}: <strong>${rankInfo.exp} XP</strong> • ${lang === 'en' ? 'Perk' : 'Perk'}: ${LibraryHelpers.localize(rankInfo.current).perk}</div>
             </div>
         </div>
         <div style="text-align:right;">
-            <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:#e0b566;">${lang === 'en' ? 'Fond cataloguing status' : 'Stav katalogizace fondu'}</div>
+            <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:#e0b566;">${lang === 'en' ? 'Holdings cataloguing status' : 'Stav katalogizace fondu'}</div>
             <div style="font-size:1.15rem;font-weight:bold;">${cataloguedCount} / ${totalCount} ${lang === 'en' ? 'volumes' : 'svazků'}</div>
             <div style="width:140px;height:8px;background:#1a120b;border:1px solid #5a4432;border-radius:6px;overflow:hidden;margin-top:4px;">
                 <div style="height:100%;background:#c5a059;width:${totalCount ? (cataloguedCount / totalCount * 100) : 0}%;"></div>
@@ -5694,8 +5679,8 @@ UI.renderCatalogTab = function () {
             const catData = LibraryDB.getBookCatalogData(b.id);
             return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:rgba(255,255,255,0.06);border-radius:5px;">
                         <div style="min-width:0;">
-                            <div style="font-weight:bold;font-size:0.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.title}</div>
-                            <div style="font-size:0.72rem;opacity:0.7;">${b.author || 'Anonymus'} • ${catData.dimensions}</div>
+                            <div style="font-weight:bold;font-size:0.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${LibraryHelpers.bookTitle(b)}</div>
+                            <div style="font-size:0.72rem;opacity:0.7;">${LibraryHelpers.bookAuthor(b) || 'Anonymus'} • ${catData.dimensions}</div>
                         </div>
                         <button class="craft-btn" style="font-size:0.72rem;padding:5px 10px;min-width:auto;background:#b45309;color:#fff;" onclick="UI.openCataloguingExam('${b.id}')">📇 ${lang === 'en' ? 'Catalogue' : 'Katalogizovat'}</button>
                     </div>`;
@@ -5717,7 +5702,7 @@ UI.renderCatalogTab = function () {
             <div style="font-weight:bold;font-size:0.85rem;margin-bottom:10px;">⚠️ ${lang === 'en' ? `Catalogued but unshelved (${orphanList.length}) — the target shelf was full` : `Zkatalogizováno, ale nezaloženo (${orphanList.length}) — cílová police byla plná`}</div>
             <div style="display:flex;flex-direction:column;gap:6px;">
                 ${orphanList.map(b => `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:rgba(255,255,255,0.06);border-radius:5px;">
-                    <div style="font-weight:bold;font-size:0.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.title}</div>
+                    <div style="font-weight:bold;font-size:0.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${LibraryHelpers.bookTitle(b)}</div>
                     <button class="craft-btn" style="font-size:0.72rem;padding:5px 10px;min-width:auto;background:#b45309;color:#fff;" onclick="UI.quickShelvePrompt('${b.id}')">🗄️ ${lang === 'en' ? 'Shelve' : 'Založit'}</button>
                 </div>`).join('')}
             </div>
@@ -5727,7 +5712,7 @@ UI.renderCatalogTab = function () {
     // Formátové regály
     html += `<div style="margin-bottom:16px;padding:16px;background:#241a12;color:#f3eee8;border:2px solid #5a4432;border-radius:8px;">
         <div style="margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #5a4432;">
-            <div style="font-weight:bold;font-size:0.9rem;">🏛️ ${lang === 'en' ? 'Monastery format shelving (Size-Format Shelving)' : 'Klášterní formátové plutei & regály (Size-Format Shelving)'}</div>
+            <div style="font-weight:bold;font-size:0.9rem;">🏛️ ${lang === 'en' ? 'Monastery plutei & stacks (Size-Format Shelving)' : 'Klášterní formátové plutei & regály (Size-Format Shelving)'}</div>
             <div style="font-size:0.72rem;opacity:0.7;margin-top:2px;">${lang === 'en' ? 'Books are ordered by size and sheet fold to protect bindings and shelf load.' : 'Knihy jsou řazeny dle velikosti a lomu archu pro ochranu vazeb a nosnost polic.'}</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:10px;">
@@ -5745,7 +5730,7 @@ UI.renderCatalogTab = function () {
                             <span style="font-size:1.2rem;">${shelf.icon}</span>
                             <div>
                                 <strong style="font-size:0.82rem;color:#e0b566;">${lang === 'en' ? (shelf.name_en || shelf.name) : shelf.name}</strong>
-                                <span style="font-size:0.7rem;opacity:0.65;margin-left:6px;">(${shelf.format.toUpperCase()} • ${shelf.desc})</span>
+                                <span style="font-size:0.7rem;opacity:0.65;margin-left:6px;">(${shelf.format.toUpperCase()} • ${LibraryHelpers.localize(shelf).desc})</span>
                             </div>
                         </div>
                         <div style="display:flex;align-items:center;gap:6px;">
@@ -5761,7 +5746,7 @@ UI.renderCatalogTab = function () {
                     const isCorrectFormat = catData.format.recommendedShelf === sKey;
                     const spineColor = spineColors[catData.formatKey] || '#4a3627';
                     const spineHeight = spineHeights[catData.formatKey] || 30;
-                    return `<div style="position:relative;cursor:pointer;width:30px;height:${spineHeight}px;background:${spineColor};border:1px solid rgba(197,160,89,0.4);border-radius:3px 3px 0 0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;flex-shrink:0;" onclick="UI.openCatalogModal('${b.id}', '1465')" title="${b.title}">
+                    return `<div style="position:relative;cursor:pointer;width:30px;height:${spineHeight}px;background:${spineColor};border:1px solid rgba(197,160,89,0.4);border-radius:3px 3px 0 0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;flex-shrink:0;" onclick="UI.openCatalogModal('${b.id}', '1465')" title="${LibraryHelpers.bookTitle(b)}">
                                     ${!isCorrectFormat ? '<span style="position:absolute;top:-2px;right:-2px;font-size:0.6rem;">⚠️</span>' : ''}
                                 </div>`;
                 }).join('')

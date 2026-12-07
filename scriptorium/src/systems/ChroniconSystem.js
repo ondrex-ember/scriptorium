@@ -1107,6 +1107,7 @@ const ChroniconSystem = {
             if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('vrchnost', 4);
             GameState.studovnaGuest = {
                 name: lang === 'en' ? 'The Lord' : 'Vrchnost',
+                name_cs: 'Vrchnost', name_en: 'The Lord',
                 until: Date.now() + 48 * 60 * 60 * 1000,
             };
             if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
@@ -1135,9 +1136,13 @@ const ChroniconSystem = {
             const pool = GameState.library.unlockedBooks;
             const bookId = pool[Math.floor(Math.random() * pool.length)];
             const bookDef = (typeof LibraryDB !== 'undefined') ? LibraryDB.books.find(b => b.id === bookId) : null;
-            const bookTitle = bookDef ? (lang === 'en' ? (bookDef.title_en || bookDef.title) : bookDef.title) : bookId;
+            const bookTitle = bookDef ? LibraryHelpers.bookTitle(bookDef, lang) : bookId;
+            const bookTitleCs = bookDef ? LibraryHelpers.bookTitle(bookDef, 'cs') : bookId;
+            const bookTitleEn = bookDef ? LibraryHelpers.bookTitle(bookDef, 'en') : bookId;
             const contactId = p.contactId || 'mlynar';
-            const visitorName = lang === 'en' ? (p.title_en || 'A reader') : (p.title_cs || 'Čtenář');
+            const visitorNameCs = p.title_cs || 'Čtenář';
+            const visitorNameEn = p.title_en || 'A reader';
+            const visitorName = lang === 'en' ? visitorNameEn : visitorNameCs;
 
             if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence(contactId, 4);
             if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
@@ -1147,6 +1152,7 @@ const ChroniconSystem = {
             }
             GameState.studovnaGuest = {
                 name: visitorName,
+                name_cs: visitorNameCs, name_en: visitorNameEn,
                 until: Date.now() + 24 * 60 * 60 * 1000,
                 bookId: bookId,
             };
@@ -1154,6 +1160,7 @@ const ChroniconSystem = {
             GameState.library.studovnaVisitors.push({
                 contactId: contactId,
                 name: visitorName,
+                name_cs: visitorNameCs, name_en: visitorNameEn,
                 bookId: bookId,
                 bookTitle: bookTitle,
                 date: Date.now(),
@@ -1161,8 +1168,8 @@ const ChroniconSystem = {
             if (GameState.library.studovnaVisitors.length > 50) GameState.library.studovnaVisitors.shift();
             if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
                 Game.addKronikaEntry('minor',
-                    `📖 ${visitorName} přijat do Studovny — čte "${bookTitle}".`,
-                    `📖 ${visitorName} received in the study room — reading "${bookTitle}".`,
+                    `📖 ${visitorNameCs} přijat do Studovny — čte "${bookTitleCs}".`,
+                    `📖 ${visitorNameEn} received in the study room — reading "${bookTitleEn}".`,
                     `📖 Lector in studiolo susceptus est.`);
             }
             if (typeof Game !== 'undefined' && Game.save) Game.save();
@@ -1184,9 +1191,13 @@ const ChroniconSystem = {
             });
             const bookId = pool[Math.floor(Math.random() * pool.length)];
             const bookDef = LibraryDB.books.find(b => b.id === bookId);
-            const bookTitle = bookDef ? (lang === 'en' ? (bookDef.title_en || bookDef.title) : bookDef.title) : bookId;
+            const bookTitle = bookDef ? LibraryHelpers.bookTitle(bookDef, lang) : bookId;
+            const bookTitleCs = bookDef ? LibraryHelpers.bookTitle(bookDef, 'cs') : bookId;
+            const bookTitleEn = bookDef ? LibraryHelpers.bookTitle(bookDef, 'en') : bookId;
             const contactId = p.contactId || 'mlynar';
-            const borrowerName = lang === 'en' ? (p.title_en || 'A borrower') : (p.title_cs || 'Vypůjčitel');
+            const borrowerNameCs = p.title_cs || 'Vypůjčitel';
+            const borrowerNameEn = p.title_en || 'A borrower';
+            const borrowerName = lang === 'en' ? borrowerNameEn : borrowerNameCs;
             const rel = Math.min(100, (GameState.contactRelation || {})[contactId] || 0);
 
             let days = p.durationDays || 7;
@@ -1207,23 +1218,23 @@ const ChroniconSystem = {
                 if (!GameState.secrets) GameState.secrets = {};
                 GameState.secrets.abbotFavor = (GameState.secrets.abbotFavor || 0) + 2;
             } else if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
-                CellariumSystem.addGrose(deposit, { title: lang === 'en' ? 'Loan pledge' : 'Zástava za výpůjčku', source: borrowerName, source_en: borrowerName });
+                CellariumSystem.addGrose(deposit, { title: lang === 'en' ? 'Loan pledge' : 'Zástava za výpůjčku', source: borrowerNameCs, source_en: borrowerNameEn });
             }
             if (!GameState.library.loanedBooks) GameState.library.loanedBooks = {};
             GameState.library.loanedBooks[bookId] = {
-                contactId: contactId, borrowerName: borrowerName, loanedAt: Date.now(),
+                contactId: contactId, borrowerName: borrowerName, borrowerName_cs: borrowerNameCs, borrowerName_en: borrowerNameEn, loanedAt: Date.now(),
                 dueAt: Date.now() + days * 24 * 60 * 60 * 1000, lossChance: lossChance, deposit: deposit,
             };
             if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
                 if (isAbbot) {
                     Game.addKronikaEntry('minor',
-                        `📤 Opat si vzal "${bookTitle}" s sebou na cestu, na ${days} dní.`,
-                        `📤 The Abbot took "${bookTitle}" with him on his journey, for ${days} days.`,
+                        `📤 Opat si vzal "${bookTitleCs}" s sebou na cestu, na ${days} dní.`,
+                        `📤 The Abbot took "${bookTitleEn}" with him on his journey, for ${days} days.`,
                         `📤 Abbas librum secum tulit.`);
                 } else {
                     Game.addKronikaEntry('minor',
-                        `📤 "${bookTitle}" zapůjčena ${borrowerName} na ${days} dní.`,
-                        `📤 "${bookTitle}" lent to ${borrowerName} for ${days} days.`,
+                        `📤 "${bookTitleCs}" zapůjčena ${borrowerNameCs} na ${days} dní.`,
+                        `📤 "${bookTitleEn}" lent to ${borrowerNameEn} for ${days} days.`,
                         `📤 Liber commodatus est.`);
                 }
             }
@@ -1565,7 +1576,7 @@ const ChroniconSystem = {
     _ACTOR_ICONS: {
         vrchnost: '🏰', mlynar: '🌾', kovar: '⚒️', uhlic: '🔥', vorar: '🪵',
         rybnikar: '🐟', prevoznik: '⛴️', valach: '🐑', klaster: '⛪', vcelar: '🐝',
-        sklar: '🔮',
+        sklar: '🔮', zvonar: '🔔',
     },
 
     _activeFilter: 'all',
@@ -1666,7 +1677,7 @@ const ChroniconSystem = {
             return `
                 <div style="text-align:center; padding:50px 20px;">
                     <div style="font-size:3rem; margin-bottom:15px; animation: pulse 2s infinite;">📜</div>
-                    <h3 style="font-family:'Cinzel Decorative', serif; color:var(--accent-gold, #c5a059);">CHRONICON — Živý Svět 1465</h3>
+                    <h3 style="font-family:'Cinzel Decorative', serif; color:var(--accent-gold, #c5a059);">CHRONICON — ${lang === 'en' ? 'Living World 1465' : 'Živý Svět 1465'}</h3>
                     <p style="opacity:0.8; max-width:450px; margin:10px auto; font-style:italic;">
                         ${lang === 'en' ? 'Connecting to Chronicon generative world engine on GitHub...' : 'Připojování k záložnímu živému světu Chroniconu na GitHubu...'}
                     </p>
@@ -1677,7 +1688,9 @@ const ChroniconSystem = {
             `;
         }
 
-        const dateStr = (snap.time && snap.time.date_string) || 'Červenec 1465, Olomoucko';
+        const dateStr = lang === 'en'
+            ? ((snap.time && (snap.time.date_string_en || snap.time.date_string)) || 'July 1465, Olomouc region')
+            : ((snap.time && snap.time.date_string) || 'Červenec 1465, Olomoucko');
         const tension = (snap.region && typeof snap.region.tension === 'number') ? snap.region.tension : 25;
         const tColor = tension >= 70 ? '#c0392b' : tension >= 40 ? '#d35400' : '#27ae60';
         const tLabel = tension >= 70
@@ -1760,7 +1773,7 @@ const ChroniconSystem = {
                     <div style="font-weight:bold; font-size:0.92rem; margin-top:2px; display:flex; align-items:center; gap:6px;">
                         <span>${wx.icon || '🌤️'}</span> ${lang === 'en' ? (wx.name_en || wx.name) : wx.name}
                     </div>
-                    <div style="font-size:0.7rem; opacity:0.7; margin-top:2px;">${wx.desc || ''}</div>
+                    <div style="font-size:0.7rem; opacity:0.7; margin-top:2px;">${(lang === 'en' ? (wx.desc_en || wx.desc) : wx.desc) || ''}</div>
                 </div>
 
                 <div style="background:rgba(0,0,0,0.04); border:1px solid rgba(197,160,89,0.3); border-radius:6px; padding:10px 14px;">
@@ -1823,13 +1836,25 @@ const ChroniconSystem = {
             klaster: 'Opat kláštera ve městě. Tvoje modlitby a mše přímo posilují jeho postavení!',
             vcelar: 'Stáčí med a vosk — hlavní zdroj pro výrobu klášterních svící.',
         };
+        const ACTOR_DESCS_EN = {
+            vrchnost: 'The feudal lords of Olomouc. They expect respect and gifts in the Study Room.',
+            mlynar: 'Supplies flour for bread. Affects the state of the stores in the Cellarium.',
+            kovar: 'Forges iron and tools. Important for the workshop and repairs.',
+            uhlic: 'Burns charcoal in the deep forests for the smith and for heating.',
+            vorar: 'Floats timber down the Morava for the monastery\'s building works.',
+            rybnikar: 'Tends the monastery fishponds, vital for the Lenten table.',
+            prevoznik: 'Links the river banks and brings pilgrims to the monastery gate.',
+            valach: 'Keeps sheep, supplying wool and mutton.',
+            klaster: 'The Abbot of the monastery in the city. Your prayers and masses directly strengthen his standing!',
+            vcelar: 'Draws honey and wax — the main source for making the monastery\'s candles.',
+        };
 
         realActors.forEach(baseA => {
             const id = baseA.id;
             const label = lang === 'en' ? (baseA.label_en || baseA.label) : baseA.label;
             const prof = lang === 'en' ? (baseA.profession_en || baseA.profession) : baseA.profession;
             const icon = ChroniconSystem._ACTOR_ICONS[id] || '👤';
-            const desc = ACTOR_DESCS[id] || prof;
+            const desc = (lang === 'en' ? ACTOR_DESCS_EN[id] : ACTOR_DESCS[id]) || prof;
 
             const mood = typeof baseA.mood === 'number' ? baseA.mood : 50;
             const wealth = typeof baseA.wealth === 'number' ? baseA.wealth : 50;
@@ -1948,12 +1973,14 @@ const ChroniconSystem = {
             filtered.forEach(e => {
                 const text = lang === 'en' ? (e.text_en || e.text) : (e.text_cs || e.text);
                 const icon = e.icon || (e.cat === 'local' ? '🏘️' : e.cat === 'distant' ? '🌍' : '⛪');
-                const catTag = e.cat === 'local' ? 'Olomoucko' : e.cat === 'distant' ? 'Širý Svět' : 'Klášter';
+                const catTag = lang === 'en'
+                    ? (e.cat === 'local' ? 'Local' : e.cat === 'distant' ? 'Distant' : 'Monastery')
+                    : (e.cat === 'local' ? 'Olomoucko' : e.cat === 'distant' ? 'Širý Svět' : 'Klášter');
                 html += `
                     <div style="padding:10px 12px; background:rgba(255,255,255,0.4); border-left:3px solid var(--accent-gold, #c5a059); border-radius:0 4px 4px 0; font-size:0.88rem; line-height:1.45;">
                         <div style="display:flex; justify-content:space-between; opacity:0.65; font-size:0.7rem; margin-bottom:3px; font-family:'Cinzel';">
                             <span>${catTag}</span>
-                            <span>${e.season || ''} ${e.year || '1465'}</span>
+                            <span>${(lang === 'en' ? (e.season_en || e.season) : e.season) || ''} ${e.year || '1465'}</span>
                         </div>
                         <div>${icon} ${text}</div>
                     </div>

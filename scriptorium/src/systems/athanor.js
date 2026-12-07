@@ -2486,7 +2486,7 @@ const AthanorSystem = {
     const book = (typeof LibraryDB !== 'undefined') ? LibraryDB.books.find(b => b.id === bookId) : null;
     const lang = AthanorSystem._lang();
     if (book && typeof UI !== 'undefined' && UI.notifyPanel) {
-      UI.notifyPanel(`📚 ${lang === 'en' ? 'Book unlocked' : 'Kniha odemčena'}: ${(lang === 'en' && book.title_en) ? book.title_en : book.title}`, 'system');
+      UI.notifyPanel(`📚 ${lang === 'en' ? 'Book unlocked' : 'Kniha odemčena'}: ${LibraryHelpers.bookTitle(book, lang)}`, 'system');
     }
     Game.save();
     return true;
