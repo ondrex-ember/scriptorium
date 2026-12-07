@@ -1291,7 +1291,7 @@ V Benátkách Jenson založil vlastní tiskárnu a způsobil estetickou revoluci
 
 Jenson toto olověné vězení rozbil. Inspiroval se starověkými římskými nápisy na antických sloupech a vytvořil zcela nový typ písma – *Antiqua* (dnes známé jako římské písmo nebo patkové písmo). Jeho písmena měla dokonalé proporce, jemné přechody tloušťky a elegantní serify (patky), které přirozeně vedly lidské oko po řádku. 
 
-Jeho návrh z roku 1470 byl natolik vizuálně dokonalý a nadčasový, že položil základ veškeré moderní typografii. Všechna písma, která dnes v knihách i na monitorech běžně čteme (např. slavný Times New Roman nebo Garamond), jsou myšlenkovými vnoučaty Jensonova vynálezu. Francouzský král tak sice přišel o svého špiona, ale svět získal dokonalou čitelnost a krásu.`
+Jeho návrh z roku 1470 byl natolik vizuálně dokonalý a nadčasový, že se jeho písmo stalo vzorem pro římská písma dalších staletí a dodnes ho připomínají knižní antikvy. Francouzský král tak sice přišel o svého špiona, ale svět získal dokonalou čitelnost a krásu.`
         },
         {
             id: 'book_manutius',
@@ -1369,7 +1369,7 @@ A tak, zatímco fyzické knihy a knihovny předhusitské doby lehly popelem, sam
             category: 'local',
             unlockDay: 84, // Přepisujeme kratší verzi
             icon: '🔍',
-            author: 'Martin z Tišnova (Tiskař Pražské bible)',
+            author: 'Martin z Tišnova (tiskař Kutnohorské bible)',
             year: '1489',
             content: `**KAPITOLA I: Benátská rutina na stole**
 
@@ -1383,11 +1383,11 @@ Při bližším pohledu a listování zažil však badatel naprostý šok. Uvěd
 
 Neznámý, pravděpodobně velmi pečlivý horlivec nebo tehdejší majitel knihy se rozhodl tento defekt "opravit". Vzal husí brko, atrament a chybějící strany na začátku a konci knihy prostě krasopisně ručně dopsal. Udělal však jednu logickou, ale obrovskou chybu. Jelikož nevěděl, z jakého vydání zničený blok papíru pochází, půjčil si jako textovou předlohu pro opis JINOU, novější tištěnou Bibli, kterou měl zrovna tehdy po ruce na stole! A onou předlohou byl právě benátský tisk z roku 1506.
 
-**KAPITOLA III: Typografická forenzní analýza**
+**KAPITOLA III: Srovnání písma**
 
 Písař tedy s dobrým úmyslem fyzicky vepsal do starobylé olomoucké knihy falešný letopočet a údaje z úplně jiné doby a země. Knihovníci po staletí četli tento ručně doplněný úvod, automaticky uvěřili "Benátkám 1506" a knihu podle toho zkatalogizovali, aniž by důkladněji a mikroskopicky zkoumali tištěné "tělo" uvnitř samotného bloku.
 
-Pravdu nade vši pochybnost odhalila až moderní forenzní typografie. Badatelé v roce 2005 porovnali jedinečné řezy a tvary původních tištěných kovových liter uvnitř svazku se známými fonty 15. století. Litery okamžitě promluvily. Tohle nebyly italské písmoviny. Toto bylo stoprocentně typické české písmo (bastarda), přesně to, které na samém konci 15. století používal bohatý kramář, sponzor knihtisku a utrakvista Martin z Tišnova. 
+Pravdu odhalilo až srovnání tištěného textu s písmem 15. století. Litery nebyly italské, byla to česká bastarda, kterou na konci 15. století používal kutnohorský tiskař Martin z Tišnova, původně moravský písař. 
 
 Kniha na stole nebyla benátská. Byla to extrémně vzácná česká **Kutnohorská bible vytištěná už v roce 1489!**
 
@@ -3071,9 +3071,9 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
             incipit = 'Festina lente. Lectori salutem dicit Aldus...';
             incipit_en = 'Festina lente. Lectori salutem dicit Aldus...';
         } else if (id === 'book_voynich' || id === 'book_voynichuv_rukopis') {
-            formatKey = 'duodecimo';
-            dimensions = '15 × 11 × 4 cm (Kapesní kodex nerozluštitelný)';
-            dimensions_en = '15 × 11 × 4 cm (Pocket codex, undeciphered)';
+            formatKey = 'octavo';
+            dimensions = '22,5 × 16 cm (Kodex s neznámým písmem)';
+            dimensions_en = '22.5 × 16 cm (Codex in an unknown script)';
             folios = '102 ff. pergamenových : neznámé písmo a rostliny';
             folios_en = '102 parchment ff. : unknown script and plants';
             weightKg = 0.38;

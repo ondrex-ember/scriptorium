@@ -430,8 +430,8 @@ Yet thou hast kept thy word without complaint, and thy hunger for knowledge is p
         {
             id: 't15', minRelation: 35,
             title: 'Nicolas Jenson a benátská antikva', title_en: 'Nicolas Jenson and the Venetian roman type',
-            text: `"Benátčan, co navrhl písmo podle humanistických rukopisů — tak čitelné, že z něj později vzešly Times i Garamond. I mezi tiskaři jsou tedy řemeslníci se vkusem. Jenson mě skoro obměkčil. Skoro."`,
-            text_en: `"A Venetian who designed a type after the humanist hand — so legible that Times and Garamond themselves later sprang from it. So even among printers there are craftsmen of taste. Jenson near softened my heart toward thy trade. Near."`
+            text: `"Benátčan, co navrhl písmo podle humanistických rukopisů — tak čitelné, že se jeho tvary staly vzorem pro pozdější antikvy. I mezi tiskaři jsou tedy řemeslníci se vkusem. Jenson mě skoro obměkčil. Skoro."`,
+            text_en: `"A Venetian who designed a type after the humanist hand — so legible that its forms became a model for the roman types that followed. So even among printers there are craftsmen of taste. Jenson near softened my heart toward thy trade. Near."`
         },
 
         {

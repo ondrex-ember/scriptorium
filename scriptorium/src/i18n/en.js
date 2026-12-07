@@ -633,7 +633,7 @@ Jenson duly arrived in Mainz and mastered the revolutionary technology of printi
 
 **The Birth of Modern Typography**
 
-One of the first books he published in Venice in 1470 was the celebrated work of Eusebius, *De evangelica præparatione*. Jenson's design was wholly revolutionary: the typeface was not a slavish copy of old manuscript models but was founded on entirely new typographical principles. Flowing forms and discreet serifs helped the eye to glide across the page. It was a typeface so timeless and perfect that its principles are used to this day — even the celebrated font Times New Roman draws directly from it in spirit.
+One of the first books he published in Venice in 1470 was the celebrated work of Eusebius, *De evangelica præparatione*. Jenson's design was wholly revolutionary: the typeface was not a slavish copy of old manuscript models but was founded on entirely new typographical principles. Flowing forms and discreet serifs helped the eye to glide across the page. It was a typeface so timeless and perfect that its principles are used to this day — its forms became a model for the roman types of the centuries that followed.
 
 **Venetian Asylum**
 
@@ -834,16 +834,16 @@ That such a treasure is to be found in Olomouc in Moravia is no accident. It was
             },
             book_kutnohorska_bible: {
                 title: "The Kutná Hora Bible: A Detective Story from the Archives",
-                author: "Martin of Tišnov (Printer of the Prague Bible)",
+                author: "Martin of Tišnov (printer of the Kutná Hora Bible)",
                 content: `**The Great Blunder of the Library Shelves**
 
-Sometimes the greatest adventure unfolds not on the battlefield but in the silence of a study. The year is 2005, and a careful researcher at the Research Library in Olomouc is examining an old, heavy volume that had been safely catalogued in the inventory for decades as a fairly ordinary *"Venetian Bible of 1506"*. On closer examination, however, the researcher experienced a shock. He realised he was looking at an extremely rare Czech **Kutná Hora Bible, printed by the wealthy merchant and patron of printing Martin of Tišnov as far back as 1489!**
+Sometimes the greatest adventure unfolds not on the battlefield but in the silence of a study. The year is 2005, and a careful researcher at the Research Library in Olomouc is examining an old, heavy volume that had been safely catalogued in the inventory for decades as a fairly ordinary *"Venetian Bible of 1506"*. On closer examination, however, the researcher experienced a shock. He realised he was looking at an extremely rare Czech **Kutná Hora Bible, printed by Martin of Tišnov, a Moravian scribe turned printer, as far back as 1489!**
 
 **How Did Such a Blunder Occur?**
 
 It was a masterful deception born of the need to restore completeness. At some point in the distant past (probably in the 16th or 17th century), the book was damaged and irretrievably lost its first and last gatherings (the pages containing the beginning of Genesis and the colophon with printing details). Some previous zealous owner or collector decided to "repair" the book and rewrote the missing pages by hand. He made one enormous, if logical, mistake, however — as a text template for the rewriting he used a DIFFERENT, newer edition of the Bible that happened to be lying on his desk. That was the Venetian print of 1506.
 
-The scribe who beautifully supplemented the pages thus physically inscribed into the ancient Czech Olomouc book the translation and dates from the Venetian edition. For whole centuries, librarians read this supplemented preface and believed the falsified title page, without examining the printed body within. The truth was uncompromisingly revealed only by modern forensic typography — the comparison of the unique shapes of the original printed metal type within the book with the fonts used in Kutná Hora at the end of the 15th century.
+The scribe who beautifully supplemented the pages thus physically inscribed into the ancient Czech Olomouc book the translation and dates from the Venetian edition. For whole centuries, librarians read this supplemented preface and believed the falsified title page, without examining the printed body within. The truth was revealed only by comparing the printed type with the types used in Kutná Hora at the end of the 15th century.
 
 This print thus suddenly "aged" and became **17 years older** than had previously been assumed. In so doing, it was automatically ranked among the very oldest complete Czech book prints. And all that long time it had lain dusty, misdescribed, and underestimated on ordinary library shelves.
 
