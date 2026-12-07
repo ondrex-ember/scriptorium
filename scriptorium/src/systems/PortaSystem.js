@@ -517,12 +517,16 @@ const PortaSystem = {
         GameState.letters.archive.push({ id: letter.id, title: titleTxt, ts: Date.now() });
 
         const notifyTxt = (lang === 'en' ? (choice.notify_en || choice.notify_cs) : choice.notify_cs) || (choice.notifyKey ? t(choice.notifyKey) : null);
+        // Kronika stores both language versions, independent of the current game language
+        const titleCs = letter.title_cs || (letter.titleKey ? tIn(letter.titleKey, 'cs') : '');
+        const titleEn = letter.title_en || letter.title_cs || (letter.titleKey ? tIn(letter.titleKey, 'en') : '');
+        const notifyCs = choice.notify_cs || (choice.notifyKey ? tIn(choice.notifyKey, 'cs') : null);
+        const notifyEn = choice.notify_en || choice.notify_cs || (choice.notifyKey ? tIn(choice.notifyKey, 'en') : null);
         if (notifyTxt) {
             UI.notifyPanel('🕊️ ' + notifyTxt, 'system');
         }
         if (typeof Game !== 'undefined' && typeof Game.addKronikaEntry === 'function') {
-            const kTxt = notifyTxt || titleTxt;
-            Game.addKronikaEntry('important', '🕊️ ' + kTxt, '🕊️ ' + kTxt, '');
+            Game.addKronikaEntry('important', '🕊️ ' + (notifyCs || titleCs), '🕊️ ' + (notifyEn || titleEn), '');
         }
 
         if (typeof Game !== 'undefined') Game.save();

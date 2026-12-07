@@ -2863,6 +2863,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
         locked_hint: 'Earn the favour of the Abbot, that he may open this chamber unto thee.',
         pw_placeholder: 'Password...',
         pw_wrong: 'The password is not correct.',
+        athanor_hint: 'The doors are not locked because there would be nothing behind them. A key, a book, or one\'s own pain — each path opens differently. He who seeks with patience will find.',
 
         subtabs: {
             bestiar: '🐉 Bestiary',

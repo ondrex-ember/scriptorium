@@ -2053,6 +2053,7 @@ const STRINGS_cs = {
         locked_hint: 'Získej přízeň opata, aby ti otevřel tuto místnost.',
         pw_placeholder: 'Heslo...',
         pw_wrong: 'Heslo není správné.',
+        athanor_hint: 'Dveře nejsou zamčené proto, že by za nimi nic nebylo. Klíč, kniha, nebo vlastní bolest — každá cesta otevírá jinak. Ten, kdo hledá s trpělivostí, najde.',
         subtabs: {
             bestiar: '🐉 Bestiář',
             herbar: '🌿 Herbář',

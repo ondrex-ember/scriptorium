@@ -875,7 +875,7 @@ const SecretsSystem = {
             "Ignis latet in cinere, frater."<br>
             <span style="font-size: 0.85rem; opacity: 0.7;">Fire hides in the ashes, brother.</span>
           </p>
-          <p style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 20px; line-height: 1.5;">Dveře nejsou zamčené proto, že by za nimi nic nebylo. Klíč, kniha, nebo vlastní bolest — každá cesta otevírá jinak. Ten, kdo hledá s trpělivostí, najde.</p>
+          <p style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 20px; line-height: 1.5;">${t('scrinium.athanor_hint')}</p>
           <div style="display: flex; gap: 8px; justify-content: center;">
             <input type="password" id="athanor-pw" placeholder="${t('scrinium.pw_placeholder')}"
                    style="padding: 8px 12px; border: 1px solid rgba(0,0,0,0.2); border-radius: 3px; font-family: 'Crimson Text'; font-size: 1rem; background: var(--bg-card); color: var(--ink-primary);"

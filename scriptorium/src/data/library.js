@@ -13,11 +13,11 @@ const FontSpecimensDB = {
         'book_jenson_spy': {
             fontClass: 'font-antiqua',
             fontName: 'Venetian Antiqua (Nicolas Jenson, Benátky 1470)',
-            sample: 'Ars sine scientia nihil est · Věda bez umění není nic',
-            context: 'Jenson vytvořil písmo inspirované humanistickými rukopisy. Tak čitelné, že sloužilo jako vzor pro Times New Roman, Garamond i Century.',
+            sample: 'Ars sine scientia nihil est · Umění bez vědy není nic',
+            context: 'Jenson vytvořil písmo inspirované humanistickými rukopisy. Tak čitelné, že se jeho tvary staly vzorem pro pozdější antikvy.',
             fontName_en: 'Venetian Antiqua (Nicolas Jenson, Venice 1470)',
             sample_en: 'Ars sine scientia nihil est · Art without science is nothing',
-            context_en: 'Jenson created a type inspired by humanist manuscript hands. It was so legible that it served as a model for later romans such as Garamond.'
+            context_en: 'Jenson created a type inspired by humanist manuscript hands. It was so legible that its forms became a model for later roman types.'
         },
         'book_manutius': {
             fontClass: 'font-italic',
@@ -47,21 +47,21 @@ const FontSpecimensDB = {
         },
         'book_kutnohorska_bible': {
             fontClass: 'font-fraktur',
-            fontName: 'Česká Švabach (Kutnohorská tiskárna, 1489)',
+            fontName: 'Česká bastarda (Kutná Hora, 1489)',
             sample: 'Na počátku stvořil Bůh nebe i zemi · a země byla nesličná a prázdná',
-            context: 'Švabach je zaoblenou verzí textury. Martin z Tišnova použil toto písmo pro první českou tištěnou Bibli. Dodnes se používá v německých pivních restauracích.',
-            fontName_en: 'Bohemian Schwabacher (Kutná Hora press, 1489)',
+            context: 'Bastarda je rukopisné knižní písmo pozdní gotiky. Martin z Tišnova, moravský písař a tiskař, v ní vytiskl roku 1489 druhou tištěnou českou Bibli (po Bibli pražské z roku 1488).',
+            fontName_en: 'Bohemian Bastarda (Kutná Hora, 1489)',
             sample_en: 'In the beginning God created heaven and earth · and the earth was formless and void',
-            context_en: 'Schwabacher is a rounded version of Textura. Martin of Tišnov used this type for the first printed Czech Bible. It is still used in German beer halls today.'
+            context_en: 'Bastarda is the cursive-derived book hand of the late Gothic. Martin of Tišnov, a Moravian scribe and printer, used it in 1489 for the second printed Czech Bible (after the Prague Bible of 1488).'
         },
         'book_olomouc_misal': {
-            fontClass: 'font-antiqua',
-            fontName: 'Humanistická Minuskula (Olomoucká tiskárna, 1488)',
+            fontClass: 'font-fraktur',
+            fontName: 'Gotické misálové písmo (tisk z Bamberku, 1488)',
             sample: 'Kyrie eleison · Christe eleison · Pane smiluj se',
-            context: 'Konrad Stahel a Mathias Preinlein přivezli do Olomouce humanistické písmo přímo z Benátek. Misál měl 420 výtisků – 20 na pergamenu pro katedrály.',
-            fontName_en: 'Humanist Minuscule (Olomouc press, 1488)',
+            context: 'První tištěný olomoucký misál vyšel roku 1488 v Bamberku (tiskař Johann Sensenschmidt, na náklad Petera Dracha). Měl 420 výtisků — 20 z nich na pergamenu.',
+            fontName_en: 'Gothic missal type (printed in Bamberg, 1488)',
             sample_en: 'Kyrie eleison · Christe eleison · Lord, have mercy',
-            context_en: 'Konrad Stahel and Mathias Preinlein brought the humanist type to Olomouc straight from Venice. The missal ran to 420 copies — 20 of them on parchment for the cathedrals.'
+            context_en: 'The first printed Olomouc missal appeared in 1488 in Bamberg (printer Johann Sensenschmidt, at the expense of Peter Drach). It ran to 420 copies — 20 of them on parchment.'
         },
     },
 
@@ -71,34 +71,34 @@ const FontSpecimensDB = {
             fontClass: 'font-uncial',
             fontName: 'Insular Majuskula (Irské kláštery, 7. stol.)',
             sample: 'Quoniam quidem multi conati sunt ordinare narrationem',
-            context: 'Iluminátoři psali unciálou a zdobili iniciály zlatem a lazuritem. Pigmenty míchali s vaječným bílkem (tempera). Jeptiška s modrými zuby v Dalheimu olizovala štětec namočený v lapis lazuli.',
+            context: 'Iluminátoři psali unciálou a zdobili iniciály zlatem a lazuritem. Pigmenty pojili vaječným bílkem (klarem). Ženě pohřbené v klášteře v Dalheimu (11.–12. stol.) se v zubním kameni našel lapis lazuli — vědci z toho usuzují, že malovala rukopisy.',
             fontName_en: 'Insular Majuscule (Irish monasteries, 7th c.)',
-            context_en: 'Illuminators wrote in uncial and decorated initials with gold and lapis lazuli. They mixed pigments with egg white (tempera). A nun with blue teeth at Dalheim licked a brush dipped in lapis lazuli.'
+            context_en: 'Illuminators wrote in uncial and decorated initials with gold and lapis lazuli. They bound their pigments with egg white (glair). Lapis lazuli found in the dental calculus of a woman buried at the Dalheim convent (11th–12th c.) leads researchers to conclude that she painted manuscripts.'
         },
         'tech_gallic_ink': {
             fontClass: 'font-antiqua',
             fontName: 'Karolinská Minuskula (9. stol., za Karla Velikého)',
             sample: 'Atramentum ex gallae vitrioloque confectum permanet in saecula',
-            context: 'Železitoduběnkový inkoust (atramentum) je kyselý – po 80 letech prožírá pergamen. Proto dnes vidíme v rukopisech díry. Karel Veliký standardizoval toto písmo pro celou říši.',
+            context: 'Železitoduběnkový inkoust (atramentum) je kyselý – časem může prožrat pergamen. Proto dnes vidíme v některých rukopisech díry. Karel Veliký standardizoval toto písmo pro celou říši.',
             fontName_en: 'Carolingian Minuscule (9th c., under Charlemagne)',
-            context_en: 'Iron-gall ink (atramentum) is acidic — after 80 years it eats through the parchment, which is why we see holes in manuscripts today. Charlemagne standardised this script for the whole empire.'
+            context_en: 'Iron-gall ink (atramentum) is acidic — over time it can eat through the parchment, which is why some manuscripts have holes today. Charlemagne standardised this script for the whole empire.'
         },
         'tech_printing_basics': {
             fontClass: 'font-fraktur',
             fontName: 'Textura Quadrata (Gutenbergův vzor, Mohuč 1450)',
             sample: 'Biblia Sacra Vulgata · Anno Domini MCDLV · Moguntiae impressa',
-            context: 'Gutenberg záměrně kopíroval rukopisnou texturu aby tiskoviny vypadaly jako drahé ručně psané knihy. Kupci si měsíce nevšimli rozdílu.',
+            context: 'Gutenberg záměrně kopíroval rukopisnou texturu aby tiskoviny vypadaly jako drahé ručně psané knihy.',
             fontName_en: 'Textura Quadrata (Gutenberg\'s model, Mainz 1450)',
-            context_en: 'Gutenberg deliberately copied the handwritten textura so that printed books looked like expensive hand-written ones. Buyers did not notice the difference for months.'
+            context_en: 'Gutenberg deliberately copied the handwritten textura so that printed books looked like expensive hand-written ones.'
         },
         'tech_privilegium': {
             fontClass: 'font-italic',
             fontName: 'Aldine Italika (Standard humanistického tisku, po 1501)',
-            sample: 'Jiří Melantrich z Aventina · Tiskař Jeho Milosti Císařské',
-            context: 'Tiskařské privilegium znamenalo výhradní právo na tisk v regionu. Melantrich ho získal v roce 1552 a přesunul tiskárnu na Staré Město. Italika jako znak vzdělanosti a humanismu.',
+            sample: 'Jiří Melantrich z Aventina · Tiskař na Starém Městě pražském',
+            context: 'Tiskařské privilegium znamenalo výhradní právo na tisk v regionu. Melantrich převzal roku 1552 tiskárnu po svém společníkovi Netolickém a privilegia na něj byla převedena (potvrzení 1553). Italika jako znak vzdělanosti a humanismu.',
             fontName_en: 'Aldine Italic (humanist printing standard, after 1501)',
-            sample_en: 'Jiří Melantrich of Aventin · Printer to His Imperial Majesty',
-            context_en: 'A printing privilege meant the exclusive right to print in a region. Melantrich obtained it in 1552 and moved his press to the Old Town. Italic as a mark of learning and humanism.'
+            sample_en: 'Jiří Melantrich of Aventin · Printer in the Old Town of Prague',
+            context_en: 'A printing privilege meant the exclusive right to print in a region. In 1552 Melantrich took over the press from his partner Netolický, and the privileges were transferred to him (confirmed 1553). Italic as a mark of learning and humanism.'
         },
         'tech_vellum_mastery': {
             fontClass: 'font-uncial',
@@ -1002,7 +1002,7 @@ Právě díky obrovským nákladům těchto tištěných kalendářů se začal 
             year_en: 'early 13th century',
             content: `**KAPITOLA I: Fyzická nemožnost a 160 obětovaných zvířat**
 
-Codex Gigas (doslova "Obří kniha") není jen knihou, je to monument, který se vzpírá lidskému chápání. Její rozměry jsou děsivé: 92 cm na výšku, 50 cm na šířku a váha úctyhodných 75 kilogramů. K jejímu přemístění jsou zapotřebí dva silní muži. Kniha nebyla vytištěna, je to čistý rukopis. Aby vůbec mohl vzniknout pergamen pro jejích 312 dochovaných listů, muselo být staženo z kůže odhadem 160 oslů nebo telat. 
+Codex Gigas (doslova "Obří kniha") není jen knihou, je to monument, který se vzpírá lidskému chápání. Její rozměry jsou děsivé: 92 cm na výšku, 50 cm na šířku a váha úctyhodných 75 kilogramů. K jejímu přemístění jsou zapotřebí dva silní muži. Kniha nebyla vytištěna, je to čistý rukopis. Aby vůbec mohl vzniknout pergamen pro jejích 310 dochovaných listů, muselo být staženo z kůže odhadem 160 oslů nebo telat. 
 
 Vznikla v malém, nevýznamném a chudém benediktinském klášteře v Podlažicích u Chrudimi. Historikům dodnes vrtá hlavou, jak si tak malý klášter mohl dovolit tak astronomicky drahý projekt.
 
@@ -1105,7 +1105,7 @@ Tento text doslova zachránil český jazyk. O dvě stě let později, když vla
             unlockDay: 221,
             icon: '👽',
             author: 'Neznámý (odhadováno 1404–1438)',
-            year: 'objeveno 1912',
+            year: 'znovuobjeveno 1912',
             year_en: 'rediscovered 1912',
             content: `**KAPITOLA I: Knižní duch ve Ville Mondragone**
 
@@ -2921,8 +2921,8 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
             formatKey = 'folio';
             dimensions = '92 × 50 × 22 cm (Obří foliant)';
             dimensions_en = '92 × 50 × 22 cm (Giant folio)';
-            folios = '312 ff. pergamenových (z 160 oslích kůží)';
-            folios_en = '312 parchment ff. (from 160 donkey hides)';
+            folios = '310 ff. pergamenových (z 160 oslích kůží)';
+            folios_en = '310 parchment ff. (from 160 donkey hides)';
             weightKg = 75.0;
             binding = 'Dřevěné desky potažené kůží s masivními kovovými rohy a puklami';
             binding_en = 'Wooden boards covered in leather with massive metal corners and bosses';
@@ -3152,18 +3152,7 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
 
         // Period label: a work first dated after the card's year (1465) is shown by century
         // instead of an exact date, and the card admits it (period + anachronism flag).
-        const yearNums = (String(book.year || '').match(/\d{4}/g) || []).map(Number);
-        const firstYear = yearNums[0] || 0;
-        const lastYear = yearNums[yearNums.length - 1] || 0;
-        // A "discovered/rediscovered" year dates the finding, not the work — never a period of origin.
-        const anachronism = !!firstYear && firstYear > 1465 && !/objeveno/i.test(String(book.year));
-        const ordEn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
-        const c1 = Math.ceil(firstYear / 100), c2 = Math.ceil(lastYear / 100);
-        const period = anachronism
-            ? (en ? (c1 === c2 ? `${ordEn(c1)} century` : `${ordEn(c1)}–${ordEn(c2)} century`)
-                : (c1 === c2 ? `${c1}. století` : `${c1}.–${c2}. století`))
-            : null;
-        const yearLabel = anachronism ? period : (en ? LibraryHelpers.bookYear(book, 'en') : book.year);
+        const { anachronism, period, yearLabel } = LibraryHelpers.bookPeriod(book, en ? 'en' : 'cs');
 
         const pick = (cs, enVal) => en ? enVal : cs;
         const catName = en ? ((this.categories[book.category] && this.categories[book.category].name_en) || book.category)

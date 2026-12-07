@@ -2781,7 +2781,7 @@ const AthanorSystem = {
         VigorSystem.addFatigue(15);
         UI.notifyPanel(t('events.athanor_explosion.notify'), 'warning');
         if (typeof Game !== 'undefined' && typeof Game.addKronikaEntry === 'function') {
-          Game.addKronikaEntry('important', t('events.athanor_explosion.notify'), t('events.athanor_explosion.notify'), '');
+          Game.addKronikaEntry('important', tIn('events.athanor_explosion.notify', 'cs'), tIn('events.athanor_explosion.notify', 'en'), '');
         }
       }
     }

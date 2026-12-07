@@ -29,7 +29,7 @@ const EventsSystem = {
                         if(GameState.inventory['common_codex']) Game.addItem('common_codex', -Math.floor(GameState.inventory['common_codex'] * 0.4));
                         
                         UI.notifyPanel(t("events.swedish_siege.sartorius_notif"), 'system');
-                        EventsSystem._addKronika(t("events.swedish_siege.sartorius_notif"));
+                        EventsSystem._addKronikaKey('events.swedish_siege.sartorius_notif');
                         return t("events.swedish_siege.sartorius_res");
                     }
                 },
@@ -53,7 +53,7 @@ const EventsSystem = {
                         Game.addItem('vellum_codex', -(GameState.inventory['vellum_codex'] || 0));
                         
                         UI.notifyPanel(t("events.swedish_siege.wall_notif"), 'system');
-                        EventsSystem._addKronika(t("events.swedish_siege.wall_notif"));
+                        EventsSystem._addKronikaKey('events.swedish_siege.wall_notif');
                         return t("events.swedish_siege.wall_res");
                     }
                 },
@@ -65,7 +65,7 @@ const EventsSystem = {
                         if(GameState.inventory['common_codex']) Game.addItem('common_codex', -Math.floor(GameState.inventory['common_codex'] * 0.6));
                         
                         UI.notifyPanel(t("events.swedish_siege.nego_notif"), 'system');
-                        EventsSystem._addKronika(t("events.swedish_siege.nego_notif"));
+                        EventsSystem._addKronikaKey('events.swedish_siege.nego_notif');
                         return t("events.swedish_siege.nego_res");
                     }
                 }
@@ -99,12 +99,12 @@ const EventsSystem = {
                                 }
                             }
                             UI.notifyPanel(t("events.hidden_incunabula.compare_notif_ok"), 'system');
-                            EventsSystem._addKronika(t("events.hidden_incunabula.compare_notif_ok"));
+                            EventsSystem._addKronikaKey('events.hidden_incunabula.compare_notif_ok');
                             return t("events.hidden_incunabula.compare_res_ok");
                         } else {
                             Game.addItem('research', 2);
                             UI.notifyPanel(t("events.hidden_incunabula.compare_notif_fail"), 'system');
-                            EventsSystem._addKronika(t("events.hidden_incunabula.compare_notif_fail"));
+                            EventsSystem._addKronikaKey('events.hidden_incunabula.compare_notif_fail');
                             return t("events.hidden_incunabula.compare_res_fail");
                         }
                     }
@@ -114,7 +114,7 @@ const EventsSystem = {
                     descKey: "events.hidden_incunabula.ignore_desc",
                     action: () => {
                         UI.notifyPanel(t("events.hidden_incunabula.ignore_notif"), 'system');
-                        EventsSystem._addKronika(t("events.hidden_incunabula.ignore_notif"));
+                        EventsSystem._addKronikaKey('events.hidden_incunabula.ignore_notif');
                         return t("events.hidden_incunabula.ignore_res");
                     }
                 }
@@ -149,7 +149,7 @@ const EventsSystem = {
                             }
                         }
                         UI.notifyPanel(t("events.discovered_old_vaults.explore_notif"), 'system');
-                        EventsSystem._addKronika(t("events.discovered_old_vaults.explore_notif"));
+                        EventsSystem._addKronikaKey('events.discovered_old_vaults.explore_notif');
                         return t("events.discovered_old_vaults.explore_res");
                     }
                 },
@@ -158,7 +158,7 @@ const EventsSystem = {
                     descKey: "events.discovered_old_vaults.wall_desc",
                     action: () => {
                         UI.notifyPanel(t("events.discovered_old_vaults.wall_notif"), 'system');
-                        EventsSystem._addKronika(t("events.discovered_old_vaults.wall_notif"));
+                        EventsSystem._addKronikaKey('events.discovered_old_vaults.wall_notif');
                         return t("events.discovered_old_vaults.wall_res");
                     }
                 },
@@ -168,7 +168,7 @@ const EventsSystem = {
                     action: () => {
                         GameState.events.triggered['discovered_old_vaults'] = false;
                         UI.notifyPanel(t("events.discovered_old_vaults.wait_notif"), 'system');
-                        EventsSystem._addKronika(t("events.discovered_old_vaults.wait_notif"));
+                        EventsSystem._addKronikaKey('events.discovered_old_vaults.wait_notif');
                         return t("events.discovered_old_vaults.wait_res");
                     }
                 }
@@ -197,14 +197,14 @@ const EventsSystem = {
                         if (Math.random() < 0.7) {
                             PersonaSystem.addInfluence('church', 5);
                             UI.notifyPanel(t('events.inq_morning_visit.open_notif_ok'), 'system');
-                            EventsSystem._addKronika(t('events.inq_morning_visit.open_notif_ok'));
+                            EventsSystem._addKronikaKey('events.inq_morning_visit.open_notif_ok');
                             return t('events.inq_morning_visit.open_res_ok');
                         } else {
                             if (!GameState.flags) GameState.flags = {};
                             GameState.flags.athanorSealedUntil = Date.now() + (48 * 3600000);
                             VigorSystem.addFatigue(20);
                             UI.notifyPanel(t('events.inq_morning_visit.open_notif_fail'), 'warning');
-                            EventsSystem._addKronika(t('events.inq_morning_visit.open_notif_fail'));
+                            EventsSystem._addKronikaKey('events.inq_morning_visit.open_notif_fail');
                             return t('events.inq_morning_visit.open_res_fail');
                         }
                     }
@@ -220,7 +220,7 @@ const EventsSystem = {
                         CellariumSystem.spendGrose(20);
                         PersonaSystem.addInfluence('church', -5);
                         UI.notifyPanel(t('events.inq_morning_visit.bribe_notif'), 'system');
-                        EventsSystem._addKronika(t('events.inq_morning_visit.bribe_notif'));
+                        EventsSystem._addKronikaKey('events.inq_morning_visit.bribe_notif');
                         return t('events.inq_morning_visit.bribe_res');
                     }
                 },
@@ -231,12 +231,12 @@ const EventsSystem = {
                         if (Math.random() < 0.5) {
                             PersonaSystem.addInfluence('church', 10);
                             UI.notifyPanel(t('events.inq_morning_visit.refuse_notif_ok'), 'system');
-                            EventsSystem._addKronika(t('events.inq_morning_visit.refuse_notif_ok'));
+                            EventsSystem._addKronikaKey('events.inq_morning_visit.refuse_notif_ok');
                             return t('events.inq_morning_visit.refuse_res_ok');
                         } else {
                             PersonaSystem.addInfluence('church', -8);
                             UI.notifyPanel(t('events.inq_morning_visit.refuse_notif_fail'), 'warning');
-                            EventsSystem._addKronika(t('events.inq_morning_visit.refuse_notif_fail'));
+                            EventsSystem._addKronikaKey('events.inq_morning_visit.refuse_notif_fail');
                             return t('events.inq_morning_visit.refuse_res_fail');
                         }
                     }
@@ -284,11 +284,11 @@ const EventsSystem = {
                         if (typeof HealthSystem !== 'undefined' && HealthSystem.removeCondition) {
                             HealthSystem.removeCondition('haeresis_occulta', true);
                         }
-                        const msg = en
-                            ? `Public penance. ${lost} heretical brews surrendered and destroyed. The tribunal's suspicion is gone — for now.`
-                            : `Veřejné pokání. ${lost}× kacířských lektvarů vydáno a zničeno. Podezření tribunálu je pryč — prozatím.`;
+                        const msgEn = `Public penance. ${lost} heretical brews surrendered and destroyed. The tribunal's suspicion is gone — for now.`;
+                        const msgCs = `Veřejné pokání. ${lost}× kacířských lektvarů vydáno a zničeno. Podezření tribunálu je pryč — prozatím.`;
+                        const msg = en ? msgEn : msgCs;
                         UI.notifyPanel(msg, 'warning');
-                        EventsSystem._addKronika(msg);
+                        EventsSystem._addKronika(msgCs, msgEn);
                         return msg;
                     }
                 },
@@ -301,21 +301,21 @@ const EventsSystem = {
                         const en = GameState.settings && GameState.settings.language === 'en';
                         if (Math.random() < 0.5) {
                             if (GameState.secrets) GameState.secrets.inquisitionHeat = 40;
-                            const msg = en
-                                ? 'The notary hesitates, unconvinced but unable to prove otherwise. They leave — suspicion lingers, but eases.'
-                                : 'Notář váhá, nepřesvědčen, ale bez důkazu. Odjíždějí — podezření trvá, ale poleví.';
+                            const msgEn = 'The notary hesitates, unconvinced but unable to prove otherwise. They leave — suspicion lingers, but eases.';
+                            const msgCs = 'Notář váhá, nepřesvědčen, ale bez důkazu. Odjíždějí — podezření trvá, ale poleví.';
+                            const msg = en ? msgEn : msgCs;
                             UI.notifyPanel(msg, 'system');
-                            EventsSystem._addKronika(msg);
+                            EventsSystem._addKronika(msgCs, msgEn);
                             return msg;
                         } else {
                             if (!GameState.flags) GameState.flags = {};
                             GameState.flags.athanorSealedUntil = Date.now() + (5 * 24 * 3600000);
                             if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(25);
-                            const msg = en
-                                ? 'They did not believe you. The Athanor is sealed under the tribunal\'s wax, for five long days.'
-                                : 'Neuvěřili vám. Athanor je zapečetěn tribunálním voskem, na dlouhých pět dní.';
+                            const msgEn = 'They did not believe you. The Athanor is sealed under the tribunal\'s wax, for five long days.';
+                            const msgCs = 'Neuvěřili vám. Athanor je zapečetěn tribunálním voskem, na dlouhých pět dní.';
+                            const msg = en ? msgEn : msgCs;
                             UI.notifyPanel(msg, 'warning');
-                            EventsSystem._addKronika(msg);
+                            EventsSystem._addKronika(msgCs, msgEn);
                             return msg;
                         }
                     }
@@ -328,20 +328,20 @@ const EventsSystem = {
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
                         if (CellariumSystem.getGrose() < 1000) {
-                            const msg = en
-                                ? 'You do not have 1000 groše. The notary notices your empty purse and writes something down.'
-                                : 'Nemáte 1000 grošů. Notář si všimne prázdného měšce a něco si zapisuje.';
+                            const msgEn = 'You do not have 1000 groše. The notary notices your empty purse and writes something down.';
+                            const msgCs = 'Nemáte 1000 grošů. Notář si všimne prázdného měšce a něco si zapisuje.';
+                            const msg = en ? msgEn : msgCs;
                             UI.notifyPanel(msg, 'warning');
                             return msg;
                         }
                         CellariumSystem.spendGrose(1000);
                         if (GameState.secrets) GameState.secrets.inquisitionHeat = 0;
                         if (typeof PersonaSystem !== 'undefined') PersonaSystem.addInfluence('church', -15);
-                        const msg = en
-                            ? 'A heavy purse changes hands beneath the table. The writ is folded away, unread. The tribunal rides on.'
-                            : 'Těžký měšec mění majitele pod stolem. Listina je sbalena, nepřečtená. Tribunál jede dál.';
+                        const msgEn = 'A heavy purse changes hands beneath the table. The writ is folded away, unread. The tribunal rides on.';
+                        const msgCs = 'Těžký měšec mění majitele pod stolem. Listina je sbalena, nepřečtená. Tribunál jede dál.';
+                        const msg = en ? msgEn : msgCs;
                         UI.notifyPanel(msg, 'system');
-                        EventsSystem._addKronika(msg);
+                        EventsSystem._addKronika(msgCs, msgEn);
                         return msg;
                     }
                 }
@@ -392,18 +392,18 @@ const EventsSystem = {
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
                         if (CellariumSystem.getGrose() < 200) {
-                            const msg = en
-                                ? 'You do not have 200 groše. They take what they please instead.'
-                                : 'Nemáte 200 grošů. Místo toho si vezmou, co se jim zlíbí.';
+                            const msgEn = 'You do not have 200 groše. They take what they please instead.';
+                            const msgCs = 'Nemáte 200 grošů. Místo toho si vezmou, co se jim zlíbí.';
+                            const msg = en ? msgEn : msgCs;
                             UI.notifyPanel(msg, 'warning');
                             return msg;
                         }
                         CellariumSystem.spendGrose(200);
-                        const msg = en
-                            ? 'A purse changes hands on the road. The men step aside — the wagon rolls on, cargo intact.'
-                            : 'Na cestě mění měšec majitele. Muži uhýbají — povoz jede dál, náklad netknutý.';
+                        const msgEn = 'A purse changes hands on the road. The men step aside — the wagon rolls on, cargo intact.';
+                        const msgCs = 'Na cestě mění měšec majitele. Muži uhýbají — povoz jede dál, náklad netknutý.';
+                        const msg = en ? msgEn : msgCs;
                         UI.notifyPanel(msg, 'system');
-                        EventsSystem._addKronika(msg);
+                        EventsSystem._addKronika(msgCs, msgEn);
                         return msg;
                     }
                 },
@@ -433,20 +433,20 @@ const EventsSystem = {
                                 if (stolenLabel) break;
                             }
                         }
-                        let msg;
+                        let msg, msgEn, msgCs;
                         if (stolenLabel) {
-                            msg = en
-                                ? `They ransack the wagon and make off with ${stolenQty}× ${stolenLabel}.`
-                                : `Vyrabují povoz a odnesou si ${stolenQty}× ${stolenLabel}.`;
+                            msgEn = `They ransack the wagon and make off with ${stolenQty}× ${stolenLabel}.`;
+                            msgCs = `Vyrabují povoz a odnesou si ${stolenQty}× ${stolenLabel}.`;
+                            msg = en ? msgEn : msgCs;
                         } else {
                             const groseLost = Math.min(CellariumSystem.getGrose(), 80);
                             CellariumSystem.spendGrose(groseLost);
-                            msg = en
-                                ? `The wagon carried little of value — they take ${groseLost} groše from your purse instead.`
-                                : `Povoz vezl málo cenného — vezmou si tedy ${groseLost} grošů z měšce.`;
+                            msgEn = `The wagon carried little of value — they take ${groseLost} groše from your purse instead.`;
+                            msgCs = `Povoz vezl málo cenného — vezmou si tedy ${groseLost} grošů z měšce.`;
+                            msg = en ? msgEn : msgCs;
                         }
                         UI.notifyPanel(msg, 'warning');
-                        EventsSystem._addKronika(msg);
+                        EventsSystem._addKronika(msgCs, msgEn);
                         return msg;
                     }
                 }
@@ -474,7 +474,7 @@ const EventsSystem = {
                         const gained = pool[Math.floor(Math.random() * pool.length)];
                         Game.addItem(gained, 1);
                         UI.notifyPanel(t('events.athanor_pilgrim_ingredient.accept_notif'), 'system');
-                        EventsSystem._addKronika(t('events.athanor_pilgrim_ingredient.accept_notif'));
+                        EventsSystem._addKronikaKey('events.athanor_pilgrim_ingredient.accept_notif');
                         return t('events.athanor_pilgrim_ingredient.accept_res');
                     }
                 },
@@ -484,7 +484,7 @@ const EventsSystem = {
                     action: () => {
                         PersonaSystem.addInfluence('abbot', 2);
                         UI.notifyPanel(t('events.athanor_pilgrim_ingredient.decline_notif'), 'system');
-                        EventsSystem._addKronika(t('events.athanor_pilgrim_ingredient.decline_notif'));
+                        EventsSystem._addKronikaKey('events.athanor_pilgrim_ingredient.decline_notif');
                         return t('events.athanor_pilgrim_ingredient.decline_res');
                     }
                 }
@@ -522,17 +522,17 @@ const EventsSystem = {
                         const hive = active[Math.floor(Math.random() * active.length)];
                         if (Math.random() < 0.6) {
                             hive.strength = Math.max(0, (hive.strength || 0) - 1);
-                            const msg = en
-                                ? `You reach the hives in time. "${hive.queenName}" loses only a little strength in the wind.`
-                                : `Stihneš to k úlům včas. „${hive.queenName}" ztrácí ve větru jen málo síly.`;
+                            const msgEn = `You reach the hives in time. "${hive.queenName}" loses only a little strength in the wind.`;
+                            const msgCs = `Stihneš to k úlům včas. „${hive.queenName}" ztrácí ve větru jen málo síly.`;
+                            const msg = en ? msgEn : msgCs;
                             UI.notifyPanel(msg, 'system');
                             return msg;
                         } else {
                             hive.strength = Math.max(0, (hive.strength || 0) - 2);
                             if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(8);
-                            const msg = en
-                                ? `The wind wins. Soaked and bruised, you watch "${hive.queenName}"'s hive take the worst of it.`
-                                : `Vítr vyhrává. Promočený a potlučený sleduješ, jak úl „${hive.queenName}" schytal to nejhorší.`;
+                            const msgEn = `The wind wins. Soaked and bruised, you watch "${hive.queenName}"'s hive take the worst of it.`;
+                            const msgCs = `Vítr vyhrává. Promočený a potlučený sleduješ, jak úl „${hive.queenName}" schytal to nejhorší.`;
+                            const msg = en ? msgEn : msgCs;
                             UI.notifyPanel(msg, 'warning');
                             return msg;
                         }
@@ -548,11 +548,11 @@ const EventsSystem = {
                         const active = GameState.apiary.filter(h => h.built && h.hasQueen);
                         const hive = active[Math.floor(Math.random() * active.length)];
                         hive.strength = Math.max(0, (hive.strength || 0) - 2);
-                        const msg = en
-                            ? `The storm passes. "${hive.queenName}"'s hive weathered it, but weaker for the wear.`
-                            : `Bouřka přejde. Úl „${hive.queenName}" ji přečkal, ale oslabený.`;
+                        const msgEn = `The storm passes. "${hive.queenName}"'s hive weathered it, but weaker for the wear.`;
+                        const msgCs = `Bouřka přejde. Úl „${hive.queenName}" ji přečkal, ale oslabený.`;
+                        const msg = en ? msgEn : msgCs;
                         UI.notifyPanel(msg, 'system');
-                        EventsSystem._addKronika(msg);
+                        EventsSystem._addKronika(msgCs, msgEn);
                         return msg;
                     }
                 }
@@ -579,7 +579,7 @@ const EventsSystem = {
                         if (!GameState.flags) GameState.flags = {};
                         GameState.flags.printed_malleus = true;
                         UI.notifyPanel(t('events.print_malleus.anon_notif'), 'system');
-                        EventsSystem._addKronika(t('events.print_malleus.anon_notif'));
+                        EventsSystem._addKronikaKey('events.print_malleus.anon_notif');
                         return t('events.print_malleus.anon_res');
                     }
                 },
@@ -592,7 +592,7 @@ const EventsSystem = {
                         if (!GameState.flags) GameState.flags = {};
                         GameState.flags.printed_malleus = true;
                         UI.notifyPanel(t('events.print_malleus.open_notif'), 'warning');
-                        EventsSystem._addKronika(t('events.print_malleus.open_notif'));
+                        EventsSystem._addKronikaKey('events.print_malleus.open_notif');
                         return t('events.print_malleus.open_res');
                     }
                 },
@@ -602,7 +602,7 @@ const EventsSystem = {
                     action: () => {
                         PersonaSystem.addInfluence('church', 15);
                         UI.notifyPanel(t('events.print_malleus.refuse_notif'), 'system');
-                        EventsSystem._addKronika(t('events.print_malleus.refuse_notif'));
+                        EventsSystem._addKronikaKey('events.print_malleus.refuse_notif');
                         return t('events.print_malleus.refuse_res');
                     }
                 }
@@ -631,7 +631,7 @@ const EventsSystem = {
                         CellariumSystem.spendGrose(200);
                         Game.addItem('font_set', 1);
                         UI.notifyPanel(t('events.print_gutenberg_type.buy_notif'), 'system');
-                        EventsSystem._addKronika(t('events.print_gutenberg_type.buy_notif'));
+                        EventsSystem._addKronikaKey('events.print_gutenberg_type.buy_notif');
                         return t('events.print_gutenberg_type.buy_res');
                     }
                 },
@@ -647,7 +647,7 @@ const EventsSystem = {
                             CellariumSystem.spendGrose(150);
                             Game.addItem('font_set', 1);
                             UI.notifyPanel(t('events.print_gutenberg_type.haggle_notif_ok'), 'system');
-                            EventsSystem._addKronika(t('events.print_gutenberg_type.haggle_notif_ok'));
+                            EventsSystem._addKronikaKey('events.print_gutenberg_type.haggle_notif_ok');
                             return t('events.print_gutenberg_type.haggle_res_ok');
                         } else {
                             UI.notifyPanel(t('events.print_gutenberg_type.haggle_notif_fail'), 'warning');
@@ -685,12 +685,12 @@ const EventsSystem = {
                         Game.removeItem('thyme', 2);
                         if (Math.random() < 0.8) {
                             UI.notifyPanel(t('events.curia_sheep_disease.thyme_notif_ok'), 'system');
-                            EventsSystem._addKronika(t('events.curia_sheep_disease.thyme_notif_ok'));
+                            EventsSystem._addKronikaKey('events.curia_sheep_disease.thyme_notif_ok');
                             return t('events.curia_sheep_disease.thyme_res_ok');
                         } else {
                             GameState.sheepfold.sheep = Math.max(0, GameState.sheepfold.sheep - 1);
                             UI.notifyPanel(t('events.curia_sheep_disease.thyme_notif_fail'), 'warning');
-                            EventsSystem._addKronika(t('events.curia_sheep_disease.thyme_notif_fail'));
+                            EventsSystem._addKronikaKey('events.curia_sheep_disease.thyme_notif_fail');
                             return t('events.curia_sheep_disease.thyme_res_fail');
                         }
                     }
@@ -720,7 +720,7 @@ const EventsSystem = {
                         const lost = Math.max(1, Math.round(GameState.sheepfold.sheep * 0.3));
                         GameState.sheepfold.sheep = Math.max(0, GameState.sheepfold.sheep - lost);
                         UI.notifyPanel(t('events.curia_sheep_disease.isolate_notif'), 'system');
-                        EventsSystem._addKronika(t('events.curia_sheep_disease.isolate_notif'));
+                        EventsSystem._addKronikaKey('events.curia_sheep_disease.isolate_notif');
                         return t('events.curia_sheep_disease.isolate_res');
                     }
                 }
@@ -777,7 +777,7 @@ const EventsSystem = {
                         Game.addItem(gained, 1);
                         SaeculumSystem.addContactRelation('giacomo', 3);
                         UI.notifyPanel(t('events.cellarium_giacomo_news.view_notif'), 'system');
-                        EventsSystem._addKronika(t('events.cellarium_giacomo_news.view_notif'));
+                        EventsSystem._addKronikaKey('events.cellarium_giacomo_news.view_notif');
                         return t('events.cellarium_giacomo_news.view_res');
                     }
                 },
@@ -814,7 +814,7 @@ const EventsSystem = {
                         CellariumSystem.spendGrose(30);
                         PersonaSystem.addInfluence('benedikt', 10);
                         UI.notifyPanel(t('events.cellarium_benedikt_debt.lend_notif'), 'system');
-                        EventsSystem._addKronika(t('events.cellarium_benedikt_debt.lend_notif'));
+                        EventsSystem._addKronikaKey('events.cellarium_benedikt_debt.lend_notif');
                         return t('events.cellarium_benedikt_debt.lend_res');
                     }
                 },
@@ -825,7 +825,7 @@ const EventsSystem = {
                         if (!GameState.flags) GameState.flags = {};
                         GameState.flags.tavernClosedUntil = Date.now() + (24 * 3600000);
                         UI.notifyPanel(t('events.cellarium_benedikt_debt.decline_notif'), 'warning');
-                        EventsSystem._addKronika(t('events.cellarium_benedikt_debt.decline_notif'));
+                        EventsSystem._addKronikaKey('events.cellarium_benedikt_debt.decline_notif');
                         return t('events.cellarium_benedikt_debt.decline_res');
                     }
                 }
@@ -846,7 +846,7 @@ const EventsSystem = {
                     action: () => {
                         PersonaSystem.addInfluence('benedikt', -5);
                         UI.notifyPanel(t('events.cellarium_counterfeit.benedikt_notif'), 'warning');
-                        EventsSystem._addKronika(t('events.cellarium_counterfeit.benedikt_notif'));
+                        EventsSystem._addKronikaKey('events.cellarium_counterfeit.benedikt_notif');
                         return t('events.cellarium_counterfeit.benedikt_res');
                     }
                 },
@@ -856,7 +856,7 @@ const EventsSystem = {
                     action: () => {
                         SaeculumSystem.addContactRelation('giacomo', -5);
                         UI.notifyPanel(t('events.cellarium_counterfeit.giacomo_notif'), 'warning');
-                        EventsSystem._addKronika(t('events.cellarium_counterfeit.giacomo_notif'));
+                        EventsSystem._addKronikaKey('events.cellarium_counterfeit.giacomo_notif');
                         return t('events.cellarium_counterfeit.giacomo_res');
                     }
                 },
@@ -866,7 +866,7 @@ const EventsSystem = {
                     action: () => {
                         CellariumSystem.spendGrose(Math.min(3, CellariumSystem.getGrose()));
                         UI.notifyPanel(t('events.cellarium_counterfeit.keep_notif'), 'system');
-                        EventsSystem._addKronika(t('events.cellarium_counterfeit.keep_notif'));
+                        EventsSystem._addKronikaKey('events.cellarium_counterfeit.keep_notif');
                         return t('events.cellarium_counterfeit.keep_res');
                     }
                 }
@@ -908,13 +908,13 @@ const EventsSystem = {
                                 SecretsSystem.unlockFolioById(pick.id);
                             }
                             UI.notifyPanel(t('events.scrinium_mysterious_guest.enter_notif_ok'), 'system');
-                            EventsSystem._addKronika(t('events.scrinium_mysterious_guest.enter_notif_ok'));
+                            EventsSystem._addKronikaKey('events.scrinium_mysterious_guest.enter_notif_ok');
                             return t('events.scrinium_mysterious_guest.enter_res_ok');
                         } else {
                             if (!GameState.flags) GameState.flags = {};
                             GameState.flags.scriniumSealedUntil = Date.now() + (6 * 3600000);
                             UI.notifyPanel(t('events.scrinium_mysterious_guest.enter_notif_fail'), 'warning');
-                            EventsSystem._addKronika(t('events.scrinium_mysterious_guest.enter_notif_fail'));
+                            EventsSystem._addKronikaKey('events.scrinium_mysterious_guest.enter_notif_fail');
                             return t('events.scrinium_mysterious_guest.enter_res_fail');
                         }
                     }
@@ -926,7 +926,7 @@ const EventsSystem = {
                         if (!GameState.flags) GameState.flags = {};
                         GameState.flags.mapyHint = true;
                         UI.notifyPanel(t('events.scrinium_mysterious_guest.wait_notif'), 'system');
-                        EventsSystem._addKronika(t('events.scrinium_mysterious_guest.wait_notif'));
+                        EventsSystem._addKronikaKey('events.scrinium_mysterious_guest.wait_notif');
                         return t('events.scrinium_mysterious_guest.wait_res');
                     }
                 },
@@ -934,7 +934,7 @@ const EventsSystem = {
                     labelKey: 'events.scrinium_mysterious_guest.leave_btn',
                     descKey:  'events.scrinium_mysterious_guest.leave_desc',
                     action: () => {
-                        EventsSystem._addKronika(t('events.scrinium_mysterious_guest.leave_kronika'));
+                        EventsSystem._addKronikaKey('events.scrinium_mysterious_guest.leave_kronika');
                         return t('events.scrinium_mysterious_guest.leave_res');
                     }
                 }
@@ -979,11 +979,11 @@ const EventsSystem = {
                             PersonaSystem.addReputation('lidovost', 2);
                             PersonaSystem.addReputation('cirkev', -3);
                         }
-                        const msg = en
-                            ? 'The compacts are copied and pass quietly into other hands. 35 groschen. (Suspicion +15, Clergy reputation −3, Common folk +2)'
-                            : 'Kompaktáta jsou opsána a tiše přechází do jiných rukou. 35 grošů. (Podezření +15, Církevní pověst −3, Lid +2)';
+                        const msgEn = 'The compacts are copied and pass quietly into other hands. 35 groschen. (Suspicion +15, Clergy reputation −3, Common folk +2)';
+                        const msgCs = 'Kompaktáta jsou opsána a tiše přechází do jiných rukou. 35 grošů. (Podezření +15, Církevní pověst −3, Lid +2)';
+                        const msg = en ? msgEn : msgCs;
                         UI.notifyPanel(msg, 'warning');
-                        EventsSystem._addKronika(msg);
+                        EventsSystem._addKronika(msgCs, msgEn);
                         return msg;
                     }
                 },
@@ -994,9 +994,9 @@ const EventsSystem = {
                         : 'Bezpečné. Poutník přikývne a víc neřekne.',
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
-                        const msg = en
-                            ? 'You decline. The traveller leaves as quietly as he came.'
-                            : 'Odmítáš. Poutník odchází stejně tiše, jako přišel.';
+                        const msgEn = 'You decline. The traveller leaves as quietly as he came.';
+                        const msgCs = 'Odmítáš. Poutník odchází stejně tiše, jako přišel.';
+                        const msg = en ? msgEn : msgCs;
                         UI.notifyPanel(msg, 'system');
                         return msg;
                     }
@@ -1034,11 +1034,11 @@ const EventsSystem = {
                             PersonaSystem.addReputation('cirkev', 2);
                             PersonaSystem.addReputation('lidovost', -2);
                         }
-                        const msg = en
-                            ? 'Copies are made and sent on with the rider. 35 groschen. (Nobility +3, Clergy reputation +2, Common folk −2)'
-                            : 'Opisy jsou hotové a odeslané s jezdcem. 35 grošů. (Šlechta +3, Církevní pověst +2, Lid −2)';
+                        const msgEn = 'Copies are made and sent on with the rider. 35 groschen. (Nobility +3, Clergy reputation +2, Common folk −2)';
+                        const msgCs = 'Opisy jsou hotové a odeslané s jezdcem. 35 grošů. (Šlechta +3, Církevní pověst +2, Lid −2)';
+                        const msg = en ? msgEn : msgCs;
                         UI.notifyPanel(msg, 'system');
-                        EventsSystem._addKronika(msg);
+                        EventsSystem._addKronika(msgCs, msgEn);
                         return msg;
                     }
                 },
@@ -1049,9 +1049,9 @@ const EventsSystem = {
                         : 'Bezpečné. Jezdec pokračuje k dalšímu domu.',
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
-                        const msg = en
-                            ? 'You decline. The rider takes his sealed letter elsewhere.'
-                            : 'Odmítáš. Jezdec odváží svůj zapečetěný list jinam.';
+                        const msgEn = 'You decline. The rider takes his sealed letter elsewhere.';
+                        const msgCs = 'Odmítáš. Jezdec odváží svůj zapečetěný list jinam.';
+                        const msg = en ? msgEn : msgCs;
                         UI.notifyPanel(msg, 'system');
                         return msg;
                     }
@@ -1092,8 +1092,10 @@ const EventsSystem = {
                         : 'Zaznamenat do kroniky. Ruční zálivka je jediná náprava.',
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
-                        const msg = en ? 'The dry spell is noted. Unwatered crops will suffer.' : 'Sucho zaznamenáno. Nezalévané plodiny ponesou následky.';
-                        EventsSystem._addKronika(msg);
+                        const msgEn = 'The dry spell is noted. Unwatered crops will suffer.';
+                        const msgCs = 'Sucho zaznamenáno. Nezalévané plodiny ponesou následky.';
+                        const msg = en ? msgEn : msgCs;
+                        EventsSystem._addKronika(msgCs, msgEn);
                         return msg;
                     }
                 }
@@ -1125,8 +1127,10 @@ const EventsSystem = {
                         : 'Zaznamenat do kroniky.',
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
-                        const msg = en ? 'The blizzard is noted in the chronicle.' : 'Vánice zaznamenána do kroniky.';
-                        EventsSystem._addKronika(msg);
+                        const msgEn = 'The blizzard is noted in the chronicle.';
+                        const msgCs = 'Vánice zaznamenána do kroniky.';
+                        const msg = en ? msgEn : msgCs;
+                        EventsSystem._addKronika(msgCs, msgEn);
                         return msg;
                     }
                 }
@@ -1163,7 +1167,9 @@ const EventsSystem = {
                             if (PersonaSystem.addZboznost) PersonaSystem.addZboznost(1);
                             if (PersonaSystem.addReputation) PersonaSystem.addReputation('lidovost', 2);
                         }
-                        const msg = en ? 'The men bow and move on, fed.' : 'Muži se ukloní a sytí jdou dál.';
+                        const msgEn = 'The men bow and move on, fed.';
+                        const msgCs = 'Muži se ukloní a sytí jdou dál.';
+                        const msg = en ? msgEn : msgCs;
                         return msg;
                     }
                 },
@@ -1267,17 +1273,23 @@ const EventsSystem = {
                         }
                         if (typeof MercenaryBattle === 'undefined') return en ? 'Your mercenary is not at hand.' : 'Žoldnéř není po ruce.';
                         MercenaryBattle.open((outcome) => {
-                            let msg;
+                            let msg, msgEn, msgCs;
                             if (outcome.result === 'victory') {
-                                msg = en ? 'Your mercenary leads the charge — the camp falls silent.' : 'Tvůj žoldnéř vede útok — tábor utichne.';
+                                msgEn = 'Your mercenary leads the charge — the camp falls silent.';
+                                msgCs = 'Tvůj žoldnéř vede útok — tábor utichne.';
+                                msg = en ? msgEn : msgCs;
                             } else if (outcome.result === 'escape') {
-                                msg = en ? 'You and your mercenary slip away into the dark.' : 'Ty a tvůj žoldnéř zmizíte ve tmě.';
+                                msgEn = 'You and your mercenary slip away into the dark.';
+                                msgCs = 'Ty a tvůj žoldnéř zmizíte ve tmě.';
+                                msg = en ? msgEn : msgCs;
                             } else {
                                 const loss = Math.floor((GameState.inventory['paper'] || 0) * 0.2);
                                 if (loss > 0) Game.addItem('paper', -loss);
-                                msg = en ? `The fight turns against you — ${loss} paper lost.` : `Boj se obrátí proti vám — ztraceno ${loss} papíru.`;
+                                msgEn = `The fight turns against you — ${loss} paper lost.`;
+                                msgCs = `Boj se obrátí proti vám — ztraceno ${loss} papíru.`;
+                                msg = en ? msgEn : msgCs;
                             }
-                            EventsSystem._addKronika(msg);
+                            EventsSystem._addKronika(msgCs, msgEn);
                             if (typeof NotificationSystem !== 'undefined' && NotificationSystem.modal) {
                                 NotificationSystem.modal({
                                     title: t('events.ui.result'), text: msg,
@@ -1295,19 +1307,23 @@ const EventsSystem = {
                         const en = GameState.settings && GameState.settings.language === 'en';
                         if (typeof RiskStack === 'undefined') return en ? 'The dice are not at hand.' : 'Kostky nejsou po ruce.';
                         RiskStack.open({}, (outcome) => {
-                            let msg;
+                            let msg, msgEn, msgCs;
                             if (outcome.won) {
                                 const bonus = outcome.bank * 3;
                                 if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
                                     CellariumSystem.addGrose(bonus, { title: en ? 'Bandit dice winnings' : 'Výhra ze sázky s lapky', source: 'Porta' });
                                 }
-                                msg = en ? `Luck holds — you walk away ${bonus} groše richer.` : `Štěstí drží — odcházíš o ${bonus} grošů bohatší.`;
+                                msgEn = `Luck holds — you walk away ${bonus} groše richer.`;
+                                msgCs = `Štěstí drží — odcházíš o ${bonus} grošů bohatší.`;
+                                msg = en ? msgEn : msgCs;
                             } else {
                                 const loss = Math.floor((GameState.inventory['paper'] || 0) * 0.2);
                                 if (loss > 0) Game.addItem('paper', -loss);
-                                msg = en ? `The dice turn — ${loss} paper lost.` : `Kostky se obrátí — ztraceno ${loss} papíru.`;
+                                msgEn = `The dice turn — ${loss} paper lost.`;
+                                msgCs = `Kostky se obrátí — ztraceno ${loss} papíru.`;
+                                msg = en ? msgEn : msgCs;
                             }
-                            EventsSystem._addKronika(msg);
+                            EventsSystem._addKronika(msgCs, msgEn);
                             if (typeof NotificationSystem !== 'undefined' && NotificationSystem.modal) {
                                 NotificationSystem.modal({
                                     title: t('events.ui.result'), text: msg,
@@ -1386,11 +1402,15 @@ const EventsSystem = {
                         }
                         if (typeof MercenaryBattle === 'undefined') return en ? 'Your mercenary is not at hand.' : 'Žoldnéř není po ruce.';
                         MercenaryBattle.open((outcome) => {
-                            let msg;
+                            let msg, msgEn, msgCs;
                             if (outcome.result === 'victory') {
-                                msg = en ? 'Your mercenary leads the charge — the company scatters.' : 'Tvůj žoldnéř vede útok — rota se rozprchne.';
+                                msgEn = 'Your mercenary leads the charge — the company scatters.';
+                                msgCs = 'Tvůj žoldnéř vede útok — rota se rozprchne.';
+                                msg = en ? msgEn : msgCs;
                             } else if (outcome.result === 'escape') {
-                                msg = en ? 'You and your mercenary slip away into the dark.' : 'Ty a tvůj žoldnéř zmizíte ve tmě.';
+                                msgEn = 'You and your mercenary slip away into the dark.';
+                                msgCs = 'Ty a tvůj žoldnéř zmizíte ve tmě.';
+                                msg = en ? msgEn : msgCs;
                             } else {
                                 const loss = Math.floor((GameState.inventory['common_codex'] || 0) * 0.15);
                                 if (loss > 0) Game.addItem('common_codex', -loss);
@@ -1399,9 +1419,11 @@ const EventsSystem = {
                                 if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
                                     CellariumSystem.addGrose(-grLoss, { title: en ? 'Lost the fight' : 'Prohraný boj', source: 'Porta' });
                                 }
-                                msg = en ? `The fight turns against you — ${loss} codices and ${grLoss} groše gone.` : `Boj se obrátí proti vám — ztraceno ${loss} kodexů a ${grLoss} grošů.`;
+                                msgEn = `The fight turns against you — ${loss} codices and ${grLoss} groše gone.`;
+                                msgCs = `Boj se obrátí proti vám — ztraceno ${loss} kodexů a ${grLoss} grošů.`;
+                                msg = en ? msgEn : msgCs;
                             }
-                            EventsSystem._addKronika(msg);
+                            EventsSystem._addKronika(msgCs, msgEn);
                             if (typeof NotificationSystem !== 'undefined' && NotificationSystem.modal) {
                                 NotificationSystem.modal({
                                     title: t('events.ui.result'), text: msg,
@@ -1419,13 +1441,15 @@ const EventsSystem = {
                         const en = GameState.settings && GameState.settings.language === 'en';
                         if (typeof RiskStack === 'undefined') return en ? 'The dice are not at hand.' : 'Kostky nejsou po ruce.';
                         RiskStack.open({}, (outcome) => {
-                            let msg;
+                            let msg, msgEn, msgCs;
                             if (outcome.won) {
                                 const bonus = outcome.bank * 5;
                                 if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
                                     CellariumSystem.addGrose(bonus, { title: en ? 'Mercenary dice winnings' : 'Výhra ze sázky se žoldnéři', source: 'Porta' });
                                 }
-                                msg = en ? `The captain grins — bad luck for him. You walk away ${bonus} groše richer.` : `Hejtman se křiví — smůla na jeho straně. Odcházíš o ${bonus} grošů bohatší.`;
+                                msgEn = `The captain grins — bad luck for him. You walk away ${bonus} groše richer.`;
+                                msgCs = `Hejtman se křiví — smůla na jeho straně. Odcházíš o ${bonus} grošů bohatší.`;
+                                msg = en ? msgEn : msgCs;
                             } else {
                                 const loss = Math.floor((GameState.inventory['common_codex'] || 0) * 0.15);
                                 if (loss > 0) Game.addItem('common_codex', -loss);
@@ -1434,9 +1458,11 @@ const EventsSystem = {
                                 if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
                                     CellariumSystem.addGrose(-grLoss, { title: en ? 'Lost the dice game' : 'Prohra v kostkách', source: 'Porta' });
                                 }
-                                msg = en ? `The dice turn against you — ${loss} codices and ${grLoss} groše gone.` : `Kostky se obrátí proti tobě — ztraceno ${loss} kodexů a ${grLoss} grošů.`;
+                                msgEn = `The dice turn against you — ${loss} codices and ${grLoss} groše gone.`;
+                                msgCs = `Kostky se obrátí proti tobě — ztraceno ${loss} kodexů a ${grLoss} grošů.`;
+                                msg = en ? msgEn : msgCs;
                             }
-                            EventsSystem._addKronika(msg);
+                            EventsSystem._addKronika(msgCs, msgEn);
                             if (typeof NotificationSystem !== 'undefined' && NotificationSystem.modal) {
                                 NotificationSystem.modal({
                                     title: t('events.ui.result'), text: msg,
@@ -1555,8 +1581,10 @@ const EventsSystem = {
                     desc: () => (GameState.settings && GameState.settings.language === 'en') ? 'Note it in the chronicle.' : 'Zaznamenat do kroniky.',
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
-                        const msg = en ? 'The flood is noted. Low-lying beds will pay for it.' : 'Povodeň zaznamenána. Nízko položené záhony to odnesou.';
-                        EventsSystem._addKronika(msg);
+                        const msgEn = 'The flood is noted. Low-lying beds will pay for it.';
+                        const msgCs = 'Povodeň zaznamenána. Nízko položené záhony to odnesou.';
+                        const msg = en ? msgEn : msgCs;
+                        EventsSystem._addKronika(msgCs, msgEn);
                         return msg;
                     }
                 }
@@ -1666,7 +1694,7 @@ const EventsSystem = {
                 Game.addItem('vellum_codex', Math.floor(data.vellum_codex * 0.8));
                 delete GameState.eventData.walledBooks;
                 UI.notifyPanel(t("events.swedish_siege.wall_return"), 'system');
-                EventsSystem._addKronika(t("events.swedish_siege.wall_return"));
+                EventsSystem._addKronikaKey('events.swedish_siege.wall_return');
                 Game.save();
             }
         }
@@ -1689,10 +1717,15 @@ const EventsSystem = {
 
     // ── Automatický efekt bez modalu ──────────────────────────────────────────
     // ── Helper: zápis do Kroniky ─────────────────────────────────────────────
-    _addKronika: function(msgCs) {
+    // msgEn is optional — without it the CS text is written to both slots (legacy callers).
+    _addKronika: function(msgCs, msgEn) {
         if (typeof Game !== 'undefined' && typeof Game.addKronikaEntry === 'function') {
-            Game.addKronikaEntry('important', msgCs, msgCs, '');
+            Game.addKronikaEntry('important', msgCs, msgEn || msgCs, '');
         }
+    },
+    // Writes both language versions of a STRINGS key, independent of the current game language.
+    _addKronikaKey: function(path) {
+        EventsSystem._addKronika(tIn(path, 'cs'), tIn(path, 'en'));
     },
 
     applyAutoEffect: function(event) {
@@ -1701,7 +1734,7 @@ const EventsSystem = {
         if (event.notifyKey) {
             UI.notifyPanel(t(event.notifyKey), 'system');
             if (typeof Game !== 'undefined' && typeof Game.addKronikaEntry === 'function') {
-                Game.addKronikaEntry('important', t(event.notifyKey), t(event.notifyKey), '');
+                Game.addKronikaEntry('important', tIn(event.notifyKey, 'cs'), tIn(event.notifyKey, 'en'), '');
             }
         }
     },

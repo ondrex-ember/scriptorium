@@ -909,7 +909,7 @@ const UI = {
         NotificationSystem.modal({
             icon: '📇',
             title: t('library_lore.catalog_title'),
-            text: `${bookTitle}\n${bookAuthor}${book.year ? ', ' + LibraryHelpers.bookYear(book, lang) : ''}\n${catName}`,
+            text: `${bookTitle}\n${bookAuthor}${book.year ? ', ' + LibraryHelpers.bookPeriod(book, lang).yearLabel : ''}\n${catName}`,
             choices: [{ label: t('library_lore.catalog_close'), type: 'primary', effect: () => { } }]
         });
         setTimeout(() => {
@@ -3381,7 +3381,7 @@ const UI = {
                             </div>
                             <div style="flex:1;">
                                 <strong>${bookTitle}</strong> ${isRead ? '✓' : ''} ${_bookProt ? `<span title="${_bookProtTitle}">${_bookProtIcon}</span>` : ''} ${_bookDamaged ? '<span title="' + (currentLang === 'en' ? 'Damaged — needs repair' : 'Poškozeno — potřebuje opravu') + '">📕</span>' : ''} ${_bookLoan ? (_bookLoan.internal ? `<span title="${currentLang === 'en' ? 'Being read by ' + _bookLoan.borrowerName : 'Čte si ji ' + _bookLoan.borrowerName}">📖</span>` : `<span title="${currentLang === 'en' ? 'Out on loan to ' + _bookLoan.borrowerName : 'Zapůjčeno: ' + _bookLoan.borrowerName}">📤</span>`) : ''} ${_bookForgery ? `<span title="${currentLang === 'en' ? 'Secundo folio mismatch — possible forgery' : 'Secundo folio nesedí — možný padělek'}">🔍</span>` : ''}
-                                <div class="text-sm">${bookAuthor} (${LibraryHelpers.bookYear(book, currentLang)})</div>
+                                <div class="text-sm">${bookAuthor} (${LibraryHelpers.bookPeriod(book, currentLang).yearLabel})</div>
                             </div>
                             ${hasCatalogus ? `<button class="craft-btn" style="font-size:0.75rem;padding:4px 8px;min-width:auto;" onclick="UI.showCatalogModal(LibraryDB.books.find(b=>b.id==='${book.id}'))" title="${t('library_lore.btn_catalog')}">📇</button>` : ''}
                             <button class="craft-btn" onclick="LibraryHelpers.readBook('${book.id}')" ${btnDisabled}>
@@ -3589,7 +3589,7 @@ const UI = {
                     <div style="font-size:3rem;margin-bottom:10px;">${book.icon}</div>
                     <h2 style="margin:0;color:var(--accent-gold);">${bookTitle}</h2>
                     <div style="color:var(--ink-secondary);margin-top:5px;">
-                        ${bookAuthor} | ${LibraryHelpers.bookYear(book, currentLang)}
+                        ${bookAuthor} | ${LibraryHelpers.bookPeriod(book, currentLang).yearLabel}
                     </div>
                 </div>
                 

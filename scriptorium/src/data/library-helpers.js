@@ -624,6 +624,27 @@ const LibraryHelpers = {
         return (l === 'en' && book.year_en) || book.year;
     },
 
+    // Period label: a work first dated after the catalogue year (1465) is shown by century instead of an
+    // exact date. `yearLabel` is what the UI shows for the book's date, `anachronism` flags post-1465 works.
+    bookPeriod: function (book, lang) {
+        if (typeof book === 'string') book = LibraryDB.books.find(b => b.id === book);
+        if (!book) return { anachronism: false, period: null, yearLabel: '' };
+        const en = (lang || (typeof GameState !== 'undefined' && GameState.settings && GameState.settings.language) || 'cs') === 'en';
+        const yearNums = (String(book.year || '').match(/\d{4}/g) || []).map(Number);
+        const firstYear = yearNums[0] || 0;
+        const lastYear = yearNums[yearNums.length - 1] || 0;
+        // A "discovered/rediscovered" year dates the finding, not the work — never a period of origin.
+        const anachronism = !!firstYear && firstYear > 1465 && !/objeveno/i.test(String(book.year));
+        const ordEn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+        const c1 = Math.ceil(firstYear / 100), c2 = Math.ceil(lastYear / 100);
+        const period = anachronism
+            ? (en ? (c1 === c2 ? `${ordEn(c1)} century` : `${ordEn(c1)}–${ordEn(c2)} century`)
+                : (c1 === c2 ? `${c1}. století` : `${c1}.–${c2}. století`))
+            : null;
+        const yearLabel = anachronism ? period : (en ? LibraryHelpers.bookYear(book, 'en') : book.year);
+        return { anachronism, period, yearLabel };
+    },
+
     // Kontrola, které knihy jsou odemčené
     checkLibraryUnlocks: function () {
         if (!GameState.library) {

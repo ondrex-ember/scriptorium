@@ -15,6 +15,15 @@ function t(path) {
 }
 
 
+// Translate a STRINGS path into an explicit language (falls back to CS, then to the path itself).
+// Unlike t(), it ignores the current game language — used for text persisted into both language slots.
+function tIn(path, lang) {
+    const obj = STRINGS[lang] || STRINGS.cs;
+    const val = path.split('.').reduce((o, k) => (o && o[k] !== undefined ? o[k] : null), obj);
+    if (val !== null) return val;
+    return path.split('.').reduce((o, k) => (o && o[k] !== undefined ? o[k] : null), STRINGS.cs) || path;
+}
+
 // Item name helper — přeložený název dle jazyka
 function iName(id) {
     const item = ItemsDB[id];
