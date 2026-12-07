@@ -32,9 +32,9 @@ const FontSpecimensDB = {
             fontClass: 'font-uncial',
             fontName: 'Unciála (Klášterní písmo, 4.–8. stol.)',
             sample: 'Nunc scripsi totum · pro Christo da mihi potum',
-            context: 'Tímto písmem kopíroval sv. Kolumbán i jeho irští mniši. Věta nahoře je autentický výkřik středověkého písaře z 9. století: „Teď jsem dopsal vše – pro Krista dejte mi napít!"',
+            context: 'Unciála byla běžným knižním písmem raného středověku. Věta nahoře patří k výkřikům, které se dochovaly v poznámkách středověkých písařů na konci rukopisů (kolofonech): „Teď jsem dopsal vše – pro Krista dejte mi napít!"',
             fontName_en: 'Uncial (monastic script, 4th–8th c.)',
-            context_en: 'St Columbanus and his Irish monks copied in this script. The line above is an authentic cry of a medieval scribe of the 9th century: \"Now I have written it all — for Christ\'s sake, give me a drink!\"'
+            context_en: 'Uncial was a common book hand of the early Middle Ages. The line above is typical of the cries medieval scribes left in the colophons at the ends of manuscripts: \"Now I have written it all — for Christ\'s sake, give me a drink!\"'
         },
         'book_de_arte_predicandi': {
             fontClass: 'font-fraktur',
