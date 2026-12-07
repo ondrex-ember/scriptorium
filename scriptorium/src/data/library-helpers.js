@@ -1105,9 +1105,11 @@ const LibraryHelpers = {
         const loans = GameState.library.loanedBooks;
         if (!loans) return;
         const now = Date.now();
+        let _resolvedAny = false;   // save-coalesce (7.12.2026): save only when a loan was actually resolved
         Object.keys(loans).forEach(bookId => {
             const loan = loans[bookId];
             if (loan.lost || now < loan.dueAt) return; // ještě neni splatné, nebo už vyřešeno
+            _resolvedAny = true;
             const book = LibraryDB.books.find(b => b.id === bookId);
             const lang = (GameState.settings && GameState.settings.language) || 'cs';
             const title = book ? LibraryHelpers.bookTitle(book, lang) : bookId;
@@ -1178,7 +1180,7 @@ const LibraryHelpers = {
             });
             if (GameState.library.loanHistory.length > 50) GameState.library.loanHistory.shift();
         });
-        Game.save();
+        if (_resolvedAny) Game.save();
     },
 
     // Interní půjčky (mniši) — hák z CanonicalHours.triggerHour(), NE

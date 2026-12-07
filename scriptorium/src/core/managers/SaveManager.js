@@ -35,6 +35,29 @@ const SaveManager = {
     // back over the just-deleted save.
     _resetting: false,
 
+    // save-coalesce (7.12.2026): per-second tick code used to call Game.save() directly
+    // (a full stringify + localStorage + IDB write every second). It now calls markDirty();
+    // one coalesced write happens at most every DIRTY_FLUSH_MS while the game runs, and
+    // flushDirty() is also called when the page is hidden / unloaded (see Game.init).
+    // Action-driven saves (Game.save) stay immediate and clear the dirty flag.
+    DIRTY_FLUSH_MS: 30000,
+    _dirty: false,
+    _dirtyTimer: null,
+
+    markDirty: function () {
+        SaveManager._dirty = true;
+        if (SaveManager._dirtyTimer) return;
+        SaveManager._dirtyTimer = setTimeout(SaveManager.flushDirty, SaveManager.DIRTY_FLUSH_MS);
+    },
+
+    // force === true writes even when nothing was marked dirty (page hidden / unload:
+    // tick-driven state changes every second, so the stored copy may lag behind).
+    flushDirty: function (force) {
+        if (SaveManager._dirtyTimer) { clearTimeout(SaveManager._dirtyTimer); SaveManager._dirtyTimer = null; }
+        if (!SaveManager._dirty && force !== true) return;
+        SaveManager.save();
+    },
+
     _readMeta: function () {
         try {
             const raw = localStorage.getItem(SaveManager.META_KEY);
@@ -190,6 +213,7 @@ const SaveManager = {
             localStorage.setItem('scriptorium_save_v6_4', _sd);
             SaveManager._writeMeta();
             SaveManager._idbSave(_sd);
+            SaveManager._dirty = false;
             if (!SaveManager._persistRequested) SaveManager._requestPersist();
             // Reset save hint counter
             Game._saveHint.actions = 0;

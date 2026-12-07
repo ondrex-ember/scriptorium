@@ -167,7 +167,6 @@
             justify-content: center;
             font-size: 1rem;
             line-height: 1;
-            animation: helpQuestionPulse 2.5s infinite ease-in-out;
             transition: all 0.2s;
             color: #ffd700;
             user-select: none;
@@ -177,23 +176,6 @@
         .help-question-btn:hover {
             background: rgba(197, 160, 89, 0.4);
             transform: scale(1.18);
-        }
-
-        @keyframes helpQuestionPulse {
-            0% {
-                transform: scale(1);
-                filter: drop-shadow(0 0 2px rgba(197, 160, 89, 0.5));
-            }
-
-            50% {
-                transform: scale(1.15);
-                filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.9));
-            }
-
-            100% {
-                transform: scale(1);
-                filter: drop-shadow(0 0 2px rgba(197, 160, 89, 0.5));
-            }
         }
 
         .tutorial-guide-bar {
@@ -789,23 +771,35 @@
             font-style: italic;
         }
 
+        /* perf-compositor-glow (7.12.2026): the original fire-breathe animated box-shadow on
+           .fireplace-active itself, but the global .card box-shadow !important always overrode it,
+           so the hearth glow was never visible (and still repainted every frame). The glow now
+           lives on a dedicated child (.fire-glow): a static shadow whose opacity pulses
+           (compositor only). Same colours and rhythm as the original keyframes. */
+        .fire-glow {
+            display: none;
+        }
+
+        .fireplace-active>.fire-glow {
+            display: block;
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            box-shadow: 0 -7px 45px 12px rgba(255, 80, 0, 0.3);
+            opacity: 0.67;
+            will-change: opacity;
+            animation: fire-breathe 4s infinite ease-in-out;
+        }
+
         @keyframes fire-breathe {
-            0% {
-                box-shadow: 0 -5px 40px 10px rgba(255, 60, 0, 0.2);
-            }
-
             50% {
-                box-shadow: 0 -10px 50px 15px rgba(255, 100, 0, 0.3);
-            }
-
-            100% {
-                box-shadow: 0 -5px 40px 10px rgba(255, 60, 0, 0.2);
+                opacity: 1;
             }
         }
 
         .fireplace-active {
             border: 1px solid rgba(200, 50, 0, 0.5) !important;
-            animation: fire-breathe 4s infinite ease-in-out;
             background: rgba(255, 150, 100, 0.1) !important;
         }
 
@@ -847,47 +841,72 @@
             background: rgba(255, 100, 50, 0.15) !important;
         }
 
-        @keyframes nav-pulse-fire {
+        /* perf-compositor-glow (7.12.2026): nav light glows animate the opacity of a
+           pseudo-element halo (compositor only) instead of color/text-shadow, which
+           forced style+layout+paint every frame while a fire, candle or torch burns.
+           Pseudo-elements sit on .nav-art/.nav-label because .nav-btn::before/::after
+           are already used by the active-tab indicator and the Iluminovana skin. */
+        body:not(.design-iluminovana) .nav-fire-active,
+        body:not(.design-iluminovana) .nav-candle-active,
+        body:not(.design-iluminovana) .nav-torch-active {
+            --nav-glow: rgba(255, 140, 0, 0.45);
+        }
+
+        body:not(.design-iluminovana) .nav-candle-active {
+            --nav-glow: rgba(255, 255, 0, 0.4);
+        }
+
+        body:not(.design-iluminovana) .nav-torch-active {
+            --nav-glow: rgba(255, 100, 0, 0.6);
+        }
+
+        body:not(.design-iluminovana) .nav-fire-active .nav-art,
+        body:not(.design-iluminovana) .nav-fire-active .nav-label,
+        body:not(.design-iluminovana) .nav-candle-active .nav-art,
+        body:not(.design-iluminovana) .nav-candle-active .nav-label,
+        body:not(.design-iluminovana) .nav-torch-active .nav-art,
+        body:not(.design-iluminovana) .nav-torch-active .nav-label {
+            position: relative;
+            z-index: 0;
+        }
+
+        body:not(.design-iluminovana) .nav-fire-active .nav-art::after,
+        body:not(.design-iluminovana) .nav-fire-active .nav-label::after,
+        body:not(.design-iluminovana) .nav-candle-active .nav-art::after,
+        body:not(.design-iluminovana) .nav-candle-active .nav-label::after,
+        body:not(.design-iluminovana) .nav-torch-active .nav-art::after,
+        body:not(.design-iluminovana) .nav-torch-active .nav-label::after {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            inset: -10px -14px;
+            border-radius: 50%;
+            background: radial-gradient(closest-side, var(--nav-glow), rgba(255, 140, 0, 0));
+            opacity: 0;
+            pointer-events: none;
+            will-change: opacity;
+            animation: nav-glow-pulse 3s infinite ease-in-out;
+        }
+
+        body:not(.design-iluminovana) .nav-torch-active .nav-art::after,
+        body:not(.design-iluminovana) .nav-torch-active .nav-label::after {
+            opacity: 0.7;
+            animation: nav-glow-flicker 0.5s infinite alternate;
+        }
+
+        @keyframes nav-glow-pulse {
             50% {
-                color: #ffbd40;
-                text-shadow: 0 0 15px rgba(255, 140, 0, 0.8);
+                opacity: 1;
             }
         }
 
-        .nav-fire-active {
-            animation: nav-pulse-fire 3s infinite ease-in-out !important;
-        }
-
-        @keyframes nav-pulse-candle {
-            50% {
-                color: #fffacd;
-                text-shadow: 0 0 15px rgba(255, 255, 0, 0.8);
-            }
-        }
-
-        .nav-candle-active {
-            animation: nav-pulse-candle 3s infinite ease-in-out !important;
-        }
-
-        @keyframes nav-torch-glow {
-            0% {
-                color: #ffbd40;
-                text-shadow: 0 0 8px rgba(255, 120, 0, 0.9), 0 0 20px rgba(255, 80, 0, 0.5);
-            }
-
-            50% {
-                color: #ff9d00;
-                text-shadow: 0 0 14px rgba(255, 100, 0, 1), 0 0 30px rgba(255, 60, 0, 0.7);
-            }
-
-            100% {
-                color: #ffbd40;
-                text-shadow: 0 0 8px rgba(255, 120, 0, 0.9), 0 0 20px rgba(255, 80, 0, 0.5);
+        @keyframes nav-glow-flicker {
+            to {
+                opacity: 1;
             }
         }
 
         .nav-torch-active {
-            animation: nav-torch-glow 0.5s infinite alternate !important;
             background: none !important;
             box-shadow: none !important;
             border: none !important;
@@ -4364,7 +4383,7 @@
                         <span class="hpill-val"
                             style="display:block; width:30px; height:4px; background:rgba(0,0,0,0.15); border-radius:2px; padding:0; overflow:hidden;">
                             <span id="cat-pill-warmth-bar"
-                                style="display:block; height:100%; width:50%; background:#ffbd40; border-radius:2px; transition:width 0.5s;"></span>
+                                style="display:block; height:100%; width:50%; background:#ffbd40; border-radius:2px;"></span>
                         </span>
                     </div>
                     <div class="hpill" id="pill-notif" onclick="NotificationSystem.togglePanel()">
@@ -4438,6 +4457,7 @@
                         </div>
                         <button id="btn-ignite" class="craft-btn" onclick="Game.igniteFireplace()"
                             data-i18n="fireplace.kindle">ROZEŽEHNOUT</button>
+                        <span class="fire-glow" aria-hidden="true"></span>
                     </div>
 
                     <div id="card-light-source" class="card" style="opacity: 0.5;">

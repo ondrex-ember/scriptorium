@@ -609,7 +609,9 @@ Object.assign(ScriptoriumCat, {
 
         this.renderFoculusVisit();
         this.syncCatPill();
-        if (typeof Game !== 'undefined' && Game.save) Game.save();
+        // save-coalesce (7.12.2026): warmth changes every tick, so mark dirty instead of
+        // writing the whole save once per second.
+        if (typeof SaveManager !== 'undefined' && SaveManager.markDirty) SaveManager.markDirty();
     },
 
     _foculusLeaving: false,

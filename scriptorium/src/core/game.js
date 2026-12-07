@@ -992,6 +992,16 @@ const Game = {
             Game.save();
         });
 
+        // save-coalesce (7.12.2026): tick-driven code no longer saves every second, so write
+        // the current state whenever the page is backgrounded or going away. beforeunload is
+        // unreliable on mobile; visibilitychange/pagehide are the events that do fire there.
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'hidden') SaveManager.flushDirty(true);
+        });
+        window.addEventListener('pagehide', function () {
+            SaveManager.flushDirty(true);
+        });
+
     },
     // === IndexedDB helpers (dual-write backup) ===
     // ═══ D1: Save/Settings (1/2) — extrahováno do SaveManager.js ═══
