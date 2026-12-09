@@ -1150,6 +1150,10 @@ const UI = {
         if (_hInv === this._hashInv) { this._updateInvFilterBar(); return; }
         this._hashInv = _hInv;
         const el = document.getElementById('inventory-grid'); el.innerHTML = "";
+        // perf (9.12.2026): every piece below is a balanced HTML fragment, so the grid is built
+        // as ONE string and assigned once. The former `el.innerHTML +=` per item/section
+        // re-serialised and re-parsed the whole grid every time (O(n^2) with a full inventory).
+        let _invHtml = '';
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const _hasMateria = GameState.researchedTechs && GameState.researchedTechs.includes('tech_materia_prima');
 
@@ -1196,7 +1200,7 @@ const UI = {
             allItems.forEach(([id, qty]) => {
                 const item = ItemsDB[id];
                 if (!item || knownTypes.includes(item.type)) return;
-                el.innerHTML += renderItem(id, qty);
+                _invHtml += renderItem(id, qty);
             });
         } else if (filter !== 'all') {
             // Filtrovaný pohled — jen odpovídající typy
@@ -1208,7 +1212,7 @@ const UI = {
                 if (tierFilters.includes(filter)) {
                     if (item.tier !== filter) return;
                 } else if (!allowed.includes(item.type)) return;
-                el.innerHTML += renderItem(id, qty);
+                _invHtml += renderItem(id, qty);
             });
         } else {
             // Vše — akční items (food/potion) nahoru, pak sekce podle kategorií
@@ -1268,7 +1272,7 @@ const UI = {
                     </div>`;
                     group.forEach(([id, qty]) => { sectionHtml += renderItem(id, qty); });
                 }
-                el.innerHTML += sectionHtml;
+                _invHtml += sectionHtml;
             });
 
             // Záchranná síť — cokoliv s type, co není v žádné sekci výše, ať nikdy tiše nezmizí
@@ -1294,9 +1298,10 @@ const UI = {
                     </div>`;
                     leftover.forEach(([id, qty]) => { otherHtml += renderItem(id, qty); });
                 }
-                el.innerHTML += otherHtml;
+                _invHtml += otherHtml;
             }
         }
+        el.innerHTML = _invHtml;
         this._updateInvFilterBar();
     },
     filterCrafting: function (cat, btn) {
