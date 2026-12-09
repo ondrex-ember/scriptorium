@@ -939,30 +939,30 @@ const PersonaSystem = {
     // ── Sekce 6: Felis Monastica — kočičí char sheet ─────────────────────────
     _renderFelis: function(lang) {
         const hasTech = !!(GameState.researchedTechs && GameState.researchedTechs.includes('tech_cura_felium'));
+        const Cat = (typeof ScriptoriumCat !== 'undefined') ? ScriptoriumCat : null;
+        if (Cat && Cat._ensureCatState) Cat._ensureCatState();
 
-        if (!hasTech) {
-            return `<div style="padding:24px;text-align:center;opacity:0.65;">
-                <div style="font-size:2.5rem;margin-bottom:10px;">🐈‍⬛</div>
-                <div style="font-style:italic;font-size:0.9rem;">${t('felis.locked')}</div>
+        // State 3.0 — not adopted yet: only a hint where to find the kitten
+        if (!Cat || !Cat.isAdopted()) {
+            return `<div style="padding:24px;text-align:center;">
+                <div style="display:flex;justify-content:center;margin-bottom:12px;">${Cat ? Cat.portraitHtml(72) : '🐈‍⬛'}</div>
+                <div style="font-style:italic;font-size:0.9rem;opacity:0.8;">${t('felis.hintNotAdopted').replace('{place}', Cat ? Cat.locationLabel() : '')}</div>
             </div>`;
         }
 
-        if (typeof ScriptoriumCat !== 'undefined' && ScriptoriumCat._ensureCatState) ScriptoriumCat._ensureCatState();
-        const c = GameState.cat || {};
-        const catName = c.name || t('felis.defaultName');
-        const title = (typeof ScriptoriumCat !== 'undefined' && ScriptoriumCat.getTitle) ? ScriptoriumCat.getTitle() : '';
-        const satiety = Math.round(c.satiety || 0);
-        const affection = Math.round(c.affection || 0);
-        const huntDrive = 100 - satiety; // lovecký pud = inverze sytosti
-        const warmth = typeof c.warmth === 'number' ? Math.round(c.warmth) : 50;
-        const warmthEmoji = warmth >= 80 ? '🔥' : warmth >= 50 ? '😺' : warmth >= 25 ? '🐱' : '🥶';
-        const warmthLabel = lang === 'en'
-            ? ['Freezing','Cold','Comfortable','Warm','Very warm']
-            : ['Zmrzlá','Zima','Pohoda','Teplo','Velmi teplo'];
-        const warmthLabelStr = warmthLabel[Math.min(4, Math.floor(warmth / 20))];
-        const ageDays = c.bornAt ? Math.max(0, Math.floor((Date.now() - c.bornAt) / 86400000)) : 0;
+        // State 3.1 — adopted, Cura Felium not researched: basic card
+        if (!hasTech) return this._renderFelisBasic(lang);
 
-        const bar = (icon, label, val, color) => `
+        // State 3.2 — adopted + Cura Felium: full panel built from the section registry
+        const ctx = { lang: lang, Cat: Cat, c: GameState.cat || {} };
+        ctx.catName = ctx.c.name || t('felis.defaultName');
+        return `<div style="padding:4px;">` + this.FELIS_SECTIONS.map(sec => sec.render(ctx)).join('') + `</div>`;
+    },
+
+    // Full Felis panel sections, rendered in this order. A new feature (health, traits, play, coat colour…)
+    // = one more { id, render(ctx) } entry here; ctx = { lang, Cat, c (GameState.cat), catName }.
+    _felisBar: function(icon, label, val, color) {
+        return `
             <div style="margin-bottom:10px;">
                 <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:3px;">
                     <span>${icon} ${label}</span><span style="opacity:0.7;">${val}/100</span>
@@ -971,74 +971,138 @@ const PersonaSystem = {
                     <div style="height:100%;width:${val}%;background:${color};border-radius:4px;"></div>
                 </div>
             </div>`;
+    },
+    _felisHead: function(text) {
+        return `<div style="font-size:0.75rem;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;opacity:0.6;margin:14px 0 8px;">${text}</div>`;
+    },
+    FELIS_SECTIONS: [
+        { id: 'header', render: function(x) {
+            const title = x.Cat.getTitle ? x.Cat.getTitle() : '';
+            return `<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;padding:12px;background:rgba(197,160,89,0.06);border-radius:8px;border-left:3px solid rgba(197,160,89,0.3);">
+                ${x.Cat.portraitHtml(64)}
+                <div style="flex:1;">
+                    <div style="font-weight:bold;font-size:1rem;">${x.catName}</div>
+                    <div style="font-size:0.78rem;opacity:0.65;font-style:italic;">「 ${title} 」</div>
+                    <div style="font-size:0.72rem;opacity:0.5;">${x.Cat.stageLabel()} · ${t('felis.ageLine')}: ${Math.floor(x.Cat.ageDays())} ${t('felis.days')}</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:12px;">
+                <input type="text" id="cat-name-input" value="${x.catName}" maxlength="30"
+                    placeholder="${t('felis.namePlaceholder')}"
+                    style="flex:1;padding:6px 8px;border:1px solid rgba(0,0,0,0.2);border-radius:4px;font-family:'Cinzel',serif;font-size:0.85rem;">
+                <button onclick="PersonaSystem.saveCatName()" class="craft-btn" style="padding:6px 12px;">💾</button>
+            </div>
+            <div style="font-size:0.85rem;font-style:italic;opacity:0.8;margin-bottom:14px;">${x.Cat.moodLine()}</div>`;
+        } },
+        { id: 'needs', render: function(x) {
+            const c = x.c, bar = PersonaSystem._felisBar;
+            const satiety = Math.round(c.satiety || 0);
+            const affection = Math.round(c.affection || 0);
+            const huntDrive = 100 - satiety; // hunting drive = inverse of satiety
+            const warmth = typeof c.warmth === 'number' ? Math.round(c.warmth) : 50;
+            const energy = Math.round(x.Cat.energy);
+            const warmthEmoji = warmth >= 80 ? '🔥' : warmth >= 50 ? '😺' : warmth >= 25 ? '🐱' : '🥶';
+            const warmthLabel = x.lang === 'en'
+                ? ['Freezing','Cold','Comfortable','Warm','Very warm']
+                : ['Zmrzlá','Zima','Pohoda','Teplo','Velmi teplo'];
+            const warmthLabelStr = warmthLabel[Math.min(4, Math.floor(warmth / 20))];
+            return bar('🍖', t('felis.satiety'),  satiety,   'linear-gradient(90deg,#a0722d,#c5a059)')
+                + bar('❤️', t('felis.affection'), affection, 'linear-gradient(90deg,#8c2f39,#c54a59)')
+                + bar('🐭', t('felis.huntDrive'), huntDrive, 'linear-gradient(90deg,#4a5a4a,#7a8a6a)')
+                + bar('⚡', t('felis.energy'), energy, 'linear-gradient(90deg,#5a6f8f,#8fa8c8)')
+                + bar(warmthEmoji, (x.lang==='en'?'Warmth — ':'Teplo — ') + warmthLabelStr, warmth,
+                    warmth >= 80 ? 'linear-gradient(90deg,#c0392b,#e74c3c)' :
+                    warmth >= 40 ? 'linear-gradient(90deg,#c5a059,#f0c070)' :
+                                   'linear-gradient(90deg,#4a7ab5,#6aabf5)');
+        } },
+        { id: 'lifecycle', render: function(x) {
+            const cur = x.Cat.stageIndex();
+            const keys = ['Kitten', 'Young', 'Adult', 'Calm'];
+            const seg = keys.map((k, i) => `<div style="flex:1;text-align:center;padding:4px 2px;font-size:0.68rem;border-radius:4px;${i === cur ? 'background:rgba(197,160,89,0.3);font-weight:bold;' : 'opacity:0.5;'}">${t('felis.stage' + k)}</div>`).join('');
+            const left = x.Cat.daysToNextStage();
+            const note = left === null ? t('felis.lifeLast') : t('felis.lifeNext').replace('{n}', left);
+            return PersonaSystem._felisHead('🌱 ' + t('felis.lifeTitle'))
+                + `<div style="display:flex;gap:4px;">${seg}</div>`
+                + `<div style="font-size:0.74rem;opacity:0.6;margin-top:4px;">${note}</div>`;
+        } },
+        { id: 'care', render: function(x) {
+            const left = x.Cat.careLeft();
+            const dis = left <= 0 ? 'disabled style="padding:6px 10px;font-size:0.8rem;opacity:0.5;"' : 'style="padding:6px 10px;font-size:0.8rem;"';
+            return PersonaSystem._felisHead('🤲 ' + t('felis.careTitle'))
+                + `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    <button class="craft-btn" ${dis} onclick="ScriptoriumCat.care('stroke')">🤚 ${t('felis.careStroke')}</button>
+                    <button class="craft-btn" ${dis} onclick="ScriptoriumCat.care('scratch')">✋ ${t('felis.careScratch')}</button>
+                    <span style="font-size:0.74rem;opacity:0.6;">${t('felis.careLeft').replace('{n}', left)}</span>
+                </div>`;
+        } },
+        { id: 'feeding', render: function(x) {
+            let h = PersonaSystem._felisHead('🍽️ ' + t('felis.feedTitle'));
+            const ft = x.Cat.FEED_TABLE || {};
+            const feedable = Object.keys(ft).filter(id => (GameState.inventory[id] || 0) > 0);
+            if (feedable.length) {
+                h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;">`;
+                feedable.forEach(id => {
+                    const item = (typeof ItemsDB !== 'undefined') ? ItemsDB[id] : null;
+                    const icon = item ? item.icon : '🍖';
+                    const nm = (typeof iName === 'function') ? iName(id) : id;
+                    const qty = GameState.inventory[id];
+                    h += `<button class="craft-btn" style="padding:6px 8px;font-size:0.78rem;"
+                        onclick="ScriptoriumCat.feed('${id}')">${icon} ${nm} <span style="opacity:0.6;">×${qty}</span></button>`;
+                });
+                h += `</div>`;
+            } else {
+                h += `<div style="font-size:0.8rem;opacity:0.55;font-style:italic;">${t('felis.noFood')}</div>`;
+            }
+            return h;
+        } },
+        { id: 'mice', render: function(x) {
+            const fuzzy = x.Cat.miceFuzzy ? x.Cat.miceFuzzy() : '';
+            return `<div style="margin:14px 0;padding:10px;background:rgba(0,0,0,0.04);border-radius:6px;font-size:0.82rem;font-style:italic;opacity:0.8;">
+                🏚️ ${fuzzy}
+            </div>`;
+        } },
+        { id: 'record', render: function(x) {
+            const c = x.c;
+            let h = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;font-size:0.82rem;">
+                <div style="padding:8px;background:rgba(197,160,89,0.06);border-radius:6px;">🐭 ${t('felis.caught')}: <strong>${c.caught || 0}</strong></div>
+                <div style="padding:8px;background:rgba(197,160,89,0.06);border-radius:6px;">😼 ${t('felis.stolenCount')}: <strong>${(c.stolen || []).length}</strong></div>
+            </div>`;
+            if ((c.stolen || []).length) {
+                h += PersonaSystem._felisHead('😼 ' + t('felis.shameHall'));
+                h += `<div style="font-size:0.78rem;opacity:0.7;">`;
+                c.stolen.slice(-5).reverse().forEach(s => {
+                    const nm = (typeof iName === 'function') ? iName(s.item) : s.item;
+                    h += `<div>· ${nm}</div>`;
+                });
+                h += `</div>`;
+            }
+            return h;
+        } },
+    ],
 
+    // Felis state 3.1: adopted, tech not researched — portrait, rename, stage, mood, cosmetic stroke, research call
+    _renderFelisBasic: function(lang) {
+        const Cat = ScriptoriumCat;
+        const c = GameState.cat || {};
+        const catName = c.name || t('felis.defaultName');
         let h = `<div style="padding:4px;">`;
-
-        // Hlavička: portrét + jméno + titul + rename
         h += `<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;padding:12px;background:rgba(197,160,89,0.06);border-radius:8px;border-left:3px solid rgba(197,160,89,0.3);">
-            <div style="width:64px;height:64px;background-image:url('/cat/Cat-2-Sitting.png');background-size:cover;image-rendering:pixelated;flex-shrink:0;"></div>
+            ${Cat.portraitHtml(64)}
             <div style="flex:1;">
                 <div style="font-weight:bold;font-size:1rem;">${catName}</div>
-                <div style="font-size:0.78rem;opacity:0.65;font-style:italic;">「 ${title} 」</div>
-                <div style="font-size:0.72rem;opacity:0.5;">${t('felis.age')}: ${ageDays} ${lang==='en'?'days':'dní'}</div>
+                <div style="font-size:0.78rem;opacity:0.65;font-style:italic;">${Cat.stageLabel()}</div>
+                <div style="font-size:0.72rem;opacity:0.5;">${t('felis.ageLine')}: ${Math.floor(Cat.ageDays())} ${t('felis.days')}</div>
             </div>
         </div>`;
-        h += `<div style="display:flex;gap:6px;margin-bottom:16px;">
-            <input type="text" id="cat-name-input" value="${catName}"
+        h += `<div style="display:flex;gap:6px;margin-bottom:12px;">
+            <input type="text" id="cat-name-input" value="${catName}" maxlength="30"
                 placeholder="${t('felis.namePlaceholder')}"
                 style="flex:1;padding:6px 8px;border:1px solid rgba(0,0,0,0.2);border-radius:4px;font-family:'Cinzel',serif;font-size:0.85rem;">
             <button onclick="PersonaSystem.saveCatName()" class="craft-btn" style="padding:6px 12px;">💾</button>
         </div>`;
-
-        // Staty
-        h += bar('🍖', t('felis.satiety'),  satiety,   'linear-gradient(90deg,#a0722d,#c5a059)');
-        h += bar('❤️', t('felis.affection'), affection, 'linear-gradient(90deg,#8c2f39,#c54a59)');
-        h += bar('🐭', t('felis.huntDrive'), huntDrive, 'linear-gradient(90deg,#4a5a4a,#7a8a6a)');
-        h += bar(warmthEmoji, (lang==='en'?'Warmth — ':'Teplo — ') + warmthLabelStr, warmth,
-            warmth >= 80 ? 'linear-gradient(90deg,#c0392b,#e74c3c)' :
-            warmth >= 40 ? 'linear-gradient(90deg,#c5a059,#f0c070)' :
-                           'linear-gradient(90deg,#4a7ab5,#6aabf5)');
-
-        // Fuzzy myší hláška
-        const fuzzy = (typeof ScriptoriumCat !== 'undefined' && ScriptoriumCat.miceFuzzy) ? ScriptoriumCat.miceFuzzy() : '';
-        h += `<div style="margin:14px 0;padding:10px;background:rgba(0,0,0,0.04);border-radius:6px;font-size:0.82rem;font-style:italic;opacity:0.8;">
-            🏚️ ${fuzzy}
-        </div>`;
-
-        // Krmení
-        h += `<div style="font-size:0.75rem;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;opacity:0.6;margin:14px 0 8px;">🍽️ ${t('felis.feedTitle')}</div>`;
-        const ft = (typeof ScriptoriumCat !== 'undefined' && ScriptoriumCat.FEED_TABLE) ? ScriptoriumCat.FEED_TABLE : {};
-        const feedable = Object.keys(ft).filter(id => (GameState.inventory[id] || 0) > 0);
-        if (feedable.length) {
-            h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;">`;
-            feedable.forEach(id => {
-                const item = (typeof ItemsDB !== 'undefined') ? ItemsDB[id] : null;
-                const icon = item ? item.icon : '🍖';
-                const nm = (typeof iName === 'function') ? iName(id) : id;
-                const qty = GameState.inventory[id];
-                h += `<button class="craft-btn" style="padding:6px 8px;font-size:0.78rem;"
-                    onclick="ScriptoriumCat.feed('${id}')">${icon} ${nm} <span style="opacity:0.6;">×${qty}</span></button>`;
-            });
-            h += `</div>`;
-        } else {
-            h += `<div style="font-size:0.8rem;opacity:0.55;font-style:italic;">${t('felis.noFood')}</div>`;
-        }
-
-        // Počítadla + síň hanby
-        h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;font-size:0.82rem;">
-            <div style="padding:8px;background:rgba(197,160,89,0.06);border-radius:6px;">🐭 ${t('felis.caught')}: <strong>${c.caught || 0}</strong></div>
-            <div style="padding:8px;background:rgba(197,160,89,0.06);border-radius:6px;">😼 ${t('felis.stolenCount')}: <strong>${(c.stolen || []).length}</strong></div>
-        </div>`;
-        if ((c.stolen || []).length) {
-            h += `<div style="font-size:0.75rem;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;opacity:0.6;margin:12px 0 6px;">😼 ${t('felis.shameHall')}</div>`;
-            h += `<div style="font-size:0.78rem;opacity:0.7;">`;
-            c.stolen.slice(-5).reverse().forEach(s => {
-                const nm = (typeof iName === 'function') ? iName(s.item) : s.item;
-                h += `<div>· ${nm}</div>`;
-            });
-            h += `</div>`;
-        }
-
+        h += `<div style="font-size:0.85rem;font-style:italic;opacity:0.8;margin-bottom:12px;">${Cat.moodLine()}</div>`;
+        h += `<button class="craft-btn" style="padding:6px 14px;font-size:0.85rem;" onclick="ScriptoriumCat.strokeCosmetic()">🤚 ${t('felis.stroke')}</button>`;
+        h += `<div style="margin-top:16px;padding:10px;background:rgba(0,0,0,0.04);border-radius:6px;font-size:0.82rem;font-style:italic;opacity:0.85;">${t('felis.researchCall')}</div>`;
         h += `</div>`;
         return h;
     },
