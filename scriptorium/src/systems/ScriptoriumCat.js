@@ -1,43 +1,411 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // SCRIPTORIUM CAT — Felis Monastica
-// Animated pixel cat dwelling on ONE garden subtab at a time.
-// Player sees her only on the subtab where she currently resides.
-// Relocates to another subtab every 3–8 minutes (locked tabs included).
+// Animated pixel cat. Two actors share one behaviour engine:
+//   garden — dwells on ONE garden subtab at a time (relocates every 3–8 min)
+//   hearth — lies by the fire on the Foculus subtab while the hearth burns
+// Behaviour = small state machine (needs × life stage × time of day), not timers.
+// Life stage (kitten → young → adult → calm) comes from real days since adoption.
 // Sprites: /cat/Cat-2-*.png, frame size 50×50px
 // ═══════════════════════════════════════════════════════════════════════════
 
 const ScriptoriumCat = {
 
-    // ── Konfigurace ───────────────────────────────────────────────────────
+    // ── Config ────────────────────────────────────────────────────────────
     FRAME_SIZE: 50,
-    SCALE: 2,           // zobrazit 100×100px
     BASE_PATH: '/cat/',
     RELOCATE_MIN_MS: 3 * 60 * 1000,   // 3 min
     RELOCATE_MAX_MS: 8 * 60 * 1000,   // 8 min
 
+    // Visible body inside a 50×50 frame (source px). The clickable area is derived
+    // from it and never smaller than MIN_HIT_PX, whatever the sprite scale is.
+    BODY_BOX: { x: 10, y: 14, w: 32, h: 22 },
+    MIN_HIT_PX: 44,
+
+    // Each state plays its sheets in order. once:true = play once, hold the last frame.
     SPRITES: {
-        idle: { file: 'Cat-2-Idle.png', frames: 10, fps: 8 },
-        walk: { file: 'Cat-2-Walk.png', frames: 8, fps: 10 },
-        sitting: { file: 'Cat-2-Sitting.png', frames: 1, fps: 1 },
-        sleeping: { file: 'Cat-2-Sleeping1.png', frames: 1, fps: 1 },
-        laying: { file: 'Cat-2-Laying.png', frames: 8, fps: 6 },
-        meow: { file: 'Cat-2-Meow.png', frames: 4, fps: 8 },
-        stretching: { file: 'Cat-2-Stretching.png', frames: 13, fps: 8 },
+        idle:       { sheets: [['Cat-2-Idle.png', 10]],       fps: 8 },
+        walk:       { sheets: [['Cat-2-Walk.png', 8]],        fps: 10 },
+        run:        { sheets: [['Cat-2-Run.png', 8]],         fps: 14 },
+        sitting:    { sheets: [['Cat-2-Sitting.png', 1]],     fps: 1 },
+        sleeping:   { sheets: [['Cat-2-Sleeping1.png', 1]],   fps: 1 },
+        sleeping2:  { sheets: [['Cat-2-Sleeping2.png', 1]],   fps: 1 },
+        laying:     { sheets: [['Cat-2-Laying.png', 8]],      fps: 6, once: true },
+        meow:       { sheets: [['Cat-2-Meow.png', 4]],        fps: 8 },
+        stretching: { sheets: [['Cat-2-Stretching.png', 13]], fps: 8, once: true },
+        grooming:   { sheets: [['Cat-2-Licking 1.png', 5], ['Cat-2-Licking 2.png', 5]], fps: 6 },
+        itching:    { sheets: [['Cat-2-Itch.png', 2]],        fps: 6 },
     },
 
+    // Life stages. fromDay = real days since adoption (game parameter, not a historical datum).
+    // walk/run = speed in source px per second (× scale = screen px/s).
+    // weights = base chance of the next behaviour; dur = [min,max] ms per behaviour.
+    STAGES: [
+        { key: 'kitten', fromDay: 0, scale: 1.5, hearthScale: 2.25, walk: 26, run: 80, energyMul: 1.5,
+          weights: { walk: 3, run: 4, idle: 1.5, sitting: 1, laying: 0.8, sleeping: 0.6, grooming: 1, itching: 1, stretching: 0.5 },
+          dur: { idle: [1500, 4000], sitting: [3000, 7000], rest: [7000, 16000], groom: [3000, 6000], itch: [2000, 4000] } },
+        { key: 'young', fromDay: 14, scale: 1.75, hearthScale: 2.6, walk: 25, run: 70, energyMul: 1.2,
+          weights: { walk: 3, run: 2.5, idle: 2, sitting: 1.5, laying: 1, sleeping: 0.8, grooming: 1.5, itching: 1, stretching: 1 },
+          dur: { idle: [2500, 6000], sitting: [4000, 10000], rest: [10000, 25000], groom: [3500, 7000], itch: [2000, 4500] } },
+        { key: 'adult', fromDay: 45, scale: 2, hearthScale: 3, walk: 24, run: 60, energyMul: 1,
+          weights: { walk: 2.5, run: 1, idle: 2.5, sitting: 2, laying: 1.5, sleeping: 1, grooming: 2, itching: 1, stretching: 1.2 },
+          dur: { idle: [3000, 8000], sitting: [6000, 15000], rest: [15000, 40000], groom: [4000, 8000], itch: [2500, 5000] } },
+        { key: 'calm', fromDay: 120, scale: 2, hearthScale: 3, walk: 20, run: 50, energyMul: 0.6,
+          weights: { walk: 1.5, run: 0.3, idle: 2.5, sitting: 2.5, laying: 2.5, sleeping: 2, grooming: 2, itching: 0.8, stretching: 1.2 },
+          dur: { idle: [4000, 10000], sitting: [8000, 20000], rest: [20000, 60000], groom: [4000, 9000], itch: [2500, 5000] } },
+    ],
+
+    // Energy change per second of a behaviour (× stage.energyMul). Runtime only, not saved.
+    ENERGY_RATE: { run: -2.2, walk: -0.6, idle: -0.08, sitting: 0.2, grooming: 0.15, itching: 0, laying: 1, sleeping: 1.6, stretching: 0 },
+    energy: 70,
+
     // ── State ─────────────────────────────────────────────────────────────
-    el: null,
-    state: 'idle',
-    currentFrame: 0,
-    frameTimer: null,
-    moveTimer: null,       // mini-pohyby v rámci subtabu
-    relocateTimer: null,   // stěhování mezi subtaby
-    currentTab: null,      // id subtabu kde kočka sídlí, např. 'garden-tab-sad'
-    posX: 100,
-    posY: 100,
-    facingLeft: false,
+    el: null,              // garden actor element (kept for callers)
+    relocateTimer: null,   // moving between garden subtabs
+    currentTab: null,      // id of the garden subtab the cat dwells on, e.g. 'garden-tab-sad'
     _initialized: false,
     _relocating: false,
+    _actors: null,
+
+    // ── Life stage ────────────────────────────────────────────────────────
+    isAdopted: function () {
+        return !!(GameState.cat && GameState.cat.adoptedAt);
+    },
+
+    ageDays: function () {
+        const c = GameState.cat;
+        if (!c || !c.adoptedAt) return 0;
+        return Math.max(0, (Date.now() - c.adoptedAt) / this.DAY_MS);
+    },
+
+    stageIndex: function () {
+        const d = this.ageDays();
+        let idx = 0;
+        this.STAGES.forEach((s, i) => { if (d >= s.fromDay) idx = i; });
+        return idx;
+    },
+
+    stageDef: function () {
+        return this.STAGES[this.stageIndex()];
+    },
+
+    // ── Actors ────────────────────────────────────────────────────────────
+    _actor: function (kind) {
+        if (!this._actors) this._actors = {};
+        if (!this._actors[kind]) {
+            this._actors[kind] = {
+                kind: kind, el: null, hit: null, state: 'idle', seq: 0, facingLeft: false,
+                x: 10, y: 10, scale: 0, url: null, tf: null,
+                frameTimer: null, actTimer: null, onceDone: null, locked: false, last: null,
+            };
+        }
+        return this._actors[kind];
+    },
+
+    _scaleFor: function (kind) {
+        const s = this.stageDef();
+        return kind === 'hearth' ? s.hearthScale : s.scale;
+    },
+
+    // Binds a freshly created element (also after the host markup was re-rendered)
+    _mountEl: function (a, el, onClick) {
+        const hit = document.createElement('div');
+        hit.style.cssText = 'position:absolute; pointer-events:auto; cursor:pointer;';
+        hit.addEventListener('click', onClick);
+        el.appendChild(hit);
+        a.el = el;
+        a.hit = hit;
+        a.scale = 0;
+        a.url = null;
+        a.tf = null;
+        this._applyScale(a);
+    },
+
+    // Size of the sprite, the hearth offset and the (scale independent) hit area
+    _applyScale: function (a) {
+        if (!a.el) return;
+        const scale = this._scaleFor(a.kind);
+        if (a.scale === scale) return;
+        a.scale = scale;
+        const px = this.FRAME_SIZE * scale;
+        a.el.style.width = px + 'px';
+        a.el.style.height = px + 'px';
+        a.el.style.backgroundSize = 'auto ' + px + 'px';
+        if (a.kind === 'hearth') a.el.style.bottom = (-15 * scale) + 'px';
+        if (a.hit) {
+            const b = this.BODY_BOX;
+            const w = Math.max(this.MIN_HIT_PX, b.w * scale);
+            const h = Math.max(this.MIN_HIT_PX, b.h * scale);
+            a.hit.style.left = ((b.x + b.w / 2) * scale - w / 2) + 'px';
+            a.hit.style.top = ((b.y + b.h / 2) * scale - h / 2) + 'px';
+            a.hit.style.width = w + 'px';
+            a.hit.style.height = h + 'px';
+        }
+        this._paint(a);
+    },
+
+    // ── Sprite rendering ──────────────────────────────────────────────────
+    _frameList: function (state) {
+        const def = this.SPRITES[state] || this.SPRITES.idle;
+        if (!def._frames) {
+            def._frames = [];
+            def.sheets.forEach(s => { for (let i = 0; i < s[1]; i++) def._frames.push([s[0], i]); });
+        }
+        return def._frames;
+    },
+
+    _paint: function (a) {
+        if (!a.el) return;
+        const list = this._frameList(a.state);
+        const f = list[Math.min(a.seq, list.length - 1)];
+        const px = this.FRAME_SIZE * (a.scale || this._scaleFor(a.kind));
+        const url = "url('" + this.BASE_PATH + encodeURI(f[0]) + "')";
+        if (a.url !== url) { a.el.style.backgroundImage = url; a.url = url; }
+        a.el.style.backgroundPosition = '-' + (f[1] * px) + 'px 0px';
+        const tf = a.facingLeft ? 'scaleX(-1)' : 'scaleX(1)';
+        if (a.tf !== tf) { a.el.style.transform = tf; a.tf = tf; }
+    },
+
+    // Visible = in the DOM, shown and not inside a hidden screen/tab
+    _visible: function (a) {
+        return !!(a.el && a.el.isConnected && a.el.style.display !== 'none' && a.el.offsetParent !== null);
+    },
+
+    // The frame loop stops itself when the cat is not visible (restarted by _pulse/_setState)
+    _startFrames: function (a) {
+        if (a.frameTimer) return;
+        const def = this.SPRITES[a.state] || this.SPRITES.idle;
+        const list0 = this._frameList(a.state);
+        if (list0.length <= 1) return;                       // still frame, nothing to animate
+        if (def.once && a.seq >= list0.length - 1) return;   // finished, holding the last frame
+        const step = () => {
+            a.frameTimer = null;
+            if (!this._visible(a)) return;
+            const d = this.SPRITES[a.state] || this.SPRITES.idle;
+            const last = this._frameList(a.state).length - 1;
+            if (a.seq < last) a.seq++;
+            else if (d.once) {
+                this._paint(a);                       // hold the last frame, the loop ends here
+                const cb = a.onceDone;
+                a.onceDone = null;
+                if (cb) cb();
+                return;
+            } else a.seq = 0;
+            this._paint(a);
+            a.frameTimer = setTimeout(step, 1000 / d.fps);
+        };
+        a.frameTimer = setTimeout(step, 1000 / def.fps);
+    },
+
+    _stopFrames: function (a) {
+        if (a.frameTimer) { clearTimeout(a.frameTimer); a.frameTimer = null; }
+    },
+
+    _setState: function (a, state, onceDone) {
+        if (!a || !this.SPRITES[state]) return;
+        a.state = state;
+        a.seq = 0;
+        a.onceDone = onceDone || null;
+        this._stopFrames(a);
+        this._paint(a);
+        if (this._visible(a)) this._startFrames(a);
+    },
+
+    // ── Timers (one behaviour timer per actor, always cancellable) ────────
+    _after: function (a, ms, fn) {
+        if (a.actTimer) clearTimeout(a.actTimer);
+        a.actTimer = setTimeout(() => { a.actTimer = null; fn(); }, ms);
+    },
+
+    _clearAct: function (a) {
+        if (a.actTimer) { clearTimeout(a.actTimer); a.actTimer = null; }
+        a.onceDone = null;
+    },
+
+    _rand: function (range) {
+        return range[0] + Math.random() * (range[1] - range[0]);
+    },
+
+    // ── Behaviour engine ──────────────────────────────────────────────────
+    _isNight: function () {
+        // cosmetic only → device time (hour-bound game mechanics use TimeSys)
+        const hour = new Date().getHours();
+        return hour >= 21 || hour < 6;
+    },
+
+    _weights: function (a, st) {
+        const w = Object.assign({}, st.weights);
+        const e = this.energy;
+        if (e < 25) { w.sleeping *= 4; w.laying *= 3; w.run *= 0.1; w.walk *= 0.3; }
+        else if (e > 75) { w.run *= 1.6; w.walk *= 1.4; w.sleeping *= 0.2; w.laying *= 0.4; }
+        if (this._isNight()) { w.sleeping *= 5; w.laying *= 2; w.run *= 0.2; w.walk *= 0.4; }
+        if (a.kind === 'hearth') { w.sleeping *= 2.5; w.laying *= 2; w.grooming *= 1.5; w.run *= 0.3; w.walk *= 0.5; }
+        if (a.last && w[a.last]) w[a.last] *= 0.4;   // avoid repeating the same thing
+        return w;
+    },
+
+    _pick: function (w) {
+        const keys = Object.keys(w);
+        let sum = 0;
+        keys.forEach(k => { sum += w[k]; });
+        let r = Math.random() * sum;
+        for (let i = 0; i < keys.length; i++) {
+            r -= w[keys[i]];
+            if (r <= 0) return keys[i];
+        }
+        return 'idle';
+    },
+
+    _gainEnergy: function (behaviour, ms, st) {
+        const rate = this.ENERGY_RATE[behaviour] || 0;
+        this.energy = Math.max(0, Math.min(100, this.energy + rate * (ms / 1000) * st.energyMul));
+    },
+
+    // Next behaviour. Chain: decide → perform (timer / animation end) → decide ...
+    _decide: function (a) {
+        if (a.locked) return;
+        if (!this._visible(a)) { this._clearAct(a); this._stopFrames(a); return; }   // asleep until _pulse wakes it
+        this._applyScale(a);
+        const st = this.stageDef();
+        const pick = this._pick(this._weights(a, st));
+        a.last = pick;
+        this._perform(a, pick, st);
+    },
+
+    _perform: function (a, b, st) {
+        this._clearAct(a);
+        const next = () => this._decide(a);
+        let ms;
+        switch (b) {
+            case 'walk':
+            case 'run': {
+                const t = this._nextTarget(a, b);
+                if (!t) { this._hold(a, 'idle', this._rand(st.dur.idle), st, next); break; }
+                this._walkTo(a, t.x, t.y, b, st, next);
+                break;
+            }
+            case 'sitting':
+                this._hold(a, 'sitting', this._rand(st.dur.sitting), st, next);
+                break;
+            case 'grooming':
+                this._hold(a, 'grooming', this._rand(st.dur.groom), st, next);
+                break;
+            case 'itching':
+                this._hold(a, 'itching', this._rand(st.dur.itch), st, next);
+                break;
+            case 'stretching':
+                this._setState(a, 'stretching', next);
+                break;
+            case 'laying':
+            case 'sleeping':
+                ms = this._rand(st.dur.rest) * (b === 'sleeping' ? 1.6 : 1);
+                this._gainEnergy(b, ms, st);
+                this._after(a, ms, () => this._wakeUp(a));
+                this._setState(a, 'laying', b === 'sleeping'
+                    ? () => this._setState(a, Math.random() < 0.5 ? 'sleeping' : 'sleeping2')
+                    : null);
+                break;
+            default:
+                this._hold(a, 'idle', this._rand(st.dur.idle), st, next);
+        }
+    },
+
+    // Stay in one animation for ms, then continue
+    _hold: function (a, state, ms, st, done) {
+        this._gainEnergy(state, ms, st);
+        this._setState(a, state);
+        this._after(a, ms, done);
+    },
+
+    _wakeUp: function (a) {
+        if (a.locked) return;
+        if (Math.random() < 0.7) this._setState(a, 'stretching', () => this._decide(a));
+        else this._decide(a);
+    },
+
+    // Constant speed: duration = distance / speed, so the animation never glides
+    _walkTo: function (a, tx, ty, kind, st, done) {
+        const dx = tx - a.x;
+        const dy = ty - a.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 8) { this._hold(a, 'idle', this._rand(st.dur.idle), st, done); return; }
+        const speed = (kind === 'run' ? st.run : st.walk) * (a.scale || 2);   // px per second
+        const ms = Math.max(500, Math.min(12000, dist / speed * 1000));
+        if (Math.abs(dx) > 1) a.facingLeft = dx < 0;
+        this._setState(a, kind);
+        a.x = tx;
+        a.y = ty;
+        if (a.el) {
+            a.el.style.transition = 'left ' + ms + 'ms linear, top ' + ms + 'ms linear';
+            a.el.style.left = tx + 'px';
+            if (a.kind === 'garden') a.el.style.top = ty + 'px';
+        }
+        this._gainEnergy(kind, ms, st);
+        this._after(a, ms, done);
+    },
+
+    _clamp: function (v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
+    },
+
+    // Nearby target (wandering, not teleporting across the whole tab)
+    _nextTarget: function (a, kind) {
+        const reach = kind === 'run' ? 320 : 200;
+        const jitter = () => (Math.random() * 2 - 1) * reach;
+        if (a.kind === 'hearth') {
+            const lane = document.getElementById('cat-lane-top');
+            const laneW = Math.min((lane && lane.clientWidth) || 300, 300);
+            const maxX = Math.max(10, laneW - this.FRAME_SIZE * a.scale - 10);
+            return { x: this._clamp(a.x + jitter(), 10, maxX), y: 0 };
+        }
+        const b = this._tabBounds(this._activeTabEl());
+        if (!b) return null;
+        return { x: this._clamp(a.x + jitter(), b.minX, b.maxX), y: this._clamp(a.y + jitter(), b.minY, b.maxY) };
+    },
+
+    // Reactions to the player (click, feeding). Return true when the cat reacted.
+    _react: function (a, kind) {
+        if (!a || a.locked || !this._visible(a)) return false;
+        this._clearAct(a);
+        const st = this.stageDef();
+        const next = () => this._decide(a);
+        if (kind === 'meow') {
+            this._setState(a, 'meow');
+            this._after(a, 1800, next);
+        } else if (kind === 'purr') {
+            this._setState(a, 'laying');
+            this._after(a, 3500, () => this._wakeUp(a));
+        } else if (kind === 'groom') {
+            this._setState(a, 'grooming');
+            this._after(a, 3000, next);
+        } else if (kind === 'flee') {
+            const t = this._nextTarget(a, 'run');
+            if (t) this._walkTo(a, t.x, t.y, 'run', st, next);
+            else this._setState(a, 'meow');
+        }
+        return true;
+    },
+
+    // The actor the player currently sees (garden or hearth)
+    _seenActor: function () {
+        const g = this._actors && this._actors.garden;
+        const h = this._actors && this._actors.hearth;
+        if (g && this._visible(g)) return g;
+        if (h && this._visible(h)) return h;
+        return null;
+    },
+
+    // Called every second (warmthTick): wakes sleeping loops, relaxes energy when unseen
+    _pulse: function () {
+        let seen = false;
+        ['garden', 'hearth'].forEach(k => {
+            const a = this._actors && this._actors[k];
+            if (!a || a.locked || !this._visible(a)) return;
+            seen = true;
+            if (!a.actTimer && !a.onceDone) this._decide(a);      // behaviour chain ended while hidden → restart
+            else if (!a.frameTimer) this._startFrames(a);          // chain alive, frame loop stopped while hidden
+        });
+        if (!seen) this.energy += (65 - this.energy) * 0.01;
+    },
 
     // ── Init ──────────────────────────────────────────────────────────────
     init: function () {
@@ -46,10 +414,8 @@ const ScriptoriumCat = {
 
         if (!GameState.cat) GameState.cat = { name: 'Bezejmenný myšilov' };
 
-        this.currentTab = this._pickRandomTab();
+        this.currentTab = this.currentTab || this._pickRandomTab();
         this._createEl();
-        this._startFrameLoop();
-        this._scheduleMove();
         this._scheduleRelocate();
     },
 
@@ -79,36 +445,20 @@ const ScriptoriumCat = {
     _createEl: function () {
         if (document.getElementById('scriptorium-cat')) return;
 
+        const a = this._actor('garden');
         const el = document.createElement('div');
         el.id = 'scriptorium-cat';
         el.title = GameState.cat.name || 'Bezejmenný myšilov';
         el.style.cssText = `
             position: absolute;
-            width: ${this.FRAME_SIZE * this.SCALE}px;
-            height: ${this.FRAME_SIZE * this.SCALE}px;
             background-repeat: no-repeat;
-            background-size: auto ${this.FRAME_SIZE * this.SCALE}px;
             image-rendering: pixelated;
-            cursor: pointer;
             z-index: 50;
-            left: ${this.posX}px;
-            top: ${this.posY}px;
-            transition: left 2.5s ease-in-out, top 2.5s ease-in-out;
+            left: ${a.x}px;
+            top: ${a.y}px;
             pointer-events: none;
             display: none;
         `;
-
-        // Menší hitbox — jen tělo kočky (~50×60px), průhledné okraje spritu neblokují UI
-        const hit = document.createElement('div');
-        hit.style.cssText = `
-            position: absolute;
-            left: 25px; top: 30px;
-            width: 50px; height: 60px;
-            pointer-events: auto;
-            cursor: pointer;
-        `;
-        hit.addEventListener('click', () => this._onCatClick());
-        el.appendChild(hit);
 
         const screen = document.getElementById('screen-garden');
         if (screen) {
@@ -117,89 +467,35 @@ const ScriptoriumCat = {
         }
 
         this.el = el;
-        this._updateSprite();
+        this._mountEl(a, el, () => this._onCatClick('garden'));
     },
 
-    // ── Sprite rendering ──────────────────────────────────────────────────
-    _updateSprite: function () {
-        if (!this.el) return;
-        const s = this.SPRITES[this.state] || this.SPRITES.idle;
-        const frameX = this.currentFrame * this.FRAME_SIZE * this.SCALE;
-        this.el.style.backgroundImage = `url('${this.BASE_PATH}${s.file}')`;
-        this.el.style.backgroundPosition = `-${frameX}px 0px`;
-        this.el.style.transform = this.facingLeft ? 'scaleX(-1)' : 'scaleX(1)';
-    },
-
-    _startFrameLoop: function () {
-        const tick = () => {
-            const s = this.SPRITES[this.state] || this.SPRITES.idle;
-            const delay = 1000 / s.fps;
-
-            this.currentFrame = (this.currentFrame + 1) % s.frames;
-            this._updateSprite();
-
-            this.frameTimer = setTimeout(tick, delay);
-        };
-        this.frameTimer = setTimeout(tick, 120);
-    },
-
-    // ── Mini-pohyby v rámci subtabu ───────────────────────────────────────
-    _scheduleMove: function () {
-        const delay = 45000 + Math.random() * 45000; // 45–90s
-        this.moveTimer = setTimeout(() => {
-            this._moveTo();
-            this._scheduleMove();
-        }, delay);
-    },
-
-    _moveTo: function () {
-        // Pohybuj se jen pokud je kočka právě vidět (její subtab je aktivní)
-        if (this._relocating || !this._isCatTabActive()) return;
-        const screen = document.getElementById('screen-garden');
-        if (!screen || screen.style.display === 'none') return;
-
-        const pos = this._randomPosInTab(this._activeTabEl());
-        if (!pos) return;
-
-        this.facingLeft = pos.x < this.posX;
-        this.posX = pos.x;
-        this.posY = pos.y;
-
-        this._setState('walk');
-        if (this.el) {
-            this.el.style.left = pos.x + 'px';
-            this.el.style.top = pos.y + 'px';
-        }
-
-        setTimeout(() => {
-            this._setState('idle');
-            setTimeout(() => {
-                const r = Math.random();
-                if (r < 0.4) this._setState('sitting');
-                else if (r < 0.7) this._setState('laying');
-            }, 5000);
-        }, 3000);
-    },
-
-    // Náhodná pozice v rámci daného subtab elementu (souřadnice vůči screen-garden)
-    _randomPosInTab: function (tabEl) {
+    // Allowed area of a garden subtab (coordinates relative to screen-garden)
+    _tabBounds: function (tabEl) {
         const screen = document.getElementById('screen-garden');
         if (!screen || !tabEl) return null;
-
         const screenRect = screen.getBoundingClientRect();
         const tabRect = tabEl.getBoundingClientRect();
         if (tabRect.width < 20 || tabRect.height < 20) return null;
-
         const offTop = tabRect.top - screenRect.top + screen.scrollTop;
         const offLeft = tabRect.left - screenRect.left;
-        const size = this.FRAME_SIZE * this.SCALE;
-
-        const x = offLeft + 10 + Math.random() * Math.max(10, tabRect.width - size - 20);
-        const y = offTop + 10 + Math.random() * Math.max(10, tabRect.height - size - 10);
-        return { x: x, y: y };
+        const size = this.FRAME_SIZE * (this._actor('garden').scale || 2);
+        return {
+            minX: offLeft + 10,
+            maxX: offLeft + 10 + Math.max(10, tabRect.width - size - 20),
+            minY: offTop + 10,
+            maxY: offTop + 10 + Math.max(10, tabRect.height - size - 10),
+        };
     },
 
-    // ── Stěhování mezi subtaby ────────────────────────────────────────────
+    // Random position in the given subtab element
+    _randomPosInTab: function (tabEl) {
+        const b = this._tabBounds(tabEl);
+        if (!b) return null;
+        return { x: b.minX + Math.random() * (b.maxX - b.minX), y: b.minY + Math.random() * (b.maxY - b.minY) };
+    },
+
+    // ── Moving between subtabs ────────────────────────────────────────────
     _scheduleRelocate: function () {
         const delay = this.RELOCATE_MIN_MS + Math.random() * (this.RELOCATE_MAX_MS - this.RELOCATE_MIN_MS);
         this.relocateTimer = setTimeout(() => {
@@ -211,22 +507,29 @@ const ScriptoriumCat = {
     _relocate: function () {
         const newTab = this._pickRandomTab(this.currentTab);
         if (!newTab) return;
+        const a = this._actor('garden');
 
         if (this._isCatTabActive() && this.el && this.el.style.display !== 'none') {
             // Hráč se dívá → odejde walk animací k okraji a zmizí
             this._relocating = true;
-            this._setState('walk');
+            a.locked = true;
+            this._clearAct(a);
             const screen = document.getElementById('screen-garden');
             const goRight = Math.random() < 0.5;
-            this.facingLeft = !goRight;
-            const exitX = goRight ? (screen ? screen.clientWidth : this.posX + 300) : -this.FRAME_SIZE * this.SCALE;
+            a.facingLeft = !goRight;
+            this._setState(a, 'walk');
+            const exitX = goRight ? (screen ? screen.clientWidth : a.x + 300) : -this.FRAME_SIZE * a.scale;
+            this.el.style.transition = 'left 2600ms linear';
             this.el.style.left = exitX + 'px';
             setTimeout(() => {
                 this._relocating = false;
+                a.locked = false;
                 this.currentTab = newTab;
                 if (this.el) this.el.style.display = 'none';
+                this._clearAct(a);
+                this._stopFrames(a);
                 this._settleInCurrentTab();
-            }, 2600);
+            }, 2700);
         } else {
             // Nikdo se nedívá → tiché přemístění
             this.currentTab = newTab;
@@ -237,27 +540,27 @@ const ScriptoriumCat = {
 
     // Usadí kočku na náhodné pozici v jejím (možná skrytém) subtabu — bez animace
     _settleInCurrentTab: function () {
+        const a = this._actor('garden');
         const tabEl = document.getElementById(this.currentTab);
         const pos = this._randomPosInTab(tabEl);
         if (pos && this.el) {
             this.el.style.transition = 'none';
-            this.posX = pos.x;
-            this.posY = pos.y;
+            a.x = pos.x;
+            a.y = pos.y;
             this.el.style.left = pos.x + 'px';
             this.el.style.top = pos.y + 'px';
-            // force reflow, pak vrátit transition pro budoucí walk
-            void this.el.offsetWidth;
-            this.el.style.transition = 'left 2.5s ease-in-out, top 2.5s ease-in-out';
+            void this.el.offsetWidth;   // force reflow, then walks may animate again
         }
     },
 
     // ── Reakce na přepnutí garden subtabu ─────────────────────────────────
     onTabSwitch: function () {
         if (!this._initialized || !this.el || this._relocating) return;
+        const a = this._actor('garden');
 
         // Single source of truth: pokud je kočka u ohně, v zahradě není
         const c = GameState.cat || {};
-        if (c.location === 'fire') { this.el.style.display = 'none'; return; }
+        if (c.location === 'fire') { this.el.style.display = 'none'; this._clearAct(a); this._stopFrames(a); return; }
 
         if (this._isCatTabActive()) {
             // Kočka sídlí na právě otevřeném subtabu → ukázat
@@ -268,41 +571,49 @@ const ScriptoriumCat = {
                 const screenRect = screen.getBoundingClientRect();
                 const tabRect = tabEl.getBoundingClientRect();
                 const offTop = tabRect.top - screenRect.top + screen.scrollTop;
-                const inTab = this.posY >= offTop - 5 && this.posY <= offTop + tabRect.height;
+                const inTab = a.y >= offTop - 5 && a.y <= offTop + tabRect.height;
                 if (!inTab) this._settleInCurrentTab();
             }
             this.el.style.display = 'block';
-            this._setState('idle');
+            this._applyScale(a);
+            this._clearAct(a);
+            this._setState(a, 'idle');
+            this._after(a, 600 + Math.random() * 1400, () => this._decide(a));
         } else {
             this.el.style.display = 'none';
+            this._clearAct(a);
+            this._stopFrames(a);
         }
     },
 
-    _setState: function (state) {
-        if (!this.SPRITES[state]) return;
-        const hour = new Date().getHours();
-        // V noci → sleeping
-        if ((hour >= 21 || hour < 6) && state === 'idle') state = 'sleeping';
-        this.state = state;
-        this.currentFrame = 0;
-        this._updateSprite();
-    },
-
-    // ── Interakce: 1. klik → útěk, 2. klik → meow, 3. klik → vrní + vigor ─
+    // ── Interakce ─────────────────────────────────────────────────────────
+    // Without the tech: meow only. With it: 1st click → flee, 2nd → meow, 3rd → purr (+Vigor 1×/day).
     _fleeUntil: 0,
     _clickCount: 0,
     _lastClick: 0,
     _CLICK_RESET_MS: 10000,  // reset counteru po 10s bez kliku
 
-    _onCatClick: function () {
-        const lang = (GameState.settings && GameState.settings.language) || 'cs';
+    _catName: function () {
+        const c = GameState.cat || {};
+        return c.name || t('felis.defaultName');
+    },
+
+    _clickMsg: function (key, name, extra) {
+        return t('felis.' + key).replace('{name}', name) + (extra || '');
+    },
+
+    _onCatClick: function (kind) {
+        const a = this._actor(kind === 'hearth' ? 'hearth' : 'garden');
         const c = (typeof this._ensureCatState === 'function') ? this._ensureCatState() : (GameState.cat || {});
-        const name = c.name || 'Bezejmenný myšilov';
+        const name = this._catName();
         const now = Date.now();
+
+        // Not adopted yet → the first click opens the adoption card
+        if (!this.isAdopted()) { this.openAdoptModal(); return; }
 
         // Bez tech_cura_felium → jen meow (původní chování)
         if (!this.hasFelisTech || !this.hasFelisTech()) {
-            this._meowAndToast(name, lang);
+            this._meowAndToast(a, name);
             return;
         }
 
@@ -315,11 +626,11 @@ const ScriptoriumCat = {
 
         if (this._clickCount === 1) {
             // Klik 1 → útěk
-            this._flee();
+            this._react(a, 'flee');
 
         } else if (this._clickCount === 2) {
             // Klik 2 → meow
-            this._meowAndToast(name, lang);
+            this._meowAndToast(a, name);
 
         } else {
             // Klik 3+ → vrní + vigor (1× denně)
@@ -331,54 +642,185 @@ const ScriptoriumCat = {
             if (today !== petDay) {
                 c.lastPet = now;
                 this._addVigor(1);
-                vigorMsg = lang === 'en' ? ' (+1 Vigor)' : ' (+1 Vigor)';
+                vigorMsg = t('felis.vigorTag');
             }
-            this._setState('meow');
-            setTimeout(() => this._setState('idle'), 2000);
+            this._react(a, 'meow');
             try { if (!window.AudioSystem?.isMuted) new Audio('/sounds/cat-purr.mp3').play().catch(() => { }); } catch (e) { }
-            const msgs = lang === 'en'
-                ? [`${name} lets you stroke her. She purrs deeply.${vigorMsg}`, `${name} rubs against your hand.${vigorMsg}`]
-                : [`${name} se nechala pohladit. Hluboce přede.${vigorMsg}`, `${name} se otírá o tvou ruku.${vigorMsg}`];
-            if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + msgs[Math.floor(Math.random() * msgs.length)]);
+            const key = Math.random() < 0.5 ? 'clickPurr1' : 'clickPurr2';
+            if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + this._clickMsg(key, name, vigorMsg));
             if (typeof Game !== 'undefined' && Game.save) Game.save();
         }
     },
 
-    _flee: function () {
-        const tabEl = this._activeTabEl && this._activeTabEl();
-        const pos = tabEl && this._randomPosInTab ? this._randomPosInTab(tabEl) : null;
-        this._setState('walk');
-        if (pos && this.el) {
-            this.facingLeft = pos.x < this.posX;
-            this.posX = pos.x; this.posY = pos.y;
-            this.el.style.left = pos.x + 'px';
-            this.el.style.top = pos.y + 'px';
-        }
-        setTimeout(() => this._setState('idle'), 2600);
+    _meowAndToast: function (a, name) {
+        this._react(a, 'meow');
+        try { if (!window.AudioSystem?.isMuted) new Audio('/sounds/meow.mp3').play().catch(() => { }); } catch (e) { }
+        const key = 'clickMeow' + (1 + Math.floor(Math.random() * 3));
+        if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + this._clickMsg(key, name));
     },
 
-    _meowAndToast: function (name, lang) {
-        this._setState('meow');
-        setTimeout(() => this._setState('idle'), 2000);
-        try { if (!window.AudioSystem?.isMuted) new Audio('/sounds/meow.mp3').play().catch(() => { }); } catch (e) { }
-        const msgs = lang === 'en'
-            ? [`${name} says: Meow!`, `${name} purrs contentedly.`, `${name} blinks slowly at you.`]
-            : [`${name} říká: Mňau!`, `${name} spokojeně přede.`, `${name} na tebe pomalu mrkne.`];
-        const msg = msgs[Math.floor(Math.random() * msgs.length)];
-        if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + msg);
+    // ── Adoption (first contact) ────────────────────────────────────────────
+    // Portrait cropped from the sitting sprite (the sprite body fills only a small part of the 50 px frame)
+    portraitHtml: function (px) {
+        const k = px / 18;
+        const sheet = encodeURI(this.BASE_PATH + this.SPRITES.sitting.sheets[0][0]);
+        return `<div style="width:${px}px;height:${px}px;flex-shrink:0;background-image:url('${sheet}');` +
+            `background-repeat:no-repeat;background-size:${this.FRAME_SIZE * k}px ${this.FRAME_SIZE * k}px;` +
+            `background-position:${-15 * k}px ${-15 * k}px;image-rendering:pixelated;"></div>`;
+    },
+
+    openAdoptModal: function () {
+        if (typeof NotificationSystem === 'undefined' || !NotificationSystem.modal) return;
+        if (document.getElementById('ns-modal-overlay')) return;   // never stack on another decision
+        const self = this;
+        NotificationSystem.modal({
+            title: t('felis.adoptTitle'),
+            text: `<div style="display:flex;justify-content:center;margin:4px 0 12px;">${this.portraitHtml(96)}</div>` + t('felis.adoptText'),
+            choices: [
+                { label: t('felis.adoptStroke'), type: 'primary', effect: function () { self._adopt(); } },
+                { label: t('felis.adoptLeave'), type: 'default' }   // Postpone: no penalty, the card returns on the next click
+            ]
+        });
+    },
+
+    _adopt: function () {
+        const c = this._ensureCatState();
+        if (this.isAdopted()) return;
+        c.adoptedAt = Date.now();
+        this._pendingName = '';
+        if (typeof Game !== 'undefined' && Game.save) Game.save();
+        this._react(this._seenActor(), 'purr');
+        this._openNameModal();
+        if (typeof PersonaSystem !== 'undefined' && PersonaSystem.rerenderIfOpen) PersonaSystem.rerenderIfOpen();
+    },
+
+    _pendingName: '',
+
+    _openNameModal: function () {
+        if (typeof NotificationSystem === 'undefined' || !NotificationSystem.modal) return;
+        const self = this;
+        const cur = this._catName().replace(/"/g, '&quot;');
+        NotificationSystem.modal({
+            title: t('felis.nameTitle'),
+            text: `<div style="display:flex;justify-content:center;margin:4px 0 12px;">${this.portraitHtml(72)}</div>` + t('felis.nameText') +
+                `<input type="text" maxlength="30" placeholder="${cur}" oninput="ScriptoriumCat._pendingName=this.value" ` +
+                `style="width:100%;box-sizing:border-box;margin-top:12px;padding:8px;border:1px solid rgba(0,0,0,0.25);border-radius:4px;font-family:'Cinzel',serif;font-size:0.9rem;">`,
+            choices: [{ label: t('felis.nameBtn'), type: 'primary' }],
+            // Fires on a choice and on an outside click alike: an empty name keeps the default one
+            onClose: function () { self._commitAdoption(); }
+        });
+    },
+
+    _commitAdoption: function () {
+        const c = this._ensureCatState();
+        const typed = (this._pendingName || '').trim();
+        this._pendingName = '';
+        if (typed) { c.name = typed; this.rename(typed); }
+        const name = this._catName();
+        if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
+            Game.addKronikaEntry('minor',
+                tIn('felis.chronAdopt', 'cs').replace('{name}', name),
+                tIn('felis.chronAdopt', 'en').replace('{name}', name),
+                'Cattula nigra in claustrum venit; frater eam ' + name + ' appellavit.');
+        }
+        if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + t('felis.toastAdopt').replace('{name}', name));
+        if (typeof Game !== 'undefined' && Game.save) Game.save();
+        if (typeof PersonaSystem !== 'undefined' && PersonaSystem.rerenderIfOpen) PersonaSystem.rerenderIfOpen();
+    },
+
+    // Where the cat can be found right now (for the Persona hint) — a visible place name, not an id
+    locationLabel: function () {
+        const c = GameState.cat || {};
+        if (c.location === 'fire') return t('felis.placeHearth');
+        const btn = this.currentTab && document.getElementById(this.currentTab.replace('garden-tab-', 'garden-tab-btn-'));
+        return btn ? btn.textContent.trim() : t('felis.placeGarden');
+    },
+
+    // Mood derived from the current state (no stored value)
+    getMood: function () {
+        const c = GameState.cat || {};
+        if (typeof c.warmth === 'number' && c.warmth < 25) return 'Cold';
+        if ((c.satiety || 0) < 25) return 'Hungry';
+        if (this.energy < 25 || this._isNight()) return 'Sleepy';
+        if (this.energy > 75) return 'Playful';
+        if (typeof c.warmth === 'number' && c.warmth >= 80) return 'Warm';
+        return 'Content';
+    },
+
+    moodLine: function () {
+        return t('felis.mood' + this.getMood()).replace('{name}', this._catName());
+    },
+
+    // Purely cosmetic stroke before the research (no stat change, runtime cooldown only)
+    _lastCosmeticStroke: 0,
+    strokeCosmetic: function () {
+        if (!this.isAdopted()) return;
+        const now = Date.now();
+        if (now - this._lastCosmeticStroke < 5000) return;
+        this._lastCosmeticStroke = now;
+        this._react(this._seenActor(), 'purr');
+        try { if (!window.AudioSystem?.isMuted) new Audio('/sounds/cat-purr.mp3').play().catch(() => { }); } catch (e) { }
+        if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + t('felis.strokeDone').replace('{name}', this._catName()));
+    },
+
+    // Care actions of the full panel (Cura Felium). Shared daily limit, resets with the calendar day.
+    CARE_DAILY_LIMIT: 5,
+    CARE_ACTIONS: {
+        stroke:  { affection: 3, msg: 'careStrokeMsg' },
+        scratch: { affection: 2, msg: 'careScratchMsg' },
+    },
+
+    careLeft: function () {
+        const c = GameState.cat || {};
+        const day = new Date().toDateString();
+        const used = (c.care && c.care.day === day) ? c.care.n : 0;
+        return Math.max(0, this.CARE_DAILY_LIMIT - used);
+    },
+
+    care: function (actionId) {
+        const def = this.CARE_ACTIONS[actionId];
+        if (!def || !this.hasFelisTech() || !this.isAdopted()) return false;
+        const c = this._ensureCatState();
+        const name = this._catName();
+        if (this.careLeft() <= 0) {
+            if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + t('felis.careLimit').replace('{name}', name));
+            return false;
+        }
+        const day = new Date().toDateString();
+        const used = (c.care && c.care.day === day) ? c.care.n : 0;
+        c.care = { day: day, n: used + 1 };
+        c.affection = Math.min(100, (c.affection || 0) + def.affection);
+        this._react(this._seenActor(), 'purr');
+        try { if (!window.AudioSystem?.isMuted) new Audio('/sounds/cat-purr.mp3').play().catch(() => { }); } catch (e) { }
+        if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + t('felis.' + def.msg).replace('{name}', name));
+        if (typeof Game !== 'undefined' && Game.save) Game.save();
+        if (typeof PersonaSystem !== 'undefined' && PersonaSystem.rerenderIfOpen) PersonaSystem.rerenderIfOpen();
+        return true;
+    },
+
+    // Days left until the next life stage (null in the last stage)
+    daysToNextStage: function () {
+        const i = this.stageIndex();
+        if (i >= this.STAGES.length - 1) return null;
+        return Math.max(1, Math.ceil(this.STAGES[i + 1].fromDay - this.ageDays()));
+    },
+
+    stageLabel: function () {
+        return t('felis.stage' + ['Kitten', 'Young', 'Adult', 'Calm'][this.stageIndex()]);
     },
 
     // ── Zobrazit/skrýt (vstup/odchod ze Zahrady) ──────────────────────────
     show: function () {
         if (!this._initialized) { this.init(); this.onTabSwitch(); return; }
-        if (!this.moveTimer) this._scheduleMove();
         if (!this.relocateTimer) this._scheduleRelocate();
         this.onTabSwitch();
     },
 
     hide: function () {
+        const a = this._actor('garden');
         if (this.el) this.el.style.display = 'none';
-        if (this.moveTimer) { clearTimeout(this.moveTimer); this.moveTimer = null; }
+        this._clearAct(a);
+        this._stopFrames(a);
         if (this.relocateTimer) { clearTimeout(this.relocateTimer); this.relocateTimer = null; }
     },
 
@@ -388,6 +830,8 @@ const ScriptoriumCat = {
         if (!GameState.cat) GameState.cat = {};
         GameState.cat.name = newName.trim();
         if (this.el) this.el.title = newName.trim();
+        const h = document.getElementById('cat-by-fire');
+        if (h) h.title = newName.trim();
         if (typeof Game !== 'undefined') Game.save();
     },
 };
@@ -439,6 +883,10 @@ Object.assign(ScriptoriumCat, {
         if (!c.bornAt) c.bornAt = Date.now();
         if (c.lastPet === undefined) c.lastPet = 0;
         if (c.lastTick === undefined) c.lastTick = 0;
+        // Life-cycle reset (12/2026): every save starts again as an unadopted kitten.
+        // Name, satiety, affection, caught, stolen and warmth stay untouched.
+        if (c.lifeVer !== 1) { c.adoptedAt = 0; c.lifeVer = 1; }
+        if (typeof c.adoptedAt !== 'number') c.adoptedAt = 0;
         if (!GameState.mice) GameState.mice = { count: 3, lastTick: 0 };
         return c;
     },
@@ -534,7 +982,7 @@ Object.assign(ScriptoriumCat, {
 
     // ── Krmení ────────────────────────────────────────────────────────────
     feed: function (itemId) {
-        if (!this.hasFelisTech()) return false;
+        if (!this.hasFelisTech() || !this.isAdopted()) return false;
         const entry = this.FEED_TABLE[itemId];
         if (!entry) return false;
         if ((GameState.inventory[itemId] || 0) < 1) return false;
@@ -554,10 +1002,7 @@ Object.assign(ScriptoriumCat, {
             if (UI.notifyPanel) UI.notifyPanel(feedMsg, 'system');
         }
 
-        if (this.el && this.el.style.display !== 'none') {
-            this._setState('meow');
-            setTimeout(() => this._setState('idle'), 2000);
-        }
+        this._react(this._seenActor(), 'meow');
         if (typeof Game !== 'undefined' && Game.save) Game.save();
         if (typeof PersonaSystem !== 'undefined' && PersonaSystem.rerenderIfOpen) PersonaSystem.rerenderIfOpen();
         return true;
@@ -608,36 +1053,11 @@ Object.assign(ScriptoriumCat, {
         }
 
         this.renderFoculusVisit();
+        this._pulse();
         this.syncCatPill();
         // save-coalesce (7.12.2026): warmth changes every tick, so mark dirty instead of
         // writing the whole save once per second.
         if (typeof SaveManager !== 'undefined' && SaveManager.markDirty) SaveManager.markDirty();
-    },
-
-    _foculusLeaving: false,
-
-    _foculusLeave: function () {
-        if (this._foculusLeaving) return;
-        this._foculusLeaving = true;
-        if (GameState.cat) GameState.cat.warmth = 60;
-        const el = document.getElementById('cat-by-fire');
-        const lane = document.getElementById('cat-lane-top');
-        if (el) {
-            this.foculusFacingLeft = false;
-            this._foculusSetState('walk');
-            const laneWidth = Math.min(lane ? lane.clientWidth : 300, 300);
-            el.style.left = (laneWidth + 20) + 'px';
-            setTimeout(() => {
-                this._foculusLeaving = false;
-                if (el) el.style.display = 'none';
-                if (this.foculusMoveTimer) { clearTimeout(this.foculusMoveTimer); this.foculusMoveTimer = null; }
-                if (this.foculusFrameTimer) { clearTimeout(this.foculusFrameTimer); this.foculusFrameTimer = null; }
-                if (!this._initialized) this.init();
-                this.show();
-            }, 2600);
-        } else {
-            this._foculusLeaving = false;
-        }
     },
 
     // ── Cat Pill ──────────────────────────────────────────────────────────
@@ -701,129 +1121,82 @@ Object.assign(ScriptoriumCat, {
     },
 
     // ── Návštěva u ohně (Ohniště/Foculus) ──────────────────────────────────
-    // Nezávislé na zahradním roamingu — samostatný element, viditelný jen
-    // když je krb hořící a Foculus subtab je aktivní.
-    // ── Návštěva u ohně (Ohniště/Foculus) ──────────────────────────────────
-    FOCULUS_SCALE: 3,
-    foculusState: 'idle',
-    foculusFrame: 0,
-    foculusFrameTimer: null,
-    foculusMoveTimer: null,
-    foculusFacingLeft: false,
-    foculusPosX: 10,
-    _foculusInitialized: false,
-
-    _foculusFrameSize: function () {
-        return this.FRAME_SIZE * this.FOCULUS_SCALE;
-    },
-
-    _foculusUpdateSprite: function () {
-        const el = document.getElementById('cat-by-fire');
-        if (!el) return;
-        const s = this.SPRITES[this.foculusState] || this.SPRITES.idle;
-        const size = this._foculusFrameSize();
-        const frameX = this.foculusFrame * size;
-        el.style.backgroundImage = `url('${this.BASE_PATH}${s.file}')`;
-        el.style.backgroundPosition = `-${frameX}px 0px`;
-        el.style.transform = this.foculusFacingLeft ? 'scaleX(-1)' : 'scaleX(1)';
-    },
-
-    _foculusSetState: function (state) {
-        if (!this.SPRITES[state]) return;
-        this.foculusState = state;
-        this.foculusFrame = 0;
-        this._foculusUpdateSprite();
-    },
-
-    _foculusStartFrameLoop: function () {
-        if (this.foculusFrameTimer) return;
-        const tick = () => {
-            const el = document.getElementById('cat-by-fire');
-            if (!el || el.style.display === 'none') {
-                this.foculusFrameTimer = setTimeout(tick, 500);
-                return;
-            }
-            const s = this.SPRITES[this.foculusState] || this.SPRITES.idle;
-            this.foculusFrame = (this.foculusFrame + 1) % s.frames;
-            this._foculusUpdateSprite();
-            this.foculusFrameTimer = setTimeout(tick, 1000 / s.fps);
-        };
-        tick();
-    },
-
-    _foculusScheduleMove: function () {
-        if (this.foculusMoveTimer) return;
-        const delay = 8000 + Math.random() * 12000; // 8-20s
-        this.foculusMoveTimer = setTimeout(() => {
-            this.foculusMoveTimer = null;
-            this._foculusMove();
-            this._foculusScheduleMove();
-        }, delay);
-    },
-
-    _foculusMove: function () {
+    // Nezávislé na zahradním roamingu — samostatný actor se stejným behaviour
+    // enginem. Element žije v #cat-lane-top, viditelný jen když je krb hořící
+    // a kočka je u ohně.
+    _foculusLeave: function () {
+        const a = this._actor('hearth');
+        if (a.locked) return;
+        if (GameState.cat) GameState.cat.warmth = 60;
         const el = document.getElementById('cat-by-fire');
         const lane = document.getElementById('cat-lane-top');
-        if (!el || !lane || el.style.display === 'none') return;
-
+        if (!el || !lane) return;
+        a.locked = true;
+        this._clearAct(a);
+        a.facingLeft = false;
+        this._setState(a, 'walk');
         const laneWidth = Math.min(lane.clientWidth || 300, 300);
-        const size = this._foculusFrameSize();
-        const maxX = Math.max(10, laneWidth - size - 10);
-        const newX = 10 + Math.random() * maxX;
-
-        this.foculusFacingLeft = newX < this.foculusPosX;
-        this.foculusPosX = newX;
-
-        this._foculusSetState('walk');
-        el.style.left = newX + 'px';
-
+        el.style.transition = 'left 2600ms linear';
+        el.style.left = (laneWidth + 20) + 'px';
         setTimeout(() => {
-            const r = Math.random();
-            if (r < 0.4) this._foculusSetState('laying');
-            else if (r < 0.7) this._foculusSetState('sitting');
-            else this._foculusSetState('idle');
-        }, 2500);
+            a.locked = false;
+            el.style.display = 'none';
+            this._clearAct(a);
+            this._stopFrames(a);
+            if (!this._initialized) this.init();
+            this.show();
+        }, 2700);
     },
 
     renderFoculusVisit: function () {
         const lane = document.getElementById('cat-lane-top');
         let el = document.getElementById('cat-by-fire');
-
+        const a = this._actor('hearth');
         const catLoc = (GameState.cat && GameState.cat.location) || 'garden';
-        if (!lane || !GameState.flags || !GameState.flags.fireplaceLit || this._foculusLeaving || catLoc !== 'fire') {
-            if (el && !this._foculusLeaving) el.style.display = 'none';
-            if (this.foculusMoveTimer) { clearTimeout(this.foculusMoveTimer); this.foculusMoveTimer = null; }
-            if (this.foculusFrameTimer) { clearTimeout(this.foculusFrameTimer); this.foculusFrameTimer = null; }
+
+        if (!lane || !GameState.flags || !GameState.flags.fireplaceLit || a.locked || catLoc !== 'fire') {
+            if (a.locked) return;   // walking out of the lane, _foculusLeave finishes it
+            if (el) el.style.display = 'none';
+            this._clearAct(a);
+            this._stopFrames(a);
             return;
         }
 
-        const size = this._foculusFrameSize();
-
+        let fresh = false;
         if (!el) {
             el = document.createElement('div');
             el.id = 'cat-by-fire';
-            el.title = (GameState.cat && GameState.cat.name) || 'Bezejmenný myšilov';
+            el.title = this._catName();
             el.style.cssText = `
                 position: absolute;
-                bottom: -45px;
-                left: ${this.foculusPosX}px;
-                width: ${size}px;
-                height: ${size}px;
+                left: ${a.x}px;
                 background-repeat: no-repeat;
-                background-size: auto ${size}px;
                 image-rendering: pixelated;
-                cursor: pointer;
                 z-index: 10;
-                transition: left 2.5s ease-in-out;
+                pointer-events: none;
             `;
-            el.addEventListener('click', () => this._onCatClick());
             lane.appendChild(el);
-            this._foculusSetState('laying');
         }
-
-        el.style.display = 'block';
-        this._foculusStartFrameLoop();
-        this._foculusScheduleMove();
+        if (a.el !== el) {
+            this._mountEl(a, el, () => this._onCatClick('hearth'));
+            fresh = true;
+        }
+        if (el.style.display === 'none') fresh = true;
+        this._applyScale(a);
+        if (fresh) {
+            // (re)appears: back inside the lane, lying down
+            const maxX = Math.max(10, Math.min(lane.clientWidth || 300, 300) - this.FRAME_SIZE * a.scale - 10);
+            a.x = this._clamp(a.x, 10, maxX);
+            el.style.transition = 'none';
+            el.style.left = a.x + 'px';
+            el.style.display = 'block';
+            a.last = null;
+            this._perform(a, 'laying', this.stageDef());
+        } else if (!a.actTimer && !a.onceDone) {
+            this._decide(a);
+        } else if (!a.frameTimer) {
+            this._startFrames(a);
+        }
     },
 });
 // Myší spawn/mortalita/pastičky řeší výhradně DecaySystem.miceTick()
