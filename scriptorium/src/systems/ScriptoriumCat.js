@@ -1083,7 +1083,8 @@ Object.assign(ScriptoriumCat, {
 
         const label = document.getElementById('cat-pill-label');
         const bar = document.getElementById('cat-pill-warmth-bar');
-        if (label) label.textContent = window.innerWidth <= 750 ? emoji : emoji + ' ' + name;
+        const counsel = (typeof CatCounsel !== 'undefined' && CatCounsel.current()) ? ' ●' : '';   // dot = the cat has a hint
+        if (label) label.textContent = (window.innerWidth <= 750 ? emoji : emoji + ' ' + name) + counsel;
         if (bar) bar.style.width = warmth + '%';
     },
 
@@ -1097,7 +1098,8 @@ Object.assign(ScriptoriumCat, {
             ? ['Freezing', 'Cold', 'Comfortable', 'Warm', 'Very warm', 'Roasting']
             : ['Zmrzlá', 'Zima', 'Pohoda', 'Teplo', 'Velmi teplo', 'Úplně rozpálená'];
         const wi = Math.min(5, Math.floor(warmth / 20));
-        panel.innerHTML = `
+        const counselHtml = (typeof CatCounsel !== 'undefined') ? CatCounsel.renderBlock() : '';
+        panel.innerHTML = (counselHtml ? `<div id="cat-counsel-pill">${counselHtml}</div>` : '') + `
             <div style="font-weight:bold; margin-bottom:6px;">🐈 ${c.name || 'Felis'}</div>
             <div style="font-size:0.8rem; margin-bottom:4px;">
                 ${lang === 'en' ? 'Warmth' : 'Teplo'}: ${this._warmthEmoji(warmth)} ${warmthLabel[wi]} (${warmth}/100)
