@@ -2637,7 +2637,6 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
     },
 
     felis: {
-        locked: 'The cat roams the cloister wild and wary. Research Cura Felium to care for her.',
         defaultName: 'Nameless mouser',
         age: 'Age',
         namePlaceholder: 'Name the cat...',
@@ -2687,6 +2686,18 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
         lifeTitle: 'Life cycle',
         lifeNext: 'To the next age: {n} days',
         lifeLast: 'She hath reached the calm age.',
+        counselTitle: 'Counsel',
+        counselGo: 'Take a look',
+        counselLater: 'Later',
+        counsel: {
+            hungry: '{name} rubbeth against her empty bowl and looketh up with hunger.',
+            cold: '{name} huddleth in a corner and gazeth at the cold hearth.',
+            mice: '{name} sitteth by the granary with ears pricked — something scrabbleth in the wall.',
+            winterFood: '{name} sniffeth the bare shelves of the refectory. The winter is yet long.',
+            winterFuel: '{name} presseth against the dead hearth. The wood is spent.',
+            winterWater: '{name} lappeth in vain at an empty vessel. The water is spent.',
+            winterFruit: '{name} sitteth by an empty basket. The fruit of winter groweth scarce.',
+        },
         clickMeow1: '{name} says: Meow!',
         clickMeow2: '{name} purrs contentedly.',
         clickMeow3: '{name} blinks slowly at you.',
