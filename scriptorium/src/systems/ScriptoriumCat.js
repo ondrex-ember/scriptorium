@@ -896,6 +896,55 @@ Object.assign(ScriptoriumCat, {
     },
 
     // ── Denní tick (volán z game.js intervalu, self-guarded) ─────────────
+    // ── Hunting (cat-hunting-mrd v0.2) — game parameters, not historical data ──
+    HUNT_MAX_SESSIONS: [1, 3, 5, 2],      // per day, by life stage (kitten, young, adult, calm)
+    HUNT_SESSION_MIN: 0.4,                // actual sessions = 40-100 % of the maximum (she also eats, sleeps, grooms, rests)
+    HUNT_P_BASE: 0.15, HUNT_P_PER_MOUSE: 0.03, HUNT_P_MAX: 0.60,   // more mice = easier prey
+
+    _huntStage: function () {
+        // saves with the tech but no adoption yet keep hunting like the old cat (adult table)
+        return this.isAdopted() ? this.stageIndex() : 2;
+    },
+
+    // Runs the day's hunting sessions, removes the caught mice, returns their number
+    _huntNight: function () {
+        const m = GameState.mice;
+        if (!m || m.count <= 0) return 0;
+        const max = this.HUNT_MAX_SESSIONS[this._huntStage()];
+        const sessions = Math.round(max * (this.HUNT_SESSION_MIN + (1 - this.HUNT_SESSION_MIN) * Math.random()));
+        let caught = 0;
+        for (let i = 0; i < sessions && m.count > 0; i++) {
+            const p = Math.min(this.HUNT_P_MAX, this.HUNT_P_BASE + this.HUNT_P_PER_MOUSE * m.count);
+            if (Math.random() < p) { m.count -= 1; caught += 1; }
+        }
+        const c = GameState.cat;
+        c.caught = (c.caught || 0) + caught;
+        return caught;
+    },
+
+    _miceWord: function (n, lang) {
+        if (lang === 'en') return n + (n === 1 ? ' mouse' : ' mice');
+        return n === 1 ? 'myš' : n + (n <= 4 ? ' myši' : ' myší');
+    },
+
+    // A fed cat's catch: quiet line in the notification panel (no toast), prey is not simply eaten
+    _huntLog: function (c, n) {
+        const key = ['huntPlay', 'huntHide', 'huntLeave'][Math.floor(Math.random() * 3)];
+        const msg = '🐈‍⬛ ' + t('felis.' + key).replace('{name}', c.name || this._catName()).replace('{mice}', this._miceWord(n, this._lang()));
+        if (typeof UI !== 'undefined' && UI.notifyPanel) UI.notifyPanel(msg, 'system');
+    },
+
+    // How keen she is to hunt right now (0-100, derived, not stored): stage x energy x time of day x mice
+    huntDrive: function () {
+        const max = [20, 60, 100, 40][this._huntStage()];
+        const energyF = 0.4 + 0.6 * Math.max(0, Math.min(100, this.energy)) / 100;
+        const h = new Date().getHours();                       // cats are most active at dawn and dusk (ethology, cosmetic: device time)
+        const timeF = ((h >= 5 && h < 8) || (h >= 17 && h < 21)) ? 1 : (h >= 21 || h < 5) ? 0.8 : 0.6;
+        const n = (GameState.mice && GameState.mice.count) || 0;
+        const miceF = n === 0 ? 0.1 : n <= 1 ? 0.4 : n <= 6 ? 0.7 : 1;
+        return Math.round(max * energyF * timeF * miceF);
+    },
+
     dailyTick: function () {
         if (!this.hasFelisTech()) return;
         const c = this._ensureCatState();
@@ -911,17 +960,17 @@ Object.assign(ScriptoriumCat, {
         // 2) Přízeň pomalu eroduje
         c.affection = Math.max(0, c.affection - 2);
 
-        // 3) Hladová kočka → loví myši + krade
+        // 3) Hunting does not depend on hunger (cat-hunting-mrd v0.2): stage-based sessions, a fed cat kills without eating
+        const hunted = this._huntNight();
+        if (hunted > 0 && !hungry) this._huntLog(c, hunted);
+
+        // 4) Hladová kočka → nažere se myšmi, přinese dar + krade
         if (hungry) {
-            const mice = GameState.mice;
-            if (mice.count > 0) {
-                const hunted = Math.min(mice.count, 1 + Math.floor(Math.random() * 3)); // 1–3
-                mice.count -= hunted;
-                c.caught += hunted;
+            if (hunted > 0) {
                 c.satiety = Math.min(100, c.satiety + hunted * 15); // nažere se myšmi
                 const msg = lang === 'en'
-                    ? `🐈‍⬛ ${c.name} caught ${hunted} ${hunted === 1 ? 'mouse' : 'mice'} in the night.`
-                    : `🐈‍⬛ ${c.name} v noci ${hunted === 1 ? 'chytila myš' : 'chytila ' + hunted + ' myši'}.`;
+                    ? `🐈‍⬛ ${c.name} caught ${this._miceWord(hunted, 'en')} in the night.`
+                    : `🐈‍⬛ ${c.name} v noci chytila ${this._miceWord(hunted, 'cs')}.`;
                 if (typeof UI !== 'undefined' && UI.notify) {
                     UI.notify(msg);
                     if (UI.notifyPanel) UI.notifyPanel(msg, 'system');

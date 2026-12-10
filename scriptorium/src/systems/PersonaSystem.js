@@ -1001,7 +1001,7 @@ const PersonaSystem = {
             const c = x.c, bar = PersonaSystem._felisBar;
             const satiety = Math.round(c.satiety || 0);
             const affection = Math.round(c.affection || 0);
-            const huntDrive = 100 - satiety; // hunting drive = inverse of satiety
+            const huntDrive = x.Cat.huntDrive(); // derived: stage x energy x time of day x mice (not hunger)
             const warmth = typeof c.warmth === 'number' ? Math.round(c.warmth) : 50;
             const energy = Math.round(x.Cat.energy);
             const warmthEmoji = warmth >= 80 ? '🔥' : warmth >= 50 ? '😺' : warmth >= 25 ? '🐱' : '🥶';
