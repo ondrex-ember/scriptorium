@@ -1824,7 +1824,6 @@ const STRINGS_cs = {
     },
 
     felis: {
-        locked: 'Kočka se klášterem potuluje divoká a nedůvěřivá. Prozkoumej Cura Felium, aby ses o ni mohl starat.',
         defaultName: 'Bezejmenný myšilov',
         age: 'Věk',
         namePlaceholder: 'Pojmenuj kočku...',
@@ -1874,6 +1873,18 @@ const STRINGS_cs = {
         lifeTitle: 'Životní cyklus',
         lifeNext: 'Do dalšího věku: {n} dní',
         lifeLast: 'Dosáhla klidného věku.',
+        counselTitle: 'Rada',
+        counselGo: 'Podívat se',
+        counselLater: 'Později',
+        counsel: {
+            hungry: '{name} se otírá o prázdnou misku a hladově vzhlíží.',
+            cold: '{name} se choulí v koutě a vyhlíží k chladnému krbu.',
+            mice: '{name} sedí u sýpky a napíná uši — za zdí cosi šramotí.',
+            winterFood: '{name} očichává prázdné police refektáře. Zima ještě potrvá dlouho.',
+            winterFuel: '{name} se tiskne k vyhaslému ohništi. Dřevo došlo.',
+            winterWater: '{name} marně olizuje prázdnou nádobu. Voda došla.',
+            winterFruit: '{name} sedí u prázdného košíku. Ovoce na zimu ubývá.',
+        },
         clickMeow1: '{name} říká: Mňau!',
         clickMeow2: '{name} spokojeně přede.',
         clickMeow3: '{name} na tebe pomalu mrkne.',
