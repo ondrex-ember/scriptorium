@@ -885,8 +885,6 @@ const Game = {
                     if (typeof AbbotSystem !== 'undefined' && AbbotSystem.locationTick) AbbotSystem.locationTick();
                     // Nástupnictví opata — detekce změny identity z Chronicon snapshotu (opat-nastupnictvi-mrd, 15.8.2026)
                     if (typeof AbbotSystem !== 'undefined' && AbbotSystem.checkSuccession) AbbotSystem.checkSuccession();
-                    // Myší populace — denní tick spawn/mortality/scraps (self-guarded 24h)
-                    if (typeof ScriptoriumCat !== 'undefined' && ScriptoriumCat.miceTick) ScriptoriumCat.miceTick();
                     // Decay — denní kažení zásob (self-guarded 24h, gate tech_inventarium)
                     if (typeof DecaySystem !== 'undefined' && DecaySystem.dailyTick) DecaySystem.dailyTick();
                     // Ice pit — melt per elapsed day + one-time notices (I1, winter-decay-ice-cellar-mrd)
