@@ -994,6 +994,9 @@ const PersonaSystem = {
             </div>
             <div style="font-size:0.85rem;font-style:italic;opacity:0.8;margin-bottom:14px;">${x.Cat.moodLine()}</div>`;
         } },
+        { id: 'counsel', render: function(x) {
+            return (typeof CatCounsel !== 'undefined') ? CatCounsel.renderBlock({ hideGo: 'felis' }) : '';
+        } },
         { id: 'needs', render: function(x) {
             const c = x.c, bar = PersonaSystem._felisBar;
             const satiety = Math.round(c.satiety || 0);
