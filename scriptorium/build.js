@@ -92,6 +92,7 @@ const JS_MAIN = [
     'src/systems/GardenSystem.js',
     'src/systems/FarmyardSystem.js',
     'src/systems/ScriptoriumCat.js',
+    'src/systems/CatCounsel.js',     // cat-guide-counsel-mrd (10.12.2026) — cat points the player to visible needs
     'src/systems/PersonaSystem.js',
     'src/systems/PortaSystem.js',
     'src/systems/CommitmentsSystem.js',
