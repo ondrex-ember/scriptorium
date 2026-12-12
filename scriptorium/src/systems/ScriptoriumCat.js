@@ -26,10 +26,10 @@ const ScriptoriumCat = {
         idle:       { sheets: [['Cat-2-Idle.png', 10]],       fps: 8 },
         walk:       { sheets: [['Cat-2-Walk.png', 8]],        fps: 10 },
         run:        { sheets: [['Cat-2-Run.png', 8]],         fps: 14 },
-        sitting:    { sheets: [['Cat-2-Sitting.png', 1]],     fps: 1 },
-        sleeping:   { sheets: [['Cat-2-Sleeping1.png', 1]],   fps: 1 },
-        sleeping2:  { sheets: [['Cat-2-Sleeping2.png', 1]],   fps: 1 },
-        laying:     { sheets: [['Cat-2-Laying.png', 8]],      fps: 6, once: true },
+        sitting:    { sheets: [['Cat-2-Sitting.png', 1]],     fps: 1, breath: true },
+        sleeping:   { sheets: [['Cat-2-Sleeping1.png', 1]],   fps: 1, breath: true },
+        sleeping2:  { sheets: [['Cat-2-Sleeping2.png', 1]],   fps: 1, breath: true },
+        laying:     { sheets: [['Cat-2-Laying.png', 8]],      fps: 6, once: true, breath: true },
         meow:       { sheets: [['Cat-2-Meow.png', 4]],        fps: 8 },
         stretching: { sheets: [['Cat-2-Stretching.png', 13]], fps: 8, once: true },
         grooming:   { sheets: [['Cat-2-Licking 1.png', 5], ['Cat-2-Licking 2.png', 5]], fps: 6 },
@@ -41,16 +41,16 @@ const ScriptoriumCat = {
     // weights = base chance of the next behaviour; dur = [min,max] ms per behaviour.
     STAGES: [
         { key: 'kitten', fromDay: 0, scale: 1.5, hearthScale: 2.25, walk: 26, run: 80, energyMul: 1.5,
-          weights: { walk: 3, run: 4, idle: 1.5, sitting: 1, laying: 0.8, sleeping: 0.6, grooming: 1, itching: 1, stretching: 0.5 },
+          weights: { walk: 3, run: 4, idle: 1.5, sitting: 1, laying: 0.8, sleeping: 0.6, grooming: 1, itching: 1, stretching: 0.5, stalk: 0.4 },
           dur: { idle: [1500, 4000], sitting: [3000, 7000], rest: [7000, 16000], groom: [3000, 6000], itch: [2000, 4000] } },
         { key: 'young', fromDay: 14, scale: 1.75, hearthScale: 2.6, walk: 25, run: 70, energyMul: 1.2,
-          weights: { walk: 3, run: 2.5, idle: 2, sitting: 1.5, laying: 1, sleeping: 0.8, grooming: 1.5, itching: 1, stretching: 1 },
+          weights: { walk: 3, run: 2.5, idle: 2, sitting: 1.5, laying: 1, sleeping: 0.8, grooming: 1.5, itching: 1, stretching: 1, stalk: 1.2 },
           dur: { idle: [2500, 6000], sitting: [4000, 10000], rest: [10000, 25000], groom: [3500, 7000], itch: [2000, 4500] } },
         { key: 'adult', fromDay: 45, scale: 2, hearthScale: 3, walk: 24, run: 60, energyMul: 1,
-          weights: { walk: 2.5, run: 1, idle: 2.5, sitting: 2, laying: 1.5, sleeping: 1, grooming: 2, itching: 1, stretching: 1.2 },
+          weights: { walk: 2.5, run: 1, idle: 2.5, sitting: 2, laying: 1.5, sleeping: 1, grooming: 2, itching: 1, stretching: 1.2, stalk: 1.8 },
           dur: { idle: [3000, 8000], sitting: [6000, 15000], rest: [15000, 40000], groom: [4000, 8000], itch: [2500, 5000] } },
         { key: 'calm', fromDay: 120, scale: 2, hearthScale: 3, walk: 20, run: 50, energyMul: 0.6,
-          weights: { walk: 1.5, run: 0.3, idle: 2.5, sitting: 2.5, laying: 2.5, sleeping: 2, grooming: 2, itching: 0.8, stretching: 1.2 },
+          weights: { walk: 1.5, run: 0.3, idle: 2.5, sitting: 2.5, laying: 2.5, sleeping: 2, grooming: 2, itching: 0.8, stretching: 1.2, stalk: 0.8 },
           dur: { idle: [4000, 10000], sitting: [8000, 20000], rest: [20000, 60000], groom: [4000, 9000], itch: [2500, 5000] } },
     ],
 
@@ -95,7 +95,7 @@ const ScriptoriumCat = {
             this._actors[kind] = {
                 kind: kind, el: null, hit: null, state: 'idle', seq: 0, facingLeft: false,
                 x: 10, y: 10, scale: 0, url: null, tf: null,
-                frameTimer: null, actTimer: null, onceDone: null, locked: false, last: null,
+                frameTimer: null, actTimer: null, onceDone: null, locked: false, last: null, fps: null, doing: null,
             };
         }
         return this._actors[kind];
@@ -108,6 +108,7 @@ const ScriptoriumCat = {
 
     // Binds a freshly created element (also after the host markup was re-rendered)
     _mountEl: function (a, el, onClick) {
+        this._ensureStyles();
         const hit = document.createElement('div');
         hit.style.cssText = 'position:absolute; pointer-events:auto; cursor:pointer;';
         hit.addEventListener('click', onClick);
@@ -176,7 +177,7 @@ const ScriptoriumCat = {
         const def = this.SPRITES[a.state] || this.SPRITES.idle;
         const list0 = this._frameList(a.state);
         if (list0.length <= 1) return;                       // still frame, nothing to animate
-        if (def.once && a.seq >= list0.length - 1) return;   // finished, holding the last frame
+        if (def.once && a.seq >= list0.length - 1) { if (def.breath) this._setBreath(a, true); return; }   // finished, holding the last frame
         const step = () => {
             a.frameTimer = null;
             if (!this._visible(a)) return;
@@ -185,26 +186,29 @@ const ScriptoriumCat = {
             if (a.seq < last) a.seq++;
             else if (d.once) {
                 this._paint(a);                       // hold the last frame, the loop ends here
+                if (d.breath) this._setBreath(a, true);
                 const cb = a.onceDone;
                 a.onceDone = null;
                 if (cb) cb();
                 return;
             } else a.seq = 0;
             this._paint(a);
-            a.frameTimer = setTimeout(step, 1000 / d.fps);
+            a.frameTimer = setTimeout(step, 1000 / (a.fps || d.fps));
         };
-        a.frameTimer = setTimeout(step, 1000 / def.fps);
+        a.frameTimer = setTimeout(step, 1000 / (a.fps || def.fps));
     },
 
     _stopFrames: function (a) {
         if (a.frameTimer) { clearTimeout(a.frameTimer); a.frameTimer = null; }
     },
 
-    _setState: function (a, state, onceDone) {
+    _setState: function (a, state, onceDone, fps) {
         if (!a || !this.SPRITES[state]) return;
         a.state = state;
         a.seq = 0;
         a.onceDone = onceDone || null;
+        a.fps = fps || null;                                           // optional slower playback (creeping)
+        this._setBreath(a, !!this.SPRITES[state].breath && this._frameList(state).length <= 1);
         this._stopFrames(a);
         this._paint(a);
         if (this._visible(a)) this._startFrames(a);
@@ -219,6 +223,7 @@ const ScriptoriumCat = {
     _clearAct: function (a) {
         if (a.actTimer) { clearTimeout(a.actTimer); a.actTimer = null; }
         a.onceDone = null;
+        a.doing = null;
     },
 
     _rand: function (range) {
@@ -239,6 +244,15 @@ const ScriptoriumCat = {
         else if (e > 75) { w.run *= 1.6; w.walk *= 1.4; w.sleeping *= 0.2; w.laying *= 0.4; }
         if (this._isNight()) { w.sleeping *= 5; w.laying *= 2; w.run *= 0.2; w.walk *= 0.4; }
         if (a.kind === 'hearth') { w.sleeping *= 2.5; w.laying *= 2; w.grooming *= 1.5; w.run *= 0.3; w.walk *= 0.5; }
+        // stalk: only with mice about, not tired, never at the hearth; likelier at dawn and dusk (device time, cosmetic)
+        const mice = (GameState.mice && GameState.mice.count) || 0;
+        if (a.kind === 'hearth' || mice <= 0 || e < 35) w.stalk = 0;
+        else {
+            const h = new Date().getHours();
+            if ((h >= 5 && h < 8) || (h >= 17 && h < 21)) w.stalk *= 2.5;
+            else if (this._isNight()) w.stalk *= 0.5;
+            if (e > 75) w.stalk *= 1.3;
+        }
         if (a.last && w[a.last]) w[a.last] *= 0.4;   // avoid repeating the same thing
         return w;
     },
@@ -295,6 +309,9 @@ const ScriptoriumCat = {
             case 'stretching':
                 this._setState(a, 'stretching', next);
                 break;
+            case 'stalk':
+                this._stalk(a, st);
+                break;
             case 'laying':
             case 'sleeping':
                 ms = this._rand(st.dur.rest) * (b === 'sleeping' ? 1.6 : 1);
@@ -307,6 +324,66 @@ const ScriptoriumCat = {
             default:
                 this._hold(a, 'idle', this._rand(st.dur.idle), st, next);
         }
+    },
+
+    // ── Stalk (cosmetic, cat-hunting layer 2) ────────────────────────────
+    // Short phases only (creep → watch → creep …, then a dash), so she never looks frozen.
+    STALK_CYCLES: [12, 24],   // creep+watch rounds, about 2-4 minutes in total (game parameter)
+    STALK_CREEP_MUL: 0.4,     // creeping speed relative to walking
+    STALK_CREEP_FPS: 4,       // walk animation slowed to match
+
+    _stalk: function (a, st) {
+        this._stalkCreep(a, st, Math.round(this._rand(this.STALK_CYCLES)));
+    },
+
+    _stalkCreep: function (a, st, left) {
+        if (left <= 0) { this._stalkDash(a, st); return; }
+        const b = this._tabBounds(this._activeTabEl());
+        if (!b) { this._hold(a, 'idle', this._rand(st.dur.idle), st, () => this._decide(a)); return; }
+        const ms = this._rand([2500, 5000]);
+        const reach = st.walk * (a.scale || 2) * this.STALK_CREEP_MUL * ms / 1000;
+        let dir = a.facingLeft ? -1 : 1;
+        let tx = this._clamp(a.x + dir * reach, b.minX, b.maxX);
+        if (Math.abs(tx - a.x) < 8) { dir = -dir; tx = this._clamp(a.x + dir * reach, b.minX, b.maxX); }
+        const ty = this._clamp(a.y + (Math.random() * 2 - 1) * 12, b.minY, b.maxY);
+        a.doing = 'stalkCreep';
+        this._walkTo(a, tx, ty, 'walk', st, () => this._stalkWatch(a, st, left), { speedMul: this.STALK_CREEP_MUL, fps: this.STALK_CREEP_FPS });
+    },
+
+    _stalkWatch: function (a, st, left) {
+        a.doing = 'stalkWatch';
+        this._hold(a, 'idle', this._rand([2000, 4000]), st, () => {
+            if (Math.random() < 0.6) { a.facingLeft = !a.facingLeft; this._paint(a); }   // turns her head
+            a.doing = 'stalkWatch';
+            this._hold(a, 'idle', this._rand([1500, 3000]), st, () => this._stalkCreep(a, st, left - 1));
+        });
+    },
+
+    _stalkDash: function (a, st) {
+        const b = this._tabBounds(this._activeTabEl());
+        let tx = a.x + (a.facingLeft ? -1 : 1) * this._rand([110, 190]);
+        if (b) tx = this._clamp(tx, b.minX, b.maxX);
+        a.doing = 'dash';
+        this._walkTo(a, tx, a.y, 'run', st, () => {
+            const after = ['grooming', 'grooming', 'itching', 'idle'][Math.floor(Math.random() * 4)];
+            a.last = after;
+            this._perform(a, after, st);
+        });
+    },
+
+    // Gentle "breathing" for single-frame states (CSS `scale`, independent of the facing transform)
+    _ensureStyles: function () {
+        if (document.getElementById('cat-fx-style')) return;
+        const el = document.createElement('style');
+        el.id = 'cat-fx-style';
+        el.textContent = '@keyframes catBreath{0%,100%{scale:1 1}50%{scale:1 1.03}}'
+            + '.cat-breath{animation:catBreath 3s ease-in-out infinite;transform-origin:50% 72%}'
+            + '@media (prefers-reduced-motion:reduce){.cat-breath{animation:none}}';
+        document.head.appendChild(el);
+    },
+
+    _setBreath: function (a, on) {
+        if (a && a.el) a.el.classList.toggle('cat-breath', !!on);
     },
 
     // Stay in one animation for ms, then continue
@@ -323,15 +400,15 @@ const ScriptoriumCat = {
     },
 
     // Constant speed: duration = distance / speed, so the animation never glides
-    _walkTo: function (a, tx, ty, kind, st, done) {
+    _walkTo: function (a, tx, ty, kind, st, done, opts) {
         const dx = tx - a.x;
         const dy = ty - a.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < 8) { this._hold(a, 'idle', this._rand(st.dur.idle), st, done); return; }
-        const speed = (kind === 'run' ? st.run : st.walk) * (a.scale || 2);   // px per second
+        const speed = (kind === 'run' ? st.run : st.walk) * (a.scale || 2) * ((opts && opts.speedMul) || 1);   // px per second
         const ms = Math.max(500, Math.min(12000, dist / speed * 1000));
         if (Math.abs(dx) > 1) a.facingLeft = dx < 0;
-        this._setState(a, kind);
+        this._setState(a, kind, null, opts && opts.fps);
         a.x = tx;
         a.y = ty;
         if (a.el) {
@@ -587,7 +664,8 @@ const ScriptoriumCat = {
     },
 
     // ── Interakce ─────────────────────────────────────────────────────────
-    // Without the tech: meow only. With it: 1st click → flee, 2nd → meow, 3rd → purr (+Vigor 1×/day).
+    // 1st click → info bubble (with the tech: what she does + where; without it: what she does), then
+    // without the tech: meow; with it: 2nd click → flee, 3rd → meow, 4th → purr (+Vigor 1×/day).
     _fleeUntil: 0,
     _clickCount: 0,
     _lastClick: 0,
@@ -611,11 +689,7 @@ const ScriptoriumCat = {
         // Not adopted yet → the first click opens the adoption card
         if (!this.isAdopted()) { this.openAdoptModal(); return; }
 
-        // Bez tech_cura_felium → jen meow (původní chování)
-        if (!this.hasFelisTech || !this.hasFelisTech()) {
-            this._meowAndToast(a, name);
-            return;
-        }
+        const hasTech = !!(this.hasFelisTech && this.hasFelisTech());
 
         // Reset counteru po 10s bez kliku
         if (now - this._lastClick > this._CLICK_RESET_MS) {
@@ -625,15 +699,27 @@ const ScriptoriumCat = {
         this._clickCount++;
 
         if (this._clickCount === 1) {
-            // Klik 1 → útěk
+            // Klik 1 → bublina s informací (stav v okamžiku kliku; s technem i místo)
+            this._showBubble(a, hasTech);
+            return;
+        }
+
+        // Bez tech_cura_felium → dál jen meow (původní chování)
+        if (!hasTech) {
+            this._meowAndToast(a, name);
+            return;
+        }
+
+        if (this._clickCount === 2) {
+            // Klik 2 → útěk
             this._react(a, 'flee');
 
-        } else if (this._clickCount === 2) {
-            // Klik 2 → meow
+        } else if (this._clickCount === 3) {
+            // Klik 3 → meow
             this._meowAndToast(a, name);
 
         } else {
-            // Klik 3+ → vrní + vigor (1× denně)
+            // Klik 4+ → vrní + vigor (1× denně)
             this._clickCount = 0;
             c.affection = Math.min(100, (c.affection || 0) + 3);
             const today = new Date().setHours(0, 0, 0, 0);
@@ -650,6 +736,62 @@ const ScriptoriumCat = {
             if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + this._clickMsg(key, name, vigorMsg));
             if (typeof Game !== 'undefined' && Game.save) Game.save();
         }
+    },
+
+    // ── Activity bubble (1st click) ───────────────────────────────────────
+    _doingKey: function (a) {
+        if (a.doing) return a.doing;
+        const map = { idle: 'idle', walk: 'walk', run: 'run', sitting: 'sitting', laying: 'laying', sleeping: 'sleeping',
+            sleeping2: 'sleeping', meow: 'meow', stretching: 'stretching', grooming: 'grooming', itching: 'itching' };
+        return map[a.state] || 'idle';
+    },
+
+    _bubbleEl: null, _bubbleFollow: null, _bubbleTimer: null, _bubbleOutside: null,
+
+    _closeBubble: function () {
+        if (this._bubbleFollow) { clearInterval(this._bubbleFollow); this._bubbleFollow = null; }
+        if (this._bubbleTimer) { clearTimeout(this._bubbleTimer); this._bubbleTimer = null; }
+        if (this._bubbleOutside) { document.removeEventListener('pointerdown', this._bubbleOutside, true); this._bubbleOutside = null; }
+        if (this._bubbleEl) { this._bubbleEl.remove(); this._bubbleEl = null; }
+    },
+
+    // What she is doing now (and, with the tech, where). Follows her while she moves; ~4.5 s or a tap elsewhere closes it.
+    _showBubble: function (a, withPlace) {
+        this._closeBubble();
+        const el = document.createElement('div');
+        el.id = 'cat-bubble';
+        el.setAttribute('role', 'status');
+        el.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;z-index:900;max-width:220px;padding:7px 10px;'
+            + 'border-radius:10px;border:1px solid var(--accent-gold,#c5a059);background:var(--bg-header,#f4ecd6);'
+            + 'color:var(--ink-primary,#2c241b);font-size:13px;line-height:1.35;box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none;';
+        const l1 = document.createElement('div');
+        l1.textContent = t('felis.doing.' + this._doingKey(a)).replace('{name}', this._catName());
+        el.appendChild(l1);
+        if (withPlace) {
+            const l2 = document.createElement('div');
+            l2.style.cssText = 'margin-top:3px;font-size:11px;opacity:.75;';
+            l2.textContent = '📍 ' + this.locationLabel();
+            el.appendChild(l2);
+        }
+        document.body.appendChild(el);
+        this._bubbleEl = el;
+        const place = () => {
+            const r = (a.hit || a.el) && (a.hit || a.el).getBoundingClientRect();
+            if (!r || !this._visible(a)) { this._closeBubble(); return; }
+            const bw = el.offsetWidth, bh = el.offsetHeight;
+            const left = this._clamp(r.left + r.width / 2 - bw / 2, 4, Math.max(4, window.innerWidth - bw - 4));
+            let top = r.top - bh - 8;
+            if (top < 4) top = r.bottom + 8;
+            el.style.left = left + 'px';
+            el.style.top = top + 'px';
+            el.style.visibility = 'visible';
+        };
+        place();
+        if (!this._bubbleEl) return;
+        this._bubbleFollow = setInterval(place, 100);
+        this._bubbleTimer = setTimeout(() => this._closeBubble(), 4500);
+        this._bubbleOutside = () => this._closeBubble();
+        setTimeout(() => { if (this._bubbleOutside) document.addEventListener('pointerdown', this._bubbleOutside, true); }, 0);
     },
 
     _meowAndToast: function (a, name) {
@@ -899,6 +1041,7 @@ Object.assign(ScriptoriumCat, {
     // ── Hunting (cat-hunting-mrd v0.2) — game parameters, not historical data ──
     HUNT_MAX_SESSIONS: [1, 3, 5, 2],      // per day, by life stage (kitten, young, adult, calm)
     HUNT_SESSION_MIN: 0.4,                // actual sessions = 40-100 % of the maximum (she also eats, sleeps, grooms, rests)
+    HUNT_FIRST_MOUSE_SATIETY: 30,         // hungry cat: first mouse of the day gives this much, further ones +15 each
     HUNT_P_BASE: 0.15, HUNT_P_PER_MOUSE: 0.03, HUNT_P_MAX: 0.60,   // more mice = easier prey
 
     _huntStage: function () {
@@ -967,7 +1110,7 @@ Object.assign(ScriptoriumCat, {
         // 4) Hladová kočka → nažere se myšmi, přinese dar + krade
         if (hungry) {
             if (hunted > 0) {
-                c.satiety = Math.min(100, c.satiety + hunted * 15); // nažere se myšmi
+                c.satiety = Math.min(100, c.satiety + this.HUNT_FIRST_MOUSE_SATIETY + (hunted - 1) * 15); // hungry: the first mouse of the day nourishes more
                 const msg = lang === 'en'
                     ? `🐈‍⬛ ${c.name} caught ${this._miceWord(hunted, 'en')} in the night.`
                     : `🐈‍⬛ ${c.name} v noci chytila ${this._miceWord(hunted, 'cs')}.`;
