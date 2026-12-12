@@ -1824,7 +1824,7 @@ const STRINGS_cs = {
     },
 
     felis: {
-        defaultName: 'Bezejmenný myšilov',
+        defaultName: 'Bezejmenná myšilovka',
         age: 'Věk',
         namePlaceholder: 'Pojmenuj kočku...',
         satiety: 'Sytost',

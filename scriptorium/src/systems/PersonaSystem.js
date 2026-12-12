@@ -955,7 +955,7 @@ const PersonaSystem = {
 
         // State 3.2 — adopted + Cura Felium: full panel built from the section registry
         const ctx = { lang: lang, Cat: Cat, c: GameState.cat || {} };
-        ctx.catName = ctx.c.name || t('felis.defaultName');
+        ctx.catName = Cat ? Cat._catName() : (ctx.c.name || t('felis.defaultName'));
         return `<div style="padding:4px;">` + this.FELIS_SECTIONS.map(sec => sec.render(ctx)).join('') + `</div>`;
     },
 
@@ -1087,7 +1087,7 @@ const PersonaSystem = {
     _renderFelisBasic: function(lang) {
         const Cat = ScriptoriumCat;
         const c = GameState.cat || {};
-        const catName = c.name || t('felis.defaultName');
+        const catName = Cat._catName();
         let h = `<div style="padding:4px;">`;
         h += `<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;padding:12px;background:rgba(197,160,89,0.06);border-radius:8px;border-left:3px solid rgba(197,160,89,0.3);">
             ${Cat.portraitHtml(64)}

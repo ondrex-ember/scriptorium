@@ -525,7 +525,7 @@ const ScriptoriumCat = {
         const a = this._actor('garden');
         const el = document.createElement('div');
         el.id = 'scriptorium-cat';
-        el.title = GameState.cat.name || 'Bezejmenný myšilov';
+        el.title = this._catName();
         el.style.cssText = `
             position: absolute;
             background-repeat: no-repeat;
@@ -671,9 +671,11 @@ const ScriptoriumCat = {
     _lastClick: 0,
     _CLICK_RESET_MS: 10000,  // reset counteru po 10s bez kliku
 
+    // The old stored default ("Bezejmenný myšilov", masculine) is shown as the current default name
+    LEGACY_DEFAULT_NAME: 'Bezejmenný myšilov',
     _catName: function () {
         const c = GameState.cat || {};
-        return c.name || t('felis.defaultName');
+        return (c.name && c.name !== this.LEGACY_DEFAULT_NAME) ? c.name : t('felis.defaultName');
     },
 
     _clickMsg: function (key, name, extra) {
@@ -874,6 +876,7 @@ const ScriptoriumCat = {
     locationLabel: function () {
         const c = GameState.cat || {};
         if (c.location === 'fire') return t('felis.placeHearth');
+        if (!this.currentTab) this.currentTab = this._pickRandomTab();   // before the first garden visit she has no tab yet
         const btn = this.currentTab && document.getElementById(this.currentTab.replace('garden-tab-', 'garden-tab-btn-'));
         return btn ? btn.textContent.trim() : t('felis.placeGarden');
     },
@@ -1073,7 +1076,7 @@ Object.assign(ScriptoriumCat, {
     // A fed cat's catch: quiet line in the notification panel (no toast), prey is not simply eaten
     _huntLog: function (c, n) {
         const key = ['huntPlay', 'huntHide', 'huntLeave'][Math.floor(Math.random() * 3)];
-        const msg = '🐈‍⬛ ' + t('felis.' + key).replace('{name}', c.name || this._catName()).replace('{mice}', this._miceWord(n, this._lang()));
+        const msg = '🐈‍⬛ ' + t('felis.' + key).replace('{name}', this._catName()).replace('{mice}', this._miceWord(n, this._lang()));
         if (typeof UI !== 'undefined' && UI.notifyPanel) UI.notifyPanel(msg, 'system');
     },
 
@@ -1112,8 +1115,8 @@ Object.assign(ScriptoriumCat, {
             if (hunted > 0) {
                 c.satiety = Math.min(100, c.satiety + this.HUNT_FIRST_MOUSE_SATIETY + (hunted - 1) * 15); // hungry: the first mouse of the day nourishes more
                 const msg = lang === 'en'
-                    ? `🐈‍⬛ ${c.name} caught ${this._miceWord(hunted, 'en')} in the night.`
-                    : `🐈‍⬛ ${c.name} v noci chytila ${this._miceWord(hunted, 'cs')}.`;
+                    ? `🐈‍⬛ ${this._catName()} caught ${this._miceWord(hunted, 'en')} in the night.`
+                    : `🐈‍⬛ ${this._catName()} v noci chytila ${this._miceWord(hunted, 'cs')}.`;
                 if (typeof UI !== 'undefined' && UI.notify) {
                     UI.notify(msg);
                     if (UI.notifyPanel) UI.notifyPanel(msg, 'system');
@@ -1122,8 +1125,8 @@ Object.assign(ScriptoriumCat, {
                 if (c.affection >= 60 && Math.random() < 0.3) {
                     GameState.inventory['mouse'] = (GameState.inventory['mouse'] || 0) + 1;
                     const giftMsg = lang === 'en'
-                        ? `🐭 ${c.name} left a mouse at your door. A gift.`
-                        : `🐭 ${c.name} ti přinesla myš ke dveřím. Dar.`;
+                        ? `🐭 ${this._catName()} left a mouse at your door. A gift.`
+                        : `🐭 ${this._catName()} ti přinesla myš ke dveřím. Dar.`;
                     if (typeof UI !== 'undefined' && UI.notify) {
                         UI.notify(giftMsg);
                         if (UI.notifyPanel) UI.notifyPanel(giftMsg, 'system');
@@ -1141,17 +1144,17 @@ Object.assign(ScriptoriumCat, {
                     c.satiety = Math.min(100, c.satiety + 15);
                     const iname = (typeof iName === 'function') ? iName(id) : id;
                     const msg = lang === 'en'
-                        ? `😼 ${c.name} stole ${iname} from the stores!`
-                        : `😼 ${c.name} ukradla ze zásob: ${iname}!`;
+                        ? `😼 ${this._catName()} stole ${iname} from the stores!`
+                        : `😼 ${this._catName()} ukradla ze zásob: ${iname}!`;
                     if (typeof UI !== 'undefined' && UI.notify) {
                         UI.notify(msg, true);
                         if (UI.notifyPanel) UI.notifyPanel(msg, 'warning');
                     }
                     if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
                         Game.addKronikaEntry('important',
-                            `😼 Kočka ${c.name} ukradla ze zásob: ${iname}.`,
-                            `😼 The cat ${c.name} stole ${iname} from the stores.`,
-                            `😼 Felis ${c.name} furata est.`);
+                            `😼 Kočka ${this._catName()} ukradla ze zásob: ${iname}.`,
+                            `😼 The cat ${this._catName()} stole ${iname} from the stores.`,
+                            `😼 Felis ${this._catName()} furata est.`);
                     }
                 }
             }
@@ -1187,8 +1190,8 @@ Object.assign(ScriptoriumCat, {
         const lang = this._lang();
         const iname = (typeof iName === 'function') ? iName(itemId) : itemId;
         const feedMsg = lang === 'en'
-            ? `🐈‍⬛ ${c.name} devoured the ${iname} and purrs.`
-            : `🐈‍⬛ ${c.name} zhltla: ${iname}. Spokojeně přede.`;
+            ? `🐈‍⬛ ${this._catName()} devoured the ${iname} and purrs.`
+            : `🐈‍⬛ ${this._catName()} zhltla: ${iname}. Spokojeně přede.`;
         if (typeof UI !== 'undefined' && UI.notify) {
             UI.notify(feedMsg);
             if (UI.notifyPanel) UI.notifyPanel(feedMsg, 'system');
@@ -1271,13 +1274,19 @@ Object.assign(ScriptoriumCat, {
         if (typeof c.warmth !== 'number') c.warmth = 50;
         const warmth = c.warmth;
         const emoji = this._warmthEmoji(warmth);
-        const name = c.name || 'Felis';
+        const name = this._catName();
 
         const label = document.getElementById('cat-pill-label');
         const bar = document.getElementById('cat-pill-warmth-bar');
         const counsel = (typeof CatCounsel !== 'undefined' && CatCounsel.current()) ? ' ●' : '';   // dot = the cat has a hint
         if (label) label.textContent = (window.innerWidth <= 750 ? emoji : emoji + ' ' + name) + counsel;
         if (bar) bar.style.width = warmth + '%';
+        const place = document.getElementById('cat-pill-place');   // open detail: keep the location live
+        if (place) place.textContent = '📍 ' + this._placeLine();
+    },
+
+    _placeLine: function () {
+        return t('felis.locationLine').replace('{place}', this.locationLabel());
     },
 
     renderCatPillDetail: function () {
@@ -1292,8 +1301,8 @@ Object.assign(ScriptoriumCat, {
         const wi = Math.min(5, Math.floor(warmth / 20));
         const counselHtml = (typeof CatCounsel !== 'undefined') ? CatCounsel.renderBlock() : '';
         panel.innerHTML = (counselHtml ? `<div id="cat-counsel-pill">${counselHtml}</div>` : '') + `
-            <div style="font-weight:bold; margin-bottom:2px;">🐈 ${c.name || 'Felis'}</div>
-            <div style="font-size:0.78rem; opacity:0.75; margin-bottom:6px;">📍 ${t('felis.locationLine').replace('{place}', this.locationLabel())}</div>
+            <div style="font-weight:bold; margin-bottom:2px;">🐈 ${this._catName()}</div>
+            <div id="cat-pill-place" style="font-size:0.78rem; opacity:0.75; margin-bottom:6px;">📍 ${this._placeLine()}</div>
             <div style="font-size:0.8rem; margin-bottom:4px;">
                 ${lang === 'en' ? 'Warmth' : 'Teplo'}: ${this._warmthEmoji(warmth)} ${warmthLabel[wi]} (${warmth}/100)
             </div>
