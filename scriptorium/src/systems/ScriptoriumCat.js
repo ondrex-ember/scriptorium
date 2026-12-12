@@ -36,6 +36,38 @@ const ScriptoriumCat = {
         itching:    { sheets: [['Cat-2-Itch.png', 2]],        fps: 6 },
     },
 
+    // ── Coat colour (cat-coat-colour-mrd, 12/2026) ──────────────────────────
+    // The sprite uses six body shades (SPRITE_SHADES, dark → light); a coat replaces them by a ramp of
+    // six colours (palette swap, drawn once per coat into a canvas and cached). Eyes, mouth and the
+    // semi-transparent pixels stay as they are, except the optional `eye` colour.
+    // `stripe` recolours body shade 3 (flank) and 4 (back, head) on every 3rd pixel column of a frame
+    // (mackerel stripes; the sprite's own shading moves with the body, the columns are fixed per frame).
+    // weight = chance of the draw (%), latin = colour words of the chronicle line.
+    // Basis: striped (mackerel) tabbies prevailed before the blotched pattern spread after the Middle Ages
+    // (Ottoni et al. 2017); ginger is ancient but rare. Grey, and all weights, are game parameters.
+    SPRITE_SHADES: [[16, 18, 18], [19, 22, 22], [23, 25, 25], [29, 32, 32], [45, 49, 49], [60, 65, 65]],
+    SPRITE_EYE: [181, 170, 48],
+    COAT_KEYS: ['brownTabby', 'black', 'greyTabby', 'gingerTabby'],
+    COATS: {
+        black: { weight: 25, latin: 'nigra' },
+        brownTabby: {
+            weight: 40, latin: 'fusca virgata',
+            ramp: [[52, 36, 24], [64, 45, 30], [78, 55, 36], [112, 80, 52], [146, 108, 70], [170, 130, 90]],
+            stripe: { 3: [70, 48, 30], 4: [98, 68, 42] }
+        },
+        greyTabby: {
+            weight: 20, latin: 'cana virgata',
+            ramp: [[70, 72, 76], [82, 84, 88], [96, 98, 102], [128, 130, 134], [160, 162, 166], [184, 186, 190]],
+            stripe: { 3: [86, 88, 92], 4: [112, 114, 118] }
+        },
+        gingerTabby: {
+            weight: 15, latin: 'fulva virgata',
+            ramp: [[120, 60, 22], [140, 72, 28], [160, 86, 34], [200, 116, 48], [228, 148, 72], [244, 172, 100]],
+            stripe: { 3: [150, 78, 30], 4: [178, 98, 40] },
+            eye: [110, 150, 50]
+        }
+    },
+
     // Life stages. fromDay = real days since adoption (game parameter, not a historical datum).
     // walk/run = speed in source px per second (× scale = screen px/s).
     // weights = base chance of the next behaviour; dur = [min,max] ms per behaviour.
@@ -144,6 +176,97 @@ const ScriptoriumCat = {
         this._paint(a);
     },
 
+    // ── Coat colour ─────────────────────────────────────────────────────────
+    _coatKey: function () {
+        const k = GameState.cat && GameState.cat.coat;
+        return this.COATS[k] ? k : 'black';
+    },
+
+    // Weighted draw of a coat (once per player, before the cat is first shown)
+    _drawCoat: function () {
+        let total = 0;
+        this.COAT_KEYS.forEach(k => { total += this.COATS[k].weight; });
+        let r = Math.random() * total;
+        for (let i = 0; i < this.COAT_KEYS.length; i++) {
+            r -= this.COATS[this.COAT_KEYS[i]].weight;
+            if (r < 0) return this.COAT_KEYS[i];
+        }
+        return 'black';
+    },
+
+    // CSS background value of a sheet in the player's coat; the original file for black or while the
+    // recoloured sheets are not ready (or failed). The strings are cached, so frames compare by reference.
+    _sheetCss: function (file) {
+        const coat = this._coatKey();
+        const entry = coat !== 'black' && this._coatSheets && this._coatSheets[coat];
+        const cache = (entry && entry.ready) ? entry.css : (this._origCss || (this._origCss = {}));
+        if (!cache[file]) cache[file] = "url('" + this.BASE_PATH + encodeURI(file) + "')";
+        return cache[file];
+    },
+
+    // Builds the recoloured sheets of one coat (async image load, then synchronous pixel swap)
+    _ensureCoatSheets: function () {
+        const coat = this._coatKey();
+        if (coat === 'black') return;
+        if (!this._coatSheets) this._coatSheets = {};
+        if (this._coatSheets[coat]) return;
+        const entry = this._coatSheets[coat] = { ready: false, css: {} };
+        const def = this.COATS[coat];
+        const files = [];
+        Object.keys(this.SPRITES).forEach(s => this.SPRITES[s].sheets.forEach(sh => { if (files.indexOf(sh[0]) < 0) files.push(sh[0]); }));
+        const self = this;
+        let left = files.length, failed = false;
+        const done = function () {
+            if (--left > 0) return;
+            if (failed) return;            // keep the original (black) sprite
+            entry.ready = true;
+            Object.keys(self._actors || {}).forEach(k => { const a = self._actors[k]; if (a) { a.url = null; self._paint(a); } });
+            if (typeof PersonaSystem !== 'undefined' && PersonaSystem.rerenderIfOpen) PersonaSystem.rerenderIfOpen();
+        };
+        files.forEach(file => {
+            const img = new Image();
+            img.onload = function () {
+                try {
+                    const cv = document.createElement('canvas');
+                    cv.width = img.width; cv.height = img.height;
+                    const ctx = cv.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const id = ctx.getImageData(0, 0, cv.width, cv.height), d = id.data;
+                    self._recolorPixels(d, cv.width, def);
+                    ctx.putImageData(id, 0, 0);
+                    entry.css[file] = "url('" + cv.toDataURL('image/png') + "')";
+                } catch (e) { failed = true; }
+                done();
+            };
+            img.onerror = function () { failed = true; done(); };
+            img.src = self.BASE_PATH + encodeURI(file);
+        });
+    },
+
+    _recolorPixels: function (d, width, def) {
+        const lookup = {};
+        this.SPRITE_SHADES.forEach((s, i) => { lookup[(s[0] << 16) | (s[1] << 8) | s[2]] = i; });
+        const eye = this.SPRITE_EYE;
+        const eyeKey = (eye[0] << 16) | (eye[1] << 8) | eye[2];
+        const F = this.FRAME_SIZE;
+        for (let p = 0; p < d.length; p += 4) {
+            if (d[p + 3] !== 255) continue;
+            const key = (d[p] << 16) | (d[p + 1] << 8) | d[p + 2];
+            let col = null;
+            const i = lookup[key];
+            if (i !== undefined) {
+                col = def.ramp[i];
+                if (def.stripe && def.stripe[i] && ((p / 4) % width) % F % 3 === 0) col = def.stripe[i];
+            } else if (key === eyeKey && def.eye) {
+                col = def.eye;
+            }
+            if (col) { d[p] = col[0]; d[p + 1] = col[1]; d[p + 2] = col[2]; }
+        }
+    },
+
+    coatAdj: function () { return t('felis.coat.' + this._coatKey() + '.adj'); },
+    coatName: function () { return t('felis.coat.' + this._coatKey() + '.name'); },
+
     // ── Sprite rendering ──────────────────────────────────────────────────
     _frameList: function (state) {
         const def = this.SPRITES[state] || this.SPRITES.idle;
@@ -159,7 +282,7 @@ const ScriptoriumCat = {
         const list = this._frameList(a.state);
         const f = list[Math.min(a.seq, list.length - 1)];
         const px = this.FRAME_SIZE * (a.scale || this._scaleFor(a.kind));
-        const url = "url('" + this.BASE_PATH + encodeURI(f[0]) + "')";
+        const url = this._sheetCss(f[0]);
         if (a.url !== url) { a.el.style.backgroundImage = url; a.url = url; }
         a.el.style.backgroundPosition = '-' + (f[1] * px) + 'px 0px';
         const tf = a.facingLeft ? 'scaleX(-1)' : 'scaleX(1)';
@@ -807,8 +930,8 @@ const ScriptoriumCat = {
     // Portrait cropped from the sitting sprite (the sprite body fills only a small part of the 50 px frame)
     portraitHtml: function (px) {
         const k = px / 18;
-        const sheet = encodeURI(this.BASE_PATH + this.SPRITES.sitting.sheets[0][0]);
-        return `<div style="width:${px}px;height:${px}px;flex-shrink:0;background-image:url('${sheet}');` +
+        const sheet = this._sheetCss(this.SPRITES.sitting.sheets[0][0]);
+        return `<div style="width:${px}px;height:${px}px;flex-shrink:0;background-image:${sheet};` +
             `background-repeat:no-repeat;background-size:${this.FRAME_SIZE * k}px ${this.FRAME_SIZE * k}px;` +
             `background-position:${-15 * k}px ${-15 * k}px;image-rendering:pixelated;"></div>`;
     },
@@ -819,7 +942,7 @@ const ScriptoriumCat = {
         const self = this;
         NotificationSystem.modal({
             title: t('felis.adoptTitle'),
-            text: `<div style="display:flex;justify-content:center;margin:4px 0 12px;">${this.portraitHtml(96)}</div>` + t('felis.adoptText'),
+            text: `<div style="display:flex;justify-content:center;margin:4px 0 12px;">${this.portraitHtml(96)}</div>` + t('felis.adoptText').replace('{coat}', this.coatAdj()),
             choices: [
                 { label: t('felis.adoptStroke'), type: 'primary', effect: function () { self._adopt(); } },
                 { label: t('felis.adoptLeave'), type: 'default' }   // Postpone: no penalty, the card returns on the next click
@@ -861,11 +984,12 @@ const ScriptoriumCat = {
         this._pendingName = '';
         if (typed) { c.name = typed; this.rename(typed); }
         const name = this._catName();
+        const coat = this._coatKey();
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
             Game.addKronikaEntry('minor',
-                tIn('felis.chronAdopt', 'cs').replace('{name}', name),
-                tIn('felis.chronAdopt', 'en').replace('{name}', name),
-                'Cattula nigra in claustrum venit; frater eam ' + name + ' appellavit.');
+                tIn('felis.chronAdopt', 'cs').replace('{coat}', tIn('felis.coat.' + coat + '.adj', 'cs')).replace('{name}', name),
+                tIn('felis.chronAdopt', 'en').replace('{coat}', tIn('felis.coat.' + coat + '.adj', 'en')).replace('{name}', name),
+                'Cattula ' + this.COATS[coat].latin + ' in claustrum venit; frater eam ' + name + ' appellavit.');
         }
         if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + t('felis.toastAdopt').replace('{name}', name));
         if (typeof Game !== 'undefined' && Game.save) Game.save();
@@ -1032,6 +1156,11 @@ Object.assign(ScriptoriumCat, {
         // Name, satiety, affection, caught, stolen and warmth stay untouched.
         if (c.lifeVer !== 1) { c.adoptedAt = 0; c.lifeVer = 1; }
         if (typeof c.adoptedAt !== 'number') c.adoptedAt = 0;
+        // Coat colour (12/2026): drawn once, before the cat is first shown. A cat adopted before this
+        // update was shown as black and stays black; an unknown stored value falls back to black.
+        if (c.coat === undefined) c.coat = c.adoptedAt > 0 ? 'black' : this._drawCoat();
+        else if (!this.COATS[c.coat]) c.coat = 'black';
+        this._ensureCoatSheets();
         if (!GameState.mice) GameState.mice = { count: 3, lastTick: 0 };
         return c;
     },

@@ -946,7 +946,7 @@ const PersonaSystem = {
         if (!Cat || !Cat.isAdopted()) {
             return `<div style="padding:24px;text-align:center;">
                 <div style="display:flex;justify-content:center;margin-bottom:12px;">${Cat ? Cat.portraitHtml(72) : '🐈‍⬛'}</div>
-                <div style="font-style:italic;font-size:0.9rem;opacity:0.8;">${t('felis.hintNotAdopted').replace('{place}', Cat ? Cat.locationLabel() : '')}</div>
+                <div style="font-style:italic;font-size:0.9rem;opacity:0.8;">${t('felis.hintNotAdopted').replace('{coat}', Cat ? Cat.coatAdj() : '').replace('{place}', Cat ? Cat.locationLabel() : '')}</div>
             </div>`;
         }
 
@@ -984,6 +984,7 @@ const PersonaSystem = {
                     <div style="font-weight:bold;font-size:1rem;">${x.catName}</div>
                     <div style="font-size:0.78rem;opacity:0.65;font-style:italic;">「 ${title} 」</div>
                     <div style="font-size:0.72rem;opacity:0.5;">${x.Cat.stageLabel()} · ${t('felis.ageLine')}: ${Math.floor(x.Cat.ageDays())} ${t('felis.days')}</div>
+                    <div style="font-size:0.72rem;opacity:0.5;">${t('felis.coatLabel')}: ${x.Cat.coatName()}</div>
                 </div>
             </div>
             <div style="display:flex;gap:6px;margin-bottom:12px;">
@@ -1095,6 +1096,7 @@ const PersonaSystem = {
                 <div style="font-weight:bold;font-size:1rem;">${catName}</div>
                 <div style="font-size:0.78rem;opacity:0.65;font-style:italic;">${Cat.stageLabel()}</div>
                 <div style="font-size:0.72rem;opacity:0.5;">${t('felis.ageLine')}: ${Math.floor(Cat.ageDays())} ${t('felis.days')}</div>
+                <div style="font-size:0.72rem;opacity:0.5;">${t('felis.coatLabel')}: ${Cat.coatName()}</div>
             </div>
         </div>`;
         h += `<div style="display:flex;gap:6px;margin-bottom:12px;">
