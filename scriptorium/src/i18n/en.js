@@ -2716,6 +2716,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
             stalkWatch: '{name} watcheth for a mouse.',
             dash: '{name} leapeth upon her prey.',
         },
+        locationLine: 'Location: {place}',
         clickMeow1: '{name} says: Meow!',
         clickMeow2: '{name} purrs contentedly.',
         clickMeow3: '{name} blinks slowly at you.',

@@ -1903,6 +1903,7 @@ const STRINGS_cs = {
             stalkWatch: '{name} číhá na myš.',
             dash: '{name} se vrhá za kořistí.',
         },
+        locationLine: 'Poloha: {place}',
         clickMeow1: '{name} říká: Mňau!',
         clickMeow2: '{name} spokojeně přede.',
         clickMeow3: '{name} na tebe pomalu mrkne.',
