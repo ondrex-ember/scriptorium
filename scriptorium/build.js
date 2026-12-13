@@ -73,6 +73,7 @@ const JS_MAIN = [
     'src/systems/TemplumSystem.js',  // Templum (kostelní větev, T1 skeleton)
     'src/systems/InfirmariumSystem.js', // Infirmarium (ošetřovna, Sprint 1 skeleton)
     'src/systems/StudovnaSystem.js', // Studovna (čítárna, occupancy sloty)
+    'src/systems/LibrarySystem.js', // Library screen rendering (Books, book modal, Loans + lending window)
     'src/systems/DecaySystem.js',
     'src/systems/IceCellarSystem.js', // winter-decay-ice-cellar-mrd v0.3 (I1) — Ice Pit, cold chain for DecaySystem
     'src/systems/CheeseSystem.js',
