@@ -1036,6 +1036,7 @@ const PersonaSystem = {
                 + `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
                     <button class="craft-btn" ${dis} onclick="ScriptoriumCat.care('stroke')">🤚 ${t('felis.careStroke')}</button>
                     <button class="craft-btn" ${dis} onclick="ScriptoriumCat.care('scratch')">✋ ${t('felis.careScratch')}</button>
+                    <button class="craft-btn" ${dis} onclick="ScriptoriumCat.care('play')">🧵 ${t('felis.carePlay')}</button>
                     <span style="font-size:0.74rem;opacity:0.6;">${t('felis.careLeft').replace('{n}', left)}</span>
                 </div>`;
         } },

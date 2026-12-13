@@ -494,6 +494,42 @@ const ScriptoriumCat = {
         });
     },
 
+    // ── Play (cat-play-mrd, 12/2026): a short chase from existing frames; run → pounce pause → run …
+    PLAY_ROUNDS: [3, 4],
+    PLAY_RUN: [60, 120],      // px per run
+    PLAY_PAUSE: [1000, 1600], // ms of the pounce pause
+
+    _play: function (a, st) {
+        this._playRound(a, st, Math.round(this._rand(this.PLAY_ROUNDS)));
+    },
+
+    _playBounds: function (a) {
+        if (a.kind === 'hearth') {
+            const lane = document.getElementById('cat-lane-top');
+            const laneW = Math.min((lane && lane.clientWidth) || 300, 300);
+            return { minX: 10, maxX: Math.max(10, laneW - this.FRAME_SIZE * a.scale - 10), minY: 0, maxY: 0 };
+        }
+        return this._tabBounds(this._activeTabEl());
+    },
+
+    _playRound: function (a, st, left) {
+        const b = this._playBounds(a);
+        if (left <= 0 || !b) { a.doing = null; this._decide(a); return; }
+        const dist = this._rand(this.PLAY_RUN);
+        let dir = a.facingLeft ? -1 : 1;
+        let tx = this._clamp(a.x + dir * dist, b.minX, b.maxX);
+        if (Math.abs(tx - a.x) < 8) { dir = -dir; tx = this._clamp(a.x + dir * dist, b.minX, b.maxX); }
+        const ty = a.kind === 'hearth' ? 0 : this._clamp(a.y + (Math.random() * 2 - 1) * 20, b.minY, b.maxY);
+        a.doing = 'play';
+        this._walkTo(a, tx, ty, 'run', st, () => {
+            a.doing = 'play';
+            this._hold(a, 'idle', this._rand(this.PLAY_PAUSE), st, () => {
+                if (Math.random() < 0.6) { a.facingLeft = !a.facingLeft; this._paint(a); }
+                this._playRound(a, st, left - 1);
+            });
+        });
+    },
+
     // Gentle "breathing" for single-frame states (CSS `scale`, independent of the facing transform)
     _ensureStyles: function () {
         if (document.getElementById('cat-fx-style')) return;
@@ -574,6 +610,8 @@ const ScriptoriumCat = {
         } else if (kind === 'purr') {
             this._setState(a, 'laying');
             this._after(a, 3500, () => this._wakeUp(a));
+        } else if (kind === 'play') {
+            this._play(a, st);
         } else if (kind === 'groom') {
             this._setState(a, 'grooming');
             this._after(a, 3000, next);
@@ -1037,6 +1075,8 @@ const ScriptoriumCat = {
     CARE_ACTIONS: {
         stroke:  { affection: 3, msg: 'careStrokeMsg' },
         scratch: { affection: 2, msg: 'careScratchMsg' },
+        // Play (cat-play-mrd): affection by life stage [kitten, young, adult, calm]; she must have energy to play
+        play:    { affectionByStage: [4, 4, 3, 2], minEnergy: 35, energyCost: 15, react: 'play', purr: false },
     },
 
     careLeft: function () {
@@ -1055,13 +1095,23 @@ const ScriptoriumCat = {
             if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + t('felis.careLimit').replace('{name}', name));
             return false;
         }
+        // A tired cat does not play; the daily limit is not used up
+        if (def.minEnergy && this.energy < def.minEnergy) {
+            if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + t('felis.carePlayTired').replace('{name}', name));
+            return false;
+        }
         const day = new Date().toDateString();
         const used = (c.care && c.care.day === day) ? c.care.n : 0;
         c.care = { day: day, n: used + 1 };
-        c.affection = Math.min(100, (c.affection || 0) + def.affection);
-        this._react(this._seenActor(), 'purr');
-        try { if (!window.AudioSystem?.isMuted) new Audio('/sounds/cat-purr.mp3').play().catch(() => { }); } catch (e) { }
-        if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + t('felis.' + def.msg).replace('{name}', name));
+        const gain = def.affectionByStage ? def.affectionByStage[this.stageIndex()] : def.affection;
+        c.affection = Math.min(100, (c.affection || 0) + gain);
+        if (def.energyCost) this.energy = Math.max(0, this.energy - def.energyCost);
+        this._react(this._seenActor(), def.react || 'purr');
+        if (def.purr !== false) {
+            try { if (!window.AudioSystem?.isMuted) new Audio('/sounds/cat-purr.mp3').play().catch(() => { }); } catch (e) { }
+        }
+        const msgKey = def.msg || ['carePlayMsgKitten', 'carePlayMsgActive', 'carePlayMsgActive', 'carePlayMsgCalm'][this.stageIndex()];
+        if (typeof UI !== 'undefined' && UI.notify) UI.notify('🐈‍⬛ ' + t('felis.' + msgKey).replace('{name}', name));
         if (typeof Game !== 'undefined' && Game.save) Game.save();
         if (typeof PersonaSystem !== 'undefined' && PersonaSystem.rerenderIfOpen) PersonaSystem.rerenderIfOpen();
         return true;
