@@ -71,6 +71,7 @@ const JS_MAIN = [
     'src/systems/WinterReadinessSystem.js', // winter-readiness-mrd (25.11.2026) — read-only Winter card in the Cellarium
     'src/systems/SaeculumSystem.js',
     'src/systems/TemplumSystem.js',  // Templum (kostelní větev, T1 skeleton)
+    'src/systems/CemeterySystem.js', // Cemetery + Cloister Garth panel and SVG map scenes (from TemplumManager/TemplumSystem)
     'src/systems/InfirmariumSystem.js', // Infirmarium (ošetřovna, Sprint 1 skeleton)
     'src/systems/StudovnaSystem.js', // Studovna (čítárna, occupancy sloty)
     'src/systems/LibrarySystem.js', // Library screen rendering (Books, book modal, Loans + lending window)
