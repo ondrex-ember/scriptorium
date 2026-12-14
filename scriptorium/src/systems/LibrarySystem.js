@@ -825,3 +825,144 @@ const LibrarySystem = {
     },
 
 };
+
+// SCRIPTORIUM — Illuminated lending counter v1.2
+// Append AFTER the closing }; of src/systems/LibrarySystem.js.
+// Presentation only; keeps existing renderVypujckyTab logic and handlers.
+(function installIlluminatedLendingCounter(system) {
+    'use strict';
+    if (system._ilLoanVisualVersion === '1.2') return;
+    system._ilLoanVisualVersion = '1.2';
+    const STYLE_ID = 'scriptorium-loan-visual-v12';
+    const art = '/ui/illuminated/library/lending-counter.webp';
+    const escape = value => String(value == null ? '' : value).replace(/[&<>"']/g,
+        c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // Measured on the approved asset, in percentages of the 800 x 400 viewBox.
+    system._LENDING_WINDOW_NICHES = [
+        { left: 50.5, top: 28.0, width: 35.5, height: 7.5 },
+        { left: 50.5, top: 38.3, width: 35.5, height: 7.5 },
+        { left: 50.5, top: 48.5, width: 35.5, height: 7.5 },
+        { left: 50.5, top: 58.8, width: 35.5, height: 7.5 }
+    ];
+    const css = `
+#library-vypujcky-content .il-loan-window {
+    width:100%; max-width:800px; min-width:0; margin:14px auto 0;
+    box-sizing:border-box; container: il-loan / inline-size;
+    font-family:'Crimson Text',Georgia,serif;
+    color:var(--ink-primary);
+}
+#library-vypujcky-content .il-loan-window *,
+#library-vypujcky-content .il-loan-window *::before,
+#library-vypujcky-content .il-loan-window *::after {box-sizing:border-box;}
+#library-vypujcky-content .il-loan-frame {
+    position:relative; isolation:isolate; min-width:0;
+    border:1px solid var(--accent-gold); border-radius:4px; overflow:hidden;
+    background:var(--bg-parchment); box-shadow:0 4px 14px color-mix(in srgb,var(--leather-dark) 25%,transparent);
+}
+#library-vypujcky-content .il-loan-art {
+    display:block; width:100%; aspect-ratio:2/1; background:var(--leather-dark); pointer-events:none;
+}
+#library-vypujcky-content .il-loan-art svg {display:block; width:100%; height:100%;}
+#library-vypujcky-content .il-loan-title {
+    position:relative; margin:0; padding:10px 12px;
+    text-align:center; font:700 15px/1.3 'Cinzel Decorative',Georgia,serif;
+    color:var(--ink-primary); background:var(--bg-parchment);
+    border-top:1px solid var(--accent-gold); overflow-wrap:anywhere;
+}
+#library-vypujcky-content .il-loan-actions {display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:0 12px 12px;}
+#library-vypujcky-content .il-loan-choice.craft-btn {
+    display:flex !important; align-items:center; justify-content:center; text-align:center;
+    width:100%; min-width:0 !important; max-width:none !important; min-height:44px !important;
+    margin:0 !important; padding:8px 10px !important;
+    font:700 15px/1.16 'Crimson Text',Georgia,serif !important;
+    white-space:normal !important; overflow-wrap:anywhere; text-transform:none !important;
+    letter-spacing:normal !important; color:var(--ink-primary) !important;
+    background:var(--bg-parchment) !important; border:1px solid var(--accent-gold) !important;
+    border-radius:3px !important; box-shadow:none !important; text-shadow:none !important;
+    transform:none !important; cursor:pointer;
+}
+#library-vypujcky-content .il-loan-choice.craft-btn::before,
+#library-vypujcky-content .il-loan-choice.craft-btn::after {content:none !important; display:none !important;}
+#library-vypujcky-content .il-loan-choice.craft-btn:hover:not(:disabled) {
+    background:color-mix(in srgb,var(--bg-parchment) 80%,var(--accent-gold)) !important;
+    border-color:var(--ink-primary) !important;
+}
+#library-vypujcky-content .il-loan-choice.craft-btn:focus-visible {outline:2px solid var(--ink-primary) !important; outline-offset:-3px;}
+#library-vypujcky-content .il-loan-choice.craft-btn:disabled {opacity:.72 !important; color:var(--ink-secondary) !important; cursor:not-allowed;}
+/* Container width, not viewport: the game rail reduces the usable space. */
+@container il-loan (min-width:700px) {
+    #library-vypujcky-content .il-loan-title {
+        position:absolute; left:55.5%; top:17%; width:25.5%; height:6.5%;
+        padding:0; border:0; background:none;
+        display:flex; align-items:center; justify-content:center;
+        color:var(--accent-gold); font-size:clamp(11px,1.65cqi,14px); line-height:1.04;
+        text-shadow:0 1px 2px var(--leather-dark);
+    }
+    #library-vypujcky-content .il-loan-actions {position:absolute; inset:0; display:block; padding:0; pointer-events:none;}
+    #library-vypujcky-content .il-loan-choice.craft-btn {
+        position:absolute; left:var(--il-x); top:var(--il-y); width:var(--il-w); height:var(--il-h);
+        min-height:0 !important; padding:1px 8px !important;
+        font-size:clamp(12px,1.8cqi,15px) !important; pointer-events:auto;
+        background:color-mix(in srgb,var(--bg-parchment) 82%,transparent) !important;
+    }
+    /* Long or multilingual choices get their own full-width rows rather than clipping. */
+    #library-vypujcky-content .il-loan-frame.il-loan-long .il-loan-title {position:relative; left:auto; top:auto; width:auto; height:auto; padding:10px 12px; border-top:1px solid var(--accent-gold); background:var(--bg-parchment); color:var(--ink-primary); font-size:15px; text-shadow:none;}
+    #library-vypujcky-content .il-loan-frame.il-loan-long .il-loan-actions {position:relative; inset:auto; display:grid; padding:0 12px 12px; pointer-events:auto;}
+    #library-vypujcky-content .il-loan-frame.il-loan-long .il-loan-choice.craft-btn {position:relative; left:auto; top:auto; width:100%; height:auto; min-height:44px !important; padding:8px 10px !important;}
+}
+/* Only existing direct children of Loans, never other Library tabs. */
+#library-vypujcky-content > .il-loan-counter-panel,
+#library-vypujcky-content > .il-loan-info-panel {
+    max-width:800px; box-sizing:border-box; margin:0 auto 16px !important; min-width:0;
+    overflow-wrap:anywhere; color:var(--ink-primary); font-family:'Crimson Text',Georgia,serif;
+}
+#library-vypujcky-content > .il-loan-counter-panel {padding:8px 0 0 !important;}
+#library-vypujcky-content > .il-loan-counter-panel > div:first-child,
+#library-vypujcky-content > .il-loan-info-panel > div:first-child {
+    font-family:'Cinzel Decorative',Georgia,serif; font-size:15px !important; line-height:1.35;
+}
+#library-vypujcky-content > .il-loan-counter-panel > div:nth-child(2) {font-size:15px; line-height:1.4;}
+#library-vypujcky-content > .il-loan-info-panel {
+    background:var(--bg-card) !important; padding:14px !important;
+    border:1px solid var(--accent-gold) !important; border-radius:4px !important;
+    box-shadow:inset 0 0 0 2px var(--bg-parchment);
+}
+#library-vypujcky-content > .il-loan-info-panel > div:first-child {padding-bottom:7px; border-bottom:1px solid var(--accent-gold);}
+#library-vypujcky-content > .il-loan-info-panel div[style*="display:flex"] {flex-wrap:wrap;}
+#library-vypujcky-content > .il-loan-info-panel .craft-btn {white-space:normal !important; max-width:100%; overflow-wrap:anywhere;}
+@media (max-width:760px) {
+    #library-vypujcky-content > .il-loan-info-panel .craft-btn {min-height:44px !important;}
+}
+`;
+    function ensureStyle() {
+        if (document.getElementById(STYLE_ID)) return;
+        const style = document.createElement('style');
+        style.id = STYLE_ID;
+        style.textContent = css;
+        document.head.appendChild(style);
+    }
+    system._lendingWindowSVG = function () {
+        return `<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><image href="${art}" x="0" y="0" width="800" height="400" preserveAspectRatio="xMidYMid meet"/></svg>`;
+    };
+    system._renderLendingWindow = function (headerText, buttons) {
+        ensureStyle();
+        const choices = (buttons || []).slice(0, 4);
+        const long = choices.some(b => String(b.label || '').length > 32);
+        const actions = choices.map((b, i) => {
+            const n = this._LENDING_WINDOW_NICHES[i];
+            return `<button type="button" class="craft-btn il-loan-choice" style="--il-x:${n.left}%;--il-y:${n.top}%;--il-w:${n.width}%;--il-h:${n.height}%;" ${b.disabled ? 'disabled' : `onclick="${escape(b.onclick)}"`}>${escape(b.label)}</button>`;
+        }).join('');
+        return `<div class="il-loan-window"><div class="il-loan-frame${long ? ' il-loan-long' : ''}"><div class="il-loan-art">${this._lendingWindowSVG()}</div><div class="il-loan-title">${escape(headerText)}</div>${actions ? `<div class="il-loan-actions">${actions}</div>` : ''}</div></div>`;
+    };
+    const originalRender = system.renderVypujckyTab;
+    system.renderVypujckyTab = function (...args) {
+        ensureStyle();
+        const result = originalRender.apply(this, args);
+        const root = document.getElementById('library-vypujcky-content');
+        if (root) for (const child of root.children) {
+            if (child.tagName !== 'DIV') continue;
+            child.classList.add(child.querySelector('.il-loan-window') ? 'il-loan-counter-panel' : 'il-loan-info-panel');
+        }
+        return result;
+    };
+})(LibrarySystem);
