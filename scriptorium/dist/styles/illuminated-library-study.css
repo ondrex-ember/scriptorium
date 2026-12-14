@@ -83,3 +83,112 @@
   body.design-iluminovana:not(.theme-dark):not(.theme-blue) #library-studovna-content .s12-plaque { padding:7px 24px 23px; min-height:82px; }
   #library-studovna-content .s12-page-left > h4, #library-studovna-content .s12-page-left > .s12-book-sub { margin-left:16%; }
 }
+
+
+/* v1.3 — Mobile art polish. Desktop rules and all JS stay unchanged.
+   Query the room's available width, not the device viewport. */
+@container (max-width:740px) {
+  body.design-iluminovana #library-studovna-content .s12-heading {
+    max-width:none; margin:0 0 13px; padding:24px 23px 15px;
+    border:4px double var(--accent-gold); border-radius:48% 48% 14px 14px / 22px 22px 14px 14px;
+    box-shadow:inset 0 0 14px color-mix(in srgb,var(--accent-gold) 19%,transparent);
+  }
+  body.design-iluminovana #library-studovna-content .s12-heading h3 { font-size:clamp(21px,5.6cqi,30px); line-height:1.16; }
+  body.design-iluminovana #library-studovna-content .s12-heading p { font:italic 16px/1.28 'Crimson Text',Georgia,serif; max-width:42ch; }
+  body.design-iluminovana #library-studovna-content .s12-heading::before,
+  body.design-iluminovana #library-studovna-content .s12-heading::after {
+    content:''; width:clamp(38px,16cqi,88px); height:35px; top:1px;
+    background:url('/ui/illuminated/library/study/mobile-flourish-v13.webp') left top / contain no-repeat;
+  }
+  body.design-iluminovana #library-studovna-content .s12-heading::before { left:3px; }
+  body.design-iluminovana #library-studovna-content .s12-heading::after { right:3px; transform:scaleX(-1); }
+  body.design-iluminovana #library-studovna-content .s12-slots { gap:12px; }
+  body.design-iluminovana #library-studovna-content .s12-slot {
+    grid-template-columns:minmax(0,51%) minmax(0,1fr); align-items:stretch;
+    min-height:112px; padding:3px; border:4px double var(--accent-gold);
+    border-radius:27px 20px 27px 20px; box-shadow:0 3px 6px color-mix(in srgb,var(--leather-dark) 28%,transparent), inset 0 0 9px color-mix(in srgb,var(--accent-gold) 25%,transparent);
+    background:var(--bg-parchment); overflow:hidden;
+  }
+  body.design-iluminovana #library-studovna-content .s12-slot > .s12-mobile-art {
+    display:block; align-self:stretch; width:100%; height:100%; min-height:104px; max-height:none;
+    aspect-ratio: 1.32; object-fit:cover; object-position:center 55%;
+    border:3px double var(--accent-gold); border-radius:20px 13px 20px 13px;
+    box-shadow:0 1px 5px color-mix(in srgb,var(--leather-dark) 40%,transparent);
+  }
+  body.design-iluminovana #library-studovna-content .s12-plaque {
+    align-self:stretch; padding:14px 6px 12px; border:0; border-radius:0 15px 15px 0;
+    background:transparent; min-height:0; box-shadow:none;
+  }
+  body.design-iluminovana #library-studovna-content .s12-plaque::before {
+    display:block; content:''; width:52px; height:25px; left:auto; right:-2px; top:0; transform:scaleX(-1);
+    background:url('/ui/illuminated/library/study/mobile-flourish-v13.webp') left top / contain no-repeat;
+  }
+  body.design-iluminovana #library-studovna-content .s12-plaque::after { display:none; }
+  body.design-iluminovana #library-studovna-content .s12-plaque-text { position:relative; width:100%; }
+  body.design-iluminovana #library-studovna-content .s12-plaque h4 { font-size:clamp(15px,4.2cqi,22px); line-height:1.18; overflow-wrap:anywhere; }
+  body.design-iluminovana #library-studovna-content .s12-plaque h4::after { content:'— ❧ —'; display:block; font:400 12px/1.1 Georgia,serif; color:var(--accent-gold); margin:4px auto; }
+  body.design-iluminovana #library-studovna-content .s12-status { font:italic 15px/1.15 'Crimson Text',Georgia,serif; gap:5px; }
+  body.design-iluminovana #library-studovna-content .s12-role { font-size:13px; }
+  body.design-iluminovana #library-studovna-content .s12-register {
+    margin:17px 0 0; padding:5px 5px 9px; border:2px solid var(--accent-gold); border-radius:11px 11px 18px 18px;
+    background:var(--leather-dark); box-shadow:0 4px 8px color-mix(in srgb,var(--leather-dark) 38%,transparent);
+  }
+  body.design-iluminovana #library-studovna-content .s12-book {
+    display:grid; grid-template-columns:minmax(0,1fr); gap:0; padding:9px 9px 12px; min-height:0;
+    border:3px double var(--accent-gold); border-radius:45% 45% 12px 12px / 12px 12px 12px 12px;
+    background:var(--bg-parchment); box-shadow:0 3px 0 var(--ink-secondary),0 6px 0 var(--accent-gold),inset 0 0 17px color-mix(in srgb,var(--accent-gold) 25%,transparent);
+  }
+  body.design-iluminovana #library-studovna-content .s12-book::before { display:none; }
+  body.design-iluminovana #library-studovna-content .s12-page { background:transparent; border-radius:0; padding:10px 12px 0; }
+  body.design-iluminovana #library-studovna-content .s12-page-left { position:relative; }
+  body.design-iluminovana #library-studovna-content .s12-page-left::before {
+    content:''; position:absolute; pointer-events:none; left:-6px; top:0; width:44px; height:25px;
+    background:url('/ui/illuminated/library/study/mobile-flourish-v13.webp') left top / contain no-repeat;
+  }
+  body.design-iluminovana #library-studovna-content .s12-page h4 { font-size:clamp(16px,4.6cqi,23px); line-height:1.2; text-align:center; }
+  body.design-iluminovana #library-studovna-content .s12-book-sub { text-align:center; font-size:15px; padding-bottom:8px; }
+  body.design-iluminovana #library-studovna-content .s12-readers li { font-size:16px; line-height:1.25; padding:8px 0; }
+  body.design-iluminovana #library-studovna-content .s12-page-right { padding-top:0; }
+  body.design-iluminovana #library-studovna-content .s12-page-right:not(:has(.s12-readers)) { display:none; }
+  body.design-iluminovana #library-studovna-content .s12-empty { text-align:center; padding:8px 0; }
+  /* Use the actual parchment photograph only for the illuminated light palette. */
+  body.design-iluminovana:not(.theme-dark):not(.theme-blue) #library-studovna-content :is(.s12-heading,.s12-slot,.s12-book) {
+    background-color:var(--bg-parchment);
+    background-image:linear-gradient(color-mix(in srgb,var(--bg-parchment) 26%,transparent),color-mix(in srgb,var(--bg-parchment) 26%,transparent)),url('/ui/illuminated/library/study/mobile-parchment-v13.webp');
+    background-size:auto,380px auto;
+  }
+  body.design-iluminovana:is(.theme-dark,.theme-blue) #library-studovna-content :is(.s12-heading,.s12-plaque,.s12-page-left)::before,
+  body.design-iluminovana:is(.theme-dark,.theme-blue) #library-studovna-content .s12-heading::after { background-image:none; }
+}
+@container (min-width:460px) and (max-width:740px) {
+  body.design-iluminovana #library-studovna-content .s12-slot { min-height:150px; }
+  body.design-iluminovana #library-studovna-content .s12-slot > .s12-mobile-art { aspect-ratio:1.65; }
+  body.design-iluminovana #library-studovna-content .s12-book { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; position:relative; }
+  body.design-iluminovana #library-studovna-content .s12-book::after { content:''; position:absolute; top:2px; bottom:2px; left:50%; width:12px; transform:translateX(-50%); background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--leather-dark) 24%,transparent),transparent); pointer-events:none; }
+  body.design-iluminovana #library-studovna-content .s12-page-right { display:block!important; padding:10px 9px 0; }
+  body.design-iluminovana #library-studovna-content .s12-page-flourish { display:block; padding:30px 0; }
+}
+@container (max-width:260px) {
+  body.design-iluminovana #library-studovna-content .s12-heading { padding:21px 12px 12px; }
+  body.design-iluminovana #library-studovna-content .s12-slot { grid-template-columns:minmax(0,1fr); }
+  body.design-iluminovana #library-studovna-content .s12-slot > .s12-mobile-art { aspect-ratio:1.75; min-height:0; height:auto; }
+  body.design-iluminovana #library-studovna-content .s12-plaque { padding:10px 5px; }
+}
+
+/* Real binding edges, independent of the height of dynamic entries. */
+@container (max-width:740px) {
+  body.design-iluminovana #library-studovna-content .s12-book { position:relative; padding:24px 9px 28px; overflow:hidden; }
+  body.design-iluminovana #library-studovna-content .s12-book::before, body.design-iluminovana #library-studovna-content .s12-book::after { display:block; content:''; position:absolute; left:0; right:0; width:auto; height:23px; bottom:auto; transform:none; pointer-events:none; border:0; aspect-ratio:auto; }
+  body.design-iluminovana #library-studovna-content .s12-book::before { top:0; background:url('/ui/illuminated/library/study/mobile-book-top-v13.webp') center / 100% 100% no-repeat; }
+  body.design-iluminovana #library-studovna-content .s12-book::after { top:auto; bottom:0; background:url('/ui/illuminated/library/study/mobile-book-bottom-v13.webp') center / 100% 100% no-repeat; }
+  body.design-iluminovana:is(.theme-dark,.theme-blue) #library-studovna-content .s12-book::before, body.design-iluminovana:is(.theme-dark,.theme-blue) #library-studovna-content .s12-book::after { opacity:.65; }
+  body.design-iluminovana #library-studovna-content :is(.s12-heading h3,.s12-plaque h4) { text-transform:uppercase; }
+}
+@container (min-width:460px) and (max-width:740px) {
+  body.design-iluminovana #library-studovna-content .s12-page-left { border-right:1px solid color-mix(in srgb,var(--accent-gold) 55%,transparent); }
+}
+
+@container (max-width:740px) {
+  body.design-iluminovana #library-studovna-content .s12-book::before { mask-image:linear-gradient(to bottom,var(--ink-primary) 72%,transparent); }
+  body.design-iluminovana #library-studovna-content .s12-book::after { mask-image:linear-gradient(to bottom,transparent,var(--ink-primary) 28%); }
+}
