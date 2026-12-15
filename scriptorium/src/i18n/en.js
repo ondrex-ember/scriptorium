@@ -135,6 +135,14 @@ const STRINGS_en = {
         designPokorna: '🪨 Humble (older simpler style)',
         designIluminovana: '📜 Illuminated (manuscript style)',
         designStyleDesc: 'Choose between secular Art Deco, humble monastic, and illuminated manuscript styling.',
+        orientationLock: {
+            title: '📱 Screen orientation',
+            auto: 'Auto (follow device)',
+            portrait: 'Portrait',
+            landscape: 'Landscape',
+            desc: 'Locks the game to portrait or landscape. Auto follows how you hold the phone.',
+            unsupported: 'This browser does not allow locking the orientation here. Install the game to your home screen (PWA) or rotate your phone manually.'
+        },
         reset: 'Reset',
         resetDesc: 'Erase thy progress.',
         resetBtn: 'Erase',

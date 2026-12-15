@@ -53,6 +53,7 @@ const JS_MAIN = [
 
     // Systémy
     'src/systems/theme.js',         // ThemeSystem
+    'src/systems/orientation-lock.js', // OrientationLock
     'src/systems/records.js',       // PersonalRecords
     'src/systems/weather.js',       // WeatherSystem
     'src/systems/header-image.js',  // HeaderImageSystem

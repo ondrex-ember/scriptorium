@@ -150,6 +150,14 @@ const STRINGS_cs = {
         designPokorna: '🪨 Pokorná (starší prostší vzhled)',
         designIluminovana: '📜 Iluminovaná (rukopisný vzhled)',
         designStyleDesc: 'Volba mezi světským Art Deco, skromným řeholním a iluminovaným rukopisným vzhledem.',
+        orientationLock: {
+            title: '📱 Orientace displeje',
+            auto: 'Auto (podle zařízení)',
+            portrait: 'Na výšku',
+            landscape: 'Na šířku',
+            desc: 'Zamkne hru na výšku nebo na šířku. Auto se řídí otočením telefonu.',
+            unsupported: 'Tento prohlížeč zámek orientace tady nepovoluje. Nainstaluj hru na plochu (PWA) nebo telefon otoč ručně.'
+        },
         reset: 'Reset',
         resetDesc: 'Smaže postup (v7.6).',
         resetBtn: 'Smazat',

@@ -620,6 +620,7 @@ const Game = {
         // Initialize theme system (may depend on weather)
         ThemeSystem.init();
         HeaderImageSystem.init();
+        OrientationLock.init();
 
         // Initialize notebook system
         NotebookSystem.init();

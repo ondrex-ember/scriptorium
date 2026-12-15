@@ -138,6 +138,8 @@ const UI = {
                 designSelector.value = GameState.settings.designStyle || 'marniva';
             }
 
+            if (typeof OrientationLock !== 'undefined') OrientationLock.renderStatus();
+
             // Load fire volume slider
             const fireVolumeSlider = document.getElementById('fire-volume-slider');
             if (fireVolumeSlider) {
