@@ -73,6 +73,7 @@ const JS_MAIN = [
     'src/systems/SaeculumSystem.js',
     'src/systems/TemplumSystem.js',  // Templum (kostelní větev, T1 skeleton)
     'src/systems/CemeterySystem.js', // Cemetery + Cloister Garth panel and SVG map scenes (from TemplumManager/TemplumSystem)
+    'src/systems/CemeterySkin.js', // Coemeterium + Sepulcrum v1.2 (presentation only)
     'src/systems/InfirmariumSystem.js', // Infirmarium (ošetřovna, Sprint 1 skeleton)
     'src/systems/StudovnaSystem.js', // Studovna (čítárna, occupancy sloty)
     'src/systems/LibrarySystem.js', // Library screen rendering (Books, book modal, Loans + lending window)
@@ -168,6 +169,36 @@ function readFile(relPath) {
     return fs.readFileSync(fullPath, 'utf-8');
 }
 
+// Coemeterium/Sepulcrum: add only the approved presentation hook to the
+// compiled grave modal. The original source file, data and mechanics stay intact.
+function withSepulcrumHook(source) {
+    const start = source.indexOf('    showGraveDetail: function (ts, source) {');
+    const end = source.indexOf('    repairFabrica: function', start + 1);
+    const modal = '        NotificationSystem.modal({';
+    const hook = [
+        '        // Sepulcrum — presentation only.',
+        "        if (!isCloister && typeof CemeterySystem !== 'undefined' &&",
+        "            typeof CemeterySystem.decorateGraveDetail === 'function') {",
+        '            bodyHtml = CemeterySystem.decorateGraveDetail(bodyHtml, grave, lang);',
+        '        }',
+        '',
+        ''
+    ].join(source.includes('\r\n') ? '\r\n' : '\n');
+    if (start < 0 || end < 0) {
+        console.warn('[Sepulcrum] Grave modal contract changed; original modal retained.');
+        return source;
+    }
+    const method = source.slice(start, end);
+    if (method.includes('CemeterySystem.decorateGraveDetail(')) return source;
+    if (method.split(modal).length !== 2 || !method.includes('let icon, title, bodyHtml;') ||
+        !method.includes("const isCloister = source === 'cloister';") ||
+        !method.includes('const grave = isCloister') || !method.includes('text: bodyHtml,')) {
+        console.warn('[Sepulcrum] Grave modal contract changed; original modal retained.');
+        return source;
+    }
+    return source.slice(0, start) + method.replace(modal, () => hook + modal) + source.slice(end);
+}
+
 async function build() {
     console.log('🔨 Scriptorium build...\n');
 
@@ -219,7 +250,8 @@ async function build() {
     let jsMain = '';
     for (const file of JS_MAIN) {
         jsMain += `\n// ═══ ${file} ═══\n`;
-        jsMain += readFile(file);
+        const moduleSource = readFile(file);
+        jsMain += file === 'src/core/managers/TemplumManager.js' ? withSepulcrumHook(moduleSource) : moduleSource;
     }
 
     let jsBootstrap = '';
