@@ -4019,4 +4019,15 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
             balneator: 'Balneator', focarius: 'Focarius', zvonarna: 'Bell-Casting',
         },
     },
+
+    // ------------------------------
+    // Cemetery (parish graves list) — CemeterySystem.js
+    cemetery: {
+        gravesTitle: 'Graves',
+        withoutStone: '{n} without gravestone',
+        listShow: 'Show list',
+        listHide: 'Hide list',
+        setStone: 'Set gravestone',
+        showOlder: 'Show older ({n})',
+    },
 };

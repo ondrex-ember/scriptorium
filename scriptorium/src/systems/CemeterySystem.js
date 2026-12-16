@@ -14,6 +14,48 @@
 
 const CemeterySystem = {
 
+    // Parish graves list: collapsed by default (state in GameState.ui.cemeteryListExpanded),
+    // two columns, paged by PARISH_LIST_PAGE (even, so both columns fill).
+    PARISH_LIST_PAGE: 16,
+    _parishListLimit: 16,
+
+    _rerenderTemplum: function () {
+        const el = document.getElementById('home-templum-content');
+        if (el && typeof TemplumSystem !== 'undefined') el.innerHTML = TemplumSystem.renderTemplumTab();
+    },
+
+    toggleParishList: function () {
+        if (!GameState.ui) GameState.ui = {};
+        GameState.ui.cemeteryListExpanded = !GameState.ui.cemeteryListExpanded;
+        this._parishListLimit = this.PARISH_LIST_PAGE;
+        this._rerenderTemplum();
+    },
+
+    showOlderParishGraves: function () {
+        this._parishListLimit += this.PARISH_LIST_PAGE;
+        this._rerenderTemplum();
+    },
+
+    // graves = newest first
+    _renderParishGraveRows: function (graves, lang) {
+        const limit = Math.max(this.PARISH_LIST_PAGE, this._parishListLimit);
+        const haveStone = (GameState.inventory['nahrobek'] || 0) >= 1;
+        let h = `<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:14px;">`;
+        h += graves.slice(0, limit).map(g => {
+            const mark = g.nahrobek ? '🪦' : '⬜';
+            const btn = g.nahrobek ? '' : `<button class="craft-btn" style="padding:1px 6px; min-height:28px; font-size:0.62rem; margin:2px 0 0 20px;" ${haveStone ? '' : 'disabled'} onclick="event.stopPropagation(); Game.buildNahrobek(${g.ts})">${t('cemetery.setStone')}</button>`;
+            return `<div onclick="Game.showGraveDetail(${g.ts}, 'cemetery')" style="cursor:pointer; font-size:0.72rem; opacity:0.7; margin-top:6px; min-width:0;">
+                      <div>${mark} ${g.surname} · ${TemplumSystem._timeAgo(g.ts, lang)}</div>${btn}
+                    </div>`;
+        }).join('');
+        h += `</div>`;
+        const more = graves.length - limit;
+        if (more > 0) {
+            h += `<div onclick="CemeterySystem.showOlderParishGraves()" style="cursor:pointer; margin-top:10px; font-size:0.72rem; font-weight:bold; color:#5a7a5a;">▼ ${t('cemetery.showOlder').replace('{n}', more)}</div>`;
+        }
+        return h;
+    },
+
     _renderCemeteryPanel: function(lang) {
         if (!GameState.cemetery) GameState.cemetery = { condition: 100, graves: [] };
         const cem = GameState.cemetery;
@@ -72,19 +114,20 @@ const CemeterySystem = {
             </div>`;
 
         const graves = (cem.graves || []).slice().reverse();
+        const listOpen = !!(GameState.ui && GameState.ui.cemeteryListExpanded);
+        const unstoned = graves.filter(g => !g.nahrobek).length;
+        const toggleAttrs = graves.length
+            ? ` role="button" tabindex="0" aria-expanded="${listOpen}" onclick="CemeterySystem.toggleParishList()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();CemeterySystem.toggleParishList();}"`
+            : '';
         h += `<div style="padding:12px 15px; background:rgba(255,255,255,0.4); border:1px solid rgba(197,160,89,0.25); border-radius:8px;">
-            <div style="font-weight:bold; font-size:0.9rem; margin-bottom:6px;">🪦 ${lang==='en'?'Graves':'Hroby'} (${graves.length})</div>`;
+            <div${toggleAttrs} style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:bold; font-size:0.9rem;${graves.length ? ' cursor:pointer;' : ''}${listOpen || !graves.length ? ' margin-bottom:6px;' : ''}">
+                <span>🪦 ${t('cemetery.gravesTitle')} (${graves.length})${unstoned ? ` <span style="font-weight:normal; font-size:0.7rem; opacity:0.65;">· ${t('cemetery.withoutStone').replace('{n}', unstoned)}</span>` : ''}</span>
+                ${graves.length ? `<span style="font-size:0.7rem; color:#5a7a5a; white-space:nowrap;">${listOpen ? '▲ ' + t('cemetery.listHide') : '▼ ' + t('cemetery.listShow')}</span>` : ''}
+            </div>`;
         if (!graves.length) {
             h += `<div style="font-size:0.75rem; opacity:0.6;">${lang==='en'?'No one rests here yet.':'Zatím tu nikdo neodpočívá.'}</div>`;
-        } else {
-            const haveStone = (GameState.inventory['nahrobek'] || 0) >= 1;
-            h += graves.slice(0, 15).map(g => {
-                const mark = g.nahrobek ? '🪦' : '⬜';
-                const btn = g.nahrobek ? '' : `<button class="craft-btn" style="padding:1px 6px; font-size:0.62rem; margin-left:6px;" ${haveStone ? '' : 'disabled'} onclick="event.stopPropagation(); Game.buildNahrobek(${g.ts})">${lang==='en'?'Set gravestone':'Postavit náhrobek'}</button>`;
-                return `<div onclick="Game.showGraveDetail(${g.ts}, 'cemetery')" style="cursor:pointer; font-size:0.72rem; opacity:0.7; margin-top:3px; display:flex; align-items:center; justify-content:space-between;">
-                          <span>${mark} ${g.surname} · ${TemplumSystem._timeAgo(g.ts, lang)}</span>${btn}
-                        </div>`;
-            }).join('');
+        } else if (listOpen) {
+            h += this._renderParishGraveRows(graves, lang);
         }
         h += `</div>`;
 

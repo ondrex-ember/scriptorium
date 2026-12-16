@@ -3037,4 +3037,15 @@ const STRINGS_cs = {
             balneator: 'Topič', focarius: 'Focarius', zvonarna: 'Zvonařna',
         },
     },
+
+    // ------------------------------
+    // Cemetery (parish graves list) — CemeterySystem.js
+    cemetery: {
+        gravesTitle: 'Hroby',
+        withoutStone: '{n} bez náhrobku',
+        listShow: 'Zobrazit seznam',
+        listHide: 'Skrýt seznam',
+        setStone: 'Postavit náhrobek',
+        showOlder: 'Zobrazit starší ({n})',
+    },
 };
