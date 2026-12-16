@@ -135,6 +135,10 @@ const NecrologySystem = {
             });
             body += '</div>';
         }
+        const story = this.garthStoryText(grave);
+        if (story) {
+            body += '<div style="margin-top:10px; font-size:0.8rem; line-height:1.5; font-style:italic; opacity:0.9;">' + this._esc(story) + '</div>';
+        }
         body += '<div style="margin-top:10px; font-style:italic; opacity:0.7; font-size:0.78rem;">Requiescat in pace.</div>';
 
         return { icon: grave.wasBrother ? '📿' : '✝️', title: this.displayName(grave), bodyHtml: body };
@@ -171,6 +175,181 @@ const NecrologySystem = {
             h += `<div onclick="NecrologySystem.showOlder()" style="cursor:pointer; margin-top:10px; font-size:0.72rem; font-weight:bold; color:#5a7a5a;">▼ ${self._esc(t('necrology.showOlder').replace('{n}', more))}</div>`;
         }
         return h;
+    },
+
+    // ── Parish graves: generation 2 and death stories ─────────────
+    // MRD necrology-stories-weights-mrd-2026-12-16.
+    // Generation 1 (the original TemplumManager._farniDetailFor rules) stays
+    // frozen for every grave created before GameState.cemetery.genSince[2];
+    // newer graves use the season-aware rules below. A story is stored on the
+    // grave only as an id (grave.sid, "pool.n"), so later growth of a story
+    // pool never changes a story the player has already seen.
+
+    // Number of texts per story pool (necrology.story.<pool> in cs.js / en.js).
+    STORY_COUNT: {
+        old_age: 8, work_accident: 10, water_sickness: 3, dysentery: 3, scurvy: 3,
+        ergot_fire: 4, cold: 4, rheumatism: 3, childbirth: 4, child: 6, egg: 4,
+        garth_ergot_fire: 8,
+    },
+
+    // Age shares in percent: child / young / middle / old.
+    GEN2_AGE_WEIGHTS: [35, 15, 25, 25],
+
+    // Cause weights. w = base weight, s = seasonal multipliers, m / f = sex
+    // multipliers, old = multiplier for the old, only = restriction.
+    GEN2_CAUSES: {
+        adult: [
+            { id: 'work_accident', w: 30, s: { autumn: 1.6 }, m: 1.3, f: 0.8 },
+            { id: 'water_sickness', w: 8, s: { summer: 2 } },
+            { id: 'dysentery', w: 8, s: { summer: 2.5, autumn: 1.3 } },
+            { id: 'scurvy', w: 6, s: { winter: 1.5, spring: 2.5 } },
+            { id: 'ergot_fire', w: 4, s: { autumn: 3, winter: 1.5 } },
+            { id: 'cold', w: 12, s: { winter: 2.5, autumn: 1.5, summer: 0.3 } },
+            { id: 'rheumatism', w: 6, s: { winter: 2 }, old: 2 },
+            { id: 'old_age', w: 40, only: 'old' },
+            { id: 'childbirth', w: 20, only: 'fertileF' },
+        ],
+        child: [
+            { id: 'fever', w: 30 },
+            { id: 'fall', w: 12 },
+            { id: 'drowning', w: 8, s: { summer: 3, winter: 0.5 } },
+            { id: 'work_accident', w: 8, s: { autumn: 1.5 } },
+            { id: 'water_sickness', w: 14, s: { summer: 2 } },
+            { id: 'dysentery', w: 14, s: { summer: 2.5, autumn: 1.3 } },
+            { id: 'cold', w: 14, s: { winter: 2.5, summer: 0.3 } },
+            { id: 'scurvy', w: 4, s: { spring: 2.5 } },
+            { id: 'ergot_fire', w: 3, s: { autumn: 3 } },
+        ],
+    },
+
+    // Sets the generation marker once; graves with ts below it are generation 1.
+    ensureGeneration: function () {
+        const cem = GameState.cemetery;
+        if (!cem) return false;
+        if (!cem.genSince || !cem.genSince[2]) {
+            cem.genSince = Object.assign({}, cem.genSince, { 2: Date.now() });
+            if (typeof Game !== 'undefined' && Game.save) Game.save();
+        }
+        return true;
+    },
+
+    isGen2: function (grave) {
+        if (!this.ensureGeneration()) return false;
+        return Number(grave && grave.ts) >= GameState.cemetery.genSince[2];
+    },
+
+    // Season of the death from the stored timestamp (same month split as
+    // ApiaryManager._getApiarySeason).
+    _seasonOf: function (ts) {
+        const m = new Date(Number(ts) || 0).getMonth() + 1;
+        if (m >= 3 && m <= 5) return 'spring';
+        if (m >= 6 && m <= 8) return 'summer';
+        if (m >= 9 && m <= 11) return 'autumn';
+        return 'winter';
+    },
+
+    // Generation-2 age and cause from the grave hash. Deterministic.
+    rollParishGen2: function (seed, isFemale, ts) {
+        const ageRoll = Math.floor(seed / 13) % 100;
+        const aw = this.GEN2_AGE_WEIGHTS;
+        let ageId;
+        if (ageRoll < aw[0]) ageId = 'child';
+        else if (ageRoll < aw[0] + aw[1]) ageId = 'young';
+        else if (ageRoll < aw[0] + aw[1] + aw[2]) ageId = 'middle';
+        else ageId = 'old';
+
+        const season = this._seasonOf(ts);
+        const table = ageId === 'child' ? this.GEN2_CAUSES.child : this.GEN2_CAUSES.adult;
+        const entries = [];
+        let total = 0;
+        table.forEach(function (c) {
+            if (c.only === 'old' && ageId !== 'old') return;
+            if (c.only === 'fertileF' && !(isFemale && (ageId === 'young' || ageId === 'middle'))) return;
+            let w = c.w * ((c.s && c.s[season]) || 1);
+            w *= isFemale ? (c.f || 1) : (c.m || 1);
+            if (ageId === 'old' && c.old) w *= c.old;
+            w = Math.max(1, Math.round(w * 10));
+            entries.push({ id: c.id, w: w });
+            total += w;
+        });
+        let roll = Math.floor(seed / 29) % total;
+        let causeId = entries[entries.length - 1].id;
+        for (let i = 0; i < entries.length; i++) {
+            if (roll < entries[i].w) { causeId = entries[i].id; break; }
+            roll -= entries[i].w;
+        }
+        return { ageId: ageId, causeId: causeId };
+    },
+
+    // Short cause label for a generation-2 cause id in an explicit language.
+    causeName: function (causeId, lang) {
+        const def = (typeof HealthConditionsDB !== 'undefined') ? HealthConditionsDB[causeId] : null;
+        if (def) return lang === 'en' ? def.name_en : def.name;
+        return tIn('necrology.cause.' + causeId, lang);
+    },
+
+    // Replaces {{masculine|feminine}} tokens in a story text.
+    _gender: function (text, isFemale) {
+        return String(text).replace(/\{\{([^|}]*)\|([^}]*)\}\}/g, function (_m, a, b) { return isFemale ? b : a; });
+    },
+
+    _pickStoryId: function (d) {
+        const pool = d.eggIdx >= 0 ? 'egg' : (d.ageId === 'child' ? 'child' : d.causeId);
+        const count = this.STORY_COUNT[pool];
+        if (!count) return null;
+        const n = d.eggIdx >= 0 ? d.eggIdx : Math.floor(d.seed / 61) % count;
+        return pool + '.' + n;
+    },
+
+    _storyText: function (sid, isFemale) {
+        if (!sid) return '';
+        const parts = String(sid).split('.');
+        const arr = t('necrology.story.' + parts[0]);
+        if (!Array.isArray(arr) || arr[Number(parts[1])] == null) return '';
+        return this._gender(arr[Number(parts[1])], isFemale);
+    },
+
+    // Workplace group for the closing line of a garth grave story.
+    _postGroup: function (post) {
+        if (!post) return null;
+        if (['dvur', 'zahony', 'sad', 'apiarium', 'piscina', 'pole', 'vinohrad', 'scavenge', 'doly', 'hortulanus', 'trapline'].indexOf(post) >= 0) return 'field';
+        if (['kostel', 'hrbitov', 'zvonarna'].indexOf(post) >= 0) return 'church';
+        if (['scriptorium', 'athanor', 'athanor_research', 'columbarium'].indexOf(post) >= 0 || String(post).indexOf('infirmarium') === 0) return 'study';
+        return 'household';
+    },
+
+    // Story of a garth grave: death story by cause (stored as grave.sid on first
+    // view) plus a closing line by workplace. '' when the cause has no pool.
+    garthStoryText: function (grave) {
+        const pool = 'garth_' + grave.cause;
+        const count = this.STORY_COUNT[pool];
+        if (!count) return '';
+        let sid = grave.sid;
+        if (!this._storyText(sid, false)) {
+            const key = String(grave.personId || grave.name || '') + '|' + String(grave.ts || 0);
+            sid = pool + '.' + (TemplumManager._hashStr(key) % count);
+            grave.sid = sid;
+        }
+        let text = this._storyText(sid, false);
+        const group = this._postGroup(grave.post);
+        if (text && group) {
+            const line = t('necrology.postStory.' + group);
+            if (typeof line === 'string' && line.indexOf('necrology.') !== 0) text += ' ' + line;
+        }
+        return text;
+    },
+
+    // The "story" line of a parish grave modal. d = TemplumManager._farniDetailFor(grave).
+    // Stores the story id on first view (additive field, older saves lack it).
+    parishStoryHtml: function (grave, d) {
+        let sid = grave.sid;
+        if (!this._storyText(sid, d.isFemale)) {
+            sid = this._pickStoryId(d);
+            if (sid) grave.sid = sid;
+        }
+        const text = this._storyText(sid, d.isFemale);
+        if (!text) return '';
+        return '<div style="margin-top:10px; font-size:0.8rem; line-height:1.5; font-style:italic; opacity:0.9;">' + this._esc(text) + '</div>';
     },
 
     showOlder: function () {

@@ -3998,6 +3998,103 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
     // ------------------------------
     // Necrology (Cloister Garth grave modal and list) — NecrologySystem.js
     necrology: {
+        cause: {
+            old_age: 'old age', childbirth: 'in childbirth', work_accident: 'a work accident', fever: 'a fever', fall: 'a fall', drowning: 'drowning'
+        },
+        // Garth grave closing line by workplace group (NecrologySystem._postGroup).
+        postStory: {
+            field: 'His tools stayed leaning against the wall where he had set them down. For a week nobody dared take them.',
+            church: 'The bell rang a little slower than usual. Nobody admitted it was on purpose.',
+            study: 'His place at the desk stayed empty until the end of the week.',
+            household: 'One place stayed empty in the refectory and his cup stood where it stood. Nobody moved it.',
+        },
+        // Parish grave death stories. {{masculine|feminine}} tokens are resolved by NecrologySystem._gender.
+        story: {
+            garth_ergot_fire: [
+                'After the harvest St Anthony\'s Fire struck him. In his last days he was said to talk to the animals in the yard, and one of the lay brothers swore that a goat answered.',
+                'The infirmarian later remarked that the bread had been suspiciously dark that year. At the time nobody cared.',
+                'The burning in his legs woke him every night. The brothers took turns at his bedside with prayer and cold compresses, and nobody cared to say which helped more.',
+                'He claimed to see candles burning around him though none burned in his cell. The brothers lit one just in case and prayed for his relief.',
+                'In his last hours he spoke of dancing hens. The chronicler wrote down the hens and the death, and noted that there were more hens.',
+                'The brothers of the Order of Saint Anthony would surely have helped, but they were far away. What remained was prayer, herbal broth and the patience of the brothers, which was not always voluntary.',
+                'On his last evening he asked for a piece of fresh oatcake and for forgiveness, in that order. He received both.',
+                'At chapter after his death everyone agreed that St Anthony\'s Fire is a punishment for somebody\'s sin. Whose sin it was, they have not agreed to this day.',
+            ],
+            old_age: [
+                '{{He|She}} lived so long that nobody in the village could say how many years that actually was. {{He|She}} died in bed, surrounded by a family arguing over the chest.',
+                'To the last day {{he|she}} insisted that winters used to be harder and priests more honest. Nobody at the parsonage dared to check.',
+                '{{He|She}} outlived several kings, two plagues and three parish priests. The fourth priest {{he|she}} inspected from the sickbed and judged inexperienced.',
+                'In {{his|her}} last years {{he|she}} sat by the stove and commented on everyone who walked through the door. When {{he|she}} stopped, everyone understood it was serious.',
+                '{{He|She}} lived long enough to remember the Hussites. The tale grew longer every year, until the Hussites lost even the battles they had won.',
+                '{{He|She}} passed quietly, as is proper. The heirs then spent three days digging in the yard where {{he|she}} was said to have hidden silver. There was no silver, but the well is deeper now.',
+                '{{He|She}} died holding a Candlemas candle, with one last wish: that someone finally mend the bench in church. The bench was mended. After the funeral.',
+                'The family expected pious last words. They were about the price of grain.',
+            ],
+            work_accident: [
+                '{{He|She}} went to see why the mill wheel was dragging. The wheel explained it itself.',
+                'The ox that had pulled faithfully for ten years decided one day that it had had enough. The decision was, regrettably, unambiguous.',
+                '{{He|She}} fell from the hayloft while looking for the cat. The cat was found later at the neighbour\'s, content.',
+                'While threshing, {{he|she}} drifted into thought exactly as the flail came back. The flail was faster.',
+                '{{He|She}} felled a tree that everyone swore would fall to the east. Nobody had informed the tree.',
+                '{{He|She}} drove a load of hay across the frozen pond to save an hour on the road. The hour was saved.',
+                '{{He|She}} lifted a millstone alone, because surely nobody drags one with two. Since then the village drags them with four.',
+                'During harvest {{he|she}} fell asleep on the cart exactly when the ox decided to go home by the shortest way. Across the ditch.',
+                '{{He|She}} was mending the barn roof and called down that it would hold. The roof overheard.',
+                '{{He|She}} wanted to look into a horse\'s mouth to tell its age. The horse did not consider this polite.',
+            ],
+            water_sickness: [
+                '{{He|She}} declared that the water from the new well tasted better than beer. {{He|She}} was the first to notice, and the last able to say so.',
+                '{{He|She}} drank from the stream below the mill because the well was a hundred paces farther. The well is still there.',
+                'The priest sprinkled {{him|her}} with holy water one last time. Unlike the water from the well, it did no harm.',
+            ],
+            dysentery: [
+                '{{He|She}} brought home from the feast more than good cheer. The flux was faster than the priest.',
+                '{{He|She}} ate everything the hostess offered and everything the neighbours offered too. The hostess later insisted it was not her fault. So did the neighbours.',
+                'People said the flux takes only the weak. {{He|She}} was the strongest in the village, which the others found rather unsettling.',
+            ],
+            scurvy: [
+                'After the long winter the larder held only sour turnips and hope. {{His|Her}} gums left before the rest of the body.',
+                'Lent was long and the stores were short. {{He|She}} died the day before the first nettles came up in the garden.',
+                'All winter {{he|she}} promised {{himself|herself}} to eat nothing but greens in spring. Spring came; {{he|she}} did not.',
+            ],
+            ergot_fire: [
+                'After the harvest St Anthony\'s Fire struck {{him|her}}. For a long time {{he|she}} talked about dancing hens, and nobody knew whether {{he|she}} was lying or seeing.',
+                'The rye bread was beautifully dark that year. The priest spoke of divine punishment, the miller of damp. Nobody spoke of the bread until it was too late.',
+                '{{His|Her}} legs burned as if in fire and not even holy water helped. For weeks afterwards the village baked bread from oats alone, and nobody complained.',
+                'The brothers of the Order of Saint Anthony would surely have tended {{him|her}}, but they were far away. The village was left with prayer and a neighbour\'s kind advice, which did not help.',
+            ],
+            cold: [
+                '{{He|She}} went to the field without a cloak because it surely would not rain today. It rained four days.',
+                'The chill settled in {{his|her}} chest like an uninvited guest and would not leave. In the end the host gave up first.',
+                'They sat by the fire drinking hot beer with honey and telling of the years when winters were milder. It helped everyone except the patient.',
+                'A neighbour woman brought an herbal brew and plenty of advice. The brew was good; the advice was contradictory.',
+            ],
+            rheumatism: [
+                'For years {{he|she}} knelt on the cold church floor because it is proper. The floor won in the end.',
+                '{{His|Her}} bones ached before every change of weather, so the village asked {{him|her}} about the weather rather than the priest. The last forecast was a sad one.',
+                'The pilgrimage to Our Lady, where {{he|she}} went to be healed, rather finished off {{his|her}} bones. Our Lady understands everything, they say, but the road was long.',
+            ],
+            childbirth: [
+                'She died in childbirth. The midwife called on Saint Margaret, protector of women in labour, and the Candlemas candle burned until morning.',
+                'The labour lasted two days and two nights. The village prayed outside the house and nobody went to bed until the passing bell rang.',
+                'She left three children and an empty place by the stove. The neighbour women took turns caring for the newborn.',
+                'Her husband stood outside the door all night, wringing his cap in his hands. The funeral mass was quiet and the church full.',
+            ],
+            child: [
+                'Died very young. A clay whistle, the child\'s favourite, was left at the grave.',
+                'The mother set a small cross of two twigs on the grave. It lasted until autumn, then a wooden one replaced it.',
+                'The child was baptised soon after birth and spent a short life among brothers and sisters. At the funeral the priest did not preach long.',
+                'The neighbours brought to the grave what they had: a little honey, a woollen ribbon and a prayer.',
+                'On All Souls\' Day a candle burned at the grave, even though only a small stub of wax was left.',
+                'A single neighbour carried the small body on a board, and the whole village followed.',
+            ],
+            egg: [
+                'Choked on a fruit pit at the feast by the chapel. The guests pounded on his back with such enthusiasm that the pit was never found. The feast resumed an hour later.',
+                'Villagers still whisper that he was a heretic. The priest says it was a quarrel over a field boundary and that heresy is too big a word for it.',
+                'The family insisted his treasure was buried with him. The neighbours searched so long that the gravedigger made a living of it. It was never found.',
+                'A wandering peddler who died while passing through. Buried out of Christian charity; the village divided his wares by evening so that nothing should go to waste.',
+            ],
+        },
         standing: { brother: 'Brother', lay: 'Lay brother' },
         standingLabel: 'Standing',
         postLabel: 'Post',

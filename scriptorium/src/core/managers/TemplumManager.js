@@ -117,11 +117,18 @@ const TemplumManager = {
         const pair = this.FARNI_SURNAMES.find(function (p) { return p[0] === grave.surname; });
         const surname = pair ? (isFemale ? pair[1] : pair[0]) : (grave.surname || '');
 
+        // Generace 2 (hroby vzniklé po GameState.cemetery.genSince[2]): vek a
+        // pricinu urcuje NecrologySystem sezonne vazenymi pravidly. Starsi hroby
+        // zustavaji na zmrazene generaci 1 nize — nic, co hrac uz videl, se nemeni.
+        const roll2 = (typeof NecrologySystem !== 'undefined' && NecrologySystem.isGen2(grave))
+            ? NecrologySystem.rollParishGen2(seed, isFemale, grave.ts) : null;
+
         // Vekova kategorie — dobove vazene (vyssi detska/mladicka umrtnost, ale
         // hrob s vlastnim nahrobkem castejsi u dospelych/starcu).
         const ageRoll = Math.floor(seed / 13) % 10;
         let ageId;
-        if (ageRoll < 2) ageId = 'child';
+        if (roll2) ageId = roll2.ageId;
+        else if (ageRoll < 2) ageId = 'child';
         else if (ageRoll < 4) ageId = 'young';
         else if (ageRoll < 7) ageId = 'middle';
         else ageId = 'old';
@@ -138,16 +145,24 @@ const TemplumManager = {
         // obecnych (stari, pri porodu jen u zen v plodnem veku, pracovni nehoda).
         const ruralConditions = ['water_sickness', 'dysentery', 'scurvy', 'ergot_fire', 'cold', 'rheumatism'];
         const causeRoll = Math.floor(seed / 29) % 100;
-        let causeCs, causeEn;
-        if (ageId === 'old' && causeRoll < 40) {
+        let causeCs, causeEn, causeId;
+        if (roll2) {
+            causeId = roll2.causeId;
+            causeCs = NecrologySystem.causeName(causeId, 'cs');
+            causeEn = NecrologySystem.causeName(causeId, 'en');
+        } else if (ageId === 'old' && causeRoll < 40) {
+            causeId = 'old_age';
             causeCs = 'stáří'; causeEn = 'old age';
         } else if (isFemale && (ageId === 'young' || ageId === 'middle') && causeRoll < 15) {
+            causeId = 'childbirth';
             causeCs = 'při porodu'; causeEn = 'in childbirth';
         } else if (causeRoll < 55) {
+            causeId = 'work_accident';
             causeCs = 'pracovní nehoda'; causeEn = 'a work accident';
         } else {
             const cid = ruralConditions[Math.floor(seed / 41) % ruralConditions.length];
             const def = (typeof HealthConditionsDB !== 'undefined') ? HealthConditionsDB[cid] : null;
+            causeId = cid;
             causeCs = def ? def.name : cid;
             causeEn = def ? def.name_en : cid;
         }
@@ -158,8 +173,8 @@ const TemplumManager = {
         const eggRoll = Math.floor(seed / 53) % 200;
         let eggCs = null, eggEn = null, noFamily = false;
         if (eggRoll === 0) {
-            eggCs = 'Udávil se peckou při hodech v kapli.';
-            eggEn = 'Choked on a fruit pit during the chapel feast.';
+            eggCs = 'Udávil se peckou při hodech u kaple.';
+            eggEn = 'Choked on a fruit pit during the feast at the chapel.';
         } else if (eggRoll === 1) {
             eggCs = 'Vesničané o něm dodnes šuškají jako o kacíři.';
             eggEn = 'Villagers still whisper that he was a heretic.';
@@ -179,7 +194,10 @@ const TemplumManager = {
             causeLabel: eggCs ? (lang === 'en' ? eggEn : eggCs) : (lang === 'en' ? causeEn : causeCs),
             familyLabel: lang === 'en' ? 'Family' : 'Rodina',
             familyValue: noFamily ? null : surname,
-            isEasterEgg: !!eggCs
+            isEasterEgg: !!eggCs,
+            // For the necrology story line (NecrologySystem.parishStoryHtml).
+            ageId: ageId, causeId: causeId, isFemale: isFemale, seed: seed,
+            eggIdx: eggCs ? eggRoll : -1
         };
     },
 
@@ -1122,6 +1140,7 @@ const TemplumManager = {
                     <div><strong>${lang === 'en' ? 'Cause' : 'Příčina'}:</strong> ${d.causeLabel}</div>
                     ${d.familyValue ? `<div><strong>${d.familyLabel}:</strong> ${d.familyValue}</div>` : ''}
                     <div><strong>${lang === 'en' ? 'At rest' : 'Odpočívá'}:</strong> ${restLabel}</div>
+                    ${NecrologySystem.parishStoryHtml(grave, d)}
                     <div style="margin-top:10px; font-style:italic; opacity:0.7; font-size:0.78rem;">Requiescat in pace.</div>
                 </div>`;
         }

@@ -3016,6 +3016,103 @@ const STRINGS_cs = {
     // ------------------------------
     // Necrology (Cloister Garth grave modal and list) — NecrologySystem.js
     necrology: {
+        cause: {
+            old_age: 'stáří', childbirth: 'při porodu', work_accident: 'pracovní nehoda', fever: 'horečka', fall: 'pád', drowning: 'utonutí'
+        },
+        // Garth grave closing line by workplace group (NecrologySystem._postGroup).
+        postStory: {
+            field: 'Nářadí zůstalo opřené o zeď tam, kde ho položil. Týden se ho nikdo neodvážil vzít.',
+            church: 'Zvon zazvonil o něco pomaleji než obvykle. Nikdo nepřiznal, že to bylo úmyslné.',
+            study: 'Jeho místo u pultu zůstalo prázdné až do konce týdne.',
+            household: 'V refektáři zůstalo jedno místo prázdné a hrnek stál, kde stál. Nikdo ho nepřesunul.',
+        },
+        // Parish grave death stories. {{masculine|feminine}} tokens are resolved by NecrologySystem._gender.
+        story: {
+            garth_ergot_fire: [
+                'Po žních ho postihl oheň svatého Antonína. V posledních dnech prý mluvil se zvířaty na dvoře a jeden z konvršů přísahal, že mu odpovídala koza.',
+                'Infirmarius později poznamenal, že chléb byl ten rok podezřele tmavý. V tu chvíli to ještě nikoho nezajímalo.',
+                'Pálení v nohou ho budilo každou noc. Bratři se u lůžka střídali s modlitbou a studenými obklady a nikdo nechtěl říct, co z toho pomáhalo víc.',
+                'Tvrdil, že kolem sebe vidí hořet svíce, i když v cele žádná nehořela. Bratři na všechny případy jednu zapálili a modlili se, aby se mu ulevilo.',
+                'Poslední hodiny vyprávěl o tancujících slepicích. Kronikář zapsal slepice i smrt a poznamenal, že slepic bylo víc.',
+                'Bratři z řádu svatého Antonína by mu jistě pomohli, ale byli daleko. Zbyla modlitba, bylinný odvar a trpělivost bratří, která nebyla vždy dobrovolná.',
+                'Poslední večer prosil o kus čerstvého ovesného placku a o odpuštění, v tomto pořadí. Obojí dostal.',
+                'Na kapitule se po jeho smrti všichni shodli, že oheň svatého Antonína je trest za něčí hřích. O čí hřích šlo, se dodnes neshodli.',
+            ],
+            old_age: [
+                'Dožil{{|a}} se tolika let, že ve vsi nikdo nevěděl, kolik let to vlastně je. {{Zemřel|Zemřela}} v posteli, uprostřed rodiny, která se hádala o truhlici.',
+                'Do posledního dne tvrdil{{|a}}, že zimy bývaly tužší a kněží poctivější. Na faře nikdo neměl odvahu to ověřit.',
+                'Přečkal{{|a}} několik králů, dvě morové rány a tři faráře. Čtvrtého si prohlédl{{|a}} už jen z lůžka a prohlásil{{|a}}, že vypadá nezkušeně.',
+                'Poslední léta seděl{{|a}} u pece a komentoval{{|a}} každého, kdo prošel dveřmi. Když přestal{{|a}}, pochopili všichni, že je zle.',
+                'Žil{{|a}} tak dlouho, že ještě pamatoval{{|a}} husity. Vyprávění o nich se každým rokem prodlužovalo, až husité prohrávali i ty bitvy, které vyhráli.',
+                '{{Odešel|Odešla}} tiše, jak se sluší. Dědicové pak tři dny kopali na dvoře, kam prý {{schoval|schovala}} stříbro. Stříbro tam nebylo, ale studna je teď hlubší.',
+                '{{Zemřel|Zemřela}} s hromničkou v ruce a s posledním přáním, aby se v kostele konečně spravila lavice. Lavice se spravila. Až po pohřbu.',
+                'Rodina čekala, že poslední slova budou zbožná. Byla o cenách obilí.',
+            ],
+            work_accident: [
+                '{{Šel|Šla}} se podívat, proč mlýnské kolo drhne. Kolo to vysvětlilo samo.',
+                'Vůl, který deset let poslušně táhl, se jednoho dne rozhodl, že už dost. Rozhodnutí bylo bohužel jednoznačné.',
+                '{{Spadl|Spadla}} ze seníku, když {{hledal|hledala}} kočku. Kočka se později našla u souseda, spokojená.',
+                'Při mlácení se {{zamyslel|zamyslela}} přesně ve chvíli, kdy se cep vracel. Cep byl rychlejší.',
+                'Kácel{{|a}} strom, o kterém všichni tvrdili, že padne na východ. Strom o tom nebyl informován.',
+                'Vezl{{|a}} seno přes zamrzlý rybník, aby ušetřil{{|a}} hodinu cesty. Hodinu ušetřil{{|a}}.',
+                'Zvedal{{|a}} mlýnský kámen {{sám|sama}}, protože ho přece nikdo netahá po dvou. Od té doby se ve vsi tahá po čtyřech.',
+                'Při žních {{usnul|usnula}} na voze přesně ve chvíli, kdy se vůl rozhodl jít domů nejkratší cestou. Přes příkop.',
+                '{{Opravoval|Opravovala}} střechu stodoly a volal{{|a}} dolů, že drží. Střecha to slyšela.',
+                '{{Chtěl|Chtěla}} se koni podívat do huby, aby poznal{{|a}}, kolik mu je. Kůň to nepovažoval za zdvořilé.',
+            ],
+            water_sickness: [
+                'Prohlásil{{|a}}, že voda z nové studně chutná lépe než pivo. {{Byl|Byla}} první, kdo si toho všiml, a poslední, kdo to ještě stihl říct.',
+                'Napil{{|a}} se z potoka pod mlýnem, protože studna byla o sto kroků dál. Studna je tam dodnes.',
+                'Farář {{ho|ji}} naposledy pokropil svěcenou vodou. Na rozdíl od té ze studny nikomu neublížila.',
+            ],
+            dysentery: [
+                'Z hodů si {{odnesl|odnesla}} víc než dobrou náladu. Úplavice byla rychlejší než farář.',
+                'Snědl{{|a}} všechno, co nabídla hospodyně, a ještě to, co nabídli sousedé. Hospodyně později tvrdila, že za nic nemůže. Sousedé také.',
+                'Říkalo se, že úplavice si bere jen slabé. {{Byl|Byla}} nejsilnější ve vsi, což ostatní považovali za dost znepokojivé.',
+            ],
+            scurvy: [
+                'Po dlouhé zimě zbyla v komoře jen kyselá řepa a naděje. Dásně {{mu|jí}} odešly dřív než zbytek těla.',
+                'Půst byl dlouhý a zásoby krátké. {{Zemřel|Zemřela}} den před tím, než se na zahrádce objevily první kopřivy.',
+                'Celou zimu si {{sliboval|slibovala}}, že na jaře bude jíst samou zeleninu. Jaro dorazilo, {{on|ona}} už ne.',
+            ],
+            ergot_fire: [
+                'Po žních {{ho|ji}} postihl oheň svatého Antonína. Dlouho {{vyprávěl|vyprávěla}} o tancujících slepicích a nikdo nevěděl, jestli lže, nebo vidí.',
+                'Žitný chléb byl ten rok krásně tmavý. Farář mluvil o Božím trestu, mlynář o vlhku. O chlebu nemluvil nikdo, dokud nebylo pozdě.',
+                'Nohy {{ho|ji}} pálily jako v ohni a nepomohla ani svěcená voda. Ve vsi se pak několik týdnů pekl chléb jen z ovsa a nikdo nenamítal.',
+                'Bratři z řádu svatého Antonína by {{ho|ji}} jistě ošetřili, ale byli daleko. Ve vsi zbyla jen modlitba a dobrá rada souseda, která nepomohla.',
+            ],
+            cold: [
+                '{{Šel|Šla}} na pole bez pláště, protože dnes přece pršet nebude. Pršelo čtyři dny.',
+                'Chlad se {{mu|jí}} usadil v prsou jako nezvaný host a nechtěl odejít. Hostitel to nakonec vzdal první.',
+                'Seděli u ohně, pili horké pivo s medem a vyprávěli o letech, kdy byly zimy mírnější. Pomohlo to všem kromě {{nemocného|nemocné}}.',
+                'Babka z vedlejší chalupy přinesla bylinný odvar a spoustu rad. Odvar byl dobrý, rady si vzájemně odporovaly.',
+            ],
+            rheumatism: [
+                'Roky klečel{{|a}} v kostele na studené dlažbě, protože se to sluší. Dlažba nakonec vyhrála.',
+                'Kosti {{ho|ji}} bolely před každou změnou počasí, a tak se ve vsi o počasí radili spíš s {{ním|ní}} než s farářem. Poslední předpověď byla smutná.',
+                'Pouť k Panně Marii, kam {{šel|šla}} pro uzdravení, {{mu|jí}} kosti spíš dorazila. Panna Maria prý rozumí všemu, ale cesta byla dlouhá.',
+            ],
+            childbirth: [
+                'Zemřela při porodu. Bába vzývala svatou Markétu, ochránkyni rodiček, a hromnička dohořela až do rána.',
+                'Porod trval dva dny a dvě noci. Ves se modlila před domem a nikdo nešel spát, dokud nezazvonil umíráček.',
+                'Zanechala po sobě tři děti a prázdné místo u pece. Sousedky se vystřídaly v péči o novorozeně.',
+                'Muž stál celou noc před dveřmi a mnul v rukou čepici. Pohřební mše byla tichá a kostel plný.',
+            ],
+            child: [
+                'Zemřelo v útlém věku. U hrobu zůstala hliněná píšťalka, kterou mělo nejraději.',
+                'Matka postavila na hrob malý křížek ze dvou větviček. Vydržel do podzimu, pak ho nahradil dřevěný.',
+                'Bylo pokřtěno hned po narození a svůj krátký život strávilo mezi sourozenci. Farář při pohřbu nekázal dlouho.',
+                'Sousedé přinesli ke hrobu, co měli: kousek medu, vlněnou stužku a modlitbu.',
+                'Na Dušičky u hrobu hořela svíčka, i když zbyl jen drobný kousek vosku.',
+                'Malé tělo neslo na prkně jediný soused a celá ves šla za ním.',
+            ],
+            egg: [
+                'Udávil se peckou při hodech u kaple. Hodovníci mu bušili do zad s takovým nadšením, že se pecka už nikdy nenašla. Hody pokračovaly o hodinu později.',
+                'Vesničané o něm dodnes šuškají jako o kacíři. Farář tvrdí, že šlo o spor o mez a že kacířství je na to slovo příliš velké.',
+                'Rodina trvala na tom, že s ním pohřbili jeho poklad. Sousedé ho hledali tak dlouho, že hrobník z toho měl obživu. Nenašel se.',
+                'Potulný kramář, zemřel na cestě přes kraj. Pohřben z křesťanského milosrdenství; jeho zboží si ves rozebrala do večera, aby se neřeklo, že se promrhalo.',
+            ],
+        },
         standing: { brother: 'Bratr', lay: 'Konvrš' },
         standingLabel: 'Postavení',
         postLabel: 'Služba',
