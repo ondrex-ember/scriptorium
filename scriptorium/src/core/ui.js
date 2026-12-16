@@ -81,7 +81,7 @@ const UI = {
     // subtab na 'scavenge', takže switchHomeSubTab musí přijít až po něm.
     goToWorkshop: function (subtab) {
         UI.switchScreen('home', document.getElementById('nav-home'));
-        UI.switchHomeTab('main');
+        UI.switchHomeTab('main', document.getElementById('home-tab-main'));
         UI.switchHomeSubTab(subtab, document.getElementById('home-sub-' + subtab));
     },
 

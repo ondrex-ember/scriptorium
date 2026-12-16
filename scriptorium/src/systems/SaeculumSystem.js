@@ -368,6 +368,22 @@ const SaeculumSystem = {
     if (typeof CellariumSystem !== 'undefined') CellariumSystem.switchEntity('personal');
   },
 
+  // staff-refresh-fix (16.12.2026) — akce nad konvrši/bratry (přidělení, propuštění,
+  // infirmarium...) dřív volaly SaeculumSystem.switchEntity('conversi'|'dormitorium'),
+  // což překreslilo jen Saeculum a PŘEPSALO saeculumEntity; Personál (Cellarium) zůstal
+  // stale. Tenhle helper překreslí jen to, co je zrovna otevřené, a výběr entit nemění.
+  refreshStaffViews: function () {
+    if (!GameState.ui) return;
+    if (GameState.ui.cellariumEntity === 'personal' && document.getElementById('cellarium-content')
+      && typeof CellariumSystem !== 'undefined') {
+      CellariumSystem.switchEntity('personal');
+    }
+    const ent = GameState.ui.saeculumEntity;
+    if ((ent === 'conversi' || ent === 'dormitorium') && document.getElementById('saeculum-content')) {
+      this.switchEntity(ent);
+    }
+  },
+
   renderPersonal: function () {
     const lang = (GameState.settings && GameState.settings.language) || 'cs';
     if (!GameState.ui) GameState.ui = {};
@@ -624,26 +640,18 @@ const SaeculumSystem = {
       const spec = DormitoriumSpecializationDB[tabId];
       const isCur = b.assignedTab === tabId;
       const takenBy = (GameState.dormitorium.brothers || []).find(x => x.assignedTab === tabId && x.id !== b.id);
-      // Infirmarium mnišský role — tech-gated; Studovna — gated na postavenou Knihovnu St. I;
-      // Kantor — gated na Schola Cantorum.
-      const locked = (tabId.indexOf('infirmarium_') === 0
-        && !(GameState.researchedTechs && GameState.researchedTechs.includes('tech_infirmarium')))
-        || (tabId === 'studovna'
-          && !(typeof StudovnaSystem !== 'undefined' && StudovnaSystem.isUnlocked && StudovnaSystem.isUnlocked()
-            && StudovnaSystem.isBuilt && StudovnaSystem.isBuilt()))
-        || (tabId === 'kantor'
-          && !(GameState.researchedTechs && GameState.researchedTechs.includes('tech_schola_cantorum')))
-        || (tabId === 'athanor_research'
-          && !(GameState.researchedTechs && GameState.researchedTechs.includes('tech_athanor_ars_magna')));
+      // Gating (Infirmarium / Studovna / Schola Cantorum / Ars Magna) žije v ConversiManager.brotherTabLock —
+      // stejná kontrola jako v assignBrotherTab, takže ztlumená dlaždice po kliku vždy řekne proč.
+      const lockNeed = Game.brotherTabLock(tabId);
+      const locked = !!lockNeed;
       const disabled = (takenBy && !isCur) || locked;
       const bg = isCur ? '#8a3324' : disabled ? 'rgba(0,0,0,0.04)' : 'rgba(197,160,89,0.15)';
       const fg = isCur ? '#fcf5e5' : 'inherit';
       const opac = disabled && !isCur ? '0.55' : '1';
       const specName = lang === 'en' ? spec.name_en : spec.name;
-      const lockedName = tabId === 'studovna' ? 'Studovna' : tabId === 'kantor' ? 'Schola Cantorum' : tabId === 'athanor_research' ? 'Ars Magna' : 'Infirmarium';
-      const hint = locked ? (lang === 'en' ? 'needs: ' : 'chybí: ') + lockedName
+      const hint = locked ? t('staff.needs').replace('{need}', lockNeed)
         : (takenBy && !isCur ? specName + ' (' + takenBy.name + ')' : specName);
-      h += `<div onclick="${disabled ? '' : `Game.assignBrotherTab('${b.id}', ${isCur ? 'null' : `'${tabId}'`})`}" style="cursor:${disabled ? 'default' : 'pointer'}; opacity:${opac}; padding:6px 10px; border-radius:6px; background:${bg}; color:${fg}; font-size:0.74rem; text-align:center;">
+      h += `<div onclick="Game.assignBrotherTab('${b.id}', ${isCur ? 'null' : `'${tabId}'`})" style="cursor:pointer; opacity:${opac}; padding:6px 10px; border-radius:6px; background:${bg}; color:${fg}; font-size:0.74rem; text-align:center;">
               <div>${spec.icon}</div>
               <div style="font-size:0.6rem; opacity:0.85;">${hint}</div>
             </div>`;
@@ -811,24 +819,10 @@ const SaeculumSystem = {
         const isCur = k.task === taskId;
         const taskSlots = Game.conversiTaskSlots(taskId);
         const full = !isCur && taken >= taskSlots;
-        const label = ({
-          dvur: lang === 'en' ? 'Farmyard' : 'Dvůr', zahony: lang === 'en' ? 'Garden' : 'Záhony', sad: lang === 'en' ? 'Orchard' : 'Sad', apiarium: lang === 'en' ? 'Apiary' : 'Apiarium', piscina: lang === 'en' ? 'Fishpond' : 'Piscina', pole: lang === 'en' ? 'Field' : 'Pole', vinohrad: lang === 'en' ? 'Vineyard' : 'Vinohrad', scavenge: 'Scavenge', doly: lang === 'en' ? 'Mine' : 'Doly', kostel: lang === 'en' ? 'Church' : 'Kostel', hrbitov: lang === 'en' ? 'Cemetery' : 'Hřbitov',
-          servitor: lang === 'en' ? 'Servitor' : 'Ošetřovatel', coquus: lang === 'en' ? 'Coquus' : 'Kuchař', hortulanus: lang === 'en' ? 'Hortulanus' : 'Bylinář', balneator: lang === 'en' ? 'Balneator' : 'Topič',
-          focarius: 'Focarius', zvonarna: lang === 'en' ? 'Bell-Casting' : 'Zvonařna',
-          trapline: t('trapline.taskLabel')
-        })[taskId];
+        const label = Game.conversiTaskLabel(taskId);
         let hint = '';
         if (gate.locked) {
-          hint = gate.reasonKey === 'gate_fodina_tech' ? (lang === 'en' ? 'needs tech: Fodina' : 'chybí tech: Fodina')
-            : gate.reasonKey === 'gate_fodina_approval' ? (lang === 'en' ? "needs Abbot's approval" : 'chybí schválení opata')
-              : gate.reasonKey === 'gate_frater' ? (lang === 'en' ? 'needs Frater+' : 'chybí Frater+')
-                : gate.reasonKey === 'gate_infirmarium_tech' ? (lang === 'en' ? 'needs tech: Infirmarium' : 'chybí tech: Infirmarium')
-                  : gate.reasonKey === 'gate_focarius_tech' ? (lang === 'en' ? 'needs tech: Focarius' : 'chybí tech: Focarius')
-                    : gate.reasonKey === 'gate_ars_campanaria_tech' ? (lang === 'en' ? 'needs tech: Ars Campanaria' : 'chybí tech: Ars Campanaria')
-                      : gate.reasonKey === 'gate_kovarna_tier3' ? (lang === 'en' ? 'needs: Kovárna — Bell-Casting Hearth built' : 'chybí: postavená zvonařská výhrň v Kovárně')
-                        : gate.reasonKey === 'gate_trapline_tech' ? t('trapline.gateTech')
-                          : gate.reasonKey === 'gate_trapline_land' ? t('trapline.gateLand')
-                            : '';
+          hint = Game.conversiGateHint(gate.reasonKey);
         } else if (full) {
           hint = lang === 'en' ? 'slots full' : 'plno';
         } else {

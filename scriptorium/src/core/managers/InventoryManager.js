@@ -401,7 +401,7 @@ const InventoryManager = {
                 choices: [
                     {
                         label: lang === 'en' ? 'Go to Cooking' : 'Do Vaření', type: 'primary',
-                        effect: function () { if (typeof UI !== 'undefined' && UI.switchHomeSubTab) UI.switchHomeSubTab('cooking', document.getElementById('home-sub-cooking')); }
+                        effect: function () { if (typeof UI !== 'undefined' && UI.goToWorkshop) UI.goToWorkshop('cooking'); }
                     },
                     { label: lang === 'en' ? 'Continue' : 'Pokračovat', type: 'default', effect: function () { } },
                 ],

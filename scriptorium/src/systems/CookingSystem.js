@@ -394,9 +394,10 @@ const CookingSystem = {
                 choices: [
                     { label: lang === 'en' ? (_isFurnusRecipe ? 'Go to Bakery' : 'Go to Cooking') : (_isFurnusRecipe ? 'Do Pekárny' : 'Do Vaření'), type: 'primary',
                       effect: function() {
-                          if (typeof UI === 'undefined') return;
-                          if (UI.switchScreen) UI.switchScreen('home', document.getElementById('nav-home'));
-                          if (UI.switchHomeSubTab) UI.switchHomeSubTab(_isFurnusRecipe ? 'furnus' : 'cooking', document.getElementById(_isFurnusRecipe ? 'home-sub-furnus' : 'home-sub-cooking'));
+                          // nav-fix (16.12.2026): goToWorkshop přepne Pracovnu, hlavní záložku I subtab —
+                          // dřív chyběl přechod na hlavní záložku, takže z Cellaria se nikdy nedošlo do Vaření.
+                          if (typeof UI === 'undefined' || !UI.goToWorkshop) return;
+                          UI.goToWorkshop(_isFurnusRecipe ? 'furnus' : 'cooking');
                       } },
                     { label: lang === 'en' ? 'Continue' : 'Pokračovat', type: 'default', effect: function() {} },
                 ],

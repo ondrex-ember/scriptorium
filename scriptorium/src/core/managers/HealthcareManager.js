@@ -79,7 +79,7 @@ const HealthCareManager = {
         if (shortened < k.injuredUntil) k.injuredUntil = shortened;
         UI.notifyPanel('🧽 ' + (lang === 'en' ? k.name + "'s pain is eased — back on his feet sooner." : k.name + 'ovi ulevila bolest — brzy na nohou.'), 'success');
         Game.save();
-        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity('conversi');
+        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
         HealthCareManager._refreshInfirmariumTab();
     },
 
@@ -114,7 +114,7 @@ const HealthCareManager = {
             entity.mood = Math.min(100, (entity.mood || 0) + 15);
         }
         Game.save();
-        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity(isBrother ? 'dormitorium' : 'conversi');
+        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
         HealthCareManager._refreshInfirmariumTab();
 
         const quotes = lang === 'en' ? [
@@ -181,7 +181,7 @@ const HealthCareManager = {
         const quote = quotes[Math.floor(Math.random() * quotes.length)];
         UI.notifyPanel(quote, 'success');
         Game.save();
-        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity(isBrother ? 'dormitorium' : 'conversi');
+        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
         HealthCareManager._refreshInfirmariumTab();
     },
 
@@ -362,7 +362,7 @@ const HealthCareManager = {
                 : entity.name + ' pouštěn žilou ve znamení ' + zodiacName + ' — únava ulevena.'), 'success');
         }
         Game.save();
-        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity(isBrother ? 'dormitorium' : 'conversi');
+        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
         HealthCareManager._refreshInfirmariumTab();
     },
 
@@ -698,7 +698,7 @@ const HealthCareManager = {
         inf.patients.push({ entityId: entityId, isBrother: isBrother, admittedAt: Date.now() });
         UI.notifyPanel('🩺 ' + (lang === 'en' ? entity.name + ' admitted to the infirmary.' : entity.name + ' přijat do Infirmaria.'), 'system');
         Game.save();
-        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity(isBrother ? 'dormitorium' : 'conversi');
+        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
         HealthCareManager._refreshInfirmariumTab();
     },
 
@@ -715,7 +715,7 @@ const HealthCareManager = {
         GameState.infirmarium.patients = (GameState.infirmarium.patients || []).filter(p => p.entityId !== entityId);
         UI.notifyPanel('🩺 ' + (lang === 'en' ? entity.name + ' discharged from the infirmary.' : entity.name + ' propuštěn z Infirmaria.'), 'system');
         Game.save();
-        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity(isBrother ? 'dormitorium' : 'conversi');
+        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
         HealthCareManager._refreshInfirmariumTab();
     },
 
@@ -753,7 +753,7 @@ const HealthCareManager = {
             }
         }
         Game.save();
-        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity(isBrother ? 'dormitorium' : 'conversi');
+        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
         HealthCareManager._refreshInfirmariumTab();
     },
 

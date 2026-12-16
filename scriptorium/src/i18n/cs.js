@@ -1982,6 +1982,30 @@ const STRINGS_cs = {
         sawTo: 'řezat',
         crushTo: 'drtit',
     },
+    staff: {
+        // staff-toast-fix (16.12.2026) — přidělování v Personálu: dlaždice + toasty s důvodem
+        needs: 'chybí: {need}',
+        blocked: '{task}: {reason}.',
+        slotsFull: '{task}: obsazeno {taken}/{slots}, žádné volné místo.',
+        assigned: '{name} → {task}',
+        unassigned: '{name} nemá žádný úkol.',
+        brotherLocked: '{role}: chybí {need}.',
+        gate: {
+            gate_fodina_tech: 'chybí tech: Fodina',
+            gate_fodina_approval: 'chybí schválení opata',
+            gate_frater: 'chybí Frater+',
+            gate_infirmarium_tech: 'chybí tech: Infirmarium',
+            gate_focarius_tech: 'chybí tech: Focarius',
+            gate_ars_campanaria_tech: 'chybí tech: Ars Campanaria',
+            gate_kovarna_tier3: 'chybí: postavená zvonařská výhrň v Kovárně',
+        },
+        task: {
+            dvur: 'Dvůr', zahony: 'Záhony', sad: 'Sad', apiarium: 'Apiarium', piscina: 'Piscina', pole: 'Pole',
+            vinohrad: 'Vinohrad', scavenge: 'Scavenge', doly: 'Doly', kostel: 'Kostel', hrbitov: 'Hřbitov',
+            servitor: 'Ošetřovatel', coquus: 'Kuchař', hortulanus: 'Bylinář', balneator: 'Topič',
+            focarius: 'Focarius', zvonarna: 'Zvonařna',
+        },
+    },
     farmyard: {
         // krava-bug-fix (7.8.2026): audit proti kódu odhalil 17 chybějících
         // klíčů — raw i18n string se zobrazoval místo textu (stejný bug jako

@@ -2795,6 +2795,30 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
         sawTo: 'saw',
         crushTo: 'crush',
     },
+    staff: {
+        // staff-toast-fix (16.12.2026) — Personnel assignment: tiles + reason toasts
+        needs: 'needs: {need}',
+        blocked: '{task}: {reason}.',
+        slotsFull: '{task}: {taken}/{slots} filled, no free slot.',
+        assigned: '{name} → {task}',
+        unassigned: '{name} has no task now.',
+        brotherLocked: '{role}: needs {need}.',
+        gate: {
+            gate_fodina_tech: 'needs tech: Fodina',
+            gate_fodina_approval: "needs Abbot's approval",
+            gate_frater: 'needs Frater+',
+            gate_infirmarium_tech: 'needs tech: Infirmarium',
+            gate_focarius_tech: 'needs tech: Focarius',
+            gate_ars_campanaria_tech: 'needs tech: Ars Campanaria',
+            gate_kovarna_tier3: 'needs: Kovárna — Bell-Casting Hearth built',
+        },
+        task: {
+            dvur: 'Farmyard', zahony: 'Garden', sad: 'Orchard', apiarium: 'Apiary', piscina: 'Fishpond', pole: 'Field',
+            vinohrad: 'Vineyard', scavenge: 'Scavenge', doly: 'Mine', kostel: 'Church', hrbitov: 'Cemetery',
+            servitor: 'Servitor', coquus: 'Coquus', hortulanus: 'Hortulanus', balneator: 'Balneator',
+            focarius: 'Focarius', zvonarna: 'Bell-Casting',
+        },
+    },
     farmyard: {
         // krava-bug-fix (7.8.2026): mirror cs.js — viz komentář tam
         goatBreeding: 'Breeding',

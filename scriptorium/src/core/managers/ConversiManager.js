@@ -206,10 +206,18 @@ const ConversiManager = {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const b = (GameState.dormitorium && GameState.dormitorium.brothers || []).find(x => x.id === brotherId);
         if (!b) return;
-        if (tabId === null) { b.assignedTab = null; Game.save(); if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity('dormitorium'); return; }
+        if (tabId === null) {
+            b.assignedTab = null; Game.save();
+            UI.notify(t('staff.unassigned').replace('{name}', b.name));
+            if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
+            return;
+        }
 
-        if (tabId.indexOf('infirmarium_') === 0 && !(GameState.researchedTechs && GameState.researchedTechs.includes('tech_infirmarium'))) {
-            UI.notify(lang === 'en' ? 'This role is not open yet.' : 'Tato role ještě není otevřená.', true); return;
+        const lockNeed = this.brotherTabLock(tabId);
+        if (lockNeed) {
+            const lockSpec = (typeof DormitoriumSpecializationDB !== 'undefined') ? DormitoriumSpecializationDB[tabId] : null;
+            const lockRole = lockSpec ? (lang === 'en' ? lockSpec.name_en : lockSpec.name) : tabId;
+            UI.notify(t('staff.brotherLocked').replace('{role}', lockRole).replace('{need}', lockNeed), true); return;
         }
 
         const taken = GameState.dormitorium.brothers.find(x => x.assignedTab === tabId && x.id !== b.id);
@@ -222,7 +230,7 @@ const ConversiManager = {
         const spec = (typeof DormitoriumSpecializationDB !== 'undefined') ? DormitoriumSpecializationDB[tabId] : null;
         const specName = spec ? (lang === 'en' ? spec.name_en : spec.name) : tabId;
         UI.notifyPanel('📿 ' + (lang === 'en' ? b.name + ' now oversees: ' + specName : b.name + ' nyní řídí: ' + specName), 'system');
-        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity('dormitorium');
+        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
     },
 
     // ── DORMITORIUM — najmutí bratra (mnicha/skriptora) ──
@@ -439,6 +447,33 @@ const ConversiManager = {
         return (GameState.conversi || []).filter(k => k.task === taskId && k.id !== excludeId).length;
     },
 
+    // staff-toast-fix (16.12.2026) — jeden zdroj pro název úkolu a důvod zamčení: používá ho dlaždice
+    // v Personálu i toast po kliku, takže se obě hlášky nemůžou rozejít.
+    conversiTaskLabel: function (taskId) {
+        if (taskId === 'trapline') return t('trapline.taskLabel');
+        return t('staff.task.' + taskId);
+    },
+
+    conversiGateHint: function (reasonKey) {
+        if (!reasonKey) return '';
+        if (reasonKey === 'gate_trapline_tech') return t('trapline.gateTech');
+        if (reasonKey === 'gate_trapline_land') return t('trapline.gateLand');
+        return t('staff.gate.' + reasonKey);
+    },
+
+    // Vrací název chybějícího požadavku (string), nebo null když je specializace bratrovi otevřená.
+    // Stejné podmínky, které dřív žily jen inline v renderDormitoriumDetail (SaeculumSystem).
+    brotherTabLock: function (tabId) {
+        const techs = GameState.researchedTechs || [];
+        if (tabId.indexOf('infirmarium_') === 0 && !techs.includes('tech_infirmarium')) return 'Infirmarium';
+        if (tabId === 'studovna'
+            && !(typeof StudovnaSystem !== 'undefined' && StudovnaSystem.isUnlocked && StudovnaSystem.isUnlocked()
+                && StudovnaSystem.isBuilt && StudovnaSystem.isBuilt())) return 'Studovna';
+        if (tabId === 'kantor' && !techs.includes('tech_schola_cantorum')) return 'Schola Cantorum';
+        if (tabId === 'athanor_research' && !techs.includes('tech_athanor_ars_magna')) return 'Ars Magna';
+        return null;
+    },
+
     // Přiřadí konvrše na úkol; taskId === null odebere z fronty. Validuje gate + sloty.
     assignConversiTask: function (konvrsId, taskId) {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
@@ -447,14 +482,22 @@ const ConversiManager = {
         if (k.awayUntil && k.awayUntil > Date.now()) {
             UI.notify(lang === 'en' ? 'He is away — wait for his return.' : 'Je pryč — počkej na návrat.', true); return;
         }
-        if (taskId === null) { k.task = null; Game.save(); if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity('conversi'); return; }
+        if (taskId === null) {
+            k.task = null; Game.save();
+            UI.notify(t('staff.unassigned').replace('{name}', k.name));
+            if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
+            return;
+        }
 
+        const taskLabel = this.conversiTaskLabel(taskId);
         const gate = this.conversiTaskGate(taskId);
         if (gate.locked) {
-            UI.notify(lang === 'en' ? 'This task is not open yet.' : 'Tento úkol ještě není otevřený.', true); return;
+            UI.notify(t('staff.blocked').replace('{task}', taskLabel).replace('{reason}', this.conversiGateHint(gate.reasonKey)), true); return;
         }
-        if (this.conversiTaskCount(taskId, k.id) >= this.conversiTaskSlots(taskId)) {
-            UI.notify(lang === 'en' ? 'No free slot for this task.' : 'Žádný volný slot na tento úkol.', true); return;
+        const takenSlots = this.conversiTaskCount(taskId, k.id);
+        const totalSlots = this.conversiTaskSlots(taskId);
+        if (takenSlots >= totalSlots) {
+            UI.notify(t('staff.slotsFull').replace('{task}', taskLabel).replace('{taken}', takenSlots).replace('{slots}', totalSlots), true); return;
         }
 
         // bell-casting-mrd v0.1 (21.9.2026) — na rozdíl od scavenge/doly
@@ -474,9 +517,11 @@ const ConversiManager = {
             UI.notifyPanel('🚶 ' + (lang === 'en' ? k.name + ' left for ' + taskId + '.' : k.name + ' odešel na úkol: ' + taskId + '.'), 'system');
         } else if (this.conversiDayBlock() !== 'work') {
             UI.notify(lang === 'en' ? 'Assigned — he\'ll begin work at the next work block.' : 'Přiřazeno — konvrš se pustí do práce až v dalším pracovním bloku.', false);
+        } else {
+            UI.notify(t('staff.assigned').replace('{name}', k.name).replace('{task}', taskLabel));
         }
         Game.save();
-        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity('conversi');
+        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
     },
 
     // Vyřeší návraty z Scavenge/Dolů — riziko, výnos, hláška. Volat z periodického ticku.
@@ -843,7 +888,7 @@ const ConversiManager = {
         );
         Game.save();
         if (GameState.ui) GameState.ui.conversiSelected = null;
-        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.switchEntity('conversi');
+        if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
     },
 
     // Officium — konvrši nedostupní mezi Laudes (6:00) a Prima (9:00), reálný čas
