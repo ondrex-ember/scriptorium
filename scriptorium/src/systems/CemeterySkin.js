@@ -201,7 +201,8 @@
         'stone-curb': {size:[320,252], back:[.70,.17], front:[.42,.80], candle:[.90,.82]},
         'earth':      {size:[320,225], back:[.72,.24], front:[.46,.83], candle:[.97,.83]},
         'stone-slab': {size:[315,273], back:[.69,.13], front:[.43,.83], candle:[.93,.84]},
-        'wood-frame': {size:[320,238], back:[.69,.19], front:[.41,.80], candle:[.89,.83]},
+        // The close-up frame has its own frontal sprite. Its centreline needs no shear.
+        'wood-frame': {size:[320,324], back:[.50,.10], front:[.50,.90], candle:[.98,.90], asset:'detail/wood-frame-front'},
         'sunken':     {size:[320,279], back:[.60,.39], front:[.43,.84], candle:[.94,.85]},
         'fieldstone': {size:[320,234], back:[.70,.19], front:[.43,.82], candle:[.95,.84]}
     };
@@ -231,7 +232,7 @@
         const a=markerAnchors[name], h=a.height/a.visibleHeight, w=h*a.size[0]/a.size[1];
         return {x:round(anchor[0]-w*a.foot[0]),y:round(anchor[1]-h*a.foot[1]+1),w:round(w),h:round(h)};
     };
-    const baseArt = (name, snow, layout, extra='') => `<g transform="${layout.transform}" ${extra}>${pic('graves/bases/'+name+(snow?'-snow':''),0,0,layout.w,layout.h)}</g>`;
+    const baseArt = (name, snow, layout, extra='') => `<g transform="${layout.transform}" ${extra}>${pic((baseAnchors[name].asset || 'graves/bases/'+name)+(snow?'-snow':''),0,0,layout.w,layout.h)}</g>`;
     const rnd = i => { const n=Math.sin(i*127.1+31.7)*43758.5453; return n-Math.floor(n); };
     C.decorateGraveDetail = function(bodyHtml, grave, lang) {
         if (typeof document === 'undefined' || !document.body || !document.body.classList.contains('design-iluminovana')) return bodyHtml;
