@@ -75,6 +75,7 @@ const JS_MAIN = [
     'src/systems/CemeterySystem.js', // Cemetery + Cloister Garth panel and SVG map scenes (from TemplumManager/TemplumSystem)
     'src/systems/CemeterySkin.js', // Coemeterium + Sepulcrum v1.2 (presentation only)
     'src/systems/NecrologySystem.js', // Necrology: Cloister Garth grave record, modal content, clickable map graves, list
+    'src/systems/GarthSkin.js', // Hortus conclusus — presentation only, after NecrologySystem
     'src/systems/InfirmariumSystem.js', // Infirmarium (ošetřovna, Sprint 1 skeleton)
     'src/systems/StudovnaSystem.js', // Studovna (čítárna, occupancy sloty)
     'src/systems/LibrarySystem.js', // Library screen rendering (Books, book modal, Loans + lending window)
