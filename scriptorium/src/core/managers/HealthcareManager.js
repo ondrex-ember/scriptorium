@@ -410,6 +410,7 @@ const HealthCareManager = {
     // crisis in that week passes without a roll. Set to Infinity to switch the brake off.
     MAX_DEATHS_PER_WEEK: 1,
     DANGER_MODAL_COOLDOWN_MS: 12 * 60 * 60 * 1000, // crisis modal at most this often (panel and Kronika always)
+    CRISIS_GRACE_MS: 12 * 60 * 60 * 1000,         // illness that ran out unwarned (player away) is kept this long; the roll waits for the next daily tick
     NOVICE_DELAY_MS: 3 * 24 * 60 * 60 * 1000,   // empty place until a new novice takes vows
     OFFICIUM_MS: 3 * 24 * 60 * 60 * 1000,       // Officium defunctorum
     OFFICIUM_MOOD_DROP: 10,                      // mood points, returned when the Officium ends
@@ -431,6 +432,15 @@ const HealthCareManager = {
                 const def = HealthConditionsDB[id];
                 if (!def || !inst) { delete entity.conditions[id]; return; }
                 if (Date.now() >= inst.expiresAt) {
+                    // Player was away: a dangerous illness ran out before any crisis warning.
+                    // Give the warning first (once); the death roll waits for the next daily tick.
+                    const lateRisk = this.NPC_DEATH_RISK[id];
+                    if (lateRisk && lateRisk.warn && !inst.crisisWarned) {
+                        inst.crisisWarned = true;
+                        inst.expiresAt = Date.now() + this.CRISIS_GRACE_MS;
+                        this._notifyDanger(entity, isBrother, id, 'crisis');
+                        return;
+                    }
                     delete entity.conditions[id];
                     // Nebezpečné neduhy (NPC_DEATH_RISK) — po vypršení krize hod na smrt;
                     // léčba (lék / Infirmarium) šanci snižuje, viz _deathChance.
