@@ -3012,4 +3012,29 @@ const STRINGS_cs = {
             locked_hint: 'Chceš-li spravovat farnost, potřebuješ souhlas opata s úřadem probošta.',
         },
     },
+
+    // ------------------------------
+    // Necrology (Cloister Garth grave modal and list) — NecrologySystem.js
+    necrology: {
+        standing: { brother: 'Bratr', lay: 'Konvrš' },
+        standingLabel: 'Postavení',
+        postLabel: 'Služba',
+        servedLabel: 'V komunitě',
+        causeLabel: 'Příčina',
+        restLabel: 'Odpočívá',
+        bondsLabel: 'Vazby',
+        showOlder: 'Zobrazit starší ({n})',
+        span: {
+            lessThanDay: 'méně než den',
+            day: 'den|dny|dní',
+            month: 'měsíc|měsíce|měsíců',
+            year: 'rok|roky|let',
+        },
+        workplace: {
+            dvur: 'Dvůr', zahony: 'Záhony', sad: 'Sad', apiarium: 'Apiarium', piscina: 'Piscina',
+            pole: 'Pole', vinohrad: 'Vinohrad', scavenge: 'Scavenge', doly: 'Doly', kostel: 'Kostel',
+            hrbitov: 'Hřbitov', servitor: 'Ošetřovatel', coquus: 'Kuchař', hortulanus: 'Bylinář',
+            balneator: 'Topič', focarius: 'Focarius', zvonarna: 'Zvonařna',
+        },
+    },
 };

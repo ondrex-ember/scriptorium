@@ -113,15 +113,7 @@ const CemeterySystem = {
         if (!cloister.length) {
             h += `<div style="font-size:0.75rem; opacity:0.55;">${lang==='en'?'No brother has yet gone to his rest.':'Žádný bratr zatím neodešel na věčný odpočinek.'}</div>`;
         } else {
-            h += cloister.slice(0, 15).map(g => {
-                const icon = g.wasBrother ? '📿' : '✝️';
-                const causeDef = (typeof HealthConditionsDB !== 'undefined') ? HealthConditionsDB[g.cause] : null;
-                const causeName = causeDef ? (lang==='en' ? causeDef.name_en : causeDef.name) : g.cause;
-                return `<div onclick="Game.showGraveDetail(${g.ts}, 'cloister')" style="cursor:pointer; font-size:0.72rem; opacity:0.8; margin-top:6px;">
-                          ${icon} <strong>${g.name}</strong> <span style="opacity:0.65;">— ${causeName} · ${TemplumSystem._timeAgo(g.ts, lang)}</span>
-                          <div style="font-size:0.62rem; opacity:0.5; font-style:italic;">Requiescat in pace.</div>
-                        </div>`;
-            }).join('');
+            h += NecrologySystem.renderGarthList(cloister, lang);
         }
         h += `</div>`;
         return h;
@@ -859,7 +851,7 @@ const CemeterySystem = {
         shown.forEach((g, i) => {
             const c = coords[i];
             if (!c) return;
-            gravesSvg += this._getCloisterGraveSvg(c.x, c.y, env.isNight, g.ts);
+            gravesSvg += NecrologySystem.garthGraveGroup(g, this._getCloisterGraveSvg(c.x, c.y, env.isNight, g.ts), c.x, c.y);
         });
 
         // Ambit — krizova chodba rami dvur ze vsech 4 stran, sloupky po obvodu

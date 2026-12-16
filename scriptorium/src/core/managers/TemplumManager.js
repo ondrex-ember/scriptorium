@@ -1109,17 +1109,10 @@ const TemplumManager = {
         const restLabel = (typeof TemplumSystem !== 'undefined') ? TemplumSystem._timeAgo(grave.ts, lang) : '';
 
         if (isCloister) {
-            const causeDef = (typeof HealthConditionsDB !== 'undefined') ? HealthConditionsDB[grave.cause] : null;
-            const causeName = causeDef ? (lang === 'en' ? causeDef.name_en : causeDef.name) : grave.cause;
-            const roleLabel = grave.wasBrother ? (lang === 'en' ? 'Brother' : 'Bratr') : (lang === 'en' ? 'Lay brother' : 'Konvrš');
-            icon = grave.wasBrother ? '📿' : '✝️';
-            title = grave.name || '';
-            bodyHtml = `<div style="font-size:0.85rem; line-height:1.8;">
-                    <div><strong>${lang === 'en' ? 'Standing' : 'Postavení'}:</strong> ${roleLabel}</div>
-                    <div><strong>${lang === 'en' ? 'Cause' : 'Příčina'}:</strong> ${causeName}</div>
-                    <div><strong>${lang === 'en' ? 'At rest' : 'Odpočívá'}:</strong> ${restLabel}</div>
-                    <div style="margin-top:10px; font-style:italic; opacity:0.7; font-size:0.78rem;">Requiescat in pace.</div>
-                </div>`;
+            const d = NecrologySystem.garthDetail(grave, lang);
+            icon = d.icon;
+            title = d.title;
+            bodyHtml = d.bodyHtml;
         } else {
             const d = this._farniDetailFor(grave);
             icon = d.ageIcon;

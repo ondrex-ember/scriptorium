@@ -673,7 +673,7 @@ const HealthCareManager = {
         }
 
         if (!GameState.rajskyDvur) GameState.rajskyDvur = { graves: [] };
-        GameState.rajskyDvur.graves.push({ name: name, rosterId: rosterId, ts: Date.now(), cause: cause, wasBrother: isBrother });
+        GameState.rajskyDvur.graves.push(NecrologySystem.recordDeath(entity, isBrother, cause));
 
         // Officium defunctorum — krátký komunitní stav, žádná nová role potřeba
         if (!GameState.flags) GameState.flags = {};

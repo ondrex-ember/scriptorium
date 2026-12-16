@@ -3994,4 +3994,29 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
             locked_hint: 'To administer a parish, you need the Abbot\'s consent to the office of Provost.',
         },
     },
+
+    // ------------------------------
+    // Necrology (Cloister Garth grave modal and list) — NecrologySystem.js
+    necrology: {
+        standing: { brother: 'Brother', lay: 'Lay brother' },
+        standingLabel: 'Standing',
+        postLabel: 'Post',
+        servedLabel: 'In the community',
+        causeLabel: 'Cause',
+        restLabel: 'At rest',
+        bondsLabel: 'Bonds',
+        showOlder: 'Show older ({n})',
+        span: {
+            lessThanDay: 'less than a day',
+            day: 'day|days|days',
+            month: 'month|months|months',
+            year: 'year|years|years',
+        },
+        workplace: {
+            dvur: 'Farmyard', zahony: 'Garden', sad: 'Orchard', apiarium: 'Apiary', piscina: 'Fishpond',
+            pole: 'Field', vinohrad: 'Vineyard', scavenge: 'Scavenge', doly: 'Mine', kostel: 'Church',
+            hrbitov: 'Cemetery', servitor: 'Servitor', coquus: 'Coquus', hortulanus: 'Hortulanus',
+            balneator: 'Balneator', focarius: 'Focarius', zvonarna: 'Bell-Casting',
+        },
+    },
 };
