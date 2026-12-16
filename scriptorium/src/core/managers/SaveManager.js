@@ -253,12 +253,12 @@ const SaveManager = {
             if (!GameState.rajskyDvur) GameState.rajskyDvur = { graves: [] };
             if (!Array.isArray(GameState.rajskyDvur.graves)) GameState.rajskyDvur.graves = [];
             const cloisterSeed = [
-                { name: 'Bratr Metoděj', wasBrother: true, days: 2555 },
-                { name: 'Bratr Ondřej', wasBrother: true, days: 1460 },
-                { name: 'Konvrš Blažej', wasBrother: false, days: 400 },
+                { name: 'Bratr Metoděj', wasBrother: true, cause: 'ergot_fire', days: 2555 },
+                { name: 'Bratr Ondřej', wasBrother: true, cause: 'dysentery', days: 1460 },
+                { name: 'Konvrš Blažej', wasBrother: false, cause: 'ague', days: 400 },
             ];
             cloisterSeed.forEach(g => GameState.rajskyDvur.graves.push({
-                name: g.name, wasBrother: g.wasBrother, cause: 'ergot_fire', ts: Date.now() - g.days * 86400000
+                name: g.name, wasBrother: g.wasBrother, cause: g.cause, ts: Date.now() - g.days * 86400000
             }));
 
             // Flag se nastaví AŽ po úspěšném dokončení obou seedů — kdyby něco

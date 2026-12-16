@@ -1505,6 +1505,7 @@ const ConversiManager = {
         // Výkonový postih: nemoc přidává fatigue navíc (přirozeně vyřadí z
         // výběru přes existující fatigue<80/90 filtry) + dormitoriumBrotherMult
         // má přímý ×0.7 postih (viz výš).
+        if (typeof HealthCareManager !== 'undefined') HealthCareManager._processDeathAftermath(); // novices after a death, end of Officium
         if (!GameState.npcHealthLastTick) GameState.npcHealthLastTick = 0;
         if (Date.now() - GameState.npcHealthLastTick >= DAY && typeof HealthConditionsDB !== 'undefined') {
             GameState.npcHealthLastTick = Date.now();

@@ -389,6 +389,31 @@ const HealthCareManager = {
     // nezávislý na existujících task/shared-risk rollech výš, ne jejich úprava.
     HUNGER_ILLNESS: { threshold: 2, step: 0.02, cap: 0.10, ids: ['scurvy', 'dysentery', 'acedia'] },
 
+    // Illness -> crisis -> death -> burial (MRD garth-causes-of-death, 2026-12-16).
+    // When a dangerous illness runs out, the NPC may die; a remedy deletes the illness
+    // first, so a cured patient never reaches the roll. brother / konvrs = base chance
+    // (ergot_fire reads ERGOT_DEATH_CHANCE below, unchanged); winterBrother / winterKonvrs
+    // replace the base in Dec-Feb; warn = onset and crisis notices for the player.
+    NPC_DEATH_RISK: {
+        ergot_fire:     { warn: true },
+        dysentery:      { brother: 0.04,  konvrs: 0.08,  warn: true },
+        scurvy:         { brother: 0.03,  konvrs: 0.05,  warn: true },
+        saturnismus:    { brother: 0.03,  konvrs: 0.05,  warn: true },
+        ague:           { brother: 0.02,  konvrs: 0.04,  warn: true },
+        water_sickness: { brother: 0.01,  konvrs: 0.03,  warn: false },
+        cold:           { brother: 0.001, konvrs: 0.002, winterBrother: 0.003, winterKonvrs: 0.006, warn: false },
+    },
+    // Hunger (unfedStreak) and exhaustion make the crisis worse.
+    DEATH_FRAILTY: { perUnfedMeal: 0.25, unfedCap: 4, exhausted: 0.25, exhaustedFatigue: 80 },
+    // Safety brake found by simulation: a neglected monastery (long hunger) would otherwise
+    // lose someone every few days. At most this many deaths per rolling 7 days; a further
+    // crisis in that week passes without a roll. Set to Infinity to switch the brake off.
+    MAX_DEATHS_PER_WEEK: 1,
+    DANGER_MODAL_COOLDOWN_MS: 12 * 60 * 60 * 1000, // crisis modal at most this often (panel and Kronika always)
+    NOVICE_DELAY_MS: 3 * 24 * 60 * 60 * 1000,   // empty place until a new novice takes vows
+    OFFICIUM_MS: 3 * 24 * 60 * 60 * 1000,       // Officium defunctorum
+    OFFICIUM_MOOD_DROP: 10,                      // mood points, returned when the Officium ends
+
     _npcHealthTick: function () {
         const conversi = GameState.conversi || [];
         const brothers = (GameState.dormitorium && GameState.dormitorium.brothers) || [];
@@ -401,15 +426,15 @@ const HealthCareManager = {
         const applyTick = (entity, isBrother) => {
             if (!entity.conditions) entity.conditions = {};
             Object.keys(entity.conditions).forEach(id => {
+                if (entity._dead) return;
                 const inst = entity.conditions[id];
                 const def = HealthConditionsDB[id];
                 if (!def || !inst) { delete entity.conditions[id]; return; }
                 if (Date.now() >= inst.expiresAt) {
                     delete entity.conditions[id];
-                    // Oheň sv. Antonína — jediná neduhová (bez léku), vzácná a nebezpečná;
-                    // jediný spouštěč úmrtí NPC. Infirmarium teď vnáší modifikátor
-                    // podle kvality péče — viz _checkErgotDeath/infirmariumCareModifier.
-                    if (id === 'ergot_fire') this._checkErgotDeath(entity, isBrother);
+                    // Nebezpečné neduhy (NPC_DEATH_RISK) — po vypršení krize hod na smrt;
+                    // léčba (lék / Infirmarium) šanci snižuje, viz _deathChance.
+                    if (this.NPC_DEATH_RISK[id] && this._checkIllnessDeath(entity, isBrother, id)) return;
                     // Uzdraven — pokud byl v péči Infirmaria a už nemá žádný neduh, propustit.
                     if (entity.admittedToInfirmarium && !Object.keys(entity.conditions).length) {
                         entity.admittedToInfirmarium = false;
@@ -418,6 +443,12 @@ const HealthCareManager = {
                         }
                     }
                     return;
+                }
+                // Krize — poslední tick před koncem nebezpečné nemoci: varování hráči (jednou).
+                const risk = this.NPC_DEATH_RISK[id];
+                if (risk && risk.warn && !inst.crisisWarned && inst.expiresAt - Date.now() <= 24 * 3600000) {
+                    inst.crisisWarned = true;
+                    this._notifyDanger(entity, isBrother, id, 'crisis');
                 }
                 // Denní tick = 24h najednou; NPC tlumeněji než hráč (0.3×),
                 // ať se nerozpadnou po jednom dni smůly.
@@ -433,6 +464,7 @@ const HealthCareManager = {
         };
 
         const tryInfect = (entity, id, chance) => {
+            if (entity._dead) return false;
             if (!entity.conditions) entity.conditions = {};
             if (entity.conditions[id]) return false;
             if (Math.random() >= chance) return false;
@@ -444,18 +476,23 @@ const HealthCareManager = {
                 if (typeof def.onApply.satiety === 'number' && typeof entity.mood === 'number') entity.mood = Math.max(0, entity.mood + def.onApply.satiety * 0.5);
             }
             const name = lang === 'en' ? def.name_en : def.name;
-            if (typeof UI !== 'undefined' && UI.notifyPanel) {
+            const dangerous = this.NPC_DEATH_RISK[id] && this.NPC_DEATH_RISK[id].warn;
+            if (dangerous) {
+                this._notifyDanger(entity, undefined, id, 'onset');
+            } else if (typeof UI !== 'undefined' && UI.notifyPanel) {
                 UI.notifyPanel('🤒 ' + entity.name + ' — ' + name + '.', 'warning');
             }
             return true;
         };
 
         [conversi, brothers].forEach(pool => {
+            // Denní tick neduhů právě jednou na entitu (dřív byl uvnitř smyčky přes
+            // NPC_CONTAGIOUS, takže únava a nálada z nemoci se započítaly dvakrát).
+            pool.forEach(entity => applyTick(entity, pool === brothers));
             // Nákaza — pokud už v poolu někdo aktivní má, ostatní mají zvýšené riziko.
             this.NPC_CONTAGIOUS.forEach(id => {
                 const infected = pool.filter(e => e.conditions && e.conditions[id]).length;
                 pool.forEach(entity => {
-                    applyTick(entity, pool === brothers);
                     const task = entity.task || entity.assignedTab;
                     const taskRisk = this.NPC_HEALTH_RISK[task] === id ? 0.02 : 0;
                     // Svrab nemá task-vazbu (na rozdíl od Vší/dvur) — "sdílený
@@ -551,11 +588,63 @@ const HealthCareManager = {
     // Infirmarium (Medicus/Apothecarius péče) sem časem přidá modifikátor kvality.
     ERGOT_DEATH_CHANCE: { brother: 0.08, konvrs: 0.18 },
 
-    _checkErgotDeath: function (entity, isBrother) {
-        let chance = isBrother ? this.ERGOT_DEATH_CHANCE.brother : this.ERGOT_DEATH_CHANCE.konvrs;
+    // Chance of death when a dangerous illness runs out: base (brother / lay brother,
+    // winter variant for cold) x frailty (hunger, exhaustion) x infirmary care.
+    _deathChance: function (entity, isBrother, id) {
+        const risk = this.NPC_DEATH_RISK[id];
+        if (!risk) return 0;
+        const month = new Date().getMonth() + 1;
+        const winter = month === 12 || month <= 2;
+        const key = isBrother ? 'brother' : 'konvrs';
+        let chance;
+        if (id === 'ergot_fire') chance = this.ERGOT_DEATH_CHANCE[key];
+        else if (winter && typeof risk['winter' + (isBrother ? 'Brother' : 'Konvrs')] === 'number') chance = risk['winter' + (isBrother ? 'Brother' : 'Konvrs')];
+        else chance = risk[key];
+        const fr = this.DEATH_FRAILTY;
+        chance *= 1 + fr.perUnfedMeal * Math.min(entity.unfedStreak || 0, fr.unfedCap)
+            + ((entity.fatigue || 0) >= fr.exhaustedFatigue ? fr.exhausted : 0);
         if (entity.admittedToInfirmarium) chance *= this.infirmariumCareModifier();
-        if (Math.random() >= chance) return;
-        this._npcDies(entity, isBrother, 'ergot_fire');
+        return Math.min(chance, 0.95);
+    },
+
+    // Returns true when the NPC died.
+    _checkIllnessDeath: function (entity, isBrother, id) {
+        if (!GameState.flags) GameState.flags = {};
+        const now = Date.now();
+        const recent = (GameState.flags.recentDeaths || []).filter(ts => now - ts < 7 * 24 * 60 * 60 * 1000);
+        GameState.flags.recentDeaths = recent;
+        if (recent.length >= this.MAX_DEATHS_PER_WEEK) return false;
+        if (Math.random() >= this._deathChance(entity, isBrother, id)) return false;
+        recent.push(now);
+        this._npcDies(entity, isBrother, id);
+        return true;
+    },
+
+    // Warning for a dangerous illness. phase 'onset': panel + toast. phase 'crisis'
+    // (last daily tick before the illness runs out): panel + Kronika + modal with a
+    // quick way to the infirmary (modal only when no other modal is open and the
+    // patient is not yet admitted).
+    _notifyDanger: function (entity, isBrother, id, phase) {
+        const def = HealthConditionsDB[id];
+        if (!def) return;
+        const lang = (GameState.settings && GameState.settings.language) || 'cs';
+        const fill = (key, l) => tIn(key, l).replace('{name}', entity.name).replace('{illness}', l === 'en' ? def.name_en : def.name);
+        const key = phase === 'crisis' ? 'health.danger.crisis' : 'health.danger.onset';
+        UI.notifyPanel('⚠️ ' + fill(key, lang), 'system');
+        if (phase !== 'crisis') return;
+        Game.addKronikaEntry('minor', '⚠️ ' + fill(key, 'cs'), '⚠️ ' + fill(key, 'en'), '⚠️ ' + entity.name + ' in periculo mortis.');
+        if (entity.admittedToInfirmarium) return;
+        if (typeof NotificationSystem === 'undefined' || !NotificationSystem.modal || document.getElementById('ns-modal-overlay')) return;
+        if (!GameState.flags) GameState.flags = {};
+        if (Date.now() - (GameState.flags.lastDangerModalAt || 0) < this.DANGER_MODAL_COOLDOWN_MS) return;
+        GameState.flags.lastDangerModalAt = Date.now();
+        const inf = GameState.infirmarium || { beds: 3, patients: [] };
+        const choices = [];
+        if ((inf.patients || []).length < (inf.beds || 3) && entity.id) {
+            choices.push({ label: t('health.danger.admit'), type: 'primary', effect: () => HealthCareManager.admitToInfirmarium(entity.id, !!isBrother) });
+        }
+        choices.push({ label: t('health.danger.close'), type: 'default' });
+        NotificationSystem.modal({ icon: '⚠️', title: t('health.danger.modalTitle'), text: fill('health.danger.modalText', lang), choices: choices });
     },
 
     // Kvalita péče Infirmaria — násobitel (nižší = lepší) na death chance
@@ -665,6 +754,7 @@ const HealthCareManager = {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const name = entity.name;
         const rosterId = entity.rosterId || null;
+        entity._dead = true; // the health tick still holds this object; stops further rolls on it
 
         if (isBrother) {
             GameState.dormitorium.brothers = (GameState.dormitorium.brothers || []).filter(b => b !== entity);
@@ -675,18 +765,72 @@ const HealthCareManager = {
         if (!GameState.rajskyDvur) GameState.rajskyDvur = { graves: [] };
         GameState.rajskyDvur.graves.push(NecrologySystem.recordDeath(entity, isBrother, cause));
 
-        // Officium defunctorum — krátký komunitní stav, žádná nová role potřeba
+        // Officium defunctorum — 3 dny; nálada ostatních -10 (vrátí se po skončení), viz _beginOfficium.
         if (!GameState.flags) GameState.flags = {};
-        GameState.flags.officiumDefunctorumUntil = Date.now() + 3 * 24 * 60 * 60 * 1000;
+        this._beginOfficium();
 
-        UI.notifyPanel('☦️ ' + (lang === 'en' ? name + ' has died.' : name + ' zemřel.'), 'warning');
+        // The place stays empty until the novice arrives (NOVICE_DELAY_MS).
+        if (!GameState.flags.pendingNovices) GameState.flags.pendingNovices = [];
+        GameState.flags.pendingNovices.push({ rosterId: rosterId, isBrother: !!isBrother, at: Date.now() + this.NOVICE_DELAY_MS });
+
+        const causeOf = l => NecrologySystem._causeName({ cause: cause }, l);
+        const fill = (key, l) => tIn(key, l).replace('{name}', name).replace('{cause}', causeOf(l));
+        UI.notifyPanel('☦️ ' + fill('health.death.panel', lang), 'warning');
         Game.addKronikaEntry('important',
-            '☦️ ' + name + ' zemřel. Requiescat in pace.',
-            '☦️ ' + name + ' has died. Requiescat in pace.',
+            '☦️ ' + fill('health.death.kronika', 'cs') + ' Requiescat in pace.',
+            '☦️ ' + fill('health.death.kronika', 'en') + ' Requiescat in pace.',
             '☦️ Frater migravit ad Dominum.');
-
-        if (isBrother) this._respawnBrother(rosterId); else this._respawnKonvrs(rosterId);
+        if (typeof NotificationSystem !== 'undefined' && NotificationSystem.modal && !document.getElementById('ns-modal-overlay')) {
+            NotificationSystem.modal({
+                icon: '☦️', title: t('health.death.modalTitle'), text: fill('health.death.modalText', lang),
+                choices: [{ label: t('health.death.close'), type: 'default' }],
+            });
+        }
         Game.save();
+    },
+
+    // Officium defunctorum: mood -OFFICIUM_MOOD_DROP for everyone for OFFICIUM_MS. Does not stack:
+    // a second death inside the window only extends the end. The drop is remembered per NPC
+    // (officiumMoodDrop) and returned in _processDeathAftermath.
+    _beginOfficium: function () {
+        const flags = GameState.flags;
+        const active = (flags.officiumDefunctorumUntil || 0) > Date.now();
+        flags.officiumDefunctorumUntil = Date.now() + this.OFFICIUM_MS;
+        if (active) return;
+        [...(GameState.conversi || []), ...((GameState.dormitorium && GameState.dormitorium.brothers) || [])].forEach(e => {
+            if (typeof e.mood !== 'number') return;
+            const before = e.mood;
+            e.mood = Math.max(0, e.mood - this.OFFICIUM_MOOD_DROP);
+            e.officiumMoodDrop = before - e.mood;
+        });
+    },
+
+    // Called from the Conversi tick (cheap when nothing is pending): novices whose time has come
+    // take their vows, and the Officium mood drop is returned when it ends.
+    _processDeathAftermath: function () {
+        const flags = GameState.flags;
+        if (!flags) return;
+        const now = Date.now();
+        let changed = false;
+        if (flags.pendingNovices && flags.pendingNovices.length) {
+            const due = flags.pendingNovices.filter(p => p.at <= now);
+            if (due.length) {
+                flags.pendingNovices = flags.pendingNovices.filter(p => p.at > now);
+                due.forEach(p => { if (p.isBrother) this._respawnBrother(p.rosterId); else this._respawnKonvrs(p.rosterId); });
+                changed = true;
+            }
+        }
+        if (flags.officiumDefunctorumUntil && flags.officiumDefunctorumUntil <= now) {
+            delete flags.officiumDefunctorumUntil;
+            [...(GameState.conversi || []), ...((GameState.dormitorium && GameState.dormitorium.brothers) || [])].forEach(e => {
+                if (typeof e.officiumMoodDrop === 'number') {
+                    e.mood = Math.min(100, (e.mood || 0) + e.officiumMoodDrop);
+                    delete e.officiumMoodDrop;
+                }
+            });
+            changed = true;
+        }
+        if (changed) Game.save();
     },
 
     _respawnBrother: function (rosterId) {

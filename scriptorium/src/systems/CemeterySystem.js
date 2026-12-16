@@ -59,6 +59,7 @@ const CemeterySystem = {
     _renderCemeteryPanel: function(lang) {
         if (!GameState.cemetery) GameState.cemetery = { condition: 100, graves: [] };
         if (typeof NecrologySystem !== 'undefined') NecrologySystem.ensureGeneration();
+        if (typeof NecrologySystem !== 'undefined') NecrologySystem.ensureGarthOrder();
         const cem = GameState.cemetery;
         const cond = cem.condition != null ? cem.condition : 100;
         const condColor = cond >= 70 ? '#5a9a5a' : cond >= 40 ? 'var(--accent-gold)' : '#c0392b';

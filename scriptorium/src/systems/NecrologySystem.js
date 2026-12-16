@@ -39,6 +39,8 @@ const NecrologySystem = {
         if (entity.hiredAt) rec.hiredAt = entity.hiredAt;
         const post = isBrother ? entity.assignedTab : entity.task;
         if (post) rec.post = post;
+        // The story is fixed at the moment of death: the least used story of the cause pool.
+        if (this.STORY_COUNT['garth_' + cause]) rec.sid = this._leastUsedSid('garth_' + cause, rec);
         return rec;
     },
 
@@ -50,6 +52,9 @@ const NecrologySystem = {
     },
 
     _causeName: function (grave, lang) {
+        const key = 'necrology.garthCause.' + grave.cause;
+        const own = tIn(key, lang);
+        if (own && own !== key) return own;
         const def = (typeof HealthConditionsDB !== 'undefined') ? HealthConditionsDB[grave.cause] : null;
         return def ? (lang === 'en' ? def.name_en : def.name) : (grave.cause || '');
     },
@@ -106,6 +111,7 @@ const NecrologySystem = {
 
     // Content for the grave modal. Returns { icon, title, bodyHtml }.
     garthDetail: function (grave, lang) {
+        this.ensureGarthOrder();
         const self = this;
         const row = function (label, value) {
             return '<div><strong>' + self._esc(label) + ':</strong> ' + value + '</div>';
@@ -189,7 +195,8 @@ const NecrologySystem = {
     STORY_COUNT: {
         old_age: 8, work_accident: 10, water_sickness: 3, dysentery: 3, scurvy: 3,
         ergot_fire: 4, cold: 4, rheumatism: 3, childbirth: 4, child: 6, egg: 4,
-        garth_ergot_fire: 8,
+        garth_ergot_fire: 16, garth_dysentery: 10, garth_cold: 10, garth_scurvy: 8,
+        garth_water_sickness: 8, garth_saturnismus: 8, garth_ague: 8,
     },
 
     // Age shares in percent: child / young / middle / old.
@@ -318,23 +325,65 @@ const NecrologySystem = {
         return 'household';
     },
 
-    // Story of a garth grave: death story by cause (stored as grave.sid on first
-    // view) plus a closing line by workplace. '' when the cause has no pool.
+    // Story id for a garth grave: the least used story of the cause pool among the
+    // graves on the Garth (ties broken by a hash of the person), so a story repeats
+    // only after the whole pool has been used. Deterministic.
+    _leastUsedSid: function (pool, grave) {
+        const count = this.STORY_COUNT[pool];
+        const used = [];
+        for (let i = 0; i < count; i++) used.push(0);
+        ((GameState.rajskyDvur && GameState.rajskyDvur.graves) || []).forEach(function (g) {
+            if (g === grave || !g.sid) return;
+            const p = String(g.sid).split('.');
+            if (p[0] === pool && Number(p[1]) < count) used[Number(p[1])]++;
+        });
+        const start = TemplumManager._hashStr(String(grave.personId || grave.name || '') + '|' + String(grave.ts || 0)) % count;
+        let best = start;
+        for (let i = 1; i < count; i++) {
+            const n = (start + i) % count;
+            if (used[n] < used[best]) best = n;
+        }
+        return pool + '.' + best;
+    },
+
+    // The two graves seeded as "ergot_fire" for every save get their own causes.
+    SEED_GARTH_CAUSES: { 'Bratr Ondřej': 'dysentery', 'Konvrš Blažej': 'ague' },
+
+    // One-time rewrite of the stored Garth graves (flag flags.garthOrderV2): seed graves get
+    // their own causes, then every story id is cleared and reassigned in chronological order
+    // so that no story repeats while the pool lasts. Run before a grave is shown.
+    ensureGarthOrder: function () {
+        if (!GameState.flags) GameState.flags = {};
+        if (GameState.flags.garthOrderV2) return;
+        const graves = (GameState.rajskyDvur && GameState.rajskyDvur.graves) || [];
+        if (!graves.length) return;
+        const self = this;
+        graves.forEach(function (g) {
+            if (!g.personId && g.cause === 'ergot_fire' && self.SEED_GARTH_CAUSES[g.name]) g.cause = self.SEED_GARTH_CAUSES[g.name];
+            delete g.sid;
+        });
+        graves.slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }).forEach(function (g) {
+            const pool = 'garth_' + g.cause;
+            if (self.STORY_COUNT[pool]) g.sid = self._leastUsedSid(pool, g);
+        });
+        GameState.flags.garthOrderV2 = true;
+        if (typeof Game !== 'undefined' && Game.save) Game.save();
+    },
+
+    // Story of a garth grave: death story by cause (grave.sid, set at death or by
+    // ensureGarthOrder) plus a closing line by workplace. '' when the cause has no pool.
     garthStoryText: function (grave) {
         const pool = 'garth_' + grave.cause;
-        const count = this.STORY_COUNT[pool];
-        if (!count) return '';
-        let sid = grave.sid;
-        if (!this._storyText(sid, false)) {
-            const key = String(grave.personId || grave.name || '') + '|' + String(grave.ts || 0);
-            sid = pool + '.' + (TemplumManager._hashStr(key) % count);
-            grave.sid = sid;
+        if (!this.STORY_COUNT[pool]) return '';
+        if (String(grave.sid || '').split('.')[0] !== pool || !this._storyText(grave.sid, false)) {
+            grave.sid = this._leastUsedSid(pool, grave);
         }
-        let text = this._storyText(sid, false);
+        let text = this._storyText(grave.sid, false);
         const group = this._postGroup(grave.post);
-        if (text && group) {
-            const line = t('necrology.postStory.' + group);
-            if (typeof line === 'string' && line.indexOf('necrology.') !== 0) text += ' ' + line;
+        const lines = group ? t('necrology.postStory.' + group) : null;
+        if (text && Array.isArray(lines) && lines.length) {
+            const key = String(grave.personId || grave.name || '') + '|' + String(grave.ts || 0);
+            text += ' ' + lines[TemplumManager._hashStr(key) % lines.length];
         }
         return text;
     },
