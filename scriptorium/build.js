@@ -70,6 +70,7 @@ const JS_MAIN = [
     'src/systems/HealthSystem.js',  // Valetudo — neduhy, napojeno na VigorSystem._tick()
     'src/systems/CellariumSystem.js',
     'src/systems/WinterReadinessSystem.js', // winter-readiness-mrd (25.11.2026) — read-only Winter card in the Cellarium
+    'src/systems/ManufacturaAdvisor.js', // manufaktura-advisor-hub-mrd (16.12.2026) — read-only advice for the Manufaktura subtab
     'src/systems/SaeculumSystem.js',
     'src/systems/TemplumSystem.js',  // Templum (kostelní větev, T1 skeleton)
     'src/systems/CemeterySystem.js', // Cemetery + Cloister Garth panel and SVG map scenes (from TemplumManager/TemplumSystem)

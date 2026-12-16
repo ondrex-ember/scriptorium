@@ -382,6 +382,11 @@ const SaeculumSystem = {
     if ((ent === 'conversi' || ent === 'dormitorium') && document.getElementById('saeculum-content')) {
       this.switchEntity(ent);
     }
+    // Manufaktura (assignment from the advice panel / card): same full redraw as manufacturaCollect (UI.renderAll refreshes the visible subtabs).
+    if (GameState.ui.cellariumEntity === 'manufaktura' && document.getElementById('cellarium-content')
+      && typeof UI !== 'undefined' && UI.renderAll) {
+      UI.renderAll();
+    }
   },
 
   renderPersonal: function () {
@@ -939,8 +944,75 @@ const SaeculumSystem = {
             <style>@keyframes illnessPulse { 0%,100% { opacity:1; } 50% { opacity:0.6; } }</style>`;
   },
 
+  // ── manufaktura-advisor-hub step C: card chip + advice (read-only, data from ManufacturaAdvisor) ──
+  _MANUFACTURA_CHIP: {
+    NOT_AVAILABLE: { icon: '🔒', color: '#7f8c8d' }, RESTING: { icon: '💤', color: '#7f8c8d' },
+    UNCOVERED: { icon: '⚠️', color: '#b9770e' }, BLOCKED: { icon: '⛔', color: '#c0392b' },
+    PARTIAL: { icon: '🟠', color: '#b9770e' }, OK: { icon: '✅', color: '#4a7c59' },
+    IDLE: { icon: '➖', color: '#7f8c8d' }, NO_EFFECT: { icon: '➖', color: '#7f8c8d' },
+  },
+  _MANUFACTURA_IMPACT: { LOSS: { rank: 0, icon: '⚠️' }, GAIN: { rank: 1, icon: '💡' }, INFO: { rank: 2, icon: 'ℹ️' } },
+
+  _manufacturaChipHtml: function (ac) {
+    const c = this._MANUFACTURA_CHIP[ac.state] || this._MANUFACTURA_CHIP.IDLE;
+    return `<span style="display:inline-block; margin-bottom:6px; padding:1px 8px; font-size:0.7rem; font-weight:bold;
+                         border:1px solid ${c.color}; border-radius:10px; background:${c.color}22;">${c.icon} ${t('manufactura.state.' + ac.state)}</span>`;
+  },
+
+  // Facts (tech_manufactura_overview): why a card is unavailable, which workers do not work. Counsel (tech_manufactura_consilium): why now.
+  _manufacturaAdviceHtml: function (ac, counsel) {
+    let h = '';
+    if (ac.state === 'NOT_AVAILABLE') {
+      const why = ac.needs ? t('manufactura.needs.' + ac.needs) : (ac.gate ? Game.conversiGateHint(ac.gate) : '');
+      if (why) h += `<div style="font-size:0.72rem; opacity:0.75; margin-bottom:4px;">🔒 ${why}</div>`;
+    }
+    ac.blocked.forEach(b => {
+      h += `<div style="font-size:0.72rem; margin-bottom:3px;">⛔ <strong>${b.name}</strong> ${ManufacturaAdvisor.reasonText(b.reason)}</div>`;
+    });
+    ac.reduced.forEach(r => {
+      h += `<div style="font-size:0.72rem; margin-bottom:3px;">⚕️ <strong>${ac.brother}</strong> ${ManufacturaAdvisor.reasonText(r)}</div>`;
+    });
+    if (counsel && ac.hints.length) {
+      const imp = this._MANUFACTURA_IMPACT;
+      const hints = ac.hints.slice().sort((a, b) => imp[a.impact].rank - imp[b.impact].rank);
+      const line = hh => `${imp[hh.impact].icon} <strong>${t('manufactura.impact.' + hh.impact)}:</strong> ${ManufacturaAdvisor.text(hh)}`;
+      h += `<div style="font-size:0.72rem; margin:4px 0;"><span style="opacity:0.7;">${t('manufactura.whyNow')}</span> ${line(hints[0])}</div>`;
+      if (hints.length > 1) {
+        h += `<details style="font-size:0.72rem; margin-bottom:4px;"><summary style="cursor:pointer; opacity:0.8;">${t('manufactura.why')} (+${hints.length - 1})</summary>`
+          + hints.slice(1).map(hh => `<div style="margin-top:3px;">${line(hh)}</div>`).join('') + `</details>`;
+      }
+    }
+    return h;
+  },
+
+  _manufacturaAssignBtnHtml: function (act) {
+    const call = act.kind === 'konvrs' ? 'Game.assignConversiTask' : 'Game.assignBrotherTab';
+    return `<button onclick="${call}('${act.id}', '${act.tab}')" style="font-size:0.72rem; padding:3px 8px; cursor:pointer; background:rgba(255,255,255,0.85);
+                    border:1px solid #c5a059; border-radius:4px; font-weight:bold; color:#2c3e50;">➕ ${t('manufactura.assign').replace('{who}', act.who)}</button>`;
+  },
+
+  // Panel "Cellarius radí": at most 5 items by priority (ManufacturaAdvisor.board). Facts with overview, assign suggestion with counsel.
+  _manufacturaBoardHtml: function (adv) {
+    const imp = this._MANUFACTURA_IMPACT;
+    let h = `<div style="margin:0 0 14px 0; padding:10px 12px; background:rgba(197,160,89,0.12); border:1px solid rgba(197,160,89,0.35); border-radius:8px;">
+               <div style="font-weight:bold; font-size:0.86rem; margin-bottom:6px;">📜 ${t('manufactura.board.title')}</div>`;
+    if (!adv.board.length) {
+      h += `<div style="font-size:0.76rem; opacity:0.75;">${t('manufactura.board.empty')}</div>`;
+    } else {
+      adv.board.forEach(it => {
+        h += `<div style="font-size:0.76rem; margin-bottom:5px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <span>${imp[it.impact].icon} <strong>${t('manufactura.impact.' + it.impact)}:</strong> ${ManufacturaAdvisor.text(it)}</span>
+                ${it.action ? this._manufacturaAssignBtnHtml(it.action) : ''}
+              </div>`;
+      });
+    }
+    return h + `</div>`;
+  },
+
   renderManufactura: function () {
     const lang = (GameState.settings && GameState.settings.language) || 'cs';
+    const adv = (typeof ManufacturaAdvisor !== 'undefined') ? ManufacturaAdvisor.evaluate() : null;
+    const advCards = (adv && adv.facts) ? adv.cards : null;
     // Pořadí odpovídá DormitoriumSpecializationDB; dvur navíc (údržba, bez XP tabu tam).
     const TAB_ORDER = ['dvur', 'kostel', 'hrbitov', 'zahony', 'sad', 'pole', 'vinohrad', 'apiarium', 'piscina', 'columbarium', 'athanor', 'scriptorium'];
     // Konvrš lze přiřadit jen na tyto (athanor/scriptorium nejsou v CONVERSI_TASKS — jen bratr).
@@ -968,6 +1040,10 @@ const SaeculumSystem = {
             <span style="font-size:1.1rem;">${info.icon}</span>
             <span>${lang === 'en' ? info.en : info.cs}</span>
           </div>`;
+    if (advCards) h += this._manufacturaBoardHtml(adv);
+    if (advCards && !adv.counsel) {
+      h += `<div style="margin:-6px 0 14px 0; padding:6px 12px; font-size:0.74rem; opacity:0.8; border-left:3px solid #7f8c8d; background:rgba(127,140,141,0.1); border-radius:6px;">🔒 ${t('manufactura.counselLocked')}</div>`;
+    }
 
     h += `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:10px;">`;
 
@@ -983,6 +1059,8 @@ const SaeculumSystem = {
               <div style="font-weight:bold; font-size:0.88rem;">${specIcon} ${specName}</div>
               ${st.combo && tabKey !== 'hrbitov' ? `<span title="${lang === 'en' ? 'Brother + lay brother working together' : 'Bratr a konvrš pracují spolu'}" style="font-size:0.9rem;">🤝</span>` : ''}
             </div>`;
+      const ac = advCards ? advCards[tabKey] : null;
+      if (ac) h += this._manufacturaChipHtml(ac);
 
       // Bratr — hřbitov nemá vlastní bratra, dohlíží Kostelník (viz manufacturaStatus)
       if (tabKey !== 'hrbitov') {
@@ -1007,9 +1085,14 @@ const SaeculumSystem = {
         }
       }
 
+      if (ac) h += this._manufacturaAdviceHtml(ac, adv.counsel);
+      if (ac && ac.assign) h += `<div style="margin:4px 0 6px 0;">${this._manufacturaAssignBtnHtml(ac.assign)}</div>`;
+
       // Stav / Collect
       h += `<div style="border-top:1px dashed rgba(197,160,89,0.3); margin-top:6px; padding-top:6px;">`;
-      if (!st.hasField) {
+      if (ac && ac.state === 'NO_EFFECT') {
+        // Columbarium: the generic maintenance line would contradict the advisor (the assigned worker does nothing there yet)
+      } else if (!st.hasField) {
         // Dvůr — údržba, žádný jednorázový výnos ke sběru
         const maintMsg = tabKey === 'kostel'
           ? (lang === 'en' ? 'Maintenance — keeps the church clean, no single yield to collect.' : 'Údržba — udržuje kostel čistý, nesbírá se jednorázově.')
