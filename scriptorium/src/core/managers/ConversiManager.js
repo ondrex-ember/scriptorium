@@ -121,6 +121,7 @@ const ConversiManager = {
         vinohrad: { primary: 'craftsmanship', secondary: 'vigor' },
         apiarium: { primary: 'craftsmanship', secondary: 'vigor' },
         piscina: { primary: 'craftsmanship', secondary: 'vigor' },
+        columbarium: { primary: 'craftsmanship', secondary: 'vigor' }, // columbarium-worker-mrd v0.4 (O-C9)
         dvur: { primary: 'vigor', secondary: 'craftsmanship' },
         kostel: { primary: 'piety', secondary: 'obedience' },
         // coquina-tier4-mrd (7.8.2026): Mistr kuchař — hráčova akce
@@ -340,6 +341,9 @@ const ConversiManager = {
         piscina: { icon: '🐟', away: false, dailyRiskPct: 5, injuryKind: 'physical' },
         pole: { icon: '🌾', away: false, dailyRiskPct: 7, injuryKind: 'physical' },
         vinohrad: { icon: '🍇', away: false, dailyRiskPct: 6, injuryKind: 'physical' },
+        // columbarium-worker-mrd v0.4 (17.12.2026, O-C8 i): dovecote worker. dailyRiskPct 4 is a [hypotéza]
+        // (between Záhony 2 and Apiarium 5 — a low-risk place).
+        columbarium: { icon: '🕊️', away: false, dailyRiskPct: 4, injuryKind: 'physical' },
         scavenge: { icon: '🌾', away: true, durationMs: 8 * 60 * 60 * 1000, riskPct: 12 },
         doly: { icon: '⛏️', away: true, durationMs: 20 * 60 * 60 * 1000, riskPct: 20 },
         // bell-casting-mrd v0.1 (21.9.2026) — odlévání zvonu ve výhrni
@@ -425,6 +429,13 @@ const ConversiManager = {
             }
             if (!ScavengeManager.traplineParcelOwned()) {
                 return { locked: true, reasonKey: 'gate_trapline_land' };
+            }
+            return { locked: false };
+        }
+        // columbarium-worker-mrd v0.4: the dovecote has to be built (no separate tech, O-C6).
+        if (taskId === 'columbarium') {
+            if (!(GameState.columbarium && GameState.columbarium.built)) {
+                return { locked: true, reasonKey: 'gate_columbarium' };
             }
             return { locked: false };
         }
@@ -2018,6 +2029,54 @@ const ConversiManager = {
                         `🐝 ${who} (Apiarium): ${parts_cs.join(', ')}.`,
                         `🐝 ${who} (Apiary): ${parts_en.join(', ')}.`
                     );
+                    Game.save();
+                }
+            }
+        }
+
+        // ── Columbarium (columbarium-worker-mrd v0.4, 17.12.2026): the assigned konvrš / brother (specialisation
+        //    "Columbarius") collects eggs (one stays in the nest) and feathers, starts nesting (uses vetch when owned),
+        //    slaughters surplus squabs for food (one stays) and cleans — self-guarded 24h after a pass that did
+        //    something. Adults are never slaughtered. No level/mood multipliers in v1 (O-C7). The logic lives in
+        //    FarmyardSystem.workerTickColumbarium; this block only picks the worker and books fatigue, XP and the report. ──
+        const dovecoteKeeper = GameState.conversi
+            .filter(k => k.task === 'columbarium'
+                && k.fatigue < (this._konvrsTraits(k).includes('pilny') ? 90 : 80)
+                && (typeof k.mood !== 'number' || k.mood >= 30)
+                && !(k.penanceUntil && k.penanceUntil > Date.now())
+                && !(k.injuredUntil && k.injuredUntil > Date.now())
+                && !(k.awayUntil && k.awayUntil > Date.now()))
+            .sort((a, b) => a.fatigue - b.fatigue)[0];
+        const dovecoteBrother = (GameState.dormitorium && GameState.dormitorium.brothers || [])
+            .find(b => b.assignedTab === 'columbarium');
+        if ((!onlyTab || onlyTab === 'columbarium') && (dovecoteKeeper || dovecoteBrother)
+            && GameState.columbarium && GameState.columbarium.built && typeof FarmyardSystem !== 'undefined') {
+            if (!GameState.conversiColumbariumLastTick) GameState.conversiColumbariumLastTick = 0;
+            if (Date.now() - GameState.conversiColumbariumLastTick >= DAY) {
+                const res = FarmyardSystem.workerTickColumbarium();
+                if (res.worked) {
+                    GameState.conversiColumbariumLastTick = Date.now();
+                    if (dovecoteKeeper) {
+                        const workGain = this._konvrsTraits(dovecoteKeeper).includes('silak') ? 10 : 15;
+                        dovecoteKeeper.fatigue = Math.min(100, dovecoteKeeper.fatigue + workGain);
+                    }
+                    if (dovecoteBrother) {
+                        this.dormitoriumAddXp(dovecoteBrother, 'columbarium');
+                        dovecoteBrother.fatigue = Math.min(100, (dovecoteBrother.fatigue || 0) + 10);
+                    }
+                    const who = this._workCredit(dovecoteBrother, dovecoteKeeper);
+                    const parts = { cs: [], en: [] };
+                    const addPart = (key, n) => ['cs', 'en'].forEach(l => parts[l].push(tIn(key, l).replace('{n}', n)));
+                    if (res.eggs) addPart('farmyard.columbariumWorkerEggs', res.eggs);
+                    if (res.feathers) addPart('farmyard.columbariumWorkerFeathers', res.feathers);
+                    if (res.nestingStarted) addPart(res.vetchUsed ? 'farmyard.columbariumWorkerNestingVetch' : 'farmyard.columbariumWorkerNesting', '');
+                    if (res.slaughtered) addPart('farmyard.columbariumWorkerSquabs', res.slaughtered);
+                    if (res.dung) addPart('farmyard.columbariumWorkerCleaned', res.dung);
+                    this._reportWork(
+                        `🕊️ ${who} (${tIn('farmyard.columbariumWorkerPlace', 'cs')}): ${parts.cs.join(', ')}.`,
+                        `🕊️ ${who} (${tIn('farmyard.columbariumWorkerPlace', 'en')}): ${parts.en.join(', ')}.`
+                    );
+                    if (res.vetchUsed) UI.notify('🌱 ' + t('farmyard.columbariumWorkerVetchToast').replace('{name}', dovecoteBrother ? dovecoteBrother.name : dovecoteKeeper.name));
                     Game.save();
                 }
             }

@@ -268,12 +268,34 @@ const ManufacturaAdvisor = {
         return { ok: true, resting: frozen || vylov, waiting: (needsFeed ? 1 : 0) + (fry > 0 ? 1 : 0) + (surplus > 0 ? 1 : 0), hints: hints };
     },
 
+    // Mirrors FarmyardSystem.workerTickColumbarium (columbarium-worker-mrd v0.4): eggs and feathers on their own 24 h timers,
+    // nesting when no brood runs and there are 2+ birds, surplus squabs (all but 1), cleaning on the shared 24 h cooldown.
+    // Nesting is only an INFO hint (not counted as waiting work: it would be "waiting" all the time between two broods).
     _scan_columbarium: function (ctx) {
-        if (!this._isBuilt(GameState.columbarium)) return { ok: false, needs: 'columbarium' };
+        const c = GameState.columbarium;
+        if (!this._isBuilt(c)) return { ok: false, needs: 'columbarium' };
         const hints = [];
-        // Verified in the audit (16.12.2026): no code reads task/assignedTab 'columbarium'. Be honest about it.
-        this._hint(ctx, hints, 'columbariumNoEffect', 'INFO');
-        return { ok: true, noEffect: true, waiting: 0, hints: hints };
+        const cfg = FarmyardSystem.COLUMBARIUM_CFG;
+        const count = c.count || 0;
+        if (count <= 0) {
+            this._hint(ctx, hints, 'columbariumEmpty', 'INFO');
+            return { ok: true, waiting: 0, hints: hints };
+        }
+        const eggsReady = ctx.now >= (c.lastEggAt || 0) + cfg.eggIntervalMs;
+        const feathersReady = ctx.now >= (c.lastFeatherAt || 0) + cfg.featherIntervalMs;
+        const squabSurplus = Math.max(0, (c.squabPool || 0) - 1);
+        const dirty = ctx.now - (c.lastCleanMs || 0) >= this.DAY;
+        if (eggsReady) this._hint(ctx, hints, 'columbariumEggs', 'GAIN', { n: Math.max(0, cfg.eggYield - 1) });
+        if (feathersReady) this._hint(ctx, hints, 'columbariumFeathers', 'GAIN', { n: cfg.featherYield });
+        if (squabSurplus > 0) this._hint(ctx, hints, 'columbariumSquabs', 'GAIN', { n: squabSurplus });
+        if (dirty) this._hint(ctx, hints, 'columbariumDirty', 'GAIN', { n: Math.max(1, Math.min(3, Math.ceil(count / 2))) });
+        if (!c.nesting) {
+            if (count < 2) this._hint(ctx, hints, 'columbariumNoPair', 'INFO');
+            else if (this._inv('vikev') > 0) this._hint(ctx, hints, 'columbariumVetch', 'INFO', { n: this._inv('vikev') });
+            else this._hint(ctx, hints, 'columbariumNoVetch', 'INFO');
+        }
+        const waiting = (eggsReady ? 1 : 0) + (feathersReady ? 1 : 0) + (squabSurplus > 0 ? 1 : 0) + (dirty ? 1 : 0);
+        return { ok: true, waiting: waiting, hints: hints };
     },
 
     _scan_athanor: function (ctx) {
@@ -294,7 +316,7 @@ const ManufacturaAdvisor = {
     },
 
     // ── one card ─────────────────────────────────────────────────────────
-    // States: NOT_AVAILABLE, RESTING, UNCOVERED, BLOCKED, PARTIAL, OK, IDLE, NO_EFFECT.
+    // States: NOT_AVAILABLE, RESTING, UNCOVERED, BLOCKED, PARTIAL, OK, IDLE.
     _card: function (tabKey, ctx) {
         const scan = this['_scan_' + tabKey](ctx);
         const brotherKey = tabKey === 'hrbitov' ? 'kostel' : tabKey;
@@ -312,7 +334,6 @@ const ManufacturaAdvisor = {
             reduced: brother ? this.brotherReductions(brother) : [], hints: scan.hints || [],
         };
         if (!scan.ok) { card.state = 'NOT_AVAILABLE'; card.needs = scan.needs || null; card.gate = scan.gate || null; card.hints = []; return card; }
-        if (scan.noEffect) { card.state = 'NO_EFFECT'; return card; }
         if (scan.resting) { card.state = 'RESTING'; return card; }
 
         // Scriptorium: the brother himself stops at fatigue >= 90 (the tick reports it).
@@ -427,7 +448,7 @@ const ManufacturaAdvisor = {
     // Legal assignment of a free hand to ONE workplace, or null. Mirrors the checks of assignConversiTask / assignBrotherTab.
     _assignFor: function (c, tab, freeKonvrs, freeBrothers) {
         if (c.state !== 'UNCOVERED' || !(c.waiting > 0 || c.hints.some(h => h.impact === 'LOSS'))) return null;
-        if (freeKonvrs.length && this.CONVERSI_CAPABLE.includes(tab) && tab !== 'columbarium'
+        if (freeKonvrs.length && this.CONVERSI_CAPABLE.includes(tab)
             && !ConversiManager.conversiTaskGate(tab).locked
             && ConversiManager.conversiTaskCount(tab) < ConversiManager.conversiTaskSlots(tab)) {
             return { kind: 'konvrs', id: freeKonvrs[0].id, who: freeKonvrs[0].name, tab: tab };

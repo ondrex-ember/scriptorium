@@ -949,7 +949,7 @@ const SaeculumSystem = {
     NOT_AVAILABLE: { icon: '🔒', color: '#7f8c8d' }, RESTING: { icon: '💤', color: '#7f8c8d' },
     UNCOVERED: { icon: '⚠️', color: '#b9770e' }, BLOCKED: { icon: '⛔', color: '#c0392b' },
     PARTIAL: { icon: '🟠', color: '#b9770e' }, OK: { icon: '✅', color: '#4a7c59' },
-    IDLE: { icon: '➖', color: '#7f8c8d' }, NO_EFFECT: { icon: '➖', color: '#7f8c8d' },
+    IDLE: { icon: '➖', color: '#7f8c8d' },
   },
   _MANUFACTURA_IMPACT: { LOSS: { rank: 0, icon: '⚠️' }, GAIN: { rank: 1, icon: '💡' }, INFO: { rank: 2, icon: 'ℹ️' } },
 
@@ -1090,8 +1090,9 @@ const SaeculumSystem = {
 
       // Stav / Collect
       h += `<div style="border-top:1px dashed rgba(197,160,89,0.3); margin-top:6px; padding-top:6px;">`;
-      if (ac && ac.state === 'NO_EFFECT') {
-        // Columbarium: the generic maintenance line would contradict the advisor (the assigned worker does nothing there yet)
+      if (tabKey === 'columbarium') {
+        // Columbarium: the generic maintenance line ("cleans & feeds") does not describe the worker; say what he really does.
+        h += `<div style="font-size:0.72rem; opacity:0.65;">🕊️ ${t('manufactura.columbariumWork')}</div>`;
       } else if (!st.hasField) {
         // Dvůr — údržba, žádný jednorázový výnos ke sběru
         const maintMsg = tabKey === 'kostel'

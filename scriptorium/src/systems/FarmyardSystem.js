@@ -495,6 +495,58 @@ const FarmyardSystem = {
         this.renderFarmyard();
     },
 
+    // columbarium-worker-mrd v0.4 (17.12.2026): one working pass of the assigned dovecote worker, called by
+    // ConversiManager.checkConversiChores. Own logic on purpose — the manual functions above stay untouched
+    // (they toast, re-render and add fatigue to the player). It shares only the state fields with them.
+    // Order: eggs (eggYield − 1, one stays in the nest) → feathers (all) → nesting (uses vetch when owned) →
+    // surplus squabs (all but 1) → cleaning (shared cooldown with the manual button). Adults are never slaughtered.
+    // Returns a summary; the caller saves, adds fatigue/XP and reports. Does not save or render.
+    workerTickColumbarium: function () {
+        this._ensureAnimals();
+        const out = { eggs: 0, feathers: 0, nestingStarted: false, vetchUsed: false, slaughtered: 0, dung: 0, worked: false };
+        const c = GameState.columbarium;
+        if (!c || !c.built || (c.count || 0) <= 0) return out;
+        const cfg = this.COLUMBARIUM_CFG;
+        const now = Date.now();
+
+        if (now >= (c.lastEggAt || 0) + cfg.eggIntervalMs) {
+            out.eggs = Math.max(0, cfg.eggYield - 1);
+            if (out.eggs > 0) Game.addItem('pigeon_egg', out.eggs);
+            c.lastEggAt = now;
+        }
+        if (now >= (c.lastFeatherAt || 0) + cfg.featherIntervalMs) {
+            out.feathers = cfg.featherYield;
+            Game.addItem('feather_hen', out.feathers);
+            c.lastFeatherAt = now;
+        }
+
+        if (!c.nesting && (c.count || 0) >= 2) {
+            let hatchMs = 72 * 60 * 60 * 1000; // same base as startNestingColumbarium
+            if ((GameState.inventory['vikev'] || 0) > 0) {
+                GameState.inventory['vikev']--;
+                hatchMs = Math.round(hatchMs * 0.75);
+                out.vetchUsed = true;
+            }
+            c.nesting = { state: 'nesting', startedAt: now, hatchAt: now + hatchMs };
+            out.nestingStarted = true;
+        }
+
+        if ((c.squabPool || 0) >= 2) {
+            out.slaughtered = c.squabPool - 1; // one squab always stays in the pool for the player
+            c.squabPool -= out.slaughtered;
+            Game.addItem('pigeon_squab', out.slaughtered);
+        }
+
+        if (now - (c.lastCleanMs || 0) >= this.DAY_MS) {
+            c.lastCleanMs = now;
+            out.dung = Math.max(1, Math.min(3, Math.ceil(c.count / 2))); // same formula as cleanColumbarium
+            GameState.inventory['pigeon_dung'] = (GameState.inventory['pigeon_dung'] || 0) + out.dung;
+        }
+
+        out.worked = out.eggs > 0 || out.feathers > 0 || out.nestingStarted || out.slaughtered > 0 || out.dung > 0;
+        return out;
+    },
+
     // ── Výpůjčka samce ────────────────────────────────────────────────────
     // Voláno z CellariumSystem "Kontakt se Vsí"
     borrowMale: function (type, costG) {
