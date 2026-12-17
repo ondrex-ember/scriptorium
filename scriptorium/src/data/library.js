@@ -1985,34 +1985,34 @@ How a French copy came to the monastery library is not written down anywhere.
             year_en: 'c. 4th century AD',
             content: `**Stejný autor, jiná kapitola**
 
-Sýření mléka nebylo jedinou praktickou otázkou, kterou se Palladius ve svém Opus Agriculturae zabýval. Kniha první věnuje samostatnou kapitolu stavbě holubníku — a píše o ní stejně věcně jako o všem ostatním, skoro jako inženýr. Zdi věže musí být zevnitř i zvenčí dokonale hladké a nabílené vápnem; jinak po nich vyleze kuna nebo had a vybere hnízda dřív, než se holubi vzpamatují. Uvnitř řady výklenků — columbaria — v přesných rozměrech, aby měl pár dost místa a soused sousedovi nekazil hnízdo zobáním.
+Sýření mléka nebylo jedinou praktickou otázkou, kterou se Palladius ve svém Opus Agriculturae zabýval. Kniha první věnuje samostatnou kapitolu stavbě holubníku — a píše o ní stejně věcně jako o všem ostatním, skoro jako inženýr. Zdi věže musí být zevnitř i zvenčí dokonale hladké a nabílené vápnem; jinak po nich vyleze kuna nebo lasice a vybere hnízda dřív, než se holubi vzpamatují. Uvnitř řady výklenků — columbaria — v přesných rozměrech, aby měl pár dost místa a soused sousedovi nekazil hnízdo zobáním.
 
 **Krmivo a hnůj**
 
-Palladius radí sypat hrách a vikev — levné, vydatné, snadno dostupné z pole, které zrovna leží ladem. A připojuje poznámku, kterou by žádný teoretik nenapsal: holubí trus, sesbíraný a uležený, patří mezi nejsilnější hnojiva, jaká zahrada zná. Nic se nevyhodí.
+Palladius radí holuby přikrmovat: pražený ječmen či boby prý podporují odchov, v zimních měsících pak přidává ervum, hořkou vikev. A na jiném místě, v kapitole o hnoji, připojuje poznámku, kterou by žádný teoretik nenapsal: holubí trus patří k nejsilnějším hnojivům a hnůj, který rok odležel, se hodí pod obilí a nezanáší pole plevelem. Nic se nevyhodí.
 
-*"Zeď, po níž nevyleze ani had, ani kuna, je zeď, která holuby ochrání líp než sebelepší zámek."*
+*"Zeď, po níž nevyleze ani lasice, ani kuna, je zeď, která holuby ochrání líp než sebelepší zámek."*
 
 **Klášterní variace**
 
 Palladius psal o římském statku o tisíc let dřív, ale jeho rady cestovaly s mnišskými řády po celé Evropě beze změny — holubník totiž zůstal holubníkem, ať stál v Kampánii nebo na Moravě.
 
-**PROČ TO VÍTE:** Tahle kapitola leží teď otevřená v klášterní knihovně — přesně podle ní byla Porta postavena. Vysvětluje, proč holubník potřebuje proutěné výklenky, proč se krmí hrachem a vikví, a proč zdi čekají na nabílení vápnem, než budou holubi doopravdy v bezpečí.`,
+**PROČ TO VÍTE:** Tahle kapitola leží teď otevřená v klášterní knihovně — přesně podle ní byla Porta postavena. Vysvětluje, proč holubník potřebuje proutěné výklenky, proč se holubům přikrmuje a v zimě přidává luštěnina, a proč zdi čekají na nabílení vápnem, než budou holubi doopravdy v bezpečí.`,
             content_en: `**Same Author, Different Chapter**
 
-Curdling milk was not the only practical matter Palladius addressed in his Opus Agriculturae. Book One devotes a chapter of its own to building a dovecote — and writes of it just as matter-of-factly as everything else, almost like an engineer. The tower's walls must be perfectly smooth and whitewashed with lime, inside and out; otherwise a marten or a snake will climb them and empty the nests before the pigeons know what happened. Inside, rows of niches — columbaria — of precise dimensions, so a pair has room enough and no neighbour pecks apart another's nest.
+Curdling milk was not the only practical matter Palladius addressed in his Opus Agriculturae. Book One devotes a chapter of its own to building a dovecote — and writes of it just as matter-of-factly as everything else, almost like an engineer. The tower's walls must be perfectly smooth and whitewashed with lime, inside and out; otherwise a weasel or a marten will climb them and empty the nests before the pigeons know what happened. Inside, rows of niches — columbaria — of precise dimensions, so a pair has room enough and no neighbour pecks apart another's nest.
 
 **Feed and Manure**
 
-Palladius advises scattering peas and vetch — cheap, plentiful, easily had from a field currently lying fallow. And he adds a note no theorist would ever write: pigeon droppings, gathered and left to settle, rank among the strongest manures a garden knows. Nothing goes to waste.
+Palladius advises feeding the birds: roasted barley or beans are said to encourage breeding, and in the winter months he adds ervum, bitter vetch. And elsewhere, in the chapter on manure, he adds a note no theorist would ever write: pigeon droppings rank among the strongest manures, and dung that has rested a year suits the grain fields and does not breed weeds. Nothing goes to waste.
 
-*"A wall that neither snake nor marten can climb protects the pigeons better than any lock."*
+*"A wall that neither weasel nor marten can climb protects the pigeons better than any lock."*
 
 **Monastic Variations**
 
 Palladius wrote of a Roman estate a thousand years earlier, but his advice travelled with the monastic orders across Europe unchanged — a dovecote remained a dovecote, whether it stood in Campania or in Moravia.
 
-**WHY YOU KNOW THIS:** This chapter now lies open in the monastery library — it is exactly what the Porta was built by. It explains why the dovecote needs wicker niches, why it is fed on peas and vetch, and why the walls await a coat of lime before the pigeons are truly safe.`
+**WHY YOU KNOW THIS:** This chapter now lies open in the monastery library — it is exactly what the Porta was built by. It explains why the dovecote needs wicker niches, why the birds are given extra feed, with a pulse added in winter, and why the walls await a coat of lime before the pigeons are truly safe.`
         },
         {
             id: 'book_barid_columbinus',

@@ -2884,6 +2884,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
             columbariumNoPair: 'The flock has fewer than two birds, nesting cannot be started.',
             columbariumVetch: 'When starting a brood the worker uses vetch (in stock: {n}): nesting takes 54 h instead of 72 h.',
             columbariumNoVetch: 'Without vetch nesting takes 72 h. With vetch 54 h.',
+            columbariumVetchWinterOnly: 'Vetch speeds nesting only in winter (December–February). Keep it for now ({n} in stock).',
             athanorRules: 'The brother brews only combinations already discovered, from stock. A failed brew uses up the ingredients.',
             scriptoriumNoInk: 'No ink, the brother has nothing to write with.',
             scriptoriumNoSheets: 'No parchment or paper, the brother has nothing to write on.',

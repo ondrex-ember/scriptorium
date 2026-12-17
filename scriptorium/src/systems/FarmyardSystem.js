@@ -522,8 +522,7 @@ const FarmyardSystem = {
 
         if (!c.nesting && (c.count || 0) >= 2) {
             let hatchMs = 72 * 60 * 60 * 1000; // same base as startNestingColumbarium
-            if ((GameState.inventory['vikev'] || 0) > 0) {
-                GameState.inventory['vikev']--;
+            if (this.useVetchForNesting()) {
                 hatchMs = Math.round(hatchMs * 0.75);
                 out.vetchUsed = true;
             }
@@ -818,6 +817,15 @@ const FarmyardSystem = {
         else UI.notify(t('game.penNotReady'), true);
     },
 
+    // Vetch speeds nesting only in winter: Palladius I, 24 gives ervum to pigeons "mensibus hibernis" (fetus gratia).
+    // The -25 % (72 h -> 54 h) is a game number, not from the source. Returns true when one vetch was consumed.
+    useVetchForNesting: function () {
+        if (Game._getApiarySeason() !== 'winter') return false;
+        if ((GameState.inventory['vikev'] || 0) <= 0) return false;
+        GameState.inventory['vikev']--;
+        return true;
+    },
+
     // MRD Columbarium II — líheň. Mirror startNesting()/startBreeding() vzoru (Kurník/Chlév).
     startNestingColumbarium: function () {
         this._ensureAnimals();
@@ -833,10 +841,9 @@ const FarmyardSystem = {
         }
         const now = Date.now();
         let hatchMs = 72 * 60 * 60 * 1000; // 72h základ
-        // Vikev — spotřebuje se, +25% rychlosti (přímo z Palladia: hrách a vikev)
+        // Vetch — only in winter (see useVetchForNesting): consumed, -25 % time
         let usedVetch = false;
-        if ((GameState.inventory['vikev'] || 0) > 0) {
-            GameState.inventory['vikev']--;
+        if (this.useVetchForNesting()) {
             hatchMs = Math.round(hatchMs * 0.75);
             usedVetch = true;
         }

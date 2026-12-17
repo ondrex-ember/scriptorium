@@ -2071,6 +2071,7 @@ const STRINGS_cs = {
             columbariumNoPair: 'V hejnu je méně než dva holubi, hnízdění nelze založit.',
             columbariumVetch: 'Při zakládání hnízdění pracovník spotřebuje vikev (skladem {n}): hnízdění potrvá 54 h místo 72 h.',
             columbariumNoVetch: 'Bez vikve potrvá hnízdění 72 h. S vikví 54 h.',
+            columbariumVetchWinterOnly: 'Vikev urychlí hnízdění jen v zimě (prosinec–únor). Zatím ji šetři ({n} skladem).',
             athanorRules: 'Bratr vaří jen už objevené kombinace ze zásob. Neúspěšné vaření spotřebuje suroviny.',
             scriptoriumNoInk: 'Chybí inkoust, bratr nemá čím psát.',
             scriptoriumNoSheets: 'Chybí pergamen i papír, bratr nemá na co psát.',

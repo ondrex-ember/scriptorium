@@ -291,8 +291,10 @@ const ManufacturaAdvisor = {
         if (dirty) this._hint(ctx, hints, 'columbariumDirty', 'GAIN', { n: Math.max(1, Math.min(3, Math.ceil(count / 2))) });
         if (!c.nesting) {
             if (count < 2) this._hint(ctx, hints, 'columbariumNoPair', 'INFO');
-            else if (this._inv('vikev') > 0) this._hint(ctx, hints, 'columbariumVetch', 'INFO', { n: this._inv('vikev') });
-            else this._hint(ctx, hints, 'columbariumNoVetch', 'INFO');
+            else if (ctx.season === 'winter') {
+                if (this._inv('vikev') > 0) this._hint(ctx, hints, 'columbariumVetch', 'INFO', { n: this._inv('vikev') });
+                else this._hint(ctx, hints, 'columbariumNoVetch', 'INFO');
+            } else if (this._inv('vikev') > 0) this._hint(ctx, hints, 'columbariumVetchWinterOnly', 'INFO', { n: this._inv('vikev') });
         }
         const waiting = (eggsReady ? 1 : 0) + (feathersReady ? 1 : 0) + (squabSurplus > 0 ? 1 : 0) + (dirty ? 1 : 0);
         return { ok: true, waiting: waiting, hints: hints };
