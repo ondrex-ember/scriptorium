@@ -2867,7 +2867,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
             vinohradRipe: 'Ripe vines to harvest: {n}.',
             vinohradNoWater: 'No water: watering costs {cost}.',
             apiariumWinter: 'Winter: no harvest. The worker feeds with honey (in store {honey}) and treats with thyme (in store {thyme}), hives: {hives}.',
-            apiariumWinterRisk: 'Warning: thyme ({thyme}) is fewer than hives ({hives}). In winter a worker short of thyme raises the risk of colonies dying.',
+            apiariumWinterRisk: 'Warning: {n} hive(s) are under high wax-moth and mold pressure, thyme in store for smoking: {thyme}. An untreated hive under high pressure may die in winter.',
             apiariumSeason: 'Honey and wax are harvested once per {hours} h per hive.',
             apiariumReady: 'Hives ready to harvest: {n}.',
             piscinaFrozen: 'The pond is frozen, the worker does nothing here now.',

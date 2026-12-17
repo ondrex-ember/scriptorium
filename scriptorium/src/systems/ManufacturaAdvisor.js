@@ -231,13 +231,14 @@ const ManufacturaAdvisor = {
         const hints = [];
         let waiting;
         if (ctx.season === 'winter') {
-            // Winter: no harvest. The helper feeds (honey) and treats (thyme). Pest pressure is hidden info — never read here.
+            // Winter: no harvest. The helper feeds (honey) and treats (thyme). Pest pressure is hidden until the player reveals it
+            // (inspect / harvest): only REVEALED pressure is read here, an unrevealed value is never used.
             waiting = hives.filter(h => (h.strength || 0) < 10).length;
             const vars = { hives: hives.length, honey: this._inv('honey'), thyme: this._inv('thyme') };
             this._hint(ctx, hints, 'apiariumWinter', 'INFO', vars);
-            // Verified by test (16.12.2026): in winter a helper on the Apiarium makes pest pressure jump, and without
-            // enough thyme the hives stay at the top and may die. Warn until the mechanic itself is reviewed.
-            if (ctx.workerPresent && vars.thyme < hives.length) this._hint(ctx, hints, 'apiariumWinterRisk', 'LOSS', vars);
+            // A hive under high pressure that cannot be treated (no thyme) may die in winter (checkApiaryWinter: pressure >= 80).
+            const atRisk = hives.filter(h => h.varroaRevealed && (h.varroa || 0) >= 40).length;
+            if (atRisk > vars.thyme) this._hint(ctx, hints, 'apiariumWinterRisk', 'LOSS', { n: atRisk, thyme: vars.thyme });
         } else {
             const hours = this.COLLECT_HOURS[ctx.season];
             waiting = hives.filter(h => ctx.now >= (h.lastCollectAt || 0) + hours * 3600000).length;
@@ -343,11 +344,7 @@ const ManufacturaAdvisor = {
         const ctx = {
             now: now, season: Game._getApiarySeason(), techs: this._techs(), counsel: out.counsel,
             konvrs: GameState.conversi || [], brothers: (GameState.dormitorium && GameState.dormitorium.brothers) || [],
-            workerPresent: false,
         };
-        // The Apiarium winter warning needs to know whether anyone works there before its card is scanned.
-        ctx.workerPresent = ctx.brothers.some(b => b.assignedTab === 'apiarium')
-            || ctx.konvrs.some(k => k.task === 'apiarium' && !this.blockReason(k, now));
 
         this.TAB_ORDER.forEach(tab => { out.cards[tab] = this._card(tab, ctx); });
         out.board = this._board(out, ctx);

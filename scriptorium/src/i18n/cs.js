@@ -2054,7 +2054,7 @@ const STRINGS_cs = {
             vinohradRipe: 'Zralých keřů ke sklizni: {n}.',
             vinohradNoWater: 'Chybí voda: zalití stojí {cost}.',
             apiariumWinter: 'Zima: sklizeň stojí. Pracovník přikrmuje medem (skladem {honey}) a ošetřuje tymiánem (skladem {thyme}), úlů: {hives}.',
-            apiariumWinterRisk: 'Pozor: tymiánu ({thyme}) je méně než úlů ({hives}). V zimě pracovník s nedostatkem tymiánu zvyšuje riziko úhynu včelstev.',
+            apiariumWinterRisk: 'Pozor: úlů s vysokým tlakem zavíječe a plísně je {n}, tymiánu na vykouření máš {thyme}. Nevykouřený úl s vysokým tlakem může v zimě zahynout.',
             apiariumSeason: 'Med a vosk se sklízí jednou za {hours} h na úl.',
             apiariumReady: 'Úlů ke sklizni: {n}.',
             piscinaFrozen: 'Rybník je zamrzlý, pracovník tu teď nic nedělá.',

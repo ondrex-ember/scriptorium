@@ -1926,7 +1926,9 @@ const ConversiManager = {
                     // Varroa roste tiše s časem — konvrš ji sleduje a léčí, jakmile je vysoká
                     const elapsedH = (now - hive.lastCollectAt) / 3600000;
                     const varroaResist = hive.queenVarroaResist || 3;
-                    hive.varroa = Math.min(100, (hive.varroa || 0) + Math.max(1, Math.round((elapsedH / 8) * (5 - varroaResist))));
+                    // apiarium-winter-worker-fix-mrd (16.12.2026) F1: v zimě se nesklízí, takže lastCollectAt stojí na podzimu a každý tik by
+                    // přičetl celé období od poslední sklizně (skok na 100). Bez pracovníka tlak v zimě také neroste — pracovník ho nezvyšuje.
+                    if (season !== 'winter') hive.varroa = Math.min(100, (hive.varroa || 0) + Math.max(1, Math.round((elapsedH / 8) * (5 - varroaResist))));
 
                     // Léčba Varroa má přednost — riziko hrozí kdykoliv v roce
                     if (hive.varroa >= 40) {
