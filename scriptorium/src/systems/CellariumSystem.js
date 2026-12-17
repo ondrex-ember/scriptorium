@@ -1541,7 +1541,7 @@ const CellariumSystem = {
       ...(hasInv ? [{ id: 'inventarium', icon: '📦', label: 'Inventarium', label_en: 'Inventarium' }] : []),
       ...(hasLR ? [{ id: 'liber_rationum', icon: '📒', label: 'Liber Rationum', label_en: 'Liber Rationum' }] : []),
       ...(hasOldCellars ? [{ id: 'old_cellars', icon: '🕯️', label: 'Staré sklepy', label_en: 'Old Cellars' }] : []),
-      ...(hasManufactura ? [{ id: 'manufaktura', icon: '⚙️', label: 'Manufaktura', label_en: 'Manufactory' }] : []),
+      ...(hasManufactura ? [{ id: 'manufaktura', icon: '⚙️', label: 'Dílny', label_en: 'Officinae' }] : []),
       // Zima — read-only winter readiness card (winter-readiness-mrd, 25.11.2026). Only 15 Oct - 31 Mar.
       ...((typeof WinterReadinessSystem !== 'undefined' && WinterReadinessSystem.isVisible()) ? [{ id: 'winter', icon: '❄️', label: 'Zima', label_en: 'Winter' }] : []),
       { id: 'personal', icon: '👥', label: 'Personál', label_en: 'Personnel' },

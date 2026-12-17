@@ -1621,7 +1621,7 @@ This knowledge shaped monastic architecture. The cella — a cool, vaulted cella
             year_en: 'c. 4th century AD',
             content: `**Praktik, ne teoretik**
 
-Zatímco Columella psal o hospodářství jako filozof, Palladius psal jako muž, který si od rána do večera špiní ruce. Jeho Opus Agriculturae je rozdělené podle měsíců v roce — co dělat v lednu, co v červenci. Žádné velké úvahy o důstojnosti rolnické práce, jen suchý, přesný návod. Středověcí opati ho milovali přesně pro tuhle stručnost: kniha, kterou si bratr cellarius mohl otevřít ráno a hned vědět, co má dělat.
+Zatímco Columella psal o hospodářství jako filozof, Palladius psal jako muž, který si od rána do večera špiní ruce. Jeho Opus Agriculturae je rozdělené podle měsíců v roce — co dělat v lednu, co v červenci. Žádné velké úvahy o důstojnosti rolnické práce, jen suchý, přesný návod. Středověcí opati ho milovali přesně pro tuhle stručnost: kniha, do které se správce hospodářství mohl podívat a hned vědět, co je v tom měsíci na řadě.
 
 **Tři cesty k téže hroudě**
 
@@ -1636,7 +1636,7 @@ Palladius nepíše o Olomouci ani o Moravě — psal o římském panství o tis
 **HERNÍ EFEKT:** Přečtením tohoto spisu odemkneš tech *Caseus* — sýření mléka. Slez z jehněte, výluh ze svízelu, nebo jen čas a teplo: tři cesty k sýru podle toho, co máš zrovna po ruce.`,
             content_en: `**A Practitioner, Not a Theorist**
 
-While Columella wrote about husbandry as a philosopher, Palladius wrote as a man who got his hands dirty from morning to night. His Opus Agriculturae is arranged by the months of the year — what to do in January, what in July. No grand reflections on the dignity of peasant labour, just dry, precise instruction. Medieval abbots loved it for exactly this brevity: a book the cellarer brother could open in the morning and immediately know what to do.
+While Columella wrote about husbandry as a philosopher, Palladius wrote as a man who got his hands dirty from morning to night. His Opus Agriculturae is arranged by the months of the year — what to do in January, what in July. No grand reflections on the dignity of peasant labour, just dry, precise instruction. Medieval abbots loved it for exactly this brevity: a book a steward of the estate could open and see at once what the month required.
 
 **Three Paths to the Same Wheel**
 

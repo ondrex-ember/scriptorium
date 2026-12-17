@@ -1984,7 +1984,7 @@ const STRINGS_cs = {
     },
     manufactura: {
         // manufaktura-advisor-hub-mrd (16.12.2026) — ManufacturaAdvisor (read-only advice in the Manufaktura subtab)
-        counselLocked: 'Cellarius zatím nezná, kam koho postavit. Rady odemkne výzkum „Manufaktura — Rada Cellaria“.',
+        counselLocked: 'Cellarius zatím nezná, kam koho postavit. Rady odemkne výzkum „Dílny — Rada Cellaria“.',
         assign: 'Přidělit: {who}',
         whyNow: 'Proč teď:',
         why: 'Proč?',

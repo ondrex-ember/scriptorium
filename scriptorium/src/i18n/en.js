@@ -2797,7 +2797,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
     },
     manufactura: {
         // manufaktura-advisor-hub-mrd (16.12.2026) — ManufacturaAdvisor (read-only advice in the Manufaktura subtab)
-        counselLocked: 'The cellarer does not yet know whom to place where. Research "Manufactory — The Cellarer\'s Counsel" to unlock his advice.',
+        counselLocked: 'The cellarer does not yet know whom to place where. Research "Officinae — The Cellarer\'s Counsel" to unlock his advice.',
         assign: 'Assign: {who}',
         whyNow: 'Why now:',
         why: 'Why?',
