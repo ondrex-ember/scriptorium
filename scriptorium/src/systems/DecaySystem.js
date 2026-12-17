@@ -177,6 +177,7 @@ const DecaySystem = {
         seeds_thyme: { rate: 0.005, mice: true },
         seeds_kopr: { rate: 0.005, mice: true },
         seeds_sage: { rate: 0.005, mice: true },
+        seeds_lemon_balm: { rate: 0.005, mice: true },
         seeds_fennel: { rate: 0.005, mice: true },
         seeds_wormwood: { rate: 0.005, mice: true },
         seeds_hyssop: { rate: 0.005, mice: true },

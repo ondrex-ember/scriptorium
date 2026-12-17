@@ -39,6 +39,77 @@ const GardenManager = {
         UI.notify(lang === 'en' ? '🌱 Fertilized mid-growth — yield boosted.' : '🌱 Přihnojeno v průběhu růstu — výnos posílen.');
     },
 
+    // hortulanus-physic-garden-mrd (O-H1…O-H3, 17.12.2026): one pass of the Hortulanus lay brother over the HERB beds
+    // (cropType 'herb', shared with the player and the Záhony konvrš). Per bed, in this order: harvest a ripe watered
+    // plant, sow an empty bed, water a dry planted bed. An empty bed (state 0) is prepared with the hoe WITHOUT
+    // fertilizer (yield ×0.6, nothing from the compost stock); a bed the player already prepared (state 1) keeps its
+    // fertilizer. Sowing takes one seed per bed in the order sage, chamomile, then any other herb seed in stock.
+    // No season rule (the garden has none yet — winter is a later step). The caller (ConversiManager) books fatigue
+    // and the work report; kEff is the worker's conversiEfficiency.
+    HORTULANUS_SEED_ORDER: ['seeds_sage', 'seeds_yellow'],
+
+    workerTickHortulanus: function (kEff) {
+        const res = { worked: false, harvested: {}, sown: {}, watered: 0 };
+        if (!GameState.garden || typeof GardenSystem === 'undefined') return res;
+        const db = GardenSystem.GARDEN_PLANTS_DB;
+        const herbPlants = Object.values(db).filter(p => p.cropType === 'herb');
+        const seedOrder = this.HORTULANUS_SEED_ORDER.concat(herbPlants.map(p => p.seed))
+            .filter((s, i, a) => a.indexOf(s) === i);
+        const pickSeed = () => seedOrder.find(s => (GameState.inventory[s] || 0) > 0 && herbPlants.some(p => p.seed === s));
+
+        let growthSpeed = CONFIG.GROWTH_SPEED;
+        if (GameState.researchedTechs.includes('tech_advanced_farming')) growthSpeed *= 2.0;
+        const yieldMult = (typeof RankSystem !== 'undefined') ? RankSystem.getActiveBonus('herb_yield') : 1.0;
+
+        GameState.garden.forEach(plot => {
+            if (plot.locked || plot.cropType !== 'herb') return;
+
+            // 1) harvest (same yield formula as the Záhony tick, without a brother multiplier)
+            if (plot.state === 2 && plot.water) {
+                const needed = (GardenSystem.getGrowHours(plot.crop) * 3600000) / growthSpeed;
+                if (Date.now() > plot.plantedAt + needed) {
+                    const crop = plot.crop;
+                    let fertMult = 0.6;
+                    if (plot.fertStage >= 1) fertMult = (plot.fertQuality === 2) ? 1.15 : 1.0;
+                    if (plot.midGrowFertilized) fertMult = 1.3;
+                    plot.state = 0; plot.water = false; plot.crop = null;
+                    plot.fertStage = 0; plot.fertQuality = 0; plot.midGrowFertilized = false;
+                    if (GameState.achievements) GameState.achievements.stats.harvests++;
+                    const gp = herbPlants.find(p => p.item === crop);
+                    const q = Math.max(1, Math.round((gp ? gp.yield : 2) * yieldMult * kEff * fertMult));
+                    Game.addItem(crop, q);
+                    res.harvested[crop] = (res.harvested[crop] || 0) + q;
+                    if (gp && !gp.canFlower && Math.random() < 0.3) Game.addItem(gp.seed, 1);
+                    res.worked = true;
+                }
+            }
+
+            // 2) sow: prepare an empty bed without fertilizer (needs the hoe, like skipFertilize), then plant one seed
+            if (plot.state === 0 && GameState.inventory['hoe'] > 0 && pickSeed()) {
+                plot.state = 1; plot.fertStage = 0; plot.fertQuality = 0;
+            }
+            if (plot.state === 1) {
+                const seed = pickSeed();
+                if (seed) {
+                    const plant = herbPlants.find(p => p.seed === seed);
+                    Game.removeItem(seed, 1);
+                    plot.state = 2; plot.crop = plant.item; plot.plantedAt = Date.now(); plot.water = false;
+                    res.sown[plant.item] = (res.sown[plant.item] || 0) + 1;
+                    res.worked = true;
+                }
+            }
+
+            // 3) water a dry planted bed
+            if (plot.state === 2 && !plot.water && (GameState.inventory['water'] || 0) > 0) {
+                Game.removeItem('water', 1);
+                plot.water = true;
+                res.watered++;
+                res.worked = true;
+            }
+        });
+        return res;
+    },
+
     farmAction: function (plotIdx) {
         const plot = GameState.garden[plotIdx];
         if (plot.locked) { UI.notify(t('game.plotLocked'), true); return; }

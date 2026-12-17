@@ -949,7 +949,7 @@ const SaeculumSystem = {
     NOT_AVAILABLE: { icon: '🔒', color: '#7f8c8d' }, RESTING: { icon: '💤', color: '#7f8c8d' },
     UNCOVERED: { icon: '⚠️', color: '#b9770e' }, BLOCKED: { icon: '⛔', color: '#c0392b' },
     PARTIAL: { icon: '🟠', color: '#b9770e' }, OK: { icon: '✅', color: '#4a7c59' },
-    IDLE: { icon: '➖', color: '#7f8c8d' },
+    IDLE: { icon: '➖', color: '#7f8c8d' }, AWAY: { icon: '🚶', color: '#2980b9' }, EMPTY: { icon: '➖', color: '#7f8c8d' },
   },
   _MANUFACTURA_IMPACT: { LOSS: { rank: 0, icon: '⚠️' }, GAIN: { rank: 1, icon: '💡' }, INFO: { rank: 2, icon: 'ℹ️' } },
 
@@ -1007,6 +1007,32 @@ const SaeculumSystem = {
       });
     }
     return h + `</div>`;
+  },
+
+  // Step E (manufaktura-expeditions-services-mrd v0.2): cards of the tasks without a workplace card, three groups
+  // (Expeditions / Services / Infirmary). Read-only: no assign button (O-E5), locked cards show the gate reason (O-E3).
+  _manufacturaErrandsHtml: function (adv) {
+    let h = '';
+    adv.errands.groups.forEach(g => {
+      h += `<div style="font-weight:bold; font-size:0.9rem; margin:18px 0 8px 0;">${t('manufactura.errand.group.' + g.id)}</div>`;
+      h += `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:10px;">`;
+      g.tasks.forEach(taskId => {
+        const ec = adv.errands.cards[taskId];
+        h += `<div style="padding:12px; background:rgba(197,160,89,0.07); border:1px solid rgba(197,160,89,0.25); border-radius:8px;">`;
+        h += `<div style="font-weight:bold; font-size:0.88rem; margin-bottom:6px;">${ec.icon} ${ec.name}</div>`;
+        h += this._manufacturaChipHtml(ec);
+        h += `<div style="font-size:0.72rem; opacity:0.75; margin-bottom:5px;">${t('manufactura.errand.desc.' + taskId)}</div>`;
+        if (ec.state !== 'NOT_AVAILABLE') {
+          h += ec.konvrs.length
+            ? `<div style="font-size:0.76rem; opacity:0.85; margin-bottom:6px;">✝️ ${t('manufactura.errand.who').replace('{names}', '<strong>' + ec.konvrs.join(', ') + '</strong>')}</div>`
+            : `<div style="font-size:0.76rem; opacity:0.5; margin-bottom:6px;">✝️ ${t('manufactura.errand.nobody')}</div>`;
+        }
+        h += this._manufacturaAdviceHtml(ec, adv.counsel);
+        h += `</div>`;
+      });
+      h += `</div>`;
+    });
+    return h;
   },
 
   renderManufactura: function () {
@@ -1124,6 +1150,7 @@ const SaeculumSystem = {
     });
 
     h += `</div>`;
+    if (advCards) h += this._manufacturaErrandsHtml(adv);
     return h;
   },
 

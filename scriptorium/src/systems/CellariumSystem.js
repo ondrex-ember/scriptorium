@@ -591,6 +591,7 @@ const CellariumSystem = {
       { itemId: 'seeds_blue', basePrice: 8, dailyStock: 3 }, // levandule
       { itemId: 'seeds_mint', basePrice: 8, dailyStock: 3 },
       { itemId: 'seeds_sage', basePrice: 10, dailyStock: 3 },
+      { itemId: 'seeds_lemon_balm', basePrice: 10, dailyStock: 3 }, // meduňka — herb for the Hortulanus (hortulanus-physic-garden-mrd)
       { itemId: 'seeds_fennel', basePrice: 10, dailyStock: 3 },
       { itemId: 'seeds_flax', basePrice: 9, dailyStock: 10 },
       // Hrách — obchod-podklad (7.8.2026): "Základní potraviny" v Olomouci

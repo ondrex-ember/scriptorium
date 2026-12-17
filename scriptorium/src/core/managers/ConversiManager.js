@@ -447,7 +447,9 @@ const ConversiManager = {
         };
         if (INFIRMARIUM_SUBTECH[taskId]) {
             if (!(GameState.researchedTechs && GameState.researchedTechs.includes(INFIRMARIUM_SUBTECH[taskId]))) {
-                return { locked: true, reasonKey: 'gate_infirmarium_tech' };
+                // name the missing tech: the role's own tech, or the Infirmarium itself when that is missing
+                const baseOk = GameState.researchedTechs && GameState.researchedTechs.includes('tech_infirmarium');
+                return { locked: true, reasonKey: baseOk ? 'gate_infirmarium_' + taskId + '_tech' : 'gate_infirmarium_tech' };
             }
             return { locked: false };
         }
@@ -2077,6 +2079,51 @@ const ConversiManager = {
                         `🕊️ ${who} (${tIn('farmyard.columbariumWorkerPlace', 'en')}): ${parts.en.join(', ')}.`
                     );
                     if (res.vetchUsed) UI.notify('🌱 ' + t('farmyard.columbariumWorkerVetchToast').replace('{name}', dovecoteBrother ? dovecoteBrother.name : dovecoteKeeper.name));
+                    Game.save();
+                }
+            }
+        }
+
+        // ── Hortulanus (hortulanus-physic-garden-mrd, 17.12.2026): the konvrš on the infirmary herb garden task works the
+        //    HERB beds of Záhony (shared with the player): harvests ripe herbs, sows empty beds with stocked herb seeds
+        //    (sage, chamomile, then others; unfertilized, yield ×0.6) and waters. Year-round — the garden has no season
+        //    rule yet. Self-guarded 24h after a pass that did something; the logic lives in
+        //    GardenManager.workerTickHortulanus, this block only picks the worker and books fatigue and the report. ──
+        const herbalist = GameState.conversi
+            .filter(k => k.task === 'hortulanus'
+                && k.fatigue < (this._konvrsTraits(k).includes('pilny') ? 90 : 80)
+                && (typeof k.mood !== 'number' || k.mood >= 30)
+                && !(k.penanceUntil && k.penanceUntil > Date.now())
+                && !(k.injuredUntil && k.injuredUntil > Date.now())
+                && !(k.awayUntil && k.awayUntil > Date.now()))
+            .sort((a, b) => a.fatigue - b.fatigue)[0];
+        if ((!onlyTab || onlyTab === 'hortulanus') && herbalist && GameState.garden
+            && GameState.researchedTechs && GameState.researchedTechs.includes('tech_infirmarium_hortulanus')
+            && typeof GardenManager !== 'undefined') {
+            if (!GameState.conversiHortulanusLastTick) GameState.conversiHortulanusLastTick = 0;
+            if (Date.now() - GameState.conversiHortulanusLastTick >= DAY) {
+                const res = GardenManager.workerTickHortulanus(this.conversiEfficiency(herbalist));
+                if (res.worked) {
+                    GameState.conversiHortulanusLastTick = Date.now();
+                    const workGain = this._konvrsTraits(herbalist).includes('silak') ? 10 : 15;
+                    herbalist.fatigue = Math.min(100, herbalist.fatigue + workGain);
+                    const who = this._workCredit(null, herbalist);
+                    const parts = { cs: [], en: [] };
+                    const listOf = (obj, lang) => Object.keys(obj).map(id => {
+                        const it = (typeof ItemsDB !== 'undefined') ? ItemsDB[id] : null;
+                        const nm = it ? ((lang === 'en' && it.name_en) ? it.name_en : it.name) : id;
+                        return `${obj[id]}× ${nm}`;
+                    }).join(', ');
+                    ['cs', 'en'].forEach(l => {
+                        if (Object.keys(res.harvested).length) parts[l].push(tIn('garden.hortulanusWorkHarvested', l).replace('{list}', listOf(res.harvested, l)));
+                        if (Object.keys(res.sown).length) parts[l].push(tIn('garden.hortulanusWorkSown', l).replace('{list}', listOf(res.sown, l)));
+                        if (res.watered) parts[l].push(tIn('garden.hortulanusWorkWatered', l).replace('{n}', res.watered));
+                    });
+                    this._reportWork(
+                        `🌿 ${who} (${tIn('garden.hortulanusWorkPlace', 'cs')}): ${parts.cs.join(', ')}.`,
+                        `🌿 ${who} (${tIn('garden.hortulanusWorkPlace', 'en')}): ${parts.en.join(', ')}.`
+                    );
+                    Game.checkAchievements();
                     Game.save();
                 }
             }

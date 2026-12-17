@@ -1424,6 +1424,7 @@ const GardenSystem = {
         kopr:        { cropType:'herb',      item:'kopr',        seed:'seeds_kopr',      icon:'🌿', name:'Kopr',           name_en:'Dill',          yield:2, growHours:72 },
         st_johns_wort:{ cropType:'herb',     item:'st_johns_wort',seed:'seeds_herb',     icon:'🌻', name:'Třezalka',       name_en:"St. John's Wort",yield:2, growHours:144 },
         sage:        { cropType:'herb',      item:'sage',        seed:'seeds_sage',      icon:'🌿', name:'Šalvěj',         name_en:'Sage',          yield:2, growHours:144 },
+        lemon_balm:  { cropType:'herb',      item:'lemon_balm',  seed:'seeds_lemon_balm',icon:'🌿', name:'Meduňka',        name_en:'Lemon Balm',    yield:2, growHours:72 },
         fennel:      { cropType:'herb',      item:'fennel',      seed:'seeds_fennel',    icon:'🌿', name:'Fenykl',         name_en:'Fennel',        yield:2, growHours:72 },
         wormwood:    { cropType:'herb',      item:'wormwood',    seed:'seeds_wormwood',  icon:'🌿', name:'Pelyněk',        name_en:'Wormwood',      yield:2, growHours:144 },
         hyssop:      { cropType:'herb',      item:'hyssop',      seed:'seeds_hyssop',    icon:'🌿', name:'Yzop',           name_en:'Hyssop',        yield:2, growHours:72 },
