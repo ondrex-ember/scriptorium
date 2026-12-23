@@ -1605,10 +1605,17 @@ const ChroniconSystem = {
         `;
 
         modal.style.display = 'flex';
+        // Same function reference each time, so repeated opens never stack listeners.
+        document.addEventListener('keydown', ChroniconSystem._onEscKey);
         ChroniconSystem.updateUIHeader();
     },
 
+    _onEscKey: function(e) {
+        if (e.key === 'Escape') ChroniconSystem.closeModal();
+    },
+
     closeModal: function() {
+        document.removeEventListener('keydown', ChroniconSystem._onEscKey);
         const modal = document.getElementById('chronicon-modal');
         if (modal) modal.style.display = 'none';
     },
@@ -1706,7 +1713,7 @@ const ChroniconSystem = {
 
         let html = `
             <div style="border-bottom:2px solid var(--accent-gold, #c5a059); padding-bottom:12px; margin-bottom:18px;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;${context === 'modal' ? ' padding-right:40px;' : ''}">
                     <div>
                         <h2 style="font-family:'Cinzel Decorative', serif; margin:0; color:var(--accent-gold, #c5a059); font-size:1.35rem; display:flex; align-items:center; gap:8px;">
                             <span>📜</span> CHRONICON — ${lang === 'en' ? 'Living World' : 'Živý Svět Olomoucka'}
