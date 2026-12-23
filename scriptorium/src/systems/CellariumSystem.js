@@ -400,7 +400,38 @@ const CellariumSystem = {
     const manuscriptMult = (cat === 'lore' && isIlluminator && typeof RankSystem !== 'undefined') ? RankSystem.getActiveBonus('manuscript_price') : 1.0;
     const fastMult = this._fastMult(itemId);
     const repMult = this._repMult(entity);
-    return Math.max(1, Math.round(base * coeff * offset * satMult * roleMult * manuscriptMult * fastMult * repMult * this.SELL_PRICE_MULT));
+    const guildMult = this._guildTensionMult(itemId);
+    return Math.max(1, Math.round(base * coeff * offset * satMult * roleMult * manuscriptMult * fastMult * repMult * guildMult * this.SELL_PRICE_MULT));
+  },
+
+  // Chronicon → Scriptorium cechovní tlak na výkupní cenu:
+  // Pokud má cech vysoké napětí (≥ 30) a hráč prodává jeho zboží BEZ privilegia
+  // (mimo Veletrh sv. Václava), kupci snižují výkupní cenu až o −25 % při tension 100.
+  // S platným privilegiem cechu je cena plně chráněna (1.0).
+  _guildTensionMult: function (itemId) {
+    if (typeof ChroniconSystem === 'undefined' || !ChroniconSystem._snap) return 1.0;
+    const snap = ChroniconSystem._snap;
+    if (snap.veletrh && snap.veletrh.active) return 1.0;
+    if (!snap.guilds) return 1.0;
+    const affectedMatter = (typeof getItemGuildMatter === 'function') ? getItemGuildMatter(itemId) : null;
+    if (!affectedMatter) return 1.0;
+    const guildsNoticedPlayer = Boolean(
+      (GameState.flags && GameState.flags.guilds_noticed) ||
+      (GameState.unlockedFlags && GameState.unlockedFlags.includes('guilds_noticed'))
+    );
+    if (!guildsNoticedPlayer) return 1.0;
+    const guildId = affectedMatter.guild.id;
+    const guildIsActive = (typeof getActiveGuilds === 'function') && getActiveGuilds().includes(guildId);
+    if (!guildIsActive) return 1.0;
+    const matterKey = affectedMatter.matter.key;
+    const privilegeStatus = GameState.guildPravo && GameState.guildPravo[matterKey] && GameState.guildPravo[matterKey].status;
+    if (privilegeStatus === 'granted') return 1.0;
+    const tension = (snap.guilds[guildId] && typeof snap.guilds[guildId].tension === 'number')
+      ? snap.guilds[guildId].tension
+      : 0;
+    if (tension < 30) return 1.0;
+    const penalty = Math.min(0.25, ((tension - 30) / 70) * 0.25);
+    return 1.0 - penalty;
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -470,12 +501,24 @@ const CellariumSystem = {
     // Cechy si hráče "všimly" až po GM zprávě (unlock_flags: guilds_noticed) —
     // do té doby fušerství nehlásíme, aby stará rozjetá hra nedostala tension
     // bez jakýhokoliv varování (v0.6 bod 5).
-    const guildsNoticedPlayer = GameState.unlockedFlags && GameState.unlockedFlags.includes('guilds_noticed');
+    // Oprava: ChroniconSystem._apply zapisuje snap.unlockFlags do GameState.flags[flag] = true
+    // (GameState.unlockedFlags v klientu neexistuje — zachováváme jen jako zpětný fallback).
+    const guildsNoticedPlayer = Boolean(
+      (GameState.flags && GameState.flags.guilds_noticed) ||
+      (GameState.unlockedFlags && GameState.unlockedFlags.includes('guilds_noticed'))
+    );
+    // Veletrh sv. Václava (28.9.) ruší cechovní omezení pro celý den (snapshot.veletrh.active)
+    const isVeletrhActive = Boolean(
+      typeof ChroniconSystem !== 'undefined' &&
+      ChroniconSystem._snap &&
+      ChroniconSystem._snap.veletrh &&
+      ChroniconSystem._snap.veletrh.active
+    );
     // PV-1b (18.10.2026, Bouvard) — fušerství se může projevit až po aktivaci
     // cechu (checkGuildActivations → GameState.activeGuilds). Neaktivní cech
     // hráč v panelu Cechy nevidí, takže by si privilegium neměl jak vyjednat.
     const guildIsActive = !!(affectedMatter && typeof getActiveGuilds === 'function' && getActiveGuilds().includes(affectedMatter.guild.id));
-    if (affectedMatter && guildsNoticedPlayer && guildIsActive) {
+    if (affectedMatter && guildsNoticedPlayer && guildIsActive && !isVeletrhActive) {
       const guildId = affectedMatter.guild.id;
       const matterKey = affectedMatter.matter.key;
       const privilegeStatus = GameState.guildPravo && GameState.guildPravo[matterKey] && GameState.guildPravo[matterKey].status;

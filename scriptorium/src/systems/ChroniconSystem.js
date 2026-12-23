@@ -504,6 +504,25 @@ const ChroniconSystem = {
         // Stejný dedup princip jako unlockFlags — jen nové id se přidá,
         // PortaSystem.getQueue() pak řeší readIds/firstSeen/expiry stejně
         // jako u statických LettersDB dopisů.
+        // Týdenní souhrn dopadu komunity (Chronicon community_impact) → jednorázový zápis do Kroniky
+        if (snap.community_impact && snap.community_impact.summary_cs && typeof GameState !== 'undefined') {
+            const ci = snap.community_impact;
+            const ciKey = 'community_impact_w' + (ci.week || ci.tick || 0);
+            const seenCi = ChroniconSystem._loadSeen();
+            if (!seenCi[ciKey]) {
+                ChroniconSystem._injectToKronika({
+                    tick: ci.tick || (snap.time && snap.time.total_tick) || 0,
+                    source: 'community_impact',
+                    icon: '🕯️',
+                    season: snap.time && snap.time.season_name,
+                    text_cs: 'Stopa komunity v kraji: ' + ci.summary_cs,
+                    text_en: 'Community footprint in the region: ' + (ci.summary_en || ci.summary_cs),
+                }, Date.now(), (snap.time && snap.time.total_tick) || 0);
+                seenCi[ciKey] = 1;
+                ChroniconSystem._saveSeen(seenCi);
+            }
+        }
+
         if (Array.isArray(snap.porta_letters) && typeof GameState !== 'undefined') {
             if (!GameState.letters) GameState.letters = { readIds: {}, archive: [], firstSeen: {} };
             if (!GameState.letters.dynamic) GameState.letters.dynamic = [];
@@ -1767,6 +1786,39 @@ const ChroniconSystem = {
         }
 
         html += buffBannerHTML;
+
+        if (snap.community_impact && snap.community_impact.summary_cs) {
+            const ci = snap.community_impact;
+            const ciText = (lang === 'en' && ci.summary_en) ? ci.summary_en : ci.summary_cs;
+            const ciPills = [];
+            if (typeof ci.luxSharePct === 'number') {
+                ciPills.push(`⚖️ Lux ${ci.luxSharePct}%`);
+            }
+            if (ci.libraryFondMax > 0) {
+                ciPills.push(`📚 ${ci.libraryFondMax} ${lang === 'en' ? 'vols' : 'sv.'} (+${ci.libraryFondBonusPct || 0}%)`);
+            }
+            if (ci.favorActorsCount > 0) {
+                ciPills.push(`🤝 ${ci.favorActorsCount} ${lang === 'en' ? 'aided' : 'podpořeno'}`);
+            }
+            if (ci.guildReportsYesterday > 0) {
+                ciPills.push(`🏛️ ${ci.guildReportsYesterday}× ${lang === 'en' ? 'guild reports' : 'hlášení cechů'}`);
+            }
+            html += `
+                <div style="background:rgba(139,90,43,0.1); border:1px solid rgba(197,160,89,0.45); border-radius:8px; padding:12px 15px; margin-bottom:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                        <span style="font-family:'Cinzel', serif; font-size:0.82rem; font-weight:bold; color:var(--accent-gold, #9a6b2f);">
+                            🕯️ ${lang === 'en' ? 'Footprint of the Community in the Region' : 'Stopa komunity v kraji'}
+                        </span>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            ${ciPills.map(p => `<span style="font-size:0.72rem; background:rgba(197,160,89,0.2); padding:2px 8px; border-radius:10px; font-weight:600;">${p}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div style="font-size:0.86rem; line-height:1.5; opacity:0.92;">
+                        ${ciText}
+                    </div>
+                </div>
+            `;
+        }
 
         html += `
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:20px;">
