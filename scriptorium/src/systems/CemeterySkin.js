@@ -1,6 +1,6 @@
-// Scriptorium - approved Coemeterium and Sepulcrum 1.2. Presentation only.
-// Coemeterium v1.3 — entity-preserving Illuminated renderer, unified atmosphere.
-// Based on deployed CemeterySkin blob 341f08b76f863207b1c57ef87d682a7da1fecf95.
+// Scriptorium — Coemeterium / Sepulcrum 1.4: surface-anchored votive offerings. Presentation only.
+// Coemeterium v1.4 — calibrated candles, grave offerings and reflected light.
+// Based on deployed CemeterySkin blob ed2e61c8e34f92035f2094c1d3ff300b2cc320a7.
 // Replace the deployed CemeterySkin.js; shared atmosphere is provided by GarthSkin.js.
 // Append once after the existing CemeterySystem declaration. No save changes.
 (() => {
@@ -17,6 +17,61 @@
     const rnd = i => { const n = Math.sin(i*127.1+31.7)*43758.5453; return n-Math.floor(n); };
     const clamp = (n,a,b) => Math.min(b,Math.max(a,n));
     const pic = (file,x,y,w,h,cls='') => `<image href="${root}${file}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" class="${cls}"/>`;
+    // Every point is calibrated on the visible surface of its transparent sprite.
+    // The stone slab keeps its engraved cross clear: use the lower side corners.
+    const tributePoints = Object.freeze({
+        'stone-curb': {candle:[.60,.38],flowers:[.43,.57]},
+        'earth':      {candle:[.61,.41],flowers:[.44,.65]},
+        'stone-slab': {candle:[.76,.70],flowers:[.30,.70]},
+        'wood-frame': {candle:[.61,.36],flowers:[.43,.65],frontCandle:[.50,.36],frontFlowers:[.50,.66]},
+        'sunken':     {candle:[.55,.53],flowers:[.39,.70]},
+        'fieldstone': {candle:[.61,.40],flowers:[.43,.62]}
+    });
+    const rr=n=>Number(n.toFixed(3));
+    const rotated=(p,c,deg)=>{
+        const a=deg*Math.PI/180,dx=p[0]-c[0],dy=p[1]-c[1];
+        return [rr(c[0]+dx*Math.cos(a)-dy*Math.sin(a)),rr(c[1]+dx*Math.sin(a)+dy*Math.cos(a))];
+    };
+    const pedestalPoint=(x,y,w,h)=>[rr(x+.55*w),rr(y+.34*h)]; // measured stone top face
+    function tributeVariant(index,neglected,env) {
+        if(neglected||index%5===3||index%5===4)return null;
+        if(env.isSnow||!env.warmSeason)return 'evergreen';
+        return index%5===0?'wreath':'posy';
+    }
+    function tributeArt(point,variant,detail=false,protectedLid=false) {
+        if(!variant)return '';
+        const [x,y]=point;
+        const w=detail?(protectedLid?23:variant==='wreath'?34:32):(protectedLid?12:variant==='wreath'?17:15);
+        const h=detail?(variant==='wreath'?17:16):(variant==='wreath'?8:7.5);
+        return `<g class="cv1-grave-offering" data-offering="${variant}" pointer-events="none"><ellipse cx="${rr(x)}" cy="${rr(y+h*.19)}" rx="${rr(w*.44)}" ry="${rr(h*.34)}" fill="#12110b" opacity=".29"/>${pic('graves/offerings/'+variant,rr(x-w/2),rr(y-h/2),w,h)}</g>`;
+    }
+    // A masked, warmly graded copy of the exact existing sprite group: the
+    // reflection illuminates the stone and soil rather than painting a yellow
+    // disc over empty ground. No duplicate touch target or data model entity.
+    function candleReflection(artId,prefix,point,lit,detail=false) {
+        const [x,y]=point, rad=detail?43:23, cy=y-(detail?11:6);
+        const id=artId+'-illum';
+        return `<defs><radialGradient id="${id}-falloff" gradientUnits="userSpaceOnUse" cx="${rr(x)}" cy="${rr(cy)}" r="${rad}"><stop stop-color="#fff" stop-opacity=".88"/><stop offset=".45" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="${id}" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="${rr(x-rad)}" y="${rr(cy-rad)}" width="${rad*2}" height="${rad*2}" style="mask-type:alpha"><rect x="${rr(x-rad)}" y="${rr(cy-rad)}" width="${rad*2}" height="${rad*2}" fill="url(#${id}-falloff)"/></mask></defs><g class="cv1-candle-reflection" mask="url(#${id})" opacity="${lit?.9:.34}" pointer-events="none"><use href="#${artId}" filter="url(#${prefix}-reflection)"/></g>`;
+    }
+    function candleArt(point,prefix,lit,detail=false,index=0,support='grave') {
+        const [x,y]=point,s=detail?1.12:.64;
+        const cls=detail?'sepulcrum-v1':'cv1';
+        // Low clay dish, short beeswax taper, a dark wick and a tiny lively flame.
+        return `<g class="${detail?'sepulcrum-candle':'cv1-grave-candle'}" data-support="${support}" data-contact-x="${rr(x)}" data-contact-y="${rr(y)}" transform="translate(${rr(x)} ${rr(y)}) scale(${s})" opacity="${lit?1:.73}" pointer-events="none">
+          <ellipse cx="0" cy="-1" rx="8.5" ry="3.1" fill="url(#${prefix}-glow)" opacity=".37"/>
+          <circle class="${cls}-glow" cx="0" cy="-11.7" r="15" fill="url(#${prefix}-glow)" opacity=".62" style="animation-delay:-${index*.17}s"/>
+          <ellipse cy=".2" rx="4.3" ry="1.55" fill="#110d08" opacity=".6"/>
+          <path d="M-4.1 -.7 Q-3.7 1.1 0 1.2 Q3.7 1.1 4.1 -.7Z" fill="#67503b" stroke="#392c23" stroke-width=".28"/>
+          <ellipse cy="-.7" rx="4.1" ry="1.25" fill="#a5865a" stroke="#5b452d" stroke-width=".3"/>
+          <rect x="-1.7" y="-8.2" width="3.4" height="7.5" rx=".55" fill="url(#${prefix}-wax)" stroke="#83613c" stroke-width=".22"/>
+          <path d="M-1.6 -7.5 Q-.6 -6.8 -.6 -5.3 M1.1 -7.4V-5.8" fill="none" stroke="#e8c996" stroke-width=".48" stroke-linecap="round"/>
+          <ellipse cy="-8.1" rx="1.6" ry=".53" fill="#f3d9a8"/><path d="M0 -8.1L.12 -9.5" stroke="#412b1a" stroke-width=".5"/>
+          <path class="${cls}-flame" d="M.25 -16 Q-2.8 -11.6 -1.6 -9.6 Q0 -8.2 1.5 -9.8 Q2.5 -12 .25 -16Z" fill="#ffb856" style="animation-delay:-${index*.11}s"/>
+          <path d="M.15 -13 Q-1 -11.1 -.5 -9.8 Q.8 -9.2 1 -10.6Z" fill="#fff0bd"/>
+        </g>`;
+    }
+    const waxGradient=prefix=>`<linearGradient id="${prefix}-wax"><stop stop-color="#987342"/><stop offset=".37" stop-color="#e4c28a"/><stop offset=".7" stop-color="#d5aa6e"/><stop offset="1" stop-color="#9a713e"/></linearGradient>`;
+    C._cv1Offerings=Object.freeze({points:tributePoints,variant:tributeVariant,art:tributeArt,reflection:candleReflection,candle:candleArt,pedestalPoint,waxGradient});
     const css = `<style>
       .coem-v1-scroll {width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; background:#141719; scrollbar-color:var(--accent-gold) var(--leather-dark);}
       .coem-v1-scene {display:block; width:100%; height:auto; border:3px double var(--accent-gold); box-sizing:border-box; border-radius:8px 8px 0 0; isolation:isolate;}
@@ -119,20 +174,29 @@
           const rearX=12, rearY=-16;
           const rearFoot=pedestal?.869:.997;
           const rearArt=`<g class="cv1-marker" transform="rotate(${tilt*.5} ${rearX} ${rearY})">${pic('graves/markers/'+marker,rearX-w*(pedestal?.445:.5),rearY-mh*rearFoot,w,mh)}</g>`;
-          const candleX=protectedLid?29:15;
+          const points=tributePoints[bases[baseIdx]];
+          const basePoint=([u,v])=>[rr(-25+50*u),rr(-18+24*v)];
+          const contact=pedestal
+              ? (protectedLid
+                  ? rotated(pedestalPoint(rearX-w*.445,rearY-mh*rearFoot,w,mh),[rearX,rearY],tilt*.5)
+                  : rotated(pedestalPoint(-w/2,-mh-10,w,mh),[0,-12],tilt*.5))
+              : basePoint(points.candle);
+          const tribute=tributeArt(basePoint(points.flowers),tributeVariant(i,neglected,env),false,protectedLid);
+          const artId='cv1-grave-art-'+ts;
           // Votive candles on tended graves light at dusk, independent of timestamp parity.
           const candle=!neglected&&(recent||lit);
           const title=esc(g.surname|| (lang==='en'?'Grave':'Hrob'));
           graveArt+=`<g class="cv1-grave" role="button" tabindex="0" aria-label="${title}" onclick="${esc(group.getAttribute('onclick'))}" onkeydown="${esc(group.getAttribute('onkeydown') || "if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click',{bubbles:true}));}")}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(3)})">
             <title>${title}</title><rect x="-26" y="-39" width="52" height="47" fill="transparent"/>
-            <g filter="url(#cv1-object${neglected?'-neglected':''})">
+            <g id="${artId}" filter="url(#cv1-object${neglected?'-neglected':''})">
               <ellipse cx="0" cy="1" rx="25" ry="7" fill="#10110e" opacity=".4"/>
               ${protectedLid?rearArt:''}
               <g class="cv1-base" data-base="${bases[baseIdx]}">${pic('graves/bases/'+bases[baseIdx]+(snow?'-snow':''),-25,-18,50,24)}</g>
               ${neglected&&baseIdx!==4&&!protectedLid?`<g opacity=".44">${pic('graves/bases/sunken'+(snow?'-snow':''),-26,-19,52,25)}</g>`:''}
               ${protectedLid?'':`<g class="cv1-marker" transform="rotate(${tilt*.5} 0 -12)">${pic('graves/markers/'+marker,-w/2,-mh-10,w,mh)}</g>`}
+              ${tribute}
             </g>
-            ${candle?`<g class="cv1-grave-candle" pointer-events="none" opacity="${lit?1:.67}"><ellipse cx="${candleX}" cy="0" rx="20" ry="8" fill="url(#cv1-candle-glow)" opacity=".55"/><circle class="cv1-glow" cx="${candleX}" cy="-7" r="25" fill="url(#cv1-candle-glow)" style="animation-delay:-${i*.17}s"/><rect x="${candleX-2.1}" y="-6" width="4.2" height="7" rx=".8" fill="url(#cv1-candle-cup)" stroke="#654125" stroke-width=".35"/><path class="cv1-flame" d="M${candleX} -13 Q${candleX-3.3} -8 ${candleX-1.1} -6.5 Q${candleX+2.7} -6 ${candleX} -13Z" fill="#ffca70" style="animation-delay:-${i*.11}s"/><ellipse cx="${candleX}" cy="-8.5" rx=".65" ry="1.6" fill="#fff2c8"/></g>`:''}
+            ${candle?candleReflection(artId,'cv1',contact,lit)+candleArt(contact,'cv1',lit,false,i,pedestal?'pedestal':protectedLid?'slab':'grave'):''}
             <rect class="cv1-focus" x="-26" y="-39" width="52" height="47" rx="4" fill="none" stroke="#c6a674" opacity="0" pointer-events="none"/>
           </g>`;
         }
@@ -145,7 +209,8 @@
         const label=lang==='en'?'Parish cemetery':'Farní hřbitov';
         return `${css}<div class="coem-v1-scroll" data-expanded="${!!isExpanded}" ${isExpanded?'tabindex="0"':''} aria-label="${label}"><svg class="coem-v1-scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 ${h}" role="group" aria-label="${label}" data-cv1-map-atmo="${atmo.signature(env,snow?'snow':'plain')}" data-cv1-lang="${lang==='en'?'en':'cs'}" style="display:block;width:100%;height:auto;overflow:hidden">
         <defs data-cv1-layer="defs">
-          ${atmo.colorFilter('cv1-base-grade',baseGrade)}${atmo.colorFilter('cv1-object',graveGrade)}${atmo.colorFilter('cv1-object-neglected',amplify(graveGrade,.88))}
+          ${atmo.colorFilter('cv1-base-grade',baseGrade)}${atmo.colorFilter('cv1-object',graveGrade)}${atmo.colorFilter('cv1-object-neglected',amplify(graveGrade,.88))}${atmo.colorFilter('cv1-reflection',{sat:1,r:2.35,g:1.5,b:.74})}${waxGradient('cv1')}
+          <radialGradient id="cv1-glow"><stop stop-color="#ffdc9b" stop-opacity=".83"/><stop offset=".3" stop-color="#eeab5c" stop-opacity=".3"/><stop offset="1" stop-color="#d18a37" stop-opacity="0"/></radialGradient>
           <linearGradient id="cv1-sky" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient>
           <linearGradient id="cv1-candle-cup"><stop stop-color="#6e4428"/><stop offset=".45" stop-color="#e7a954"/><stop offset="1" stop-color="#9a5430"/></linearGradient>
           <mask id="cv1-sky-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="680" height="230" style="mask-type:alpha">${pic('effects/sky-mask',0,0,680,230)}</mask>
@@ -164,7 +229,7 @@
     };
 })();
 
-// Sepulcrum v1.3 — presentation-only extension to CemeterySystem.
+// Sepulcrum v1.4 — presentation-only extension to CemeterySystem.
 // Install after the CemeterySystem declaration; independent of map skin.
 (() => {
     'use strict';
@@ -239,7 +304,7 @@
         const tx=160-a.back[0]*w-shear*a.back[1]*h, ty=173-h;
         const project=([u,v])=>[round(tx+u*w+shear*v*h),round(ty+v*h)];
         return {w:round(w),h:round(h), transform:`matrix(1 0 ${round(shear)} 1 ${round(tx)} ${round(ty)})`,
-            back:project(a.back),front:project(a.front),candle:project(a.candle),rear:project([a.back[0]+(a.back[0]-a.front[0])*a.back[1]/(a.front[1]-a.back[1]),0])};
+            back:project(a.back),front:project(a.front),project,rear:project([a.back[0]+(a.back[0]-a.front[0])*a.back[1]/(a.front[1]-a.back[1]),0])};
     };
     const markerLayout = (name, anchor) => {
         const a=markerAnchors[name], h=a.height/a.visibleHeight, w=h*a.size[0]/a.size[1];
@@ -274,20 +339,24 @@
             const anchor=protectedLid?[layout.rear[0],layout.rear[1]+3]:layout.back;
             const mark=markerLayout(marker,anchor);
             const markerArt=`<g class="sepulcrum-marker" data-marker="${marker}" data-anchor-x="${anchor[0]}" data-anchor-y="${anchor[1]}">${pic('graves/markers/'+marker,mark.x,mark.y,mark.w,mark.h)}</g>`;
-            // Candle sits on the ground beside the front-right of this particular base.
-            const candleX=round(Math.min(265,Math.max(protectedLid?232:207,layout.candle[0]+7)));
-            const candleY=round(Math.min(165,Math.max(149,layout.candle[1]+1)));
+            const offerings=C._cv1Offerings, points=offerings.points[baseName];
+            const front=baseName==='wood-frame';
+            const contact=marker==='stone-pedestal'
+                ? offerings.pedestalPoint(mark.x,mark.y,mark.w,mark.h)
+                : layout.project(front?points.frontCandle:points.candle);
+            const tribute=offerings.art(layout.project(front?points.frontFlowers:points.flowers),offerings.variant(index,neglected,env),true,protectedLid);
+            const artId='sepulcrum-grave-art-'+ts;
             const growth=neglected&&baseIdx!==4&&!protectedLid?baseArt('sunken',snow,baseLayout('sunken',145,78),'opacity=".30"'):'';
             let effects='';
             if(snow){for(let i=0;i<30;i++){const x=rnd(i+5)*320,y=rnd(i+25)*180;effects+=`<circle class="sepulcrum-v1-snow" cx="${x}" cy="${y}" r="${.6+rnd(i+10)*1.1}" fill="#e6e9e9" opacity=".65" style="animation-delay:-${rnd(i+40)*5}s"/>`;}}
             else if(rain){for(let i=0;i<(env.kind==='storm'?65:env.kind==='drizzle'?20:40);i++){const x=rnd(i+5)*350-15,y=rnd(i+25)*180;effects+=`<line class="sepulcrum-v1-rain" x1="${x}" y1="${y}" x2="${x-4}" y2="${y+13}" stroke="#bdcbd5" opacity=".38" stroke-width=".65" style="animation-delay:-${rnd(i+40)*.9}s"/>`;}}
             else if(fog){effects=`<ellipse class="sepulcrum-v1-fog" cx="95" cy="101" rx="115" ry="26" fill="url(#sep-v1-fog)"/><ellipse class="sepulcrum-v1-fog" cx="240" cy="121" rx="120" ry="28" fill="url(#sep-v1-fog)" style="animation-delay:-6s"/>`;}
             const scene=`<div class="sepulcrum-v1-scene" aria-hidden="true"><svg viewBox="0 0 320 183" xmlns="http://www.w3.org/2000/svg" focusable="false" data-cv1-detail-atmo="${atmo.signature(env,snow?'snow':'plain')}" data-cv1-lang="${lang==='en'?'en':'cs'}">
-              <defs>${atmo.colorFilter('sep-v1-base',grade)}${atmo.colorFilter('sep-v1-object',objectGrade)}<linearGradient id="sep-v1-cup"><stop stop-color="#6f4528"/><stop offset=".5" stop-color="#e5b46d"/><stop offset="1" stop-color="#98572e"/></linearGradient><radialGradient id="sep-v1-glow"><stop stop-color="#ffcd78" stop-opacity=".7"/><stop offset="1" stop-color="#e79732" stop-opacity="0"/></radialGradient><radialGradient id="sep-v1-vig"><stop offset=".40" stop-color="#10100f" stop-opacity="0"/><stop offset="1" stop-color="#10100f" stop-opacity=".56"/></radialGradient><radialGradient id="sep-v1-fog"><stop stop-color="#aeb7bb" stop-opacity=".7"/><stop offset="1" stop-color="#aeb7bb" stop-opacity="0"/></radialGradient></defs>
+              <defs>${atmo.colorFilter('sep-v1-base',grade)}${atmo.colorFilter('sep-v1-object',objectGrade)}${atmo.colorFilter('sep-v1-reflection',{sat:1,r:2.35,g:1.5,b:.74})}${offerings.waxGradient('sep-v1')}<linearGradient id="sep-v1-cup"><stop stop-color="#6f4528"/><stop offset=".5" stop-color="#e5b46d"/><stop offset="1" stop-color="#98572e"/></linearGradient><radialGradient id="sep-v1-glow"><stop stop-color="#ffdc9b" stop-opacity=".83"/><stop offset=".3" stop-color="#eeab5c" stop-opacity=".3"/><stop offset="1" stop-color="#d18a37" stop-opacity="0"/></radialGradient><radialGradient id="sep-v1-vig"><stop offset=".40" stop-color="#10100f" stop-opacity="0"/><stop offset="1" stop-color="#10100f" stop-opacity=".56"/></radialGradient><radialGradient id="sep-v1-fog"><stop stop-color="#aeb7bb" stop-opacity=".7"/><stop offset="1" stop-color="#aeb7bb" stop-opacity="0"/></radialGradient></defs>
               <g filter="url(#sep-v1-base)">${pic('detail/closeup'+(snow?'-snow':''),0,0,320,183)}</g><rect width="320" height="183" fill="${p.tint}" opacity="${p.alpha}" pointer-events="none"/>
               <ellipse cx="160" cy="157" rx="87" ry="20" fill="#11100c" opacity=".45"/>
-              <g filter="url(#sep-v1-object)" data-marker-policy="${policy}">${protectedLid?markerArt:''}<g class="sepulcrum-base" data-base="${baseName}" data-anchor-x="${anchor[0]}" data-anchor-y="${anchor[1]}">${baseArt(baseName,snow,layout)}${growth}</g>${protectedLid?'':markerArt}</g>
-              ${candle?`<g class="sepulcrum-candle" transform="translate(${candleX} ${candleY})" opacity="${lit?1:.75}"><ellipse cx="0" cy="-1" rx="41" ry="14" fill="url(#sep-v1-glow)" opacity=".42"/><circle class="sepulcrum-v1-glow" cx="0" cy="-20" r="42" fill="url(#sep-v1-glow)"/><rect x="-4" y="-18" width="8" height="18" rx="1" fill="url(#sep-v1-cup)" stroke="#664523" stroke-width=".5"/><path class="sepulcrum-v1-flame" d="M0 -32 Q-6 -23 -2 -18.5 Q5 -17 0 -32Z" fill="#ffca70"/><ellipse cx="0" cy="-21" rx="1.4" ry="3" fill="#fff2c8"/></g>`:''}
+              <g id="${artId}" filter="url(#sep-v1-object)" data-marker-policy="${policy}">${protectedLid?markerArt:''}<g class="sepulcrum-base" data-base="${baseName}" data-anchor-x="${anchor[0]}" data-anchor-y="${anchor[1]}">${baseArt(baseName,snow,layout)}${growth}</g>${protectedLid?'':markerArt}${tribute}</g>
+              ${candle?offerings.reflection(artId,'sep-v1',contact,lit,true)+offerings.candle(contact,'sep-v1',lit,true,index,marker==='stone-pedestal'?'pedestal':protectedLid?'slab':'grave'):''}
               <rect width="320" height="183" fill="url(#sep-v1-vig)"/>${effects}
               <g fill="none" stroke="#b79b63" opacity=".78" stroke-width=".8"><path d="M4 23V5H24 M296 5H316V23 M4 160V178H24 M296 178H316V160"/><path d="M7 16Q12 7 20 7 M300 7Q308 7 313 16 M7 167Q12 176 20 176 M300 176Q308 176 313 167"/></g>
               </svg></div>`;
