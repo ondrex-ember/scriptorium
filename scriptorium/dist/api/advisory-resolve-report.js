@@ -91,9 +91,17 @@ module.exports = async function handler(req, res) {
   for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
     try {
       const { sha, data } = await githubGet(token);
+      const before = JSON.stringify(data);
 
-      data[id] = Date.now();
+      if (typeof data[id] !== 'number') {
+        data[id] = Date.now();
+      }
       pruneOldEntries(data);
+
+      if (JSON.stringify(data) === before) {
+        res.status(200).json({ ok: true, noop: true });
+        return;
+      }
 
       const putRes = await githubPut(token, data, sha, id);
       if (putRes.ok) {
