@@ -151,15 +151,70 @@ const AthanorDB = {
       lore_en: 'A blue-green patina on copper. Formed by the action of vinegar on copper sheet.',
       dropNote: 'Vyrobit: měděný plech + ocet.'
     },
+    // egg-binder chain (MRD egg-binder-process, 23.12.2026). Sources: Kroustallis 2011
+    // (Anuario de Estudios Medievales 41/2, DOI 10.3989/aem.2011.v41.i2.371); Vetter et al.
+    // 2019 (DOI 10.1186/s40494-019-0262-1); Cennini, Il libro dell'arte, ch. CLXXII.
+    // glair and binder_glair_yolk deliberately keep the profile of the old egg_tempera
+    // (t0 m1), so every pigment recipe built on them behaves exactly as before.
     {
-      id: 'egg_tempera',
-      name: 'Vaječná tempera', name_en: 'Egg Tempera', name_lat: 'Temperum Ovi',
+      id: 'egg_yolk',
+      name: 'Žloutek', name_en: 'Egg Yolk', name_lat: 'Vitellum Ovi',
       rarity: 'common', source: 'craft',
-      color: '#f5deb3', icon: '🥚',
+      color: '#f2c14e', icon: '🟡',
+      thermal: 1, moisture: 1,
+      lore: 'V rukopisech spíš přísada do glairu než pojivo samo o sobě. Dodává barvám lesk.',
+      lore_en: 'In manuscripts more an additive to glair than a binder in its own right. It lends colours their lustre.',
+      dropNote: 'Vyrobit: rozdělit vejce.'
+    },
+    {
+      id: 'egg_white',
+      name: 'Bílek', name_en: 'Egg White', name_lat: 'Albumen Ovi',
+      rarity: 'common', source: 'craft',
+      color: '#f4f1e6', icon: '⚪',
+      thermal: -1, moisture: 2,
+      lore: 'Čirý bílek. Šlehaný a vyčištěný se z něj stává glair.',
+      lore_en: 'Clear egg white. Beaten and cleared, it becomes glair.',
+      dropNote: 'Vyrobit: rozdělit vejce.'
+    },
+    {
+      id: 'egg_shell',
+      name: 'Skořápka', name_en: 'Eggshell', name_lat: 'Testa Ovi',
+      rarity: 'common', source: 'craft',
+      color: '#efe6d2', icon: '🥚',
+      thermal: 0, moisture: -2,
+      lore: 'Cennino Cennini kolem roku 1400 pokládal drcené bílé skořápky do mozaiky.',
+      lore_en: 'Around 1400 Cennino Cennini laid crushed white eggshells into mosaic.',
+      dropNote: 'Vyrobit: rozdělit vejce.'
+    },
+    {
+      id: 'glair_beaten',
+      name: 'Šlehaný bílek', name_en: 'Beaten Egg White', name_lat: 'Albumen Verberatum',
+      rarity: 'common', source: 'craft',
+      color: '#f8f6ee', icon: '🫧',
+      thermal: 0, moisture: 2,
+      lore: 'Pěna ze šlehaného bílku. Ještě to není pojivo.',
+      lore_en: 'The foam of beaten egg white. Not yet a binder.',
+      dropNote: 'Vyrobit: bílek.'
+    },
+    {
+      id: 'glair',
+      name: 'Glair', name_en: 'Glair', name_lat: 'Clarea',
+      rarity: 'common', source: 'craft',
+      color: '#e9e4cf', icon: '💧',
       thermal: 0, moisture: 1,
-      lore: 'Žloutek rozmíchaný s trochou vína. Nejstarší pojivo pigmentů v Evropě.',
-      lore_en: 'Egg yolk stirred with a little wine. The oldest pigment binder in Europe.',
-      dropNote: 'Vyrobit: vejce + víno.'
+      lore: 'Vyčištěný bílek. Spolu s rostlinnými gumami hlavní pojivo iluminací.',
+      lore_en: 'Cleared egg white. Together with plant gums, the main binder of illumination.',
+      dropNote: 'Vyrobit: šlehaný bílek.'
+    },
+    {
+      id: 'binder_glair_yolk',
+      name: 'Glair se žloutkem', name_en: 'Glair with Yolk', name_lat: 'Clarea cum Vitello',
+      rarity: 'common', source: 'craft',
+      color: '#f0d98a', icon: '🥣',
+      thermal: 0, moisture: 1,
+      lore: 'Glair smíšený se žloutkem. Dává lesk ultramarínu, měděnce i rumělce.',
+      lore_en: 'Glair mixed with yolk. It gives lustre to ultramarine, verdigris and cinnabar.',
+      dropNote: 'Vyrobit: glair + žloutek.'
     },
     {
       id: 'chamomile',
@@ -263,8 +318,8 @@ const AthanorDB = {
       rarity: 'common', source: 'existing',
       color: '#8b2252', icon: '🍷',
       thermal: 2, moisture: 2,
-      lore: 'Dar révy. Pojivo vaječné tempery, základ tinktur, útěcha písaře po dlouhém dni.',
-      lore_en: "The gift of the vine. A binder for egg tempera, the base of tinctures, a scribe's comfort after a long day.",
+      lore: 'Dar révy. Základ tinktur, útěcha písaře po dlouhém dni.',
+      lore_en: "The gift of the vine. The base of tinctures, a scribe's comfort after a long day.",
       dropNote: 'Z klášterního sklepa nebo od hospodského.'
     },
     // ── The monastery's own wines (MRD athanor-vino v0.2, approved 18.10.2026, variant B) ──
@@ -480,6 +535,12 @@ const AthanorDB = {
       color: '#f5f5f0', icon: '⚪', thermal: -1, moisture: -2,
       lore: 'Olovo zpracované octem na nejzásadnější bělobu středověku.',
       lore_en: 'Lead worked with vinegar into the most essential white of the Middle Ages.'
+    },
+    {
+      id: 'calx_alba', name: 'Vápenná běloba', name_en: 'Shell White', name_lat: 'Calx Alba', rarity: 'common', source: 'crafted',
+      color: '#f4f1ea', icon: '⚪', thermal: 0, moisture: -2,
+      lore: 'Vaječné skořápky žíhané na čistý oxid vápenatý. Levnější náhrada za olověnou bělobu.',
+      lore_en: 'Eggshells calcined to pure calcium oxide. A cheaper substitute for lead white.'
     },
     {
       id: 'copper', name: 'Měď', name_en: 'Copper', name_lat: 'Cuprum', rarity: 'uncommon', source: 'existing',
@@ -1019,32 +1080,83 @@ const AthanorDB = {
       lore: 'Měď louhovaná v octě zezelená patinou — týdny čekání, ale zázrak zeleně.',
       lore_en: 'Copper steeped in vinegar turns green with patina — weeks of waiting, but a miracle of green.'
     },
-    'egg+wine:trituratio': {
-      result: { id: 'egg_tempera', qty: 2 },
-      name: 'Vaječná tempera', name_en: 'Egg Tempera', name_lat: 'Tempera Ovi', icon: '🥚',
+    // ── Egg-binder chain (MRD egg-binder-process, 23.12.2026) ──
+    // Replaces the unsourced 'egg + wine = egg tempera'. Each step is a separate operation.
+    // `extras` = by-products of one brew; `safe` = the Corruptio roll does not apply
+    // (separating an egg has no chemistry that can fail). This is also the starter recipe.
+    'egg:trituratio': {
+      result: { id: 'egg_yolk', qty: 1 },
+      extras: [{ id: 'egg_white', qty: 1 }, { id: 'egg_shell', qty: 1 }],
+      safe: true,
+      name: 'Žloutek, bílek a skořápka', name_en: 'Yolk, White and Shell', name_lat: 'Ovum Divisum', icon: '🥚',
       effect: null,
-      lore: 'Žloutek rozšlehaný s vínem. Nejstarší pojivo pigmentů, staré jak iluminace samy.',
-      lore_en: 'Egg yolk whisked with wine. The oldest pigment binder, as old as illumination itself.'
+      lore: 'Vejce rozbité a rozdělené: žloutek, bílek a skořápka, každé pro jiné dílo.',
+      lore_en: 'An egg cracked and divided: yolk, white and shell, each for a different work.'
     },
-    'egg_tempera+ochre:trituratio': {
+    // De clarea: glair is beaten (until the 12th c.), later sponge or press (13th c.).
+    'egg_white:trituratio': {
+      result: { id: 'glair_beaten', qty: 1 },
+      name: 'Šlehaný bílek', name_en: 'Beaten Egg White', name_lat: 'Albumen Verberatum', icon: '🫧',
+      effect: null,
+      lore: 'Bílek šlehaný do pěny. Aby se z něj stal glair, musí se vyčistit.',
+      lore_en: 'White beaten to a foam. To become glair it must be cleared.'
+    },
+    // qty 2 is a game quantity (keeps the old yield of 2 binder units per egg), not a source figure.
+    'glair_beaten:maceratio': {
+      result: { id: 'glair', qty: 2 },
+      name: 'Glair', name_en: 'Glair', name_lat: 'Clarea', icon: '💧',
+      effect: null,
+      lore: 'Vyčištěný bílek — hlavní pojivo iluminací, vedle arabské gumy.',
+      lore_en: 'Cleared egg white — the main binder of illumination, beside gum arabic.'
+    },
+    // Kroustallis 2011, fn 117 (Heraclius): yolk mixed with glair, esp. for ultramarine, cinnabar, verdigris.
+    'egg_yolk+glair:trituratio': {
+      result: { id: 'binder_glair_yolk', qty: 1 },
+      name: 'Glair se žloutkem', name_en: 'Glair with Yolk', name_lat: 'Clarea cum Vitello', icon: '🥣',
+      effect: null,
+      lore: 'Žloutek rozmíchaný do glairu. Pojivo, které dává drahým barvám lesk.',
+      lore_en: 'Yolk worked into glair. A binder that lends costly colours their lustre.'
+    },
+    'glair+ochre:trituratio': {
       result: { id: 'pigment_yellow', qty: 2 },
       name: 'Žlutý pigment', name_en: 'Yellow Pigment',
       name_lat: 'Pigmentum Ochreum',
       icon: '🟡',
       effect: null,
-      lore: 'Okrový pigment v tempera pojivu. Pro iluminace zlatohnědých ploch.',
-      lore_en: 'Ochre pigment in a tempera binder. For illuminating golden-brown surfaces.'
+      lore: 'Okrový pigment v glairu. Pro iluminace zlatohnědých ploch.',
+      lore_en: 'Ochre pigment in glair. For illuminating golden-brown surfaces.'
     },
-    'egg_tempera+verdigris:trituratio': {
+    'binder_glair_yolk+verdigris:trituratio': {
       result: { id: 'pigment_green', qty: 1 },
       name: 'Zelený pigment', name_en: 'Green Pigment',
       name_lat: 'Pigmentum Viride',
       icon: '🟢',
       effect: null,
-      lore: 'Měděnka v tempera. Krásná zelená, ale časem koroduje pergamen.',
-      lore_en: 'Verdigris in tempera. A beautiful green, but it corrodes vellum over time.'
+      lore: 'Měděnka v glairu se žloutkem. Krásná zelená, ale časem koroduje pergamen.',
+      lore_en: 'Verdigris in glair with yolk. A beautiful green, but it corrodes vellum over time.'
     },
-    'egg_tempera+lapis_lazuli:trituratio': {
+    // Kroustallis 2011, fn 117: yolk mixed with glair, esp. for ultramarine, cinnabar and verdigris.
+    'binder_glair_yolk+cinnabar:trituratio': {
+      result: { id: 'pigment_red', qty: 1 },
+      name: 'Červený pigment', name_en: 'Red Pigment',
+      name_lat: 'Pigmentum Rubrum',
+      icon: '🔴',
+      effect: null,
+      lore: 'Rumělka v glairu se žloutkem. Zářivá červeň, jedovatá pro toho, kdo olizuje štětec.',
+      lore_en: 'Cinnabar in glair with yolk. A brilliant red, poisonous to whoever licks the brush.'
+    },
+    // Game licence: shell white as a manuscript white is unattested (Fitzwilliam: whites "could consist of" crushed
+    // eggshells; lead white is the documented white). Gives Shell White a use. See MRD egg-binder-process §2.
+    'calx_alba+glair:trituratio': {
+      result: { id: 'pigment_white', qty: 2 },
+      name: 'Bílý pigment', name_en: 'White Pigment',
+      name_lat: 'Pigmentum Album',
+      icon: '⚪',
+      effect: null,
+      lore: 'Vápenná běloba rozmíchaná v glairu. Krycí bílá pro iluminace.',
+      lore_en: 'Shell white worked into glair. An opaque white for illumination.'
+    },
+    'binder_glair_yolk+lapis_lazuli:trituratio': {
       result: { id: 'pigment_blue', qty: 1 },
       name: 'Ultramarín', name_en: 'Ultramarine',
       name_lat: 'Pigmentum Lazuli',
@@ -1255,7 +1367,7 @@ const AthanorDB = {
       lore: 'Třezalka v vosku. Léčí popraskaná písařská záda. Benediktinský klášterní recept.',
       lore_en: "St. John's wort in wax. Heals a scribe's cracked, aching hands. A Benedictine monastery recipe."
     },
-    'chalk+egg_tempera+ochre:trituratio': {
+    'chalk+glair+ochre:trituratio': {
       result: { id: 'pigment_yellow', qty: 3 },
       name: 'Světlý okr', name_en: 'Light Ochre',
       name_lat: 'Ochra Clara',
@@ -1398,15 +1510,17 @@ const AthanorDB = {
       lore_en: "St. John's wort steeped in oil. Red as blood. Heals wounds, burns, and pessimism alike. No heat — just time and sunlight."
     },
 
-    // POT88 — Gesso — podklad pro iluminace
-    'chalk+egg_tempera:trituratio': {
-      result: { id: 'pigment_yellow', qty: 2 },
-      name: 'Gesso', name_en: 'Gesso',
+    // POT88 — podklad pod zlato na pergamenu. Cennini ch. CLVII: gesso sottile + olověná běloba + cukr,
+    // rozmíchané se šlehaným bílkem. Game simplification: chalk stands in for gesso sottile (gypsum).
+    // Not gesso proper (that is chalk or gypsum bound with animal glue) — see MRD egg-binder-process §5.
+    'chalk+glair:trituratio': {
+      result: { id: 'gilding_size', qty: 2 },
+      name: 'Podklad pod zlato', name_en: 'Gilding Size',
       name_lat: 'Gessus Preparatus',
       icon: '⬜',
       effect: null,
-      lore: 'Křída s vaječným bílkem. Bílý podklad pro zlaté iluminace. Bez gessa by zlato nesedělo na pergamenu.',
-      lore_en: 'Chalk with egg white. A white ground for gilded illuminations. Without gesso, gold would not sit on vellum.'
+      lore: 'Křída rozmíchaná v glairu. Na pergamen se pod zlato kladl jemný bílý podklad s olověnou bělobou a cukrem, vmíchaný do šlehaného bílku.',
+      lore_en: 'Chalk worked into glair. On parchment, gold was laid over a fine white ground with lead white and sugar, tempered with beaten egg white.'
     },
 
     // POT40 — Viride Aes — měděnka z octu
@@ -1506,15 +1620,8 @@ const AthanorDB = {
       lore: 'Univerzální voděodolné lepidlo. Knihaři jím zpevňují hřbety velkých biblí, hospodáři těsní sudy s pivem.',
       lore_en: 'A universal waterproof glue. Bookbinders reinforce the spines of great bibles with it; farmers seal beer barrels.'
     },
-    'egg_tempera+vitriol:trituratio': {
-      result: { id: 'lazur_teutonicum', qty: 2 },
-      name: 'Německá modř', name_en: 'German Azure',
-      name_lat: 'Lazur Teutonicum',
-      icon: '💠',
-      effect: null,
-      lore: 'Dostupná klášterní modř, když v pokladnici není groš na afghánský lapis lazuli.',
-      lore_en: 'An affordable monastery blue for when the treasury has no coin for Afghan lapis lazuli.'
-    },
+    // 'glair+vitriol' -> lazur_teutonicum REMOVED (23.12.2026): no source for a vitriol route to German azure.
+    // The item stays in ItemsDB so saved stock still displays; a sourced route (azurite) can be added later.
     'gum_arabic+ink_gallic:calcinatio': {
       result: { id: 'atramentum_siccum', qty: 1 },
       name: 'Inkoustový koláč', name_en: 'Dried Ink Cake',
@@ -1637,6 +1744,17 @@ const AthanorDB = {
       lore_en: 'A deer antler calcined to perfection, ground to the finest powder. For the subtlest highlights on the robes of saints.'
     },
     'egg:calcinatio': {
+      result: { id: 'calx_alba', qty: 2 },
+      name: 'Vápenná běloba', name_en: 'Shell White',
+      name_lat: 'Calx Alba',
+      icon: '⚪',
+      effect: null,
+      lore: 'Vaječné skořápky žíhané na čistý oxid vápenatý. Levnější náhrada za olověnou bělobu.',
+      lore_en: 'Eggshells calcined to pure calcium oxide. A cheaper substitute for lead white.'
+    },
+    // Game licence: a shell route to the same Shell White as 'egg:calcinatio'. Cennini (ch. CLXXII)
+    // documents crushed eggshell only as mosaic; no 15th-c. manuscript use found (MRD egg-binder-process).
+    'egg_shell:calcinatio': {
       result: { id: 'calx_alba', qty: 2 },
       name: 'Vápenná běloba', name_en: 'Shell White',
       name_lat: 'Calx Alba',
@@ -2303,9 +2421,13 @@ const CombinationEngine = {
     // failure threshold, so it can revive a combo but never break a working one.
     const relief = AthanorSystem.masteryRelief();
 
+    // A recipe flagged `safe` (e.g. separating an egg) cannot spoil: the Corruptio roll is skipped.
+    const safeCombo = AthanorDB.combinations[CombinationEngine.recipeKey(slotIds, processId)];
+
     // Zkontroluj failures
     for (const f of AthanorDB.failures) {
       if (f.id === 'CORRUPTIO') {
+        if (safeCombo && safeCombo.safe) continue;
         if (f.condition(thermal, moisture, corruptionRoll)) {
           return { success: false, failure: f };
         }
@@ -2416,9 +2538,47 @@ const AthanorSystem = {
       if (!GameState.athanor.brewing) GameState.athanor.brewing = null;
       if (!GameState.athanor.discovered) GameState.athanor.discovered = [];
       if (!('lastResult' in GameState.athanor)) GameState.athanor.lastResult = null;
+      AthanorSystem._migrateEggTempera();
     }
     setInterval(() => AthanorSystem.tick(), 2000);
     setInterval(() => AthanorSystem._tickProgressBar(), 500);
+  },
+
+  // Egg-binder chain (MRD egg-binder-process): 'egg_tempera' and the unsourced 'egg + wine'
+  // recipe are gone. Old saves: remap Codex keys, and turn leftover egg_tempera (stock, crucible,
+  // brew in progress) into glair, the binder the old recipes now use. Idempotent.
+  _LEGACY_RECIPE_KEYS: {
+    'egg+wine:trituratio': 'egg:trituratio',
+    'egg_tempera+ochre:trituratio': 'glair+ochre:trituratio',
+    'egg_tempera+verdigris:trituratio': 'binder_glair_yolk+verdigris:trituratio',
+    'egg_tempera+lapis_lazuli:trituratio': 'binder_glair_yolk+lapis_lazuli:trituratio',
+    'chalk+egg_tempera+ochre:trituratio': 'chalk+glair+ochre:trituratio',
+    'chalk+egg_tempera:trituratio': 'chalk+glair:trituratio'
+  },
+
+  _migrateEggTempera() {
+    const state = GameState.athanor;
+    const map = AthanorSystem._LEGACY_RECIPE_KEYS;
+    if (Array.isArray(state.discovered)) {
+      const next = [];
+      state.discovered.forEach(k => {
+        const nk = map[k] || k;
+        if (!next.includes(nk)) next.push(nk);
+      });
+      state.discovered = next;
+    }
+    const legacyStock = GameState.inventory && GameState.inventory.egg_tempera;
+    if (legacyStock) {
+      GameState.inventory.glair = (GameState.inventory.glair || 0) + legacyStock;
+      delete GameState.inventory.egg_tempera;
+    }
+    const swap = id => (id === 'egg_tempera' ? 'glair' : id);
+    if (Array.isArray(state.slots) && state.slots.includes('egg_tempera')) {
+      state.slots = state.slots.map(swap);
+    }
+    if (state.brewing && Array.isArray(state.brewing.slots) && state.brewing.slots.includes('egg_tempera')) {
+      state.brewing.slots = state.brewing.slots.map(swap);
+    }
   },
 
   // ── RECIPE GRANTS / STARTER RECIPE ────────────────────────
@@ -2426,7 +2586,11 @@ const AthanorSystem = {
   // grantRecipe() writes a recipe into it without brewing — used for the
   // guaranteed starter recipe and for any later gift (folio, book, Porta,
   // Abbot). Idempotent; unknown keys are ignored.
-  STARTER_RECIPE_KEY: 'egg+wine:trituratio', // Egg Tempera — scriptorium staple (Theophilus, Cennini)
+  // Failure ids after which the ingredients are returned (nothing reacted / nothing could be made).
+  // Tunable — adjust here only.
+  REFUNDED_FAILURES: ['INERTIA', 'UNKNOWN', 'LOCKED'],
+
+  STARTER_RECIPE_KEY: 'egg:trituratio', // Separating an egg — cannot fail (combo.safe); first step of the glair chain
 
   grantRecipe(key) {
     const state = GameState.athanor;
@@ -2688,6 +2852,12 @@ const AthanorSystem = {
       // Přidej výsledek (kritický = +1 bonus)
       const qty = combo.result.qty + (isCritical ? 1 : 0);
       Game.addItem(combo.result.id, qty);
+      // By-products of the same brew (e.g. egg -> yolk + white + shell); not affected by critical bonus.
+      const extras = (combo.extras || []).map(x => {
+        Game.addItem(x.id, x.qty);
+        const ing = AthanorDB.ingredients.find(i => i.id === x.id);
+        return { icon: ing ? ing.icon : '', name: ing ? ((lang === 'en' && ing.name_en) ? ing.name_en : ing.name) : x.id, qty: x.qty };
+      });
 
       // pivovar-velkovyroba-mrd.md v0.7 (7.9.2026) — Cesta C ke kvasu:
       // praxe. Počítadlo VÝSLOVNĚ oddělené od CervisiariaSystem
@@ -2750,6 +2920,7 @@ const AthanorSystem = {
         lore: dispLore,
         effectLabel: combo.effect ? combo.effect.label : null,
         qty: combo.result.qty + (isCritical ? 1 : 0),
+        extras,
         isCritical,
         isNewDiscovery
       };
@@ -2762,12 +2933,18 @@ const AthanorSystem = {
     } else {
       const f = result.failure;
 
+      // Failures where "nothing happened" return the ingredients (see REFUNDED_FAILURES);
+      // spoilage (Combustio, Dilutio, Corruptio) still destroys them. A distillation flask stays spent.
+      const refunded = AthanorSystem.REFUNDED_FAILURES.includes(f.id);
+      if (refunded) slots.forEach(id => Game.addItem(id, 1));
+      const refundNote = refunded ? (lang === 'en' ? ' The ingredients were returned.' : ' Suroviny se vrátily do zásob.') : '';
+
       // Ulož lastResult (selhání)
       state.lastResult = {
         success: false,
         icon: f.icon,
         title: f.title,
-        msg: (lang === 'en' && f.msg_en) ? f.msg_en : f.msg,
+        msg: ((lang === 'en' && f.msg_en) ? f.msg_en : f.msg) + refundNote,
         lore: (lang === 'en' && f.lore_en) ? f.lore_en : f.lore
       };
 
@@ -3238,7 +3415,7 @@ const AthanorSystem = {
       'poppy', 'rosemary', 'wormwood', 'yarrow', 'vrbova_kura', 'berries', 'theriacum_simplex',
       'cannabis', 'galium', 'linden_blossom',
       'apple', 'quince', 'plum', 'cornel_cherry', 'wild_fruit'],
-    pigments: ['lapis_lazuli', 'ochre', 'cinnabar', 'carbon_black', 'egg_tempera', 'linseed_oil', 'malachite',
+    pigments: ['lapis_lazuli', 'ochre', 'cinnabar', 'carbon_black', 'glair', 'binder_glair_yolk', 'calx_alba', 'linseed_oil', 'malachite',
       'auripigmentum', 'calx_cupri', 'cerusa', 'cinere_stanni', 'ink_gallic', 'lazulium_mellitum',
       'lithargyrum', 'minium', 'ochra_flava', 'palette_membrana', 'sinopia_tosta', 'verdigris_purum', 'verdigris'],
     liquids: ['water', 'wine', 'vinum', 'vinum_rubrum', 'vinum_praeclarum', 'vinum_obscurum', 'vinum_baci',
@@ -3247,7 +3424,7 @@ const AthanorSystem = {
     minerals: ['chalk', 'gum_arabic', 'oak_bark', 'gall_nut', 'sulfur', 'alum', 'vitriol', 'lead', 'copper', 'tin', 'sal_petrae', 'arsenicum', 'antimony',
       'sal_alkali', 'sal_ammoniac', 'sandarak', 'tartarus', 'mercury', 'spodium', 'iron_ore', 'vapenec'],
     brewing: ['grain', 'hops', 'wort', 'kvasnice', 'honey', 'thyme'],
-    materials: ['bone', 'cornu_cervi', 'egg', 'wood', 'stick', 'ash', 'charcoal', 'beeswax', 'propolis', 'bee_bread', 'resin_pine', 'lard',
+    materials: ['bone', 'cornu_cervi', 'egg', 'egg_yolk', 'egg_white', 'egg_shell', 'glair_beaten', 'wood', 'stick', 'ash', 'charcoal', 'beeswax', 'propolis', 'bee_bread', 'resin_pine', 'lard',
       'resin_spruce', 'resin_styrax', 'resin_olibanum', 'worms', 'acorn', 'wool', 'milk', 'substantia_ignota'],
     spices: ['pepr_cerny', 'zazvor', 'hrebicek', 'safran', 'skorice', 'muskat', 'salt'],
   },
@@ -3706,6 +3883,7 @@ const AthanorSystem = {
       <div style="font-size:0.8rem;opacity:0.65;font-style:italic;margin-bottom:12px;line-height:1.5;">${result.lore}</div>
       ${result.effectLabel ? `<div style="font-size:0.78rem;color:#2c6e49;margin-bottom:12px;">✨ ${result.effectLabel}</div>` : ''}
       <div style="font-size:0.8rem;opacity:0.5;">Získáno: ${result.qty}×</div>
+      ${(result.extras || []).map(x => `<div style="font-size:0.8rem;opacity:0.5;">+ ${x.icon} ${x.name}: ${x.qty}×</div>`).join('')}
     ` : `
       <div style="font-size:3rem;margin-bottom:12px;">${result.icon}</div>
       <div style="font-family:'Cinzel',serif;font-size:1.1rem;color:${headerColor};letter-spacing:1px;margin-bottom:10px;">
