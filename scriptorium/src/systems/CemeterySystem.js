@@ -95,6 +95,13 @@ const CemeterySystem = {
         else if (env.isFog) weatherBadge = lang === 'en' ? 'Fog' : 'Mlha';
         else if (env.isCloudy) weatherBadge = lang === 'en' ? 'Cloudy' : 'Zataženo';
 
+        // The illuminated renderer uses the same solar/WMO atmosphere for both panoramas.
+        // Leave the original badge and original weather rules untouched in other themes.
+        const illuminatedAtmo = mapSvg.includes('data-cv1-map-atmo=') && this._illuminatedAtmo;
+        const atmosphereBadge = illuminatedAtmo
+            ? illuminatedAtmo.label(illuminatedAtmo.compute(env), lang)
+            : timeBadge + ' · ' + weatherBadge;
+
         const gravesCount = (cem.graves || []).length;
 
         h += `<div style="margin-bottom:16px; border:1px solid rgba(197,160,89,0.3); border-radius:10px; overflow:hidden; background:rgba(0,0,0,0.25); box-shadow:0 4px 12px rgba(0,0,0,0.15); transition:all 0.25s ease;">
@@ -103,7 +110,7 @@ const CemeterySystem = {
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:rgba(22,17,13,0.9); border-top:1px solid rgba(197,160,89,0.25); font-size:0.75rem; color:#e2d8c3;">
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <span>${timeBadge} · ${weatherBadge}</span>
+                        <span${illuminatedAtmo ? ' data-cv1-badge="' + (lang === 'en' ? 'en' : 'cs') + '"' : ''}>${atmosphereBadge}</span>
                         <span style="opacity:0.4;">|</span>
                         <span style="color:${condColor}; font-weight:bold;">${condLabel} (${Math.round(cond)}%)</span>
                     </div>

@@ -2149,7 +2149,7 @@ const UI = {
         const tasksList = [
             { id: 'task_prayer', icon: '⛪', title: isEn ? 'Morning Office & Prayer' : 'Ranní officium a modlitba', desc: isEn ? 'Recite Psalms for spiritual strength (+10 Vigor)' : 'Recitace žalmů pro duchovní sílu (+10 Vigor)' },
             { id: 'task_scriptorium', icon: '✒️', title: isEn ? 'Scriptorium Copying Duty' : 'Služba v skriptoriu', desc: isEn ? 'Write scripture lines (+5 Research)' : 'Napsat 5 řádků písemností (+5 Výzkum)' },
-            { id: 'task_garden', icon: '🪴', title: isEn ? 'Herb Garden Tending' : 'Péče o klášterní zahrádku', desc: isEn ? 'Water herbs (+1 Herbs)' : 'Zalít bylinky a plevat plevel (+1 Byliny)' },
+            { id: 'task_garden', icon: '🪴', title: isEn ? 'Herb Garden Tending' : 'Péče o klášterní zahrádku', desc: isEn ? 'Water herbs (+1 Herbs)' : 'Zalít bylinky a plít plevel (+1 Byliny)' },
             { id: 'task_library', icon: '📖', title: isEn ? 'Library Cataloging' : 'Katalogizace knihovny', desc: isEn ? 'Inspect scroll condition (+3 Research)' : 'Prohlédnout stav svitků (+3 Výzkum)' }
         ];
 
