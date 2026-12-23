@@ -120,7 +120,8 @@
           const rearFoot=pedestal?.869:.997;
           const rearArt=`<g class="cv1-marker" transform="rotate(${tilt*.5} ${rearX} ${rearY})">${pic('graves/markers/'+marker,rearX-w*(pedestal?.445:.5),rearY-mh*rearFoot,w,mh)}</g>`;
           const candleX=protectedLid?29:15;
-          const candle=!neglected&&(recent||(lit&&ts%2===0));
+          // Votive candles on tended graves light at dusk, independent of timestamp parity.
+          const candle=!neglected&&(recent||lit);
           const title=esc(g.surname|| (lang==='en'?'Grave':'Hrob'));
           graveArt+=`<g class="cv1-grave" role="button" tabindex="0" aria-label="${title}" onclick="${esc(group.getAttribute('onclick'))}" onkeydown="${esc(group.getAttribute('onkeydown') || "if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click',{bubbles:true}));}")}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(3)})">
             <title>${title}</title><rect x="-26" y="-39" width="52" height="47" fill="transparent"/>
@@ -131,7 +132,7 @@
               ${neglected&&baseIdx!==4&&!protectedLid?`<g opacity=".44">${pic('graves/bases/sunken'+(snow?'-snow':''),-26,-19,52,25)}</g>`:''}
               ${protectedLid?'':`<g class="cv1-marker" transform="rotate(${tilt*.5} 0 -12)">${pic('graves/markers/'+marker,-w/2,-mh-10,w,mh)}</g>`}
             </g>
-            ${candle?`<g pointer-events="none" opacity="${lit?1:.67}"><ellipse cx="${candleX}" cy="0" rx="20" ry="8" fill="url(#cv1-candle-glow)" opacity=".55"/><circle class="cv1-glow" cx="${candleX}" cy="-7" r="25" fill="url(#cv1-candle-glow)" style="animation-delay:-${i*.17}s"/><rect x="${candleX-2.1}" y="-6" width="4.2" height="7" rx=".8" fill="url(#cv1-candle-cup)" stroke="#654125" stroke-width=".35"/><path class="cv1-flame" d="M${candleX} -13 Q${candleX-3.3} -8 ${candleX-1.1} -6.5 Q${candleX+2.7} -6 ${candleX} -13Z" fill="#ffca70" style="animation-delay:-${i*.11}s"/><ellipse cx="${candleX}" cy="-8.5" rx=".65" ry="1.6" fill="#fff2c8"/></g>`:''}
+            ${candle?`<g class="cv1-grave-candle" pointer-events="none" opacity="${lit?1:.67}"><ellipse cx="${candleX}" cy="0" rx="20" ry="8" fill="url(#cv1-candle-glow)" opacity=".55"/><circle class="cv1-glow" cx="${candleX}" cy="-7" r="25" fill="url(#cv1-candle-glow)" style="animation-delay:-${i*.17}s"/><rect x="${candleX-2.1}" y="-6" width="4.2" height="7" rx=".8" fill="url(#cv1-candle-cup)" stroke="#654125" stroke-width=".35"/><path class="cv1-flame" d="M${candleX} -13 Q${candleX-3.3} -8 ${candleX-1.1} -6.5 Q${candleX+2.7} -6 ${candleX} -13Z" fill="#ffca70" style="animation-delay:-${i*.11}s"/><ellipse cx="${candleX}" cy="-8.5" rx=".65" ry="1.6" fill="#fff2c8"/></g>`:''}
             <rect class="cv1-focus" x="-26" y="-39" width="52" height="47" rx="4" fill="none" stroke="#c6a674" opacity="0" pointer-events="none"/>
           </g>`;
         }
@@ -262,7 +263,8 @@
             const marker=grave.nahrobek?(markerIdx<2?'stone-arch':markerIdx<4?'stone-gable':'stone-pedestal'):(markerIdx===4?'cross-carved':markerIdx===2?'cross-twine':'cross-simple');
             const neglected=cond<40||index%3===1||(cond<75&&index%2===0);
             const recent=Date.now()-ts<this.CEMETERY_RECENT_DAYS*86400000;
-            const candle=!neglected&&(recent||(lit&&ts%2===0));
+            // Match the map: old tended graves deserve candlelight too.
+            const candle=!neglected&&(recent||lit);
             const p=atmo.palette(env), grade=p.base, objectGrade={...p.object,r:p.object.r*(neglected?.88:1),g:p.object.g*(neglected?.88:1),b:p.object.b*(neglected?.88:1)};
             const baseName=bases[baseIdx], layout=baseLayout(baseName);
             const policy=basePolicies[baseName];
