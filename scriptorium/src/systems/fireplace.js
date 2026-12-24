@@ -1603,11 +1603,164 @@ const FoculusScene = {
             })).concat([close])
         });
     },
+    // Purely visual ventilation preferences: no change to inventory, vigor,
+    // fire fuel, weather, pests, game save format, or heating mechanics.
+    WINDOW_PREF_KEY: 'scriptorium:foculus:windows:v1',
+    _windowPrefs: null,
+    _windowSeason: function(date) {
+        const month = date.getMonth();
+        const season = month < 2 || month === 11 ? 'winter' : month < 5 ? 'spring' : month < 8 ? 'summer' : 'autumn';
+        return { season, key: (date.getFullYear() - (month < 2 ? 1 : 0)) + ':' + season };
+    },
+    _windowPreferences: function(seasonKey) {
+        if (this._windowPrefs === null) {
+            let raw = null;
+            try { raw = JSON.parse(localStorage.getItem(this.WINDOW_PREF_KEY) || 'null'); } catch (_) {}
+            this._windowPrefs = raw && typeof raw === 'object' && raw.key === seasonKey
+                ? {key:seasonKey, left:typeof raw.left === 'boolean' ? raw.left : null, right:typeof raw.right === 'boolean' ? raw.right : null}
+                : {key:seasonKey,left:null,right:null};
+        }
+        if (this._windowPrefs.key !== seasonKey) this._windowPrefs = {key:seasonKey,left:null,right:null};
+        return this._windowPrefs;
+    },
+    _saveWindowPreferences: function(prefs) {
+        this._windowPrefs = prefs;
+        try { localStorage.setItem(this.WINDOW_PREF_KEY, JSON.stringify(prefs)); } catch (_) {}
+    },
+    _windowState: function(now, weather, current) {
+        const season = this._windowSeason(new Date(now));
+        const prefs = this._windowPreferences(season.key);
+        const temp = Number.isFinite(current?.temperature_2m) ? current.temperature_2m : null;
+        const wind = Number.isFinite(current?.wind_speed_10m) ? current.wind_speed_10m : null;
+        const wet = ['rain','drizzle','storm','snow','fog'].includes(weather);
+        // Winter always defaults closed. Wet/cold/windy conditions close auto
+        // casements in other seasons; a manual choice overrides each wing.
+        const autoOpen = season.season !== 'winter' && !wet && weather !== 'unknown'
+            && (wind === null || wind < 35)
+            && (temp === null ? season.season === 'summer' : temp >= (season.season === 'summer' ? 12 : 15));
+        return {
+            season:season.season, key:season.key, temp, wind, weather,
+            left:prefs.left === null ? autoOpen : prefs.left,
+            right:prefs.right === null ? autoOpen : prefs.right,
+            manualLeft:prefs.left !== null, manualRight:prefs.right !== null,
+            frost:temp !== null && temp <= 0
+        };
+    },
+    _windowCondition: function(weather, code) {
+        const labels = {
+            clear:['Jasno','Clear'], cloud:['Oblačno','Cloudy'], fog:['Mlha','Fog'],
+            drizzle:['Mrholení','Drizzle'], rain:['Déšť','Rain'], snow:['Sněžení','Snow'],
+            storm:['Bouřka','Thunderstorm'], unknown:['Počasí není dostupné','Weather unavailable']
+        };
+        if (weather === 'cloud' && Number(code) === 1) return this._text('Převážně jasno','Mainly clear');
+        if (weather === 'cloud' && Number(code) === 2) return this._text('Polojasno','Partly cloudy');
+        if (weather === 'cloud' && Number(code) === 3) return this._text('Zataženo','Overcast');
+        if (weather === 'rain' && [65,67,82].includes(Number(code))) return this._text('Silný déšť','Heavy rain');
+        if (weather === 'snow' && [75,86].includes(Number(code))) return this._text('Husté sněžení','Heavy snow');
+        const label = labels[weather] || labels.unknown;
+        return this._text(label[0],label[1]);
+    },
+    _windowWeatherText: function(w, code) {
+        const bits = [this._windowCondition(w.weather,code)];
+        if (w.temp !== null) bits.push(Math.round(w.temp) + ' °C');
+        if (w.wind !== null) bits.push(this._text('Vítr','Wind') + ' ' + Math.round(w.wind) + ' km/h');
+        return bits.join(' · ');
+    },
+    _windowStatus: function(w) {
+        return (Number(w.left)+Number(w.right)) + '/2 ' + this._text('otevřeno','open');
+    },
+    _paintWindow: function(stage, model) {
+        const w = model.window;
+        if (!w) return;
+        stage.dataset.wingLeft = w.left ? 'open' : 'closed';
+        stage.dataset.wingRight = w.right ? 'open' : 'closed';
+        stage.dataset.frost = String(w.frost);
+        stage.dataset.windowInsect = String((w.left || w.right) && model.flies > 0
+            && w.season === 'summer' && (w.temp === null || w.temp >= 15) && ['clear','cloud'].includes(w.weather));
+        const weatherText = this._windowWeatherText(w,model.code);
+        const label = this._text('Okno','Window') + ' · ' + this._windowStatus(w);
+        const tooltip = this._el('foculus-window-tooltip');
+        if (tooltip) this._setText(tooltip,weatherText + ' · ' + this._windowStatus(w));
+        const cap = this._el('foculus-window-caption');
+        if (cap) {
+            this._setText(cap,label);
+            cap.title = weatherText;
+            cap.setAttribute('aria-label',label + ', ' + weatherText);
+        }
+        const hit = this._el('foculus-window-hit');
+        if (hit) hit.setAttribute('aria-label',label + ', ' + this._text('pohled ven a ovládání křídel','outdoor conditions and casement controls'));
+        const side = this._el('foculus-side-window-hit');
+        if (side) {
+            side.title = weatherText;
+            side.setAttribute('aria-label',this._text('Boční okno: ','Side window: ') + weatherText);
+        }
+        const sideTip = this._el('foculus-side-window-tooltip');
+        if (sideTip) this._setText(sideTip,weatherText);
+    },
+    toggleWindowWing: function(wing) {
+        if (!['left','right'].includes(wing)) return false;
+        const stage = this._el('foculus-stage');
+        if (!this._visible(stage)) return false;
+        const w = this._snapshot(Date.now()).window;
+        const prefs = {...this._windowPreferences(w.key),[wing]:!w[wing]};
+        this._saveWindowPreferences(prefs);
+        this.render();
+        return true;
+    },
+    autoWindows: function() {
+        const stage = this._el('foculus-stage');
+        if (!this._visible(stage)) return false;
+        const w = this._snapshot(Date.now()).window;
+        this._saveWindowPreferences({key:w.key,left:null,right:null});
+        this.render();
+        return true;
+    },
+    // Existing notification modal: on tap the game exposes a larger, live
+    // visual preview and individual casement controls. Side window is fixed.
+    inspectWindow: function(which) {
+        if (typeof NotificationSystem === 'undefined') return;
+        const model = this._snapshot(Date.now());
+        const w = model.window;
+        const weather = this._escape(this._windowWeatherText(w,model.code));
+        const close = {label:this._text('Zavřít','Close'),type:'default',effect:function(){}};
+        if (which === 'side') {
+            NotificationSystem.modal({
+                title:this._text('Boční okno','Side window'),
+                text:'<strong>' + weather + '</strong><br>' + this._text('Stejné počasí jako u krbu. Toto vysoké okno je pevně zasklené.','The same weather as at the hearth. This tall window is fixed glazing.'),
+                choices:[close]
+            });
+            return;
+        }
+        const status = (open,manual) => (open ? this._text('otevřené','open') : this._text('zavřené','closed'))
+            + (manual ? ' · ' + this._text('ručně','manual') : ' · ' + this._text('auto','auto'));
+        const intense = [65,67,75,82,86,96,99].includes(Number(model.code)) ? 'heavy' : 'normal';
+        const visual = '<div class="fc-window-detail" aria-hidden="true" data-phase="' + model.phase +
+            '" data-weather="' + w.weather + '" data-weather-intensity="' + intense +
+            '" data-wing-left="' + (w.left?'open':'closed') + '" data-wing-right="' + (w.right?'open':'closed') +
+            '" data-frost="' + w.frost + '"><div class="foculus-window"><span class="foculus-window-frame"></span>' +
+            '<span class="foculus-window-pane foculus-window-pane-left"></span><span class="foculus-window-pane foculus-window-pane-right"></span>' +
+            '<span class="foculus-window-sash foculus-window-sash-left"></span><span class="foculus-window-sash foculus-window-sash-right"></span></div></div>';
+        const title = this._text('Gotické dvojokno','Gothic double window');
+        NotificationSystem.modal({
+            title,
+            text:'<div class="fc-window-inspect">' + visual + '<div><p class="fc-window-detail-label">' + weather + '</p>'
+                + '<p>' + this._text('Levé křídlo','Left casement') + ': ' + status(w.left,w.manualLeft) + '</p>'
+                + '<p>' + this._text('Pravé křídlo','Right casement') + ': ' + status(w.right,w.manualRight) + '</p>'
+                + '<p><small>' + this._text('Automatika reaguje na sezónu a počasí.','Automatic mode follows season and weather.') + '</small></p></div></div>',
+            choices:[
+                {label:this._text(w.left?'Zavřít levé křídlo':'Otevřít levé křídlo',w.left?'Close left casement':'Open left casement'),type:'primary',effect:()=>{this.toggleWindowWing('left');this.inspectWindow();}},
+                {label:this._text(w.right?'Zavřít pravé křídlo':'Otevřít pravé křídlo',w.right?'Close right casement':'Open right casement'),type:'primary',effect:()=>{this.toggleWindowWing('right');this.inspectWindow();}},
+                {label:this._text('Automatika','Automatic'),type:'default',effect:()=>{this.autoWindows();this.inspectWindow();}},
+                close
+            ]
+        });
+    },
     _snapshot: function(now) {
         const date = new Date(now);
         const hour = date.getHours() + date.getMinutes() / 60;
         const phase = this._phase(hour);
-        const code = typeof WeatherSystem !== 'undefined' ? WeatherSystem.cache?.current?.weather_code : null;
+        const current = typeof WeatherSystem !== 'undefined' ? WeatherSystem.cache?.current : null;
+        const code = current?.weather_code ?? null;
         const weather = this._weather(code);
         const fire = GameState.fire || {};
         const fuel = fire.active ? this._clamp(fire.fuelMs / FireplaceSystem.MAX_FUEL_MS, 0, 1) : 0;
@@ -1618,7 +1771,7 @@ const FoculusScene = {
         const flyMult = typeof DecaySystem !== 'undefined' && DecaySystem.fliesMult ? DecaySystem.fliesMult() : 1;
         let flies = flyMult <= 1.05 ? 0 : flyMult <= 1.4 ? 1 : flyMult <= 1.7 ? 2 : 4;
         if (phase === 'night') flies = Math.max(0, flies - 1);
-        return { phase, weather, code, fuel, mice, flies, light: this._light(now), mantel:this._mantelCandle(now), candleStock:this._availableCandles().reduce((sum,c)=>sum+c.qty,0) };
+        return { phase, weather, code, window:this._windowState(now,weather,current), fuel, mice, flies, light: this._light(now), mantel:this._mantelCandle(now), candleStock:this._availableCandles().reduce((sum,c)=>sum+c.qty,0) };
     },
     _visible: function(stage) {
         return !!stage && stage.isConnected && stage.offsetParent !== null && !document.hidden;
@@ -1642,6 +1795,7 @@ const FoculusScene = {
         stage.dataset.weather = model.weather;
         stage.dataset.weatherIntensity = [65, 67, 75, 82, 86, 96, 99].includes(Number(model.code))
             ? 'heavy' : 'normal';
+        this._paintWindow(stage,model);
         const v = (key, value) => stage.style.setProperty(key, String(value));
         v('--fire-glow', model.fuel ? (.075 + model.fuel * .40).toFixed(3) : 0);
         const light = model.light;
@@ -1756,4 +1910,5 @@ const FoculusScene = {
         });
     }
 };
+
 

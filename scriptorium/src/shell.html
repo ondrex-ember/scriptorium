@@ -3911,7 +3911,7 @@
 	<link rel="stylesheet" href="/styles/illuminated-titles-and-lumen.css">
     <link rel="stylesheet" href="/styles/illuminated-bibliotheca-folio.css?v=1.1">
     <link rel="stylesheet" href="/styles/illuminated-forum-pecuarium.css?v=1.1">
-    <link rel="stylesheet" href="/styles/foculus-room.css?v=1.3">
+    <link rel="stylesheet" href="/styles/foculus-room.css?v=1.5">
     <!-- Phone landscape layout (all designs): rail full height + 56px header. Loaded last. -->
     <link rel="stylesheet" href="/styles/landscape-compact.css">
 </head>
@@ -4705,11 +4705,25 @@
                         <!-- v1.3: three architectural bays; the middle remains the live scene. -->
                         <div class="foculus-hall">
                             <span class="foculus-side-window" aria-hidden="true"></span>
+                            <button type="button" class="foculus-side-window-hit" id="foculus-side-window-hit" aria-label="Boční okno" aria-describedby="foculus-side-window-tooltip" onclick="FoculusScene.inspectWindow('side')">
+                                <span class="foculus-side-window-tooltip" id="foculus-side-window-tooltip" role="tooltip"></span>
+                            </button>
                             <div class="foculus-center">
                                 <figure class="foculus-room">
                                 <div id="foculus-stage" data-phase="evening" data-weather="clear">
                                     <div class="foculus-backdrop" aria-hidden="true"></div>
-                                    <div class="foculus-window" aria-hidden="true"></div>
+                                    <div class="foculus-window" aria-hidden="true">
+                                        <span class="foculus-window-frame"></span>
+                                        <span class="foculus-window-pane foculus-window-pane-left"></span>
+                                        <span class="foculus-window-pane foculus-window-pane-right"></span>
+                                        <span class="foculus-window-sash foculus-window-sash-left"></span>
+                                        <span class="foculus-window-sash foculus-window-sash-right"></span>
+                                    </div>
+                                    <span class="foculus-window-gnat" aria-hidden="true"></span>
+                                    <div class="foculus-window-control">
+                                        <button type="button" id="foculus-window-hit" aria-label="Okno: počasí a okenice" aria-describedby="foculus-window-tooltip" onclick="FoculusScene.inspectWindow()"></button>
+                                        <span id="foculus-window-tooltip" role="tooltip" class="foculus-window-tooltip"></span>
+                                    </div>
                                     <div class="foculus-lighting" aria-hidden="true"></div>
                                     <div id="fireplace-visual-foculus" aria-hidden="true"></div>
                                     <div class="foculus-vignette" aria-hidden="true"></div>
@@ -4736,6 +4750,7 @@
                                 </div>
                                 <figcaption class="foculus-caption">
                                     <span id="foculus-time-caption"></span>
+                                    <button type="button" id="foculus-window-caption" onclick="FoculusScene.inspectWindow()">Okno</button>
                                     <button type="button" id="foculus-light-caption" hidden onclick="FoculusScene.inspectLight()"></button>
                                     <button type="button" id="foculus-mantel-caption" onclick="FoculusScene.inspectMantel()">🕯 Svícen</button>
                                     <button type="button" id="foculus-mice-caption" hidden onclick="FoculusScene.inspectPests('mice')"></button>
@@ -5807,4 +5822,5 @@
 </body>
 
 </html>
+
 
