@@ -220,9 +220,36 @@ The monastery's holdings include books of craft and nature — Theophilus on col
 // 4. NPC PÍSAŘ - Interaktivní postava v Scriptorium
 // ================================================
 
+// Until a press stands in the monastery, Bartoloměj does not speak of printing. Every text about it
+// stays here unchanged and returns by itself once the letterpress step sets GameState.flags.pressBuilt.
+//   beforePress: { … }  — wording used until then (replaces the given fields)
+//   beforePress: null   — left out until then
 const ScribeNPC = {
     name: 'Mistr Bartoloměj, Starý Písař',
     icon: '🖋️',
+
+    pressStands: function () { return !!(GameState.flags && GameState.flags.pressBuilt); },
+
+    // The entry as he would say it now, or null when he keeps it to himself.
+    resolve: function (entry) {
+        if (this.pressStands() || entry.beforePress === undefined) return entry;
+        return entry.beforePress && { ...entry, ...entry.beforePress };
+    },
+
+    wisdom: function (lang) {
+        const lines = lang === 'en' ? this.dialogues.random_wisdom_en : this.dialogues.random_wisdom;
+        if (this.pressStands()) return lines;
+        const before = this.dialogues.random_wisdom_before_press;
+        return before.keep.map(i => lines[i]).concat(before[lang === 'en' ? 'en' : 'cs']);
+    },
+
+    // A topic heard in its earlier wording can be asked again once the press stands.
+    topicKey: function (topic) {
+        return topic.beforePress && !this.pressStands() ? topic.id + '_before' : topic.id;
+    },
+    wasAsked: function (askedTopics, topic) {
+        return askedTopics.includes(topic.id) || (!this.pressStands() && askedTopics.includes(topic.id + '_before'));
+    },
 
     dialogues: {
         first_visit: {
@@ -241,7 +268,21 @@ And now? Clack-clack-clack... thy infernal presses of iron and wood spew forth c
 
 But... though I hold thy craft in contempt from the very depths of my heart, I see in thine eyes the same hunger for knowledge I myself once bore, fifty years past, when first I took a quill-pen in hand. I have tales for thee, young printer. Tales of blood, betrayal, ink, and secrets of those who stood at the press long before thee. Tales thou shalt find in none of thy printed books. Hast thou patience enough to hear an old man speak?"`,
             options: ['Ano, mistře. Vypravuj!', 'Možná později, lisy nepočkají.'],
-            options_en: ['Aye, master. Speak on!', 'Perhaps another time — the presses wait not.']
+            options_en: ['Aye, master. Speak on!', 'Perhaps another time — the presses wait not.'],
+            beforePress: {
+                text: `*Starý muž s hlubokými vráskami a prsty navždy zčernalými od duběnkového inkoustu pomalu zvedne zrak od svého pulpitu. Ve vzduchu je cítit těžká, starobylá vůně pergamenu a včelího vosku.*
+
+"Ah... slyším ty tvé kroky. Zase někdo mladý. Přišel sis pro knihu, nebo si jen ohřát ruce u mé svíčky? Vzal jsem do ruky brk před padesáti lety, chlapče, a od té doby jsem ho skoro neodložil. Jedna jediná kniha stojí tolik, co celá usedlost. Každé slovo, každý tah perem je modlitba. Každá stránka je neopakovatelný unikát.
+
+Mnozí to berou jako námezdní práci: tolik listů, tolik grošů. Já ne. A v tvých očích vidím stejný hlad po vědění, jaký jsem měl tehdy já. Mám pro tebe příběhy. Příběhy krve, zrady, inkoustu a tajemství o těch, kdo u pulpitu seděli dávno před tebou. Máš vůbec dost trpělivosti poslouchat starce?"`,
+                text_en: `*An old man, deep-furrowed of brow and fingers forever blackened with oak-gall ink, slowly lifteth his gaze from his writing-desk. Upon the air hangeth a heavy, ancient scent of parchment and beeswax.*
+
+"Ah... I hear thy footfall. Another young one. Art thou come for a book, or only to warm thy hands at my candle? Fifty years past I took a quill in hand, lad, and scarce have I laid it down since. A single volume costeth as much as an entire farmstead. Every word, every stroke of the pen is a prayer. Every page is unrepeatable, unique.
+
+Many take it for hired labour: so many leaves, so many groats. Not I. And in thine eyes I see the same hunger for knowledge I myself once bore. I have tales for thee. Tales of blood, betrayal, ink, and secrets of those who sat at the desk long before thee. Hast thou patience enough to hear an old man speak?"`,
+                options: ['Ano, mistře. Vypravuj!', 'Možná později, práce nepočká.'],
+                options_en: ['Aye, master. Speak on!', 'Perhaps another time — the work waits not.']
+            }
         },
 
         trade_info: {
@@ -301,6 +342,25 @@ In exchange, I shall reveal to thee the secret of one book from thine own librar
             `"University students of old did not buy a book whole — they hired a quire, copied it, returned it, hired the next. Pecie, it was called. The stationer watched over every leaf as over the apple of his eye. Thy presses sell whole volumes outright. Faster, aye. But the student who copied every word himself knew it by heart. Thine, who merely bought the book, may never even read it."`
         ],
 
+        // keep: indexes of the lines above that do not speak of printing (the same in both languages)
+        random_wisdom_before_press: {
+            keep: [9, 12, 14, 15, 16],
+            cs: [
+                `"Víš z čeho je můj inkoust? Vyrábíme ho pečlivě z dubových duběnek, zelené skalice a arabské gumy. Reaguje přímo s pergamenem a vpaluje se hluboko do něj. Vydrží ostrý a černý tisíc let!"`,
+                `"Rychlost. Pořád se honíte jen za rychlostí. Víš, kolik trvá mně jednu stranu krasopisně opsat a složitě iluminovat? Tři čisté hodiny bez jediného mrknutí oka. Kdo spěchá, ten škrábe. Kdo nespěchá, ten píše."`,
+                `"Kniha není připoutána ke stolu jen tak pro nic za nic. Řetěz, catena, bývá dražší než leckterý svazek, co drží. Kdo krade knihu, krade statek."`,
+                `"Titulní listy nemáme, chlapče. Kniha začíná rovnou textem. Jak je od sebe rozeznat, když jich v jedné truhle leží sto stejně začínajících? Podle druhého listu — secundo folio. Každý opis se liší už na druhé straně."`,
+                `"Univerzitní studenti si nekupují knihu vcelku — najmou si arch, opíší ho, vrátí, půjčí si další. Pecie, říká se tomu. Stacionář si hlídá každý list jako oko v hlavě. A student, co si sám přepsal každé slovo, ho zná nazpaměť."`
+            ],
+            en: [
+                `"Knowest thou of what my ink is made? We make it with great care from oak-galls, green vitriol, and gum arabic. It bindeth itself unto the parchment and burneth deep within it. It shall remain sharp and black a thousand years!"`,
+                `"Speed. Ever dost thou chase after speed alone. Knowest thou how long it taketh me to copy a single page fair and illuminate it with care? Three full hours, without so much as a blink. He who hasteth, scratcheth. He who hasteth not, writeth."`,
+                `"A book is not chained to the desk for nothing. The catena, the chain, oft costeth dearer than many a volume it holdeth. He who steals a book steals a farmstead."`,
+                `"Title pages we have none, lad. A book beginneth straightway with the text. How to tell one from another, when a hundred lie in one chest, all beginning alike? By the second leaf — secundo folio. Every copy differeth by the second page."`,
+                `"University students buy not a book whole — they hire a quire, copy it, return it, hire the next. Pecie, it is called. The stationer watcheth over every leaf as over the apple of his eye. And the student who copied every word himself knoweth it by heart."`
+            ]
+        },
+
         after_trade: {
             text: `*Starý písař se třesoucí rukou převezme tvůj papír. Opatrně ho pohladí bříšky prstů, jako by hodnotil jeho samotnou duši, a zkoumá ho proti mihotavému světlu svíčky.*
 
@@ -331,42 +391,60 @@ Yet thou hast kept thy word without complaint, and thy hunger for knowledge is p
             id: 't01', minRelation: 0,
             title: 'Jak se dělal pergamen', title_en: 'How parchment was made',
             text: `"Kůže, chlapče. Ovčí, kozí, telecí. Namočená do vápna, aby pustila srst, napjatá na rám a škrábaná půlměsícovým nožem, dokud není tenká jako tvé svědomí. Pak se leští pemzou. Trvá to týdny. Žádný stroj ti nedá pergamen za den."`,
-            text_en: `"Hide, lad. Sheep, goat, calf. Soaked in lime till the hair lets go, stretched on a frame, and scraped with a half-moon knife till it's thin as thy conscience. Then polished with pumice. It taketh weeks. No machine shall give thee parchment in a day."`
+            text_en: `"Hide, lad. Sheep, goat, calf. Soaked in lime till the hair lets go, stretched on a frame, and scraped with a half-moon knife till it's thin as thy conscience. Then polished with pumice. It taketh weeks. No machine shall give thee parchment in a day."`,
+            beforePress: {
+                text: `"Kůže, chlapče. Ovčí, kozí, telecí. Namočená do vápna, aby pustila srst, napjatá na rám a škrábaná půlměsícovým nožem, dokud není tenká jako tvé svědomí. Pak se leští pemzou. Trvá to týdny. Pergamen za den ti nedá nikdo na světě."`,
+                text_en: `"Hide, lad. Sheep, goat, calf. Soaked in lime till the hair lets go, stretched on a frame, and scraped with a half-moon knife till it's thin as thy conscience. Then polished with pumice. It taketh weeks. No man alive shall give thee parchment in a day."`
+            }
         },
 
         {
             id: 't02', minRelation: 0,
             title: 'Jak se dělal inkoust', title_en: 'How the ink was made',
             text: `"Duběnky z dubu, zelená skalice, arabská guma a voda. Necháš to stát, procedíš, a máš inkoust, co se zakousne do kůže a zčerná navěky. Tvůj tiskařský inkoust ze sazí? Ten leží na povrchu jako lež. Můj se stal součástí stránky."`,
-            text_en: `"Oak-galls, green vitriol, gum arabic, and water. Let it stand, strain it, and thou hast ink that bites into the skin and blackens forever. Thy printer's ink of soot? That lieth upon the surface like a falsehood. Mine became part of the page itself."`
+            text_en: `"Oak-galls, green vitriol, gum arabic, and water. Let it stand, strain it, and thou hast ink that bites into the skin and blackens forever. Thy printer's ink of soot? That lieth upon the surface like a falsehood. Mine became part of the page itself."`,
+            beforePress: {
+                text: `"Duběnky z dubu, zelená skalice, arabská guma a voda. Necháš to stát, procedíš, a máš inkoust, co se zakousne do kůže a zčerná navěky. Obyčejné saze s gumou? Ty leží na povrchu jako lež. Můj inkoust se stane součástí stránky."`,
+                text_en: `"Oak-galls, green vitriol, gum arabic, and water. Let it stand, strain it, and thou hast ink that bites into the skin and blackens forever. Common soot and gum? That lieth upon the surface like a falsehood. Mine becometh part of the page itself."`
+            }
         },
 
         {
             id: 't03', minRelation: 0,
             title: 'Co je iniciála a rubrikace', title_en: 'What is an initial and rubrication',
             text: `"Rubrica — červená hlinka nebo rumělka. Prvá litera na stránce se maluje tou barvou, aby oko vědělo: tady začíná nová myšlenka. My tomu říkáme rubrikace. Tvůj lis to všechno tiskne černě, jednotvárně, jako by na začátku nezáleželo."`,
-            text_en: `"Rubrica — red ochre, or cinnabar. The first letter on a page is painted in that colour, so the eye knoweth: here beginneth a new thought. We call it rubrication. Thy press printeth it all in black, monotonous, as though beginnings mattered not at all."`
+            text_en: `"Rubrica — red ochre, or cinnabar. The first letter on a page is painted in that colour, so the eye knoweth: here beginneth a new thought. We call it rubrication. Thy press printeth it all in black, monotonous, as though beginnings mattered not at all."`,
+            beforePress: {
+                text: `"Rubrica — červená hlinka nebo rumělka. Prvá litera na stránce se maluje tou barvou, aby oko vědělo: tady začíná nová myšlenka. My tomu říkáme rubrikace. Bez ní je stránka jako pole bez mezí — oko neví, kde začít."`,
+                text_en: `"Rubrica — red ochre, or cinnabar. The first letter on a page is painted in that colour, so the eye knoweth: here beginneth a new thought. We call it rubrication. Without it a page is as a field without balks — the eye knoweth not where to begin."`
+            }
         },
 
         {
             id: 't04', minRelation: 0,
             title: 'Jak dlouho trvá opsat Bibli', title_en: 'How long it takes to copy a Bible',
             text: `"Dobrý rok, chlapče. Někdy déle, má-li být zdobená. Ruka bolí, oči slzí, ale každé slovo je tvoje, protože jsi ho sám napsal. Tvůj lis to udělá za pár týdnů a nikdo, kdo to vytiskl, přitom nepřečetl jediný verš."`,
-            text_en: `"A good year, lad. Longer, should it be adorned. The hand aches, the eyes weep, but every word is thine own, for thou hast written it thyself. Thy press doth it in a few weeks, and not one who printed it hath read a single verse thereof."`
+            text_en: `"A good year, lad. Longer, should it be adorned. The hand aches, the eyes weep, but every word is thine own, for thou hast written it thyself. Thy press doth it in a few weeks, and not one who printed it hath read a single verse thereof."`,
+            beforePress: {
+                text: `"Dobrý rok, chlapče. Někdy déle, má-li být zdobená. Ruka bolí, oči slzí, ale každé slovo je tvoje, protože jsi ho sám napsal. A kdo ji celou opsal, ten ji taky celou přečetl. To o sobě nemůže říct leckterý kněz."`,
+                text_en: `"A good year, lad. Longer, should it be adorned. The hand aches, the eyes weep, but every word is thine own, for thou hast written it thyself. And he who hath copied it whole hath read it whole. Many a priest cannot say as much."`
+            }
         },
 
         {
             id: 't05', minRelation: 0,
             title: 'Kdo byl Johannes Gutenberg', title_en: 'Who was Johannes Gutenberg',
             text: `"Muž z Mohuče, co spojil kov, olej a lis do jedné pekelné mašiny. Kolem roku 1450. Jeho čtyřicetidvouřádková Bible ukázala světu, co tvůj cech dovede. A přesto zemřel v bídě, obraný o vlastní dílo tím zrádcem Fustem. Zapamatuj si to jméno — Fust, ne Faust."`,
-            text_en: `"A man of Mainz who bound metal, oil, and press into one infernal machine. Round about 1450. His forty-two-line Bible showed the world what thy guild could do. And yet he died in poverty, stripped of his own life's work by that traitor Fust. Remember the name well — Fust, not Faust."`
+            text_en: `"A man of Mainz who bound metal, oil, and press into one infernal machine. Round about 1450. His forty-two-line Bible showed the world what thy guild could do. And yet he died in poverty, stripped of his own life's work by that traitor Fust. Remember the name well — Fust, not Faust."`,
+            beforePress: null
         },
 
         {
             id: 't06', minRelation: 0,
             title: 'Co je inkunábule', title_en: 'What is an incunable',
             text: `"Latinsky 'in cunabulis' — v kolébce. Tak se říká každé knize vytištěné před rokem 1501. Vaše řemeslo je ještě v plenkách, chlapče. Jestli přežije padesát let, uvidíme, jaké z toho vyroste dítě."`,
-            text_en: `"Latin — 'in cunabulis.' In the cradle. So is called every book printed before the year 1501. Thy craft is yet in its swaddling clothes, lad. Should it survive fifty years, we shall see what manner of child grows from it."`
+            text_en: `"Latin — 'in cunabulis.' In the cradle. So is called every book printed before the year 1501. Thy craft is yet in its swaddling clothes, lad. Should it survive fifty years, we shall see what manner of child grows from it."`,
+            beforePress: null
         },
 
         // ── PÁSMO B (vztah 15) — hlubší řemeslo ──────────────────────────────
@@ -374,7 +452,11 @@ Yet thou hast kept thy word without complaint, and thy hunger for knowledge is p
             id: 't07', minRelation: 15,
             title: 'Iluminace a zlacení', title_en: 'Illumination and gilding',
             text: `"Zlatý plátek, vaječný bílek jako pojivo, a modř z tlučeného lazuritu — dražší než samo zlato, dovážená až z Persie. Znal jsem jeptišku, co si štětec s lazuritem olizovala, aby nezplýtvala ani zrnkem. Tvůj lis neumí ani ždibec téhle barvy."`,
-            text_en: `"Gold leaf, egg-white for a binder, and blue from crushed lapis lazuli — dearer than gold itself, brought all the way from Persia. I knew a nun who licked her brush clean of lapis so as not to waste a single grain. Thy press knoweth not so much as a speck of that colour."`
+            text_en: `"Gold leaf, egg-white for a binder, and blue from crushed lapis lazuli — dearer than gold itself, brought all the way from Persia. I knew a nun who licked her brush clean of lapis so as not to waste a single grain. Thy press knoweth not so much as a speck of that colour."`,
+            beforePress: {
+                text: `"Zlatý plátek, vaječný bílek jako pojivo, a modř z tlučeného lazuritu — dražší než samo zlato, dovážená až z Persie. Znal jsem jeptišku, co si štětec s lazuritem olizovala, aby nezplýtvala ani zrnkem. Takovou modř ti žádná jiná barva nenahradí."`,
+                text_en: `"Gold leaf, egg-white for a binder, and blue from crushed lapis lazuli — dearer than gold itself, brought all the way from Persia. I knew a nun who licked her brush clean of lapis so as not to waste a single grain. No other colour shall stand in for such a blue."`
+            }
         },
 
         {
@@ -417,28 +499,32 @@ Yet thou hast kept thy word without complaint, and thy hunger for knowledge is p
             id: 't13', minRelation: 35,
             title: 'Fust a legenda o Faustovi', title_en: 'Fust and the legend of Faust',
             text: `"Lidé slyší jméno Fust a jméno Faust a v hospodě jim to splyne v jedno. Prostý lid věřil, že tolik identických stránek nemůže udělat člověk — musí to být čarodějnictví, pakt s ďáblem. Pravda je prostší a horší: Fust prostě obral Gutenberga o dílo a zbohatl na tom."`,
-            text_en: `"Folk hear the name Fust and the name Faust, and in the tavern the two run together. The common people believed so many identical pages could not be the work of man — it must be sorcery, a pact with the devil. The truth is plainer, and worse: Fust simply robbed Gutenberg of his life's work, and grew rich upon it."`
+            text_en: `"Folk hear the name Fust and the name Faust, and in the tavern the two run together. The common people believed so many identical pages could not be the work of man — it must be sorcery, a pact with the devil. The truth is plainer, and worse: Fust simply robbed Gutenberg of his life's work, and grew rich upon it."`,
+            beforePress: null
         },
 
         {
             id: 't14', minRelation: 35,
             title: 'Jiří Melantrich', title_en: 'Jiří Melantrich',
             text: `"Ne obyčejný tiskař v zástěře — obchodní dravec s čichem na krev a peníze. Takoví přežívají a zakládají dynastie. Slabí a příliš poctiví mizí beze stopy. Nelíbí se mi to, ale historie mu za pravdu dává."`,
-            text_en: `"No common printer in an apron — a beast of commerce with a nose for blood and coin. Such men survive and found dynasties. The weak, and those too honest by half, vanish without trace. I like it not, yet history proveth him right."`
+            text_en: `"No common printer in an apron — a beast of commerce with a nose for blood and coin. Such men survive and found dynasties. The weak, and those too honest by half, vanish without trace. I like it not, yet history proveth him right."`,
+            beforePress: null
         },
 
         {
             id: 't15', minRelation: 35,
             title: 'Nicolas Jenson a benátská antikva', title_en: 'Nicolas Jenson and the Venetian roman type',
             text: `"Benátčan, co navrhl písmo podle humanistických rukopisů — tak čitelné, že se jeho tvary staly vzorem pro pozdější antikvy. I mezi tiskaři jsou tedy řemeslníci se vkusem. Jenson mě skoro obměkčil. Skoro."`,
-            text_en: `"A Venetian who designed a type after the humanist hand — so legible that its forms became a model for the roman types that followed. So even among printers there are craftsmen of taste. Jenson near softened my heart toward thy trade. Near."`
+            text_en: `"A Venetian who designed a type after the humanist hand — so legible that its forms became a model for the roman types that followed. So even among printers there are craftsmen of taste. Jenson near softened my heart toward thy trade. Near."`,
+            beforePress: null
         },
 
         {
             id: 't16', minRelation: 35,
             title: 'Aldus Manutius a kapesní vydání', title_en: 'Aldus Manutius and the pocket edition',
             text: `"Griffo vyřezal pro Manutia kurzívu napodobující úsporný rukopis kancléřů — a Manutius z ní udělal kapesní Vergilia. První kniha, co se vešla do brašny na cesty. Praktický nápad. Přiznávám to nerad."`,
-            text_en: `"Griffo cut a cursive type for Manutius, in imitation of the chancery scribe's economical hand — and Manutius made of it a pocket Virgil. The first book small enough for a traveller's satchel. A practical notion. I own it grudgingly."`
+            text_en: `"Griffo cut a cursive type for Manutius, in imitation of the chancery scribe's economical hand — and Manutius made of it a pocket Virgil. The first book small enough for a traveller's satchel. A practical notion. I own it grudgingly."`,
+            beforePress: null
         },
 
         {
@@ -452,7 +538,8 @@ Yet thou hast kept thy word without complaint, and thy hunger for knowledge is p
             id: 't18', minRelation: 35,
             title: 'Klášterní knihovna před tiskem', title_en: 'The monastic library before printing',
             text: `"Ticho scriptoria, chlapče — to bylo posvátnější než leckterá mše. Řady mnichů, každý nad svým pulpitem, škrábání brku a nic víc. Žádný klapot, žádný spěch. Jen slovo za slovem, jako modlitba bez konce."`,
-            text_en: `"The silence of the scriptorium, lad — holier than many a mass. Rows of monks, each at his own desk, the scratch of the quill and nothing more. No clacking, no haste. Only word after word, like a prayer without end."`
+            text_en: `"The silence of the scriptorium, lad — holier than many a mass. Rows of monks, each at his own desk, the scratch of the quill and nothing more. No clacking, no haste. Only word after word, like a prayer without end."`,
+            beforePress: { title: 'Ticho ve skriptoriu', title_en: 'The silence of the scriptorium' }
         },
 
         // ── PÁSMO D (vztah 50) — otevírá se osobně ───────────────────────────
@@ -467,28 +554,38 @@ Yet thou hast kept thy word without complaint, and thy hunger for knowledge is p
             id: 't20', minRelation: 50,
             title: 'Co čeká starého písaře', title_en: 'What awaits an old scribe',
             text: `"Řemeslo, co umím, umírá se mnou. Nikdo mladý se už neučí opisovat tak, jak jsem se učil já. Až zemřu, možná já sám budu poslední, kdo si pamatuje, jak se správně ořezává brk. To je zvláštní tíha, nést v sobě konec něčeho."`,
-            text_en: `"The craft I know is dying with me. No young man learns to copy as I once learned. When I die, I may well be the last who remembers how properly to trim a quill. It is a strange weight, to carry within oneself the end of a thing."`
+            text_en: `"The craft I know is dying with me. No young man learns to copy as I once learned. When I die, I may well be the last who remembers how properly to trim a quill. It is a strange weight, to carry within oneself the end of a thing."`,
+            beforePress: {
+                text: `"Řemeslo, co umím, se nepředává slovy, jen z ruky do ruky. Mladí spěchají a brk ořezávají jako klacek. Až zemřu, kdo jim ukáže, jak se to dělá správně? To je zvláštní tíha, nést v sobě něco, co nemáš komu předat."`,
+                text_en: `"The craft I know passeth not by words, only from hand to hand. The young make haste and trim a quill as one hacks at a stick. When I die, who shall show them how it is rightly done? It is a strange weight, to carry within oneself a thing one hath none to give to."`
+            }
         },
 
         {
             id: 't21', minRelation: 50,
             title: 'Proč někteří přešli k tiskařům', title_en: 'Why some went over to the printers',
             text: `"Chudoba, chlapče, ne zrada srdce. Mnozí z mých bratří skončili jako sazeči, protože hlad je silnější než přesvědčení. Přizpůsobili se fyzicky. Jestli se přizpůsobili i uvnitř, na to jsem se nikdy neodvážil zeptat."`,
-            text_en: `"Poverty, lad, not treachery of the heart. Many of my brothers ended as compositors of type, for hunger is stronger than conviction. They bent in body. Whether they bent within as well, I never dared to ask."`
+            text_en: `"Poverty, lad, not treachery of the heart. Many of my brothers ended as compositors of type, for hunger is stronger than conviction. They bent in body. Whether they bent within as well, I never dared to ask."`,
+            beforePress: null
         },
 
         {
             id: 't22', minRelation: 50,
             title: 'Kdo dnes čte knihy', title_en: 'Who reads books now',
             text: `"Levnější knihy znamenají víc čtenářů, i takových, co by si dřív nemohli dovolit ani jedinou stránku. To je čestně řečeno dobrá věc. Jen mě mrzí, že spolu s tím mizí úcta k tomu, co čtou."`,
-            text_en: `"Cheaper books mean more readers, even such as could not once afford a single page. That is, in honesty, a good thing. I am only grieved that, along with it, reverence for what is read seems to fade away."`
+            text_en: `"Cheaper books mean more readers, even such as could not once afford a single page. That is, in honesty, a good thing. I am only grieved that, along with it, reverence for what is read seems to fade away."`,
+            beforePress: null
         },
 
         {
             id: 't23', minRelation: 50,
             title: 'Psaní pro Boha vs. pro zisk', title_en: 'Writing for God versus writing for profit',
             text: `"Když jsem opisoval žaltář, dělal jsem to pro Boha, ne pro peníze — i když jsem peníze taky potřeboval, nejsem hlupák. Ale úmysl v srdci mění tah pera. Tvůj lis nemá srdce, natož úmysl."`,
-            text_en: `"When I copied a psalter, I did it for God, not for coin — though I needed coin as well, I am no fool. But the intent in one's heart changes the very stroke of the pen. Thy press hath no heart, still less an intent."`
+            text_en: `"When I copied a psalter, I did it for God, not for coin — though I needed coin as well, I am no fool. But the intent in one's heart changes the very stroke of the pen. Thy press hath no heart, still less an intent."`,
+            beforePress: {
+                text: `"Když opisuju žaltář, dělám to pro Boha, ne pro peníze — i když peníze taky potřebuju, nejsem hlupák. Ale úmysl v srdci mění tah pera. Kdo píše jen za groše, píše jinak, i když píše tatáž slova."`,
+                text_en: `"When I copy a psalter, I do it for God, not for coin — though I need coin as well, I am no fool. But the intent in one's heart changes the very stroke of the pen. He who writeth for coin alone writeth otherwise, though the words be the same."`
+            }
         },
 
         {
@@ -510,7 +607,11 @@ Yet thou hast kept thy word without complaint, and thy hunger for knowledge is p
             id: 't26', minRelation: 65,
             title: 'Lítost nad bratřími, co odešli', title_en: 'Grief for the brothers who left',
             text: `"Znal jsem tři, co odešli k lisu. Jeden zemřel bohatý, dva v bídě. Nikdy jsem s žádným z nich už nepromluvil, hrdost mi to nedovolila. Teď je pozdě. To je má vlastní vina, ne jejich, a nesu ji potichu."`,
-            text_en: `"I knew three who went over to the press. One died rich, two in poverty. I never spoke with any of them again — pride would not allow it. Now it is too late. That is my own fault, not theirs, and I bear it quietly."`
+            text_en: `"I knew three who went over to the press. One died rich, two in poverty. I never spoke with any of them again — pride would not allow it. Now it is too late. That is my own fault, not theirs, and I bear it quietly."`,
+            beforePress: {
+                text: `"Znal jsem tři, co odešli z kláštera za lepším. Jeden zemřel bohatý, dva v bídě. Nikdy jsem s žádným z nich už nepromluvil, hrdost mi to nedovolila. Teď je pozdě. To je má vlastní vina, ne jejich, a nesu ji potichu."`,
+                text_en: `"I knew three who left the monastery for something better. One died rich, two in poverty. I never spoke with any of them again — pride would not allow it. Now it is too late. That is my own fault, not theirs, and I bear it quietly."`
+            }
         },
 
         {
@@ -539,7 +640,11 @@ Yet thou hast kept thy word without complaint, and thy hunger for knowledge is p
             id: 't30', minRelation: 80,
             title: 'Co si o tobě myslí teď', title_en: 'What he thinks of thee now',
             text: `"Přišel jsi ke mně jako tiskař, co si myslí, že lis nahradí duši. Teď vidím něco jiného — vytrvalost, a snad i úctu k tomu, co pomíjí. Nejsi jako oni, chlapče. Nevím, jestli jsi to už věděl. Já jsem si tím dlouho nebyl jistý."`,
-            text_en: `"Thou camest to me as a printer who believed the press could replace the soul. Now I see something else — perseverance, and perhaps even reverence for that which passes away. Thou art not like the others, lad. I know not if thou knewest that already. I myself was long uncertain of it."`
+            text_en: `"Thou camest to me as a printer who believed the press could replace the soul. Now I see something else — perseverance, and perhaps even reverence for that which passes away. Thou art not like the others, lad. I know not if thou knewest that already. I myself was long uncertain of it."`,
+            beforePress: {
+                text: `"Přišel jsi ke mně jako někdo, kdo chce všechno hned. Teď vidím něco jiného — vytrvalost, a snad i úctu k tomu, co pomíjí. Nejsi jako oni, chlapče. Nevím, jestli jsi to už věděl. Já jsem si tím dlouho nebyl jistý."`,
+                text_en: `"Thou camest to me as one who would have all things at once. Now I see something else — perseverance, and perhaps even reverence for that which passes away. Thou art not like the others, lad. I know not if thou knewest that already. I myself was long uncertain of it."`
+            }
         }
     ],
 
@@ -1524,7 +1629,7 @@ const LibraryHelpers = {
     scribeVisit: function () {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         if (!GameState.library.scribeState.visited) {
-            const fv = ScribeNPC.dialogues.first_visit;
+            const fv = ScribeNPC.resolve(ScribeNPC.dialogues.first_visit);
             const useEn = lang === 'en' && fv.text_en;
             NotificationSystem.modal({
                 icon: '🖋️',
@@ -1558,8 +1663,7 @@ const LibraryHelpers = {
     // Pomocná: zobrazí náhodnou moudrost písaře
     _showRandomWisdom: function () {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
-        const useEn = lang === 'en' && ScribeNPC.dialogues.random_wisdom_en;
-        const lines = useEn ? ScribeNPC.dialogues.random_wisdom_en : ScribeNPC.dialogues.random_wisdom;
+        const lines = ScribeNPC.wisdom(lang);
         const idx = Math.floor(Math.random() * lines.length);
         NotificationSystem.modal({
             icon: '🖋️',
@@ -1582,12 +1686,13 @@ const LibraryHelpers = {
         }
 
         const rel = (GameState.persona && GameState.persona.influence && GameState.persona.influence.bartolomej) || 0;
-        const available = ScribeNPC.topics.filter(top =>
-            rel >= top.minRelation && !st.askedTopics.includes(top.id)
+        const topics = ScribeNPC.topics.map(top => ScribeNPC.resolve(top)).filter(Boolean);
+        const available = topics.filter(top =>
+            rel >= top.minRelation && !ScribeNPC.wasAsked(st.askedTopics, top)
         );
 
         if (available.length === 0) {
-            const anyLeft = ScribeNPC.topics.some(top => !st.askedTopics.includes(top.id));
+            const anyLeft = topics.some(top => !ScribeNPC.wasAsked(st.askedTopics, top));
             UI.notify(anyLeft
                 ? (lang === 'en' ? 'He has nothing more to say — thou must earn his trust further.' : 'Nemá teď co dodat — musíš si vysloužit víc jeho důvěry.')
                 : (lang === 'en' ? "Thou hast heard all the scribe's tales." : 'Vyslechl jsi už všechny písařovy příběhy.'), true);
@@ -1598,7 +1703,7 @@ const LibraryHelpers = {
             label: lang === 'en' ? top.title_en : top.title,
             type: 'default',
             effect: function () {
-                st.askedTopics.push(top.id);
+                st.askedTopics.push(ScribeNPC.topicKey(top));
                 st.lastTopicAt = Date.now();
                 if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) {
                     PersonaSystem.addInfluence('bartolomej', 1);
@@ -1606,7 +1711,7 @@ const LibraryHelpers = {
                 Game.save();
                 const isCapstoneTopic = (top.id === 't29' || top.id === 't30');
                 const capstoneReady = isCapstoneTopic
-                    && st.askedTopics.includes('t29') && st.askedTopics.includes('t30')
+                    && st.askedTopics.includes('t29') && ScribeNPC.wasAsked(st.askedTopics, topics.find(x => x.id === 't30'))
                     && !st.bartolomejSecretShown;
                 NotificationSystem.modal({
                     icon: '🖋️',
@@ -1641,10 +1746,10 @@ const LibraryHelpers = {
             text: (lang === 'en'
                 ? `*The scribe pauses mid-motion, setting down a book, and looks at thee longer than is his custom.*
 
-"Five times now hast thou brought me thy paper, lad. Five times thou hast not complained of the price, five times thou hast waited till I finished speaking. Perhaps thou art no longer merely 'the printer' — perhaps thou art simply the one who comes. That means something, even to an old man such as I."`
+"Five times now hast thou brought me thy paper, lad. Five times thou hast not complained of the price, five times thou hast waited till I finished speaking. ${ScribeNPC.pressStands() ? "Perhaps thou art no longer merely 'the printer'" : "Perhaps thou art no longer merely 'the one with the paper'"} — perhaps thou art simply the one who comes. That means something, even to an old man such as I."`
                 : `*Písař na okamžik přestane rovnat knihy a podívá se na tebe déle, než je jeho zvykem.*
 
-"Popáté už jsi mi donesl svůj papír, chlapče. Popáté sis nestěžoval na cenu, popáté jsi počkal, až domluvím. Možná už nejsi jen 'ten tiskař' — možná jsi prostě ten, co chodí. To už něco znamená, i pro starého muže, jako jsem já."`
+"Popáté už jsi mi donesl svůj papír, chlapče. Popáté sis nestěžoval na cenu, popáté jsi počkal, až domluvím. ${ScribeNPC.pressStands() ? "Možná už nejsi jen 'ten tiskař'" : "Možná už nejsi jen 'ten s tím papírem'"} — možná jsi prostě ten, co chodí. To už něco znamená, i pro starého muže, jako jsem já."`
             ).replace(/\n/g, '<br>'),
             choices: [{ label: lang === 'en' ? 'Close' : 'Zavřít', type: 'default', effect: function () { } }]
         });
@@ -1665,14 +1770,14 @@ const LibraryHelpers = {
             title: ScribeNPC.name,
             text: (lang === 'en' ? `*The old scribe catches thee by the sleeve, his voice trembling more than usual.*
 
-"It was Brother Prokop, my master, who taught me to hold a quill. Upon his deathbed, forty years past, he made me swear I would finish his final work by hand — and never, so long as I lived, let it pass through any press. It was a foolish vow, an old man's promise to a dying elder. But I have kept it. That manuscript lies locked in the lower drawer to this day, unfinished, for I never dared complete it myself after his death.
+"It was Brother Prokop, my master, who taught me to hold a quill. Upon his deathbed, forty years past, he made me swear I would finish his final work by hand — ${ScribeNPC.pressStands() ? 'and never, so long as I lived, let it pass through any press' : 'my own hand, and never, so long as I lived, entrust it to another'}. It was a foolish vow, an old man's promise to a dying elder. But I have kept it. That manuscript lies locked in the lower drawer to this day, unfinished, for I never dared complete it myself after his death.
 
-Now thou knowest, lad, why thy press wounds me so. It is not the craft. It is a vow I made to a man who has not heard, these forty years, whether I keep it."`
+Now thou knowest, lad, ${ScribeNPC.pressStands() ? 'why thy press wounds me so' : 'why I sit here still, night after night'}. It is not the craft. It is a vow I made to a man who has not heard, these forty years, whether I keep it."`
                 : `*Starý písař tě chytne za rukáv, hlas se mu chvěje víc než obvykle.*
 
-"Byl to bratr Prokop, můj mistr, kdo mě naučil držet brk. Na smrtelné posteli, před čtyřiceti lety, mě přiměl přísahat, že dokončím jeho poslední dílo rukou — a že ho nikdy, dokud budu živ, nenechám projít žádným lisem. Byl to hloupý slib starého muže umírajícímu staršímu muži. Ale držel jsem ho. Ten rukopis leží dodnes zamčený ve spodní přihrádce, nedokončený, protože jsem se ho po jeho smrti nikdy neodvážil sám dopsat.
+"Byl to bratr Prokop, můj mistr, kdo mě naučil držet brk. Na smrtelné posteli, před čtyřiceti lety, mě přiměl přísahat, že dokončím jeho poslední dílo rukou — ${ScribeNPC.pressStands() ? 'a že ho nikdy, dokud budu živ, nenechám projít žádným lisem' : 'svou vlastní, a že ho nikdy, dokud budu živ, nesvěřím nikomu jinému'}. Byl to hloupý slib starého muže umírajícímu staršímu muži. Ale držel jsem ho. Ten rukopis leží dodnes zamčený ve spodní přihrádce, nedokončený, protože jsem se ho po jeho smrti nikdy neodvážil sám dopsat.
 
-Teď víš, chlapče, proč mě tvůj lis tolik bolí. Nejde o řemeslo. Jde o slib, který jsem dal muži, co už čtyřicet let neslyší, jestli ho držím."`).replace(/\n/g, '<br>'),
+Teď víš, chlapče, ${ScribeNPC.pressStands() ? 'proč mě tvůj lis tolik bolí' : 'proč tu po nocích pořád sedím'}. Nejde o řemeslo. Jde o slib, který jsem dal muži, co už čtyřicet let neslyší, jestli ho držím."`).replace(/\n/g, '<br>'),
             choices: [{ label: lang === 'en' ? 'I will keep thy secret, master.' : 'Zachovám tvé tajemství, mistře.', type: 'primary', effect: function () { } }]
         });
     },

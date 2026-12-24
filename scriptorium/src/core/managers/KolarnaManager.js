@@ -211,6 +211,7 @@ const KolarnaManager = {
                 const haveOxen = this._liveOxenCount();
                 const oxenOk = haveOxen >= next.requiresOxen;
                 h += `<div style="font-size:0.76rem; opacity:0.7; margin-bottom:4px;">🐂 ${lang === 'en' ? 'Live oxen' : 'Živí voli'}: <strong style="color:${oxenOk ? '#5a9a5a' : '#c0392b'};">${haveOxen}/${next.requiresOxen}</strong></div>`;
+                if (!oxenOk) h += `<div style="font-size:0.74rem; opacity:0.75; margin-bottom:4px;">${t('haulage.oxSource')}</div>`;
             }
             if (next.requiresHorses) {
                 const haveHorses = this._liveHorseCount();
@@ -231,6 +232,8 @@ const KolarnaManager = {
         h += `</div>`;
 
         if (!parcelOwned) return h; // nic dalšího nedává smysl bez dvora
+
+        h += HaulageSystem.render(); // journeys to the market (wagons-haulage-mrd-2026-12-24)
 
         // ── Kočárnictví — craft UI, gate tier>=3 + tech_kocarnictvi ──
         const techs = GameState.researchedTechs || [];

@@ -969,6 +969,8 @@ const Game = {
                     if (typeof Game !== 'undefined' && Game.checkChirurgusWage) Game.checkChirurgusWage();
                     // Conversi — návraty ze Scavenge/Dolů (riziko + výnos)
                     if (typeof Game !== 'undefined' && Game.checkConversiReturns) Game.checkConversiReturns();
+                    // Vehicles back from the market (after checkConversiReturns, so the driver can return to his work)
+                    HaulageSystem.tick();
                     // Studna — časová degradace (self-guarded 24h, grace 5 dní)
                     if (typeof WellSystem !== 'undefined' && WellSystem.dailyTick) WellSystem.dailyTick();
                     // Persona — influence decay (self-guarded 7 dní)

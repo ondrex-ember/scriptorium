@@ -2815,7 +2815,7 @@ const UI = {
         if (anyVisible) {
             // ── Volič délky (2.5/5/10/20/30) — koně jen zkracují reálné čekání,
             // výnos zůstává vázán na zvolený tier. Zobrazit obojí zřetelně.
-            const _stableAnimalsUI = (GameState.stable && GameState.stable.animals) ? GameState.stable.animals : [];
+            const _stableAnimalsUI = ((GameState.stable && GameState.stable.animals) || []).filter(a => !HaulageSystem.isOnRoad(a));
             const horseCount = _stableAnimalsUI.length;
             const shodHorseCount = _stableAnimalsUI.filter(a => a.shoeDurability > 0).length;
             const horseMult = shodHorseCount >= 2 ? 0.5 : horseCount >= 1 ? 0.75 : 1.0;
@@ -2960,7 +2960,8 @@ const UI = {
             { id: 'flag_piscina', trigger: 'flag', icon: '🐟', sender: 'medicus', condition: () => GameState.piscina && GameState.piscina.tier > 0 },
 
             // Flag zprávy — Knihtisk
-            { id: 'flag_printing', trigger: 'flag', icon: '📰', sender: 'unknown', condition: () => GameState.researchedTechs && GameState.researchedTechs.includes('tech_printing_basics') },
+            // flag_printing speaks of a finished press. Off (condition null) until the press exists in the game.
+            { id: 'flag_printing', trigger: 'flag', icon: '📰', sender: 'unknown', condition: null },
             { id: 'flag_zaltar', trigger: 'flag', icon: '📖', sender: 'scribe', condition: () => GameState.craftedItems && GameState.craftedItems['zaltar'] > 0 },
 
             // Flag zprávy — Scrinium

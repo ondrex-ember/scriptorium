@@ -448,8 +448,9 @@ const CellariumSystem = {
   // strop — nad něj se dál neprodává (na rozdíl od sellItem, kde saturace
   // jen zlevňuje, ale nikdy neblokuje). Vrací kolik se SKUTEČNĚ prodalo
   // (actuallySold může být < qty, pokud hardCap zarazí dřív).
-  _calcSaturatedSale: function (baseNoSat, qty, soldBefore, hardCap) {
-    const thresholds = this.SELL_SAT_THRESHOLDS;
+  // scale (volitelný) násobí prahy — větší trh (HaulageSystem).
+  _calcSaturatedSale: function (baseNoSat, qty, soldBefore, hardCap, scale) {
+    const thresholds = this.SELL_SAT_THRESHOLDS.map(th => th * (scale || 1));
     const mults = this.SELL_SAT_MULTS;
     const cap = hardCap || Infinity;
     let total = 0, remaining = qty, sold = soldBefore, guard = 0;
@@ -469,30 +470,9 @@ const CellariumSystem = {
     return { total: total, soldAfter: sold, actuallySold: sold - soldBefore };
   },
 
-  sellItem: function (itemId, qty, entity) {
-    if (!this.hasNumismatica()) return;
-    if (!this.isEntityOpen(entity)) {
-      UI.notify('⚠️ Clausum est. — Zavřeno.', true);
-      return;
-    }
-    const have = GameState.inventory[itemId] || 0;
-    if (have < qty) {
-      UI.notify('⚠️ Non habes sufficiens!', true);
-      return;
-    }
-    // Cena BEZ saturačního multiplikátoru — ten se aplikuje postupně níže,
-    // aby velký jednorázový prodej (tlačítko "Vše") správně degradoval cenu
-    // uprostřed transakce, ne jen podle stavu PŘED prodejem (viz calcPrice).
-    const baseNoSat = this.calcPrice(itemId, entity, true);
-    if (!baseNoSat) return;
-
-    this._resetStockIfNewDay();
-    const soldKey = this._stockKey(entity, itemId);
-    const soldBefore = GameState.shopStock.dailySold[soldKey] || 0;
-
-    const result = this._calcSaturatedSale(baseNoSat, qty, soldBefore, null);
-    let total = result.total;
-
+  // Guild regulation of one sale: with the privilege a 10 % fee, without it fušerství (report + warning).
+  // Moved out of sellItem unchanged (wagons-haulage-mrd-2026-12-24); used by sellItem and HaulageSystem.
+  _applyGuildRule: function (itemId, qty, total) {
     // Cechovní regulace & 10% poplatek (MRD v0.1-v0.6). Matter-level (ne
     // guild-level) — Pekařský má dvě různé věci, mouka je vždy jen
     // Mlynářského (v0.6 bod 4).
@@ -555,6 +535,48 @@ const CellariumSystem = {
           : `⚠️ Prodáno bez svolení cechu (${_gName}) — fušerství. Bez privilegia, bez poplatku, ale podezření cechu roste. Vyjednej si prodej v Cellariu — Cechy.`, true);
       }
     }
+    return { total: total, fee: guildFee, matter: affectedMatter };
+  },
+
+  // 'granted' | 'missing' when an active guild that has noticed the player regulates the item, otherwise null.
+  _guildStanding: function (itemId) {
+    const found = getItemGuildMatter(itemId);
+    const noticed = (GameState.flags && GameState.flags.guilds_noticed)
+      || (GameState.unlockedFlags && GameState.unlockedFlags.includes('guilds_noticed'));
+    if (!found || !noticed || !getActiveGuilds().includes(found.guild.id)) return null;
+    const right = GameState.guildPravo && GameState.guildPravo[found.matter.key];
+    return right && right.status === 'granted' ? 'granted' : 'missing';
+  },
+
+  sellItem: function (itemId, qty, entity) {
+    if (!this.hasNumismatica()) return;
+    if (!this.isEntityOpen(entity)) {
+      UI.notify('⚠️ Clausum est. — Zavřeno.', true);
+      return;
+    }
+    const have = GameState.inventory[itemId] || 0;
+    if (have < qty) {
+      UI.notify('⚠️ Non habes sufficiens!', true);
+      return;
+    }
+    // Cena BEZ saturačního multiplikátoru — ten se aplikuje postupně níže,
+    // aby velký jednorázový prodej (tlačítko "Vše") správně degradoval cenu
+    // uprostřed transakce, ne jen podle stavu PŘED prodejem (viz calcPrice).
+    const baseNoSat = this.calcPrice(itemId, entity, true);
+    if (!baseNoSat) return;
+
+    this._resetStockIfNewDay();
+    const soldKey = this._stockKey(entity, itemId);
+    const soldBefore = GameState.shopStock.dailySold[soldKey] || 0;
+
+    const result = this._calcSaturatedSale(baseNoSat, qty, soldBefore, null);
+    let total = result.total;
+
+    // Guild rule (fee or fušerství) — shared with the journeys of HaulageSystem.
+    const guildResult = this._applyGuildRule(itemId, qty, total);
+    total = guildResult.total;
+    const guildFee = guildResult.fee;
+    const affectedMatter = guildResult.matter;
 
     // abbot-persona-mrd (9.8.2026) — konečně zapojený cellariumExtraYield,
     // dřív jen dekorativní pilulka. Mlynářovo jmění = "štědřejší váha" —
@@ -715,6 +737,8 @@ const CellariumSystem = {
       { itemId: 'tele_f', basePrice: 35, dailyStock: 1, req_tech: 'tech_armentum' },
       { itemId: 'tele_m', basePrice: 35, dailyStock: 1, req_tech: 'tech_armentum' },
       { itemId: 'byk', basePrice: 400, dailyStock: 1, req_tech: 'tech_armentum' },
+      // Ox — one a week (wagons-haulage-mrd-2026-12-24, V-2); price is a game parameter [hypotéza]
+      { itemId: 'vul', basePrice: 150, weeklyStock: 1, req_tech: 'tech_kolarstvi', noteKey: 'haulage.oxNote' },
       { itemId: 'queen_bee', basePrice: 40, dailyStock: 1 },
       // Holoubě — dodatek 27.7.2026, alternativa k chovu (mirror ostatních
       // mláďat výše). Gate tech_porta, stejně jako samotný Holubník.
@@ -822,6 +846,7 @@ const CellariumSystem = {
     const shopList = this.ENTITY_SHOP[entity];
     if (!shopList) return 999;
     const entry = shopList.find(s => s.itemId === itemId);
+    if (entry && entry.weeklyStock) return Math.max(0, entry.weeklyStock - (this._weeklyUsed()[this._stockKey(entity, itemId)] || 0));
     if (!entry || entry.dailyStock === undefined) return 999; // bez limitu
     const used = GameState.shopStock.used[this._stockKey(entity, itemId)] || 0;
     return Math.max(0, this._stockCap(entry) - used);
@@ -830,7 +855,16 @@ const CellariumSystem = {
   _useStock: function (entity, itemId) {
     if (itemId === 'cow') { if (GameState.economy) GameState.economy.cowAvailable = false; return; }
     const key = this._stockKey(entity, itemId);
+    const entry = (this.ENTITY_SHOP[entity] || []).find(s => s.itemId === itemId);
+    if (entry && entry.weeklyStock) { const used = this._weeklyUsed(); used[key] = (used[key] || 0) + 1; return; }
     GameState.shopStock.used[key] = (GameState.shopStock.used[key] || 0) + 1;
+  },
+
+  // Pieces of weeklyStock goods bought in this week (Monday to Sunday, game time).
+  _weeklyUsed: function () {
+    const monday = TimeSys.gameDateKey(Date.now() - ((TimeSys.gameWeekday() + 6) % 7) * 86400000);
+    if (!GameState.shopStockWeek || GameState.shopStockWeek.week !== monday) GameState.shopStockWeek = { week: monday, used: {} };
+    return GameState.shopStockWeek.used;
   },
 
   buyItem: function (entity, itemId) {
@@ -849,6 +883,7 @@ const CellariumSystem = {
     }
     // Denní sklad — check
     if (this._getStockRemaining(entity, itemId) <= 0) {
+      if (shopEntry.weeklyStock) { UI.notify(t('haulage.oxSoldOut'), true); return; }
       const lang = (GameState.settings && GameState.settings.language) || 'cs';
       UI.notify(lang === 'en' ? '📦 Sold out for today. Come back tomorrow.' : '📦 Vyprodáno na dnes. Přijď zítra.', true);
       return;
@@ -3336,8 +3371,8 @@ const CellariumSystem = {
     const lang = (GameState.settings && GameState.settings.language) || 'cs';
     const item = ItemsDB[itemId];
     const name = (typeof iName === 'function') ? iName(itemId) : (item ? item.name : itemId);
-    const entityNames = { tavern: 'Hospoda', shop: 'Obchod', market: 'Trh' };
-    const entityNamesEn = { tavern: 'Tavern', shop: 'Shop', market: 'Market' };
+    const entityNames = { tavern: 'Hospoda', shop: 'Obchod', market: 'Trh', nearTown: 'Blízké město', brno: 'Brno' };
+    const entityNamesEn = { tavern: 'Tavern', shop: 'Shop', market: 'Market', nearTown: 'Nearby town', brno: 'Brno' };
     GameState.treasury.transactions.unshift({
       date: new Date().toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit' }),
       type,          // 'sell' | 'buy'

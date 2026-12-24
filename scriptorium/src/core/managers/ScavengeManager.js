@@ -829,7 +829,7 @@ const ScavengeManager = {
             // čas čekání, výnosová tabulka zůstává vázaná na zvolený nominální tier.
             // Podkovy (Kovář-reference MRD, 2.8.2026): 2+ řádně okovaní koně = max gain,
             // jinak (neokovaný/jen 1 okovaný) padá na baseline 25% i při víc koních.
-            const _stableAnimals = (GameState.stable && GameState.stable.animals) ? GameState.stable.animals : [];
+            const _stableAnimals = ((GameState.stable && GameState.stable.animals) || []).filter(a => !HaulageSystem.isOnRoad(a)); // horses on a journey do not work in the mine
             const _horseCount = _stableAnimals.length;
             const _shodHorseCount = _stableAnimals.filter(a => a.shoeDurability > 0).length;
             const _horseTimeMult = _shodHorseCount >= 2 ? 0.5 : _horseCount >= 1 ? 0.75 : 1.0;

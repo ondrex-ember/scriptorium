@@ -587,6 +587,15 @@ const TechTree = [
   },
 
   {
+    // wagons-haulage-mrd-2026-12-24 (P-1) — opens the journeys in HaulageSystem.js.
+    id: "tech_carting", name: "Formanství", name_en: "Carting",
+    cost: 20,
+    desc: "Vůz v kolně nic nevydělá. Kdo ví, jak rozložit náklad, jak nakrmit potah a kdy je kde trh, ten doveze přebytek k lidem, kteří o něj stojí. Odemkne: cesty káry, žebřiňáku a kupeckého vozu na trh do blízkého města (Pracovna → Kolárna).",
+    desc_en: "A wagon in the shed earns nothing. He who knows how to balance a load, how to feed the team and when each market is held can bring the surplus to those who want it. Unlocks: journeys of the handcart, the hay wagon and the merchant's wagon to the market of a nearby town (Workshop → Wheelwright's Workshop).",
+    unlocks: [], requires: ["tech_kolarstvi", "tech_commercium"]
+  },
+
+  {
     // kocarnictvi-mrd (19.9.2026) — Kočárnictví, druhý tier Kolárny/Vozového
     // parku. requires jen tech_kolarstvi — dokončený Vozový park na stupni 3
     // (Kupecký vůz) je DALŠÍ, runtime gate (Game.craft, InventoryManager.js,

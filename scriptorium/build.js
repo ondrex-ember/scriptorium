@@ -145,6 +145,7 @@ const JS_MAIN = [
     'src/core/managers/ChronicleManager.js', // D9: Kronika (19.8.2026)
     'src/core/managers/MillManager.js', // D12: Mlýn (19.8.2026)
     'src/core/managers/KolarnaManager.js', // Kolárna/Vozový park (polnosti-iii-vozovy-park-mrd.md, 18.9.2026)
+    'src/systems/HaulageSystem.js', // wagons-haulage-mrd-2026-12-24 (P-1) — journeys of the vehicles to a nearby market
     'src/core/managers/PetitionManager.js', // D10: Petice/Ubytovna/Cechy/Pozemky (19.8.2026)
     'src/core/managers/SaveManager.js', // D1: Save/Settings (19.8.2026)
     'src/core/managers/HealthcareManager.js', // D13: Zdraví/Infirmarium (19.8.2026) — POZOR: soubor na disku má malé "c" (case-sensitive Linux CI fix, 20.8.2026)

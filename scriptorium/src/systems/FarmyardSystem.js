@@ -27,7 +27,7 @@ const FarmyardSystem = {
             breedMs: 30 * 24 * 60 * 60 * 1000  // březost kozy (goat-mrd, mirror prase/kráva)
         },
         cowbyre: {
-            itemId: ['tele_f', 'tele_m', 'cow', 'byk'], cap: 4,
+            itemId: ['tele_f', 'tele_m', 'cow', 'byk', 'vul'], cap: 4,
             build: { cut_stone: 50, plank: 30, rope: 15, hrebiky: 12 }, // kovani-rozsireni-mrd v2, 7.8.2026
             milkMs: 12 * 60 * 60 * 1000,
             growMs: 45 * 24 * 60 * 60 * 1000,   // 45 d (bull-ox-breeding-mrd, 29.11.2026); tele → kráva (krava-mrd, 26.7.2026)
@@ -248,7 +248,7 @@ const FarmyardSystem = {
     // včetně vlastního predátorího ticku).
     LOOSE_HERD_SPECIES: ['hen_white', 'hen_black', 'hen_colored', 'rooster', 'chick',
         'sheep', 'lamb', 'rabbit_m', 'rabbit_f', 'goat', 'piglet', 'pig',
-        'cow', 'tele', 'tele_m', 'tele_f', 'byk', 'donkey', 'horse', 'mule'],
+        'cow', 'tele', 'tele_m', 'tele_f', 'byk', 'vul', 'donkey', 'horse', 'mule'],
 
     _pickLooseHerdReason: function () {
         const r = Math.random();
@@ -1232,7 +1232,7 @@ const FarmyardSystem = {
         if (itemId && itemId.endsWith('_f')) return 'f';
         // krava-bug-fix (7.8.2026): 'byk' nemá _m/_f suffix, dřív spadal
         // na obecný default 'f' — býk se pak zobrazoval jako samice.
-        if (itemId === 'byk') return 'm';
+        if (itemId === 'byk' || itemId === 'vul') return 'm';
         if (pen === 'stable') return 'f';  // klisna default
         return 'f';
     },
@@ -1537,7 +1537,7 @@ const FarmyardSystem = {
     // míň než dospělý plemenný býk (nikdy nebyl vykrmovaný na maso).
     slaughterOx: function () {
         const st = GameState.cowbyre;
-        const idx = st.animals.findIndex(a => a.type === 'vul');
+        const idx = st.animals.findIndex(a => a.type === 'vul' && !HaulageSystem.isReserved(a)); // an ox on a journey stays
         if (idx === -1) { if (typeof UI !== 'undefined') UI.notify(t('farmyard.noOxToSlaughter') || 'Žádný vůl k porážce.', true); return; }
         st.animals.splice(idx, 1);
         const inv = GameState.inventory;
@@ -1656,7 +1656,7 @@ const FarmyardSystem = {
                     <span>${icons[pen] || '🐾'}${isKid ? '🐣' : ''}</span>
                     ${typeInfo}
                     <span style="opacity:0.7;">${sexLabel}</span>
-                    <span>${mIcon} ${moodVal}/100</span>
+                    <span>${mIcon} ${moodVal}/100</span>${HaulageSystem.animalTag(a)}
                 </div>`;
             });
             h += `</div>`;
@@ -1750,7 +1750,7 @@ const FarmyardSystem = {
             // polnosti-iii-vozovy-park-mrd.md v0.1 (18.9.2026) — vůl: tažné
             // zvíře pro Vozový park (KolarnaManager, requiresOxen), mirror
             // slaughterBull tlačítka, bez plemenné komplikace (kastrát).
-            var oxCount = st.animals.filter(function (a) { return a.type === 'vul'; }).length;
+            var oxCount = st.animals.filter(function (a) { return a.type === 'vul' && !HaulageSystem.isReserved(a); }).length;
             if (oxCount > 0) {
                 h += '<button class="craft-btn" onclick="FarmyardSystem.slaughterOx()" style="background:#8b4a3a;">🔪 ' + (lang === 'en' ? `Slaughter ox (${oxCount})` : `Porazit vola (${oxCount})`) + '</button>';
             }
@@ -1841,7 +1841,7 @@ const FarmyardSystem = {
                     var canShoe = hasStd || hasPrem;
                     shoeBtns = '<button class="craft-btn" style="font-size:0.72rem;padding:4px 8px;" onclick="FarmyardSystem.shoeHorse(' + idx + ',\'' + onlyType + '\')" ' + (canShoe ? '' : 'disabled') + '>' + (hasPrem ? '🧲✨ ' : '') + t('farmyard.shoeHorse') + '</button>';
                 }
-                h += '<div style="padding:6px 10px;background:rgba(0,0,0,0.04);border-radius:6px;display:flex;align-items:center;gap:8px;font-size:0.8rem;"><span style="font-size:1.3rem;">🐎</span><div style="flex:1;"><strong>' + (a.name || sx) + '</strong> <span style="opacity:0.6;">' + mi + ' ' + stableMood + '/100</span> <span style="opacity:0.6;">' + shoeLabel + '</span></div>' + shoeBtns + '</div>';
+                h += '<div style="padding:6px 10px;background:rgba(0,0,0,0.04);border-radius:6px;display:flex;align-items:center;gap:8px;font-size:0.8rem;"><span style="font-size:1.3rem;">🐎</span><div style="flex:1;"><strong>' + (a.name || sx) + '</strong> <span style="opacity:0.6;">' + mi + ' ' + stableMood + '/100</span> <span style="opacity:0.6;">' + shoeLabel + '</span>' + HaulageSystem.animalTag(a) + '</div>' + shoeBtns + '</div>';
             });
             h += '</div>';
             var hasMale = st.animals.some(function (a) { return a.sex === 'm'; });

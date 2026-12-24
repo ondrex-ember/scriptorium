@@ -1007,7 +1007,8 @@ const ItemsDB = {
     // tažné zvíře pro těžký Vozový park (Tier 2), historicky správná volba
     // pro pole a krátké cesty (oproti koni pro Tier 3, kupecký vůz). Vzniká
     // jen dorůstáním vykastrovaného samčího telete v chlévě (hráč volí tlačítkem
-    // „Vykastrovat“, bull-ox-breeding-mrd, 29.11.2026) — nedá se koupit na Trhu.
+    // „Vykastrovat“, bull-ox-breeding-mrd, 29.11.2026), nebo koupí na Trhu (1 kus
+    // týdně, wagons-haulage-mrd-2026-12-24).
     "vul": { name: "Vůl", name_en: "Ox", icon: "🐂", type: "animal", desc: "Vykastrovaný býk, tažné zvíře. Pomalejší než kůň, ale silnější v tahu a levnější na krmení — odjakživa první volba pro těžký žebřiňák a orbu.", desc_en: "A castrated bull, a draught animal. Slower than a horse but stronger in the pull and cheaper to feed — the traditional first choice for a heavy hay wagon and ploughing." },
     "donkey": { name: "Osel", name_en: "Donkey", icon: "🫏", type: "animal", desc: "Osel: vozí obilí ze sýpky do mlýna, pohání studnu. Levný, nenáročný, psychicky zdatný pro monotónní práci.", desc_en: "Donkey: carries grain from granary to mill, powers the well. Cheap, undemanding, mentally suited for monotonous work." },
     "horse": { name: "Kůň", name_en: "Horse", icon: "🐴", type: "animal", desc: "Kůň: koňský potah ujede 30–40 km za den. Otevírá vzdálené trhy. Klášter ho potřebuje pro reprezentaci i vojenskou povinnost.", desc_en: "Horse: a horse-drawn cart covers 30–40 km a day. Opens distant markets. The monastery needs him for representation and military obligation." },

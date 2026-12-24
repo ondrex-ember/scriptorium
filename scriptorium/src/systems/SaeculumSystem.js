@@ -808,7 +808,7 @@ const SaeculumSystem = {
       h += `<div style="font-size:0.78rem;">🩺 ${lang === 'en' ? "In the infirmary's care — cannot be assigned" : 'V péči Infirmaria — nelze přiřadit'}</div>`;
     } else if (isAway) {
       const hRem = Math.ceil((k.awayUntil - now) / (60 * 60 * 1000));
-      const taskIcon = (Game.CONVERSI_TASKS[k.awayTask] || {}).icon || '';
+      const taskIcon = k.awayTask === 'haulage' ? '🛞' : ((Game.CONVERSI_TASKS[k.awayTask] || {}).icon || '');
       h += `<div style="font-size:0.78rem;">🚶 ${lang === 'en' ? 'Away on task ' + taskIcon + ' — returns in ' + hRem + 'h' : 'Na úkolu ' + taskIcon + ' — návrat za ' + hRem + 'h'}</div>`;
     } else if (isInjured) {
       const hRem = Math.ceil((k.injuredUntil - now) / (60 * 60 * 1000));

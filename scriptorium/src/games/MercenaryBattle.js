@@ -58,7 +58,8 @@ const MercenaryBattle = {
         return (typeof GameState !== 'undefined' && GameState.settings && GameState.settings.language === 'en') ? 'en' : 'cs';
     },
 
-    open: function (onResolve) {
+    // companion (optional): name of the man who fights beside the mercenary instead of the player
+    open: function (onResolve, companion) {
         const lang = this._lang();
         const merc = (typeof GameState !== 'undefined') ? GameState.mercenary : null;
         if (!merc) { if (onResolve) onResolve({ result: 'abort' }); return; }
@@ -69,7 +70,7 @@ const MercenaryBattle = {
         const playerWeapon = (typeof GameState !== 'undefined' && GameState.equipment && GameState.equipment.weapon && typeof ItemsDB !== 'undefined') ? ItemsDB[GameState.equipment.weapon] : null;
         const mercWeapon = (merc.equipment && merc.equipment.weapon && typeof ItemsDB !== 'undefined') ? ItemsDB[merc.equipment.weapon] : null;
         this._party = [
-            { key: 'player', name: 'Ty', name_en: 'You', icon: '🧑', hp: 60, max: 60, atk: 8 + (playerWeapon ? (playerWeapon.atk_bonus || 0) : 0), wpn: playerWeapon ? (playerWeapon.atk_bonus || 0) : 0, crit: 10, buff: 0, dodge: 0 },
+            { key: 'player', name: companion || 'Ty', name_en: companion || 'You', icon: '🧑', hp: 60, max: 60, atk: 8 + (playerWeapon ? (playerWeapon.atk_bonus || 0) : 0), wpn: playerWeapon ? (playerWeapon.atk_bonus || 0) : 0, crit: 10, buff: 0, dodge: 0 },
             { key: 'merc', name: merc.name, name_en: merc.name_en, icon: merc.icon || '🛡️', hp: merc.max, max: merc.max, atk: merc.atk + (mercWeapon ? (mercWeapon.atk_bonus || 0) : 0), wpn: mercWeapon ? (mercWeapon.atk_bonus || 0) : 0, crit: merc.id === 'lovec' ? 25 : 10, buff: 0, dodge: 0, ability: merc.ability, ability_en: merc.ability_en, archId: merc.id },
         ];
         const keys = Math.random() < 0.5 ? ['kapo', 'mazak'] : ['kapo', 'mazak', 'speh'];
