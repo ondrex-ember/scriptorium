@@ -1954,7 +1954,7 @@ O sítích a pastech sám soudil, že jsou méně ušlechtilé než lov se psy, 
 
 Jak se francouzský opis dostal do klášterní knihovny, nikde zapsáno není.
 
-**HERNÍ EFEKT:** Přečtením odemkneš možnost výzkumu *Fovea Lupina — Vlčí jáma*. Bez přečtení knihy nejde tento tech zkoumat, i kdyby bylo dost bodů výzkumu. Sama jáma přijde s vlčí sezónou.`,
+**HERNÍ EFEKT:** Přečtením odemkneš možnost výzkumu *Fovea Lupina — Vlčí jáma*. Bez přečtení knihy nejde tento tech zkoumat, i kdyby bylo dost bodů výzkumu. Jámu pak v zimě vykopeš a nalíčíš na Dvoře.`,
             content_en: `**A Book of the Chase, Written for a Princely Court**
 
 Gaston III, Count of Foix, called Fébus, wrote his *Livre de chasse* between 1387 and 1389. He wrote it in French and dedicated it to Philip the Bold, Duke of Burgundy. The book has four parts: on beasts, on hounds, on hunting with hounds, and on hunting with traps, snares and the crossbow.
@@ -1971,7 +1971,7 @@ He himself held nets and traps to be less noble than hunting with hounds, and he
 
 How a French copy came to the monastery library is not written down anywhere.
 
-**GAME EFFECT:** Reading this book unlocks the option to research *Fovea Lupina — The Wolf Pit*. This tech cannot be researched without reading the book, even with enough research points. The pit itself comes with the wolf season.`
+**GAME EFFECT:** Reading this book unlocks the option to research *Fovea Lupina — The Wolf Pit*. This tech cannot be researched without reading the book, even with enough research points. The pit is then dug and baited in the Farmyard in winter.`
         },
         {
             id: 'book_palladius_columbaria',

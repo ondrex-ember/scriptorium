@@ -957,8 +957,7 @@ TechTree.push({
 });
 
 // Wolf pit: content ahead of the wolf season (wolves-audit-and-mrd 2026-11-29, O-W10; Bouvard 29.11.2026).
-// The tech only teaches the pit. `unlocks` stays empty until the wolf season (step C3) adds the pit itself, so
-// researching it has no mechanical effect yet; the text says so. Double gate as tech_retia: the read book (requiresBook).
+// The tech opens the pit itself (WolfSystem.digPit, in the Farmyard overview), not a recipe, so `unlocks` stays empty. Double gate as tech_retia: the read book (requiresBook).
 // Sourced: the pit with carrion in Fébus's book (Mainz, Animaliter, Wolf D.1). GAME FICTION: a copy of the book in a
 // monastery near Olomouc; the use of wolf pits in 1465 Moravia is not documented, and the 1268 chronicle order is
 // secondary and awaits the historian (Q-W2), so the text does not cite it. Cost 20 is a [hypotéza].
@@ -967,8 +966,8 @@ TechTree.push({
   name: "Fovea Lupina — Vlčí jáma",
   name_en: "Fovea Lupina — The Wolf Pit",
   cost: 20,
-  desc: "Jáma na vlčí stezce: mršina hozená dolů a zakrytá, jak ji popisuje Fébusova kniha o lovu. Odemkne: znalost vlčí jámy; sama jáma přijde s vlčí sezónou. Potřebuješ: právo lovu a přečtenou knihu Livre de chasse.",
-  desc_en: "A pit on a wolf trail: carrion dropped in and covered over, as Fébus's book of the chase describes it. Unlocks: the knowledge of the wolf pit; the pit itself comes with the wolf season. Thou needest: the right of the chase and the read book Livre de chasse.",
+  desc: "Jáma na vlčí stezce: mršina hozená dolů a zakrytá, jak ji popisuje Fébusova kniha o lovu. Odemkne: vlčí jámu, kterou v zimě vykopeš a nalíčíš na Dvoře. Potřebuješ: právo lovu a přečtenou knihu Livre de chasse.",
+  desc_en: "A pit on a wolf trail: carrion dropped in and covered over, as Fébus's book of the chase describes it. Unlocks: the wolf pit, which thou diggest and baitest in the Farmyard in winter. Thou needest: the right of the chase and the read book Livre de chasse.",
   unlocks: [],
   requires: ["tech_ius_venandi"],
   requiresBook: "book_livre_de_chasse"

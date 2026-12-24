@@ -28,6 +28,9 @@
 //
 //  Použití (test tlačítko v Persona/Družina, později i road eventy):
 //    MercenaryBattle.open((outcome) => { ... });
+//    MercenaryBattle.open(cb, null, { id: 'wolves', keys: ['alpha', 'wolf', 'wolf'] });
+//  An encounter names the enemies and its block of texts (mercBattle.<id> in cs.js/en.js).
+//  Without one the bandit camp is fought as before.
 // ═══════════════════════════════════════════════════════════════════════════════
 
 const MercenaryBattle = {
@@ -35,6 +38,9 @@ const MercenaryBattle = {
         kapo:  { name: 'Kápo',  name_en: 'The Boss',   role: 'velitel lapků',    role_en: 'bandit chief',       icon: '👑', hp: 78, atk: 13 },
         mazak: { name: 'Mazák', name_en: 'The Brute',  role: 'tvrdý rváč',       role_en: 'hardened brawler',   icon: '🛡️', hp: 62, atk: 15 },
         speh:  { name: 'Špeh',  name_en: 'The Shadow', role: 'stín mezi stromy', role_en: 'shadow among trees', icon: '🥷', hp: 44, atk: 11 },
+        // Wolf hunt (WolfSystem) [hypothesis]
+        alpha: { name: 'Vůdce smečky', name_en: 'The Pack Leader', role: 'vytím žene ostatní', role_en: 'drives the rest with its howl', icon: '🐺', hp: 62, atk: 14 },
+        wolf:  { name: 'Vlk', name_en: 'Wolf', role: 'ze smečky', role_en: 'of the pack', icon: '🐺', hp: 40, atk: 12 },
     },
     ITEM_DEFS: {
         lektvar: { name: 'Tonikum síly', name_en: 'Stamina Tonic', icon: '⚡' },
@@ -42,6 +48,7 @@ const MercenaryBattle = {
         dym:     { name: 'Dýmová šiška', name_en: 'Smoke Pellet', icon: '💨' },
     },
 
+    _encounter: 'bandits',
     _resolve: null,
     _screen: 'prep',
     _party: [],
@@ -59,7 +66,11 @@ const MercenaryBattle = {
     },
 
     // companion (optional): name of the man who fights beside the mercenary instead of the player
-    open: function (onResolve, companion) {
+    _text: function (key) {
+        return t('mercBattle.' + this._encounter + '.' + key);
+    },
+
+    open: function (onResolve, companion, encounter) {
         const lang = this._lang();
         const merc = (typeof GameState !== 'undefined') ? GameState.mercenary : null;
         if (!merc) { if (onResolve) onResolve({ result: 'abort' }); return; }
@@ -73,7 +84,8 @@ const MercenaryBattle = {
             { key: 'player', name: companion || 'Ty', name_en: companion || 'You', icon: '🧑', hp: 60, max: 60, atk: 8 + (playerWeapon ? (playerWeapon.atk_bonus || 0) : 0), wpn: playerWeapon ? (playerWeapon.atk_bonus || 0) : 0, stun: playerWeapon ? (playerWeapon.stun_bonus || 0) : 0, crit: 10, buff: 0, dodge: 0 },
             { key: 'merc', name: merc.name, name_en: merc.name_en, icon: merc.icon || '🛡️', hp: merc.max, max: merc.max, atk: merc.atk + (mercWeapon ? (mercWeapon.atk_bonus || 0) : 0), wpn: mercWeapon ? (mercWeapon.atk_bonus || 0) : 0, stun: mercWeapon ? (mercWeapon.stun_bonus || 0) : 0, crit: merc.id === 'lovec' ? 25 : 10, buff: 0, dodge: 0, ability: merc.ability, ability_en: merc.ability_en, archId: merc.id },
         ];
-        const keys = Math.random() < 0.5 ? ['kapo', 'mazak'] : ['kapo', 'mazak', 'speh'];
+        this._encounter = encounter ? encounter.id : 'bandits';
+        const keys = encounter ? encounter.keys : Math.random() < 0.5 ? ['kapo', 'mazak'] : ['kapo', 'mazak', 'speh'];
         this._enemies = keys.map((k, i) => ({ ...this.ENEMY_TYPES[k], id: i, type: k, max: this.ENEMY_TYPES[k].hp, hp: this.ENEMY_TYPES[k].hp }));
         this._round = 1; this._target = 0; this._logs = []; this._busy = false; this._loot = null; this._resultKind = null;
         // svitidla-mrd navazuje (13.9.2026) — lektvar teď čte reálný
@@ -203,23 +215,20 @@ const MercenaryBattle = {
         const merc = this._party[1];
         return `<div class="mb-panel">
             <div class="mb-eyebrow">${lang === 'en' ? 'Preparation · scouting' : 'Příprava · scouting'}</div>
-            <h2 class="mb-h" style="font-size:24px;">${lang === 'en' ? 'A camp around the bend' : 'Tábor za zatáčkou'}</h2>
-            <p class="mb-muted">${lang === 'en'
-                ? `Scouting revealed a group of <b>${this._enemies.length} Lapkové</b>. The Kápo holds the middle, the rest wait in the shadows.`
-                : `Scouting odhalil skupinu <b>${this._enemies.length} Lapků</b>. Kápo drží střed, ostatní čekají ve stínech.`}</p>
+            <h2 class="mb-h" style="font-size:24px;">${this._text('prepTitle')}</h2>
+            <p class="mb-muted">${this._text('prepText').replace('{n}', this._enemies.length)}</p>
             <div class="mb-statline"><span>${lang === 'en' ? 'Your mercenary' : 'Tvůj žoldnéř'}</span><b>${lang === 'en' ? merc.name_en : merc.name}</b></div>
             <div class="mb-statline"><span>${lang === 'en' ? 'Advantage' : 'Výhoda'}</span><b>${(lang === 'en' ? merc.ability_en : merc.ability) || ''}</b></div>
             <div class="mb-statline"><span>${lang === 'en' ? 'Difficulty' : 'Obtížnost'}</span><b>${lang === 'en' ? 'Escalates from round 5' : 'Stupňuje se od 5. kola'}</b></div>
             <div class="mb-actions">
-                <button class="mb-btn" onclick="MercenaryBattle.beginBattle()">${lang === 'en' ? 'Charge into camp →' : 'Vpadnout do tábora →'}</button>
+                <button class="mb-btn" onclick="MercenaryBattle.beginBattle()">${this._text('charge')}</button>
                 <button class="mb-btn ghost" onclick="MercenaryBattle.close()">${lang === 'en' ? '← Back' : '← Zpět'}</button>
             </div>
         </div>`;
     },
 
     beginBattle: function () {
-        const lang = this._lang();
-        this._log('special', '✦', lang === 'en' ? 'You enter the camp. The Lapkové draw their weapons.' : 'Vstupujete do tábora. Lapkové tasí zbraně.');
+        this._log('special', '✦', this._text('begin'));
         this._screen = 'battle';
         this.render();
     },
@@ -236,7 +245,7 @@ const MercenaryBattle = {
         const mercAlive = merc.hp > 0;
         return `<div class="mb-panel" id="mb-battle">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                <h2 class="mb-h" style="font-size:22px;margin:0;">${lang === 'en' ? 'Lapkové camp' : 'Tábor lapků'}</h2>
+                <h2 class="mb-h" style="font-size:22px;margin:0;">${this._text('battleTitle')}</h2>
                 <div class="mb-eyebrow">${lang === 'en' ? 'Round' : 'Kolo'} ${this._round}</div>
             </div>
             <div class="mb-battlefield">
@@ -244,7 +253,7 @@ const MercenaryBattle = {
                 <div class="mb-versus">⚔</div>
                 <div class="mb-side">${this._enemies.map(e => this._fighter(e, true)).join('')}</div>
             </div>
-            <div class="mb-turn">${this._busy ? (lang === 'en' ? 'The Lapkové are moving…' : 'Lapkové se dávají do pohybu…') : (lang === 'en' ? 'Your turn · pick a target (marked gold) and an attack.' : 'Tvůj tah · vyber cíl (zlatě označený) a způsob útoku.')}</div>
+            <div class="mb-turn">${this._busy ? this._text('moving') : (lang === 'en' ? 'Your turn · pick a target (marked gold) and an attack.' : 'Tvůj tah · vyber cíl (zlatě označený) a způsob útoku.')}</div>
             <div class="mb-controls">
                 <div>
                     <div class="mb-ctitle">${lang === 'en' ? 'Attacks · risk / reward' : 'Útoky · risk / reward'}</div>
@@ -267,7 +276,7 @@ const MercenaryBattle = {
                     <div class="mb-actions" style="margin-top:0;">
                         <button class="mb-btn ghost" ${this._busy || !mercAlive ? 'disabled' : ''} onclick="MercenaryBattle.ability()">✦ ${(lang === 'en' ? (merc.ability_en || '').split(':')[0] : (merc.ability || '').split(':')[0]) || (lang === 'en' ? 'Ability' : 'Schopnost')}</button>
                         <button class="mb-btn danger" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.escapeBattle()">${lang === 'en' ? 'Retreat' : 'Ustoupit'}</button>
-                        <button class="mb-btn danger" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.surrender()">${lang === 'en' ? 'Surrender' : 'Vzdát se'}</button>
+                        ${this._encounter === 'wolves' ? '' : `<button class="mb-btn danger" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.surrender()">${lang === 'en' ? 'Surrender' : 'Vzdát se'}</button>`}
                     </div>
                     <div class="mb-log">${this._logs.slice(0, 14).map(l => `<p class="${l.type}">${l.icon} ${l.text}</p>`).join('')}</div>
                 </div>
@@ -301,7 +310,7 @@ const MercenaryBattle = {
         });
         this.render();
         setTimeout(() => {
-            if (e.hp <= 0) this._log('special', '✦', lang === 'en' ? `${e.name_en || e.name} falls.` : `${e.name} padá do prachu stezky.`);
+            if (e.hp <= 0) this._log('special', '✦', this._text('falls').replace('{name}', (lang === 'en' && e.name_en) || e.name));
             if (this._enemies.every(x => x.hp <= 0)) { this.win(); return; }
             this._finishTurn(anyStun);
         }, 420);
@@ -342,11 +351,10 @@ const MercenaryBattle = {
     },
 
     _finishTurn: function (stun) {
-        const lang = this._lang();
         setTimeout(() => {
             if (this._screen !== 'battle') return;
             if (!stun) { this._enemyTurn(); }
-            else { this._log('special', '✦', lang === 'en' ? 'The stunning blow holds the Lapkové in place.' : 'Omračující rána drží lapky na místě.'); this._round++; this._busy = false; this.render(); }
+            else { this._log('special', '✦', this._text('stunned')); this._round++; this._busy = false; this.render(); }
         }, 700);
     },
 
@@ -366,7 +374,7 @@ const MercenaryBattle = {
             this._log(crit ? 'crit' : 'danger', crit ? '✹' : '☠', lang === 'en'
                 ? `${e.name_en || e.name} strikes ${tnm} for ${dmg}${crit ? ' (critical)' : ''}.`
                 : `${e.name} zasáhne ${tnm} za ${dmg}${crit ? ' kriticky' : ''}.`);
-            if (e.type === 'kapo' && Math.random() < 0.22) this._enemies.filter(x => x.hp > 0 && x !== e).forEach(x => x.atk += 2);
+            if ((e.type === 'kapo' || e.type === 'alpha') && Math.random() < 0.22) this._enemies.filter(x => x.hp > 0 && x !== e).forEach(x => x.atk += 2);
         });
         this._party.forEach(p => p.dodge = 0);
         this._round++;
@@ -384,7 +392,7 @@ const MercenaryBattle = {
             this._loot = null;
             setTimeout(() => this._result('escape'), 500);
         } else {
-            this._log('danger', '⚠', lang === 'en' ? 'The retreat fails — the Lapkové catch up.' : 'Ústup selhal — lapkové vás dostihli.');
+            this._log('danger', '⚠', this._text('caught'));
             setTimeout(() => this._enemyTurn(), 500);
         }
     },
@@ -399,6 +407,8 @@ const MercenaryBattle = {
 
     win: function () {
         this._busy = false;
+        // The pelt is only shown here; WolfSystem hands it over together with the peace.
+        if (this._encounter === 'wolves') { this._loot = { grose: 0, items: ['wolf_pelt'] }; this._result('victory'); return; }
         const grose = 20 + Math.floor(Math.random() * 21);
         if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
             CellariumSystem.addGrose(grose, { title: this._lang() === 'en' ? 'Lapkové Watch reward' : 'Odměna z Lapkové patroly', source: 'Porta' });
@@ -440,13 +450,13 @@ const MercenaryBattle = {
         const lang = this._lang();
         const k = this._resultKind;
         const data = {
-            victory: ['✦', lang === 'en' ? 'Victory on the Trail' : 'Vítězství na stezce', lang === 'en' ? 'The camp falls silent. Saeculum will remember your step.' : 'Tábor utichl. Saeculum si bude pamatovat tvůj krok.'],
-            defeat: ['☠', lang === 'en' ? 'The Trail Broke You' : 'Stezka tě zlomila', lang === 'en' ? 'The Lapkové fire burned out — but not by your hand.' : 'Oheň lapků dohořel, ale ne tvým přičiněním.'],
-            escape: ['↪', lang === 'en' ? 'Retreat into Dusk' : 'Ústup do šera', lang === 'en' ? 'You survived the night. Some trails come back around.' : 'Přežili jste noc. Některé stezky se vracejí později.'],
+            victory: ['✦', this._text('victory'), this._text('victoryText')],
+            defeat: ['☠', this._text('defeat'), this._text('defeatText')],
+            escape: ['↪', this._text('escape'), this._text('escapeText')],
         }[k];
         let lootHtml = '';
         if (this._loot) {
-            const parts = [`<div class="mb-loot-card">🪙 <b>${this._loot.grose}</b> ${lang === 'en' ? 'groats' : 'grošů'}</div>`];
+            const parts = this._encounter === 'wolves' ? [] : [`<div class="mb-loot-card">🪙 <b>${this._loot.grose}</b> ${lang === 'en' ? 'groats' : 'grošů'}</div>`];
             this._loot.items.forEach(id => {
                 const item = (typeof ItemsDB !== 'undefined') ? ItemsDB[id] : null;
                 const nm = (typeof iName === 'function') ? iName(id) : id;
@@ -456,7 +466,7 @@ const MercenaryBattle = {
         }
         return `<div class="mb-panel mb-result ${k}">
             <div class="seal">${data[0]}</div>
-            <div class="mb-eyebrow">${lang === 'en' ? 'Lapkové Watch — result' : 'Výsledek Lapkové patroly'}</div>
+            <div class="mb-eyebrow">${this._text('result')}</div>
             <h1>${data[1]}</h1>
             <p class="mb-muted">${data[2]}</p>
             ${lootHtml}
