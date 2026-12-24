@@ -3,7 +3,7 @@
 // ⚠️  DŮLEŽITÉ: Při každém deploymentu zvyš číslo verze!
 //     Jinak uživatelé dostanou starý obsah z cache.
 // ═══════════════════════════════════════════════════════
-const CACHE_NAME = 'scriptorium-v5.40';
+const CACHE_NAME = 'scriptorium-v5.42';
 
 // Soubory cachované při instalaci (precache)
 const PRECACHE_ASSETS = [
@@ -102,4 +102,5 @@ self.addEventListener('fetch', event => {
       })
   );
 });
+
 

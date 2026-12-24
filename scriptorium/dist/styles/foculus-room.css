@@ -913,7 +913,7 @@ body:is(.theme-dark,.theme-night) :is(#foculus-unlocked,#foculus-locked) {
     grid-template-areas:"west center east";
     gap:clamp(12px,1.4cqw,25px);
     padding-top:clamp(88px,10.4cqw,195px);
-    padding-bottom:clamp(90px,10cqw,180px);
+    padding-bottom:clamp(18px,2.2cqw,42px);
   }
   #foculus-unlocked .foculus-wing { margin-top:clamp(15px,4cqw,64px); }
   #foculus-unlocked .foculus-center { margin-top:clamp(0px,1cqw,18px); }
@@ -1019,4 +1019,444 @@ body:is(.theme-dark,.theme-night) :is(#foculus-unlocked,#foculus-locked) {
 }
 @media (prefers-reduced-motion:reduce) {
   #foculus-unlocked .foculus-side-window::after { animation:none!important;transform:none!important; }
+}
+
+
+/* ── Biforium v1.4 ─────────────────────────────────────────────────────
+   One isolated architectural asset, two unobstructed sky openings.
+   Weather comes from the existing stage data attributes (no extra fetch,
+   no new gameplay timer). Panes have the same coordinate system so clouds
+   and precipitation travel in a single scene behind the stone mullion. */
+:is(#foculus-stage,.fc-window-detail) {
+  --bifora-x:11.5%; --bifora-y:30.3%; --bifora-w:16%; --bifora-h:36.4%;
+  --bifora-sky:#51738b; --bifora-sky-low:#abb9c666; --bifora-sky-alpha:.48;
+  --bifora-cloud-light:#c2d0dbad; --bifora-cloud-dark:#455568a8;
+  --bifora-cloud-opacity:.88; --bifora-rain:#dbedffce;
+  --bifora-rain-w1:17px; --bifora-rain-h1:29px;
+  --bifora-rain-w2:27px; --bifora-rain-h2:39px;
+  --bifora-snow-w1:17px; --bifora-snow-h1:23px;
+  --bifora-snow-w2:23px; --bifora-snow-h2:31px;
+  --bifora-snow-w3:31px; --bifora-snow-h3:37px;
+  --bifora-snow:#f6fbff;
+}
+@container foculus (max-width:520px) {
+  :is(#foculus-stage,.fc-window-detail) { --bifora-x:8.55%; --bifora-y:33.35%; --bifora-w:16.5%; --bifora-h:27.1%; }
+}
+@media (max-width:520px) {
+  :is(#foculus-stage,.fc-window-detail) { --bifora-x:8.55%; --bifora-y:33.35%; --bifora-w:16.5%; --bifora-h:27.1%; }
+}
+:is(#foculus-stage,.fc-window-detail) .foculus-window {
+  left:var(--bifora-x); top:var(--bifora-y);
+  width:var(--bifora-w); height:var(--bifora-h);
+  background:none; opacity:1; mix-blend-mode:normal;
+  clip-path:none; overflow:visible; isolation:isolate; z-index:3;
+}
+:is(#foculus-stage,.fc-window-detail) .foculus-window::before,
+:is(#foculus-stage,.fc-window-detail) .foculus-window::after {
+  content:none!important; animation:none!important; display:none!important;
+}
+:is(#foculus-stage,.fc-window-detail) .foculus-window-frame {
+  position:absolute; inset:0;
+  background:url('../ui/foculus/bifora.webp') center / 100% 100% no-repeat;
+  filter:brightness(clamp(.60,calc(var(--ambient) + var(--fire-glow) * .30),1.15));
+  transition:filter 1.8s ease;
+}
+:is(#foculus-stage,.fc-window-detail) .foculus-window-pane {
+  position:absolute; inset:0;
+  overflow:hidden; pointer-events:none; isolation:isolate;
+}
+/* Pixel coordinates measured from the 1024 x 1536 original. Only the sky
+   and distant rooftops are animated. Stone and shared mullion stay intact. */
+:is(#foculus-stage,.fc-window-detail) :is(.foculus-window-pane-left,.foculus-window-sash-left) {
+  clip-path:polygon(33.5% 25.3%,38.2% 28.0%,42.0% 31.9%,43.5% 35.1%,43.5% 37.5%,45.7% 40.1%,46.1% 43.0%,46.1% 86.0%,45.5% 89.2%,20.7% 89.2%,20.7% 39.0%,21.6% 35.4%,23.9% 31.7%,28.3% 28.0%);
+}
+:is(#foculus-stage,.fc-window-detail) :is(.foculus-window-pane-right,.foculus-window-sash-right) {
+  clip-path:polygon(66.5% 25.3%,72.2% 28.6%,76.3% 32.6%,78.4% 36.0%,79.0% 39.0%,79.0% 89.2%,54.6% 89.2%,53.8% 86.1%,53.8% 43.0%,54.3% 40.0%,56.4% 37.5%,56.4% 35.0%,58.0% 32.0%,61.9% 28.2%);
+}
+:is(#foculus-stage,.fc-window-detail) .foculus-window-pane::before,
+:is(#foculus-stage,.fc-window-detail) .foculus-window-pane::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+}
+:is(#foculus-stage,.fc-window-detail) .foculus-window-pane::before {
+  background:linear-gradient(180deg,var(--bifora-sky) 0 34%,var(--bifora-sky-low) 68%,transparent 90%);
+  opacity:var(--bifora-sky-alpha); transition:opacity 1.5s, background 1.5s;
+}
+:is(#foculus-stage,.fc-window-detail) .foculus-window-pane::after { opacity:0; }
+:is(#foculus-stage,.fc-window-detail)[data-phase="day"] {
+  --bifora-sky:#8ec4e9; --bifora-sky-low:#c8dce2da; --bifora-sky-alpha:.93;
+  --bifora-cloud-light:#f5f2e7de; --bifora-cloud-dark:#84949dc7;
+}
+:is(#foculus-stage,.fc-window-detail)[data-phase="dawn"] {
+  --bifora-sky:#899ab2; --bifora-sky-low:#e4a77edf; --bifora-sky-alpha:.84;
+  --bifora-cloud-light:#e4c2b9bc; --bifora-cloud-dark:#655e78ad;
+}
+:is(#foculus-stage,.fc-window-detail)[data-phase="evening"] {
+  --bifora-sky:#5b6387; --bifora-sky-low:#c88e6bd4; --bifora-sky-alpha:.72;
+  --bifora-cloud-light:#b3a5b6b9; --bifora-cloud-dark:#514c69b8;
+}
+:is(#foculus-stage,.fc-window-detail)[data-phase="night"] {
+  --bifora-sky:#101c38; --bifora-sky-low:#344c6d70; --bifora-sky-alpha:.87;
+  --bifora-cloud-light:#b4c9e6d9; --bifora-cloud-dark:#394a67cf;
+  --bifora-cloud-opacity:.95;
+}
+:is(#foculus-stage,.fc-window-detail)[data-weather="unknown"] {
+  --bifora-sky:#5f6575; --bifora-sky-low:#8b91976b; --bifora-sky-alpha:.5;
+}
+:is(#foculus-stage,.fc-window-detail)[data-phase="day"]:is([data-weather="cloud"],[data-weather="drizzle"],[data-weather="rain"]) {
+  --bifora-sky:#839cab; --bifora-sky-low:#c6d1dad0;
+}
+:is(#foculus-stage,.fc-window-detail)[data-phase="day"][data-weather="storm"] {
+  --bifora-sky:#4a6074; --bifora-sky-low:#a3aeb6d0;
+}
+:is(#foculus-stage,.fc-window-detail)[data-phase="day"]:is([data-weather="snow"],[data-weather="fog"]) {
+  --bifora-sky:#a1b3c0; --bifora-sky-low:#dae4e7d0;
+}
+/* Clear, starry night. These tiny lights are atmospheric, not a calendar
+   moon-phase calculation. No stars/moon in cloud, storm or unknown weather. */
+:is(#foculus-stage,.fc-window-detail)[data-phase="night"][data-weather="clear"] .foculus-window-pane::after {
+  opacity:.89;
+  background:
+    radial-gradient(circle at 30% 43%,#f6efe0 0 .6px,transparent 1.3px),
+    radial-gradient(circle at 41% 52%,#deedff 0 .7px,transparent 1.5px),
+    radial-gradient(circle at 25% 60%,#d1e5ff 0 .55px,transparent 1.1px),
+    radial-gradient(circle at 63% 43%,#edf4ff 0 .65px,transparent 1.3px),
+    radial-gradient(circle at 74% 52%,#e0e7f6 0 .55px,transparent 1.2px),
+    radial-gradient(circle at 68% 63%,#e6edff 0 .65px,transparent 1.3px),
+    radial-gradient(circle at 67% 36%,#b5cadc75 0%,transparent 10%);
+  animation:bifora-starlight 6s ease-in-out infinite;
+}
+@keyframes bifora-starlight { 0%,100% { opacity:.84 } 50% { opacity:.61 } }
+/* Drifting cloud silhouettes remain visible in BOTH panes at night. */
+:is(#foculus-stage,.fc-window-detail)[data-weather="cloud"] .foculus-window-pane::after {
+  opacity:var(--bifora-cloud-opacity);
+  background:
+    radial-gradient(ellipse at 32% 43%,var(--bifora-cloud-light) 0 11%,transparent 24%) 0 0 / 121% 100%,
+    radial-gradient(ellipse at 50% 49%,var(--bifora-cloud-dark) 0 13%,transparent 31%) 0 0 / 142% 100%,
+    radial-gradient(ellipse at 73% 59%,var(--bifora-cloud-light) 0 8%,transparent 25%) 0 0 / 151% 100%,
+    radial-gradient(ellipse at 25% 71%,var(--bifora-cloud-dark) 0 14%,transparent 32%) 0 0 / 132% 100%;
+  animation:bifora-clouds 9s linear infinite alternate;
+}
+@keyframes bifora-clouds {
+  from { background-position:0 0,25% 0,75% 0,0 0; }
+  to { background-position:95% 0,100% 0,0 0,100% 0; }
+}
+:is(#foculus-stage,.fc-window-detail)[data-weather="fog"] .foculus-window-pane::after {
+  opacity:.85;
+  background:
+    radial-gradient(ellipse at 40% 81%,#bac8cfb0,transparent 68%) 0 0/150% 100%,
+    repeating-linear-gradient(175deg,transparent 0 12%,#c9d4db80 22%,#b4c2ccb0 35%,transparent 48%) 0 0 / 120% 90%;
+  animation:bifora-fog 8s ease-in-out infinite alternate;
+}
+@keyframes bifora-fog { from { background-position:0 0,0 0; } to { background-position:100% 0,100% 10%; } }
+:is(#foculus-stage,.fc-window-detail):is([data-weather="drizzle"],[data-weather="rain"],[data-weather="storm"]) {
+  --bifora-sky-alpha:.74;
+}
+:is(#foculus-stage,.fc-window-detail):is([data-weather="drizzle"],[data-weather="rain"],[data-weather="storm"]) .foculus-window-pane::after {
+  opacity:.92;
+  background:
+    radial-gradient(ellipse .65px 6px at 50% 50%,var(--bifora-rain) 0 66%,transparent 100%) 0 0 / var(--bifora-rain-w1) var(--bifora-rain-h1),
+    radial-gradient(ellipse .48px 4px at 50% 50%,#bdcfdfb8 0 55%,transparent 100%) 11px 8px / var(--bifora-rain-w2) var(--bifora-rain-h2);
+  animation:bifora-rain .65s linear infinite;
+}
+:is(#foculus-stage,.fc-window-detail)[data-weather="drizzle"] .foculus-window-pane::after { opacity:.55; animation-duration:1.55s; }
+:is(#foculus-stage,.fc-window-detail)[data-weather="rain"][data-weather-intensity="heavy"] .foculus-window-pane::after,
+:is(#foculus-stage,.fc-window-detail)[data-weather="storm"] .foculus-window-pane::after {
+  opacity:1;
+  --bifora-rain-w1:11px; --bifora-rain-h1:22px;
+  --bifora-rain-w2:17px; --bifora-rain-h2:29px;
+  animation-duration:.43s;
+}
+@keyframes bifora-rain {
+  from { background-position:0 0,11px 8px; }
+  to { background-position:calc(-1 * var(--bifora-rain-w1)) var(--bifora-rain-h1),calc(11px - var(--bifora-rain-w2)) calc(8px + var(--bifora-rain-h2)); }
+}
+:is(#foculus-stage,.fc-window-detail)[data-weather="snow"] .foculus-window-pane::after {
+  opacity:.96;
+  background:
+    radial-gradient(circle,var(--bifora-snow) 0 1px,transparent 1.6px) 0 0/var(--bifora-snow-w1) var(--bifora-snow-h1),
+    radial-gradient(circle,#d8e6f4 0 .7px,transparent 1.2px) 6px 9px/var(--bifora-snow-w2) var(--bifora-snow-h2),
+    radial-gradient(circle,#fff 0 1.15px,transparent 1.7px) 2px 6px/var(--bifora-snow-w3) var(--bifora-snow-h3);
+  animation:bifora-snow 6s linear infinite;
+}
+:is(#foculus-stage,.fc-window-detail)[data-weather="snow"][data-weather-intensity="heavy"] .foculus-window-pane::after {
+  --bifora-snow-w1:13px; --bifora-snow-h1:15px;
+  --bifora-snow-w2:15px; --bifora-snow-h2:19px;
+  --bifora-snow-w3:19px; --bifora-snow-h3:23px;
+  animation-duration:3.3s;
+}
+@keyframes bifora-snow {
+  from { background-position:0 0,6px 9px,2px 6px; }
+  to { background-position:var(--bifora-snow-w1) calc(2 * var(--bifora-snow-h1)),calc(6px + var(--bifora-snow-w2)) calc(9px + 2 * var(--bifora-snow-h2)),calc(2px + var(--bifora-snow-w3)) calc(6px + 2 * var(--bifora-snow-h3)); }
+}
+/* Lightning: the sky itself illuminates before the existing room reflection.
+   Single brief flash per 23-second cycle, shared with the room. */
+:is(#foculus-stage,.fc-window-detail)[data-weather="storm"] .foculus-window-pane::before {
+  animation:bifora-lightning 23s linear infinite;
+}
+@keyframes bifora-lightning {
+  0%,20%,24%,100% { opacity:var(--bifora-sky-alpha); }
+  21% { opacity:.95; background:#e6eeff; }
+  22% { opacity:.35; background:#b9c9e6; }
+  23% { opacity:.82; background:#cfdeed; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(#foculus-stage,.fc-window-detail) .foculus-window-pane::before,
+  :is(#foculus-stage,.fc-window-detail) .foculus-window-pane::after { animation:none!important; transition:none!important; }
+}
+
+/* ─── Foculus v1.5: one adjoining stone hall at intermediate widths ───
+   The lower row is one painted architectural surface, not two separately
+   scaled rectangular illustrations. Accordion items remain native and
+   retain their own collapse and expansion behavior. */
+@container foculus-page (min-width:620px) and (max-width:999.98px) {
+  #foculus-unlocked {
+    background:linear-gradient(180deg,transparent 0 42%,#20140b4a 100%),
+      url('../ui/foculus/hall-wide.webp') center top / 100% auto no-repeat,#21170f;
+  }
+}
+@container foculus (max-width:999.98px) {
+  #foculus-unlocked .foculus-hall {
+    gap:clamp(7px,1.3cqw,14px);
+    padding-inline:clamp(12px,4cqw,44px);
+    padding-bottom:clamp(18px,4cqw,42px);
+  }
+  #foculus-unlocked .foculus-hall::after {
+    content:""; grid-column:1 / -1;grid-row:2;
+    align-self:stretch;justify-self:stretch; min-height:0;
+    z-index:0;pointer-events:none;
+    background:
+      linear-gradient(180deg,#1d120b37,#1a100b18 40%,#1b100b86 100%),
+      url('../ui/foculus/hall-wide.webp') center top / cover no-repeat,#23180f;
+    box-shadow:inset 0 0 0 1px #8e633b88,inset 0 0 22px #1a100a88;
+  }
+  #foculus-unlocked .foculus-wing {
+    align-self:stretch;position:relative;z-index:1;
+    margin:0;padding:clamp(10px,2.1cqw,23px);
+    background:none!important;border:0!important;box-shadow:none!important;
+  }
+  #foculus-unlocked .foculus-west { padding-right:clamp(2px,.7cqw,10px); }
+  #foculus-unlocked .foculus-east { padding-left:clamp(2px,.7cqw,10px); }
+}
+@container foculus (max-width:619.98px) {
+  #foculus-unlocked .foculus-hall { gap:9px; }
+  #foculus-unlocked .foculus-hall::after {
+    grid-row:2 / 4;
+    background:
+      linear-gradient(180deg,#1d120b21,#1a100b30 50%,#1b100b7f 100%),
+      url('../ui/foculus/hall-portrait.webp') center top / cover no-repeat,#23180f;
+  }
+  #foculus-unlocked .foculus-wing { padding:12px 8%; }
+  #foculus-unlocked .foculus-west { padding-bottom:0; }
+  #foculus-unlocked .foculus-east { padding-top:0; }
+}
+/* The window stays transparent and weather remains behind the two separate
+   hinged leaded sashes. The same art and state can be rendered enlarged
+   in NotificationSystem's normal modal without a secondary weather fetch. */
+:is(#foculus-stage,.fc-window-detail) .foculus-window-sash {
+  position:absolute;inset:0;pointer-events:none;
+  transform:perspective(340px) rotateY(0deg);
+  transition:transform .65s cubic-bezier(.36,.03,.20,1), opacity .45s;
+  opacity:1;
+  background:
+    linear-gradient(116deg,#b3d2e23b 10%,#d0e7eb63 34%,#516b8180 47%,#12233326 63%,#b5ced04a 83%),
+    repeating-linear-gradient(45deg,transparent 0 5.3px,#28231cce 5.6px 6.5px,#baa176a6 6.5px 7px,transparent 7.3px 11px),
+    repeating-linear-gradient(-45deg,transparent 0 5.3px,#28231cce 5.6px 6.5px,#baa176a6 6.5px 7px,transparent 7.3px 11px),
+    #667f923b;
+}
+:is(#foculus-stage,.fc-window-detail) .foculus-window-sash-left { transform-origin:20.7% 60%; }
+:is(#foculus-stage,.fc-window-detail) .foculus-window-sash-right { transform-origin:79% 60%; }
+:is(#foculus-stage,.fc-window-detail)[data-wing-left="open"] .foculus-window-sash-left {
+  transform:perspective(340px) rotateY(-77deg);opacity:.85;
+}
+:is(#foculus-stage,.fc-window-detail)[data-wing-right="open"] .foculus-window-sash-right {
+  transform:perspective(340px) rotateY(77deg);opacity:.85;
+}
+:is(#foculus-stage,.fc-window-detail) .foculus-window-sash::before,
+:is(#foculus-stage,.fc-window-detail) .foculus-window-sash::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+}
+:is(#foculus-stage,.fc-window-detail) .foculus-window-sash::before {
+  background:linear-gradient(110deg,transparent 27%,#f2e6c921 32%,transparent 38%,transparent 62%,#d3e6ee3a 67%,transparent 73%);
+}
+:is(#foculus-stage,.fc-window-detail) .foculus-window-sash::after { opacity:0; }
+:is(#foculus-stage,.fc-window-detail):is([data-weather="rain"],[data-weather="drizzle"],[data-weather="storm"]) .foculus-window-sash::after {
+  opacity:.7;
+  background:
+    radial-gradient(ellipse .7px 3.2px,#e6f5f4e0 0 55%,transparent 100%) 0 0/14px 31px,
+    radial-gradient(ellipse .55px 2px,#e3f4ff99 0 60%,transparent 100%) 8px 13px/21px 43px;
+  animation:fc-glass-rivulet 4.7s linear infinite;
+}
+@keyframes fc-glass-rivulet { to {background-position:0 31px,8px 56px;} }
+:is(#foculus-stage,.fc-window-detail)[data-frost="true"] .foculus-window-sash::after {
+  opacity:.89;
+  background:
+    linear-gradient(0deg,#e1edf0bc 8%,transparent 23%),
+    radial-gradient(ellipse at 20% 76%,#e0edf090,transparent 22%),
+    radial-gradient(ellipse at 46% 79%,#e0edf095,transparent 14%),
+    radial-gradient(ellipse at 54% 79%,#e0edf095,transparent 14%),
+    radial-gradient(ellipse at 79% 76%,#e0edf090,transparent 22%),
+    radial-gradient(circle,#fff9 0 .45px,transparent .9px) 2px 3px/7px 11px;
+  animation:none;
+}
+:is(#foculus-stage,.fc-window-detail)[data-wing-left="open"] .foculus-window-sash-left::after,
+:is(#foculus-stage,.fc-window-detail)[data-wing-right="open"] .foculus-window-sash-right::after {
+  opacity:0;animation:none;
+}
+/* Real touch target placed at the actual window; tooltip remains inside the
+   stage mask. Touch and keyboard open the normal modal with full controls. */
+#foculus-stage .foculus-window-control {
+  position:absolute;left:var(--bifora-x);top:var(--bifora-y);
+  width:var(--bifora-w);height:var(--bifora-h);z-index:9;
+}
+#foculus-stage #foculus-window-hit {
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max(44px,100%);height:100%;min-height:44px;
+  border:0!important;border-radius:4px;padding:0!important;margin:0!important;
+  background:transparent!important;box-shadow:none!important;
+  cursor:pointer;touch-action:manipulation;
+}
+#foculus-stage #foculus-window-hit:is(:hover,:focus-visible) {
+  outline:1px solid #e1bc7fba;outline-offset:2px;background:#d3b4800b!important;
+}
+#foculus-stage .foculus-window-tooltip {
+  position:absolute;left:100%;top:15%;margin-left:5px;width:max-content;
+  max-width:min(220px,39cqw);padding:7px 9px;
+  border:1px solid #9a7649;border-radius:3px;
+  color:#f9e5bc;background:linear-gradient(150deg,#443020f5,#201610fa);
+  font-size:clamp(.65rem,1.8cqw,.82rem);line-height:1.35;white-space:normal;
+  box-shadow:0 4px 10px #0008;pointer-events:none;
+  opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;
+}
+@media (hover:hover) {
+  #foculus-stage .foculus-window-control:hover .foculus-window-tooltip { opacity:1;visibility:visible; }
+}
+#foculus-stage .foculus-window-control:focus-within .foculus-window-tooltip {opacity:1;visibility:visible;}
+.fc-window-inspect {
+  display:grid;grid-template-columns:minmax(90px,130px) minmax(0,1fr);
+  gap:14px;align-items:center;text-align:left;
+}
+:is(#foculus-stage,.fc-window-detail).fc-window-detail {
+  --bifora-x:0%;--bifora-y:0%;--bifora-w:100%;--bifora-h:100%;
+  --ambient:.96;--fire-glow:0;
+  position:relative;aspect-ratio:2/3;width:100%;min-width:0;
+  isolation:isolate;overflow:hidden;background:#26201b;
+  box-shadow:0 0 0 1px #9a7951,inset 0 0 14px #0008;
+}
+.fc-window-inspect p { margin:5px 0;line-height:1.4;overflow-wrap:anywhere; }
+.fc-window-inspect .fc-window-detail-label { font-weight:bold; }
+#foculus-stage .foculus-window-gnat {
+  display:none;position:absolute;z-index:6;pointer-events:none;
+  left:calc(var(--bifora-x) + var(--bifora-w) * .5);
+  top:calc(var(--bifora-y) + var(--bifora-h) * .55);
+  width:5px;height:4px;
+  background:url('../ui/foculus/fly-wing.png') left center / 200% 100% no-repeat;
+  image-rendering:pixelated;
+}
+#foculus-stage[data-window-insect="true"] .foculus-window-gnat {display:block;animation:fc-gnat-flight 17s linear infinite;}
+@keyframes fc-gnat-flight {
+  0%,57% {opacity:0;transform:translate(0,0);}
+  59% {opacity:.85;transform:translate(0,0);}
+  65% {opacity:.9;transform:translate(4cqw,-2cqw);}
+  72% {opacity:.9;transform:translate(9cqw,3cqw);}
+  79% {opacity:.8;transform:translate(15cqw,-1cqw);}
+  85% {opacity:0;transform:translate(21cqw,4cqw);}
+  100% {opacity:0;transform:translate(21cqw,4cqw);}
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(#foculus-stage,.fc-window-detail) .foculus-window-sash,
+  :is(#foculus-stage,.fc-window-detail) .foculus-window-sash::after {
+    transition:none!important;animation:none!important;
+  }
+  #foculus-stage .foculus-window-gnat {display:none!important;}
+}
+
+/* The enlarged window in the modal is independent of the scene's layout. */
+.fc-window-detail .foculus-window { position:absolute;pointer-events:none; }
+@container foculus-page (max-width:619.98px) {
+  #foculus-unlocked {
+    background:linear-gradient(180deg,transparent 0 42%,#20140b4a 100%),
+      url('../ui/foculus/hall-portrait.webp') center top / 100% auto no-repeat,#21170f;
+  }
+}
+
+/* Right-hand lancet in the original 1536 x 1024 wide hall painting.
+   Its glass is partially behind the column and behind the collapsibles.
+   The same phase and weather state reach both windows. */
+#foculus-unlocked .foculus-side-window-hit {display:none!important;}
+@container foculus (min-width:1000px) {
+  #foculus-unlocked .foculus-side-window {
+    left:91.62%;top:22.98cqw;width:2.08%;height:15.8cqw;
+    clip-path:polygon(55% 0,85% 4%,100% 11%,100% 100%,0 100%,0 18%,15% 9%);
+    background:#35506a25;z-index:0;
+  }
+  #foculus-unlocked:has(#foculus-stage[data-phase="day"]) .foculus-side-window {background:#a1ccec60;}
+  #foculus-unlocked:has(#foculus-stage[data-phase="dawn"]) .foculus-side-window {background:#c9ab8e57;}
+  #foculus-unlocked:has(#foculus-stage[data-phase="evening"]) .foculus-side-window {background:#86718e60;}
+  #foculus-unlocked:has(#foculus-stage[data-phase="night"]) .foculus-side-window {background:#0d183d77;}
+  #foculus-unlocked .foculus-side-window::after {
+    inset:0;animation:none;
+  }
+  #foculus-unlocked:has(#foculus-stage[data-weather="cloud"]) .foculus-side-window::after {
+    opacity:.85;
+    background:
+      radial-gradient(ellipse at 32% 35%,#c2d0dbad 0 11%,transparent 34%) 0 0/180% 100%,
+      radial-gradient(ellipse at 75% 62%,#8d9db3b5 0 10%,transparent 32%) 0 0/155% 100%;
+    animation:bifora-clouds 9s linear infinite alternate;
+  }
+  #foculus-unlocked:has(#foculus-stage[data-phase="night"][data-weather="clear"]) .foculus-side-window::after {
+    opacity:.85;
+    background:radial-gradient(circle,#e6effc 0 .6px,transparent 1.15px) 2px 6px/19px 29px;
+    animation:bifora-starlight 6s ease-in-out infinite;
+  }
+  #foculus-unlocked:has(#foculus-stage:is([data-weather="rain"],[data-weather="drizzle"],[data-weather="storm"])) .foculus-side-window::after {
+    opacity:.90;
+    background:radial-gradient(ellipse .65px 6px,#d7eaffda 0 55%,transparent 100%) 0 0/12px 26px,
+      radial-gradient(ellipse .4px 3.5px,#dfedf6ae 0 50%,transparent 100%) 5px 8px/19px 37px;
+    animation:fc-side-rain .65s linear infinite;
+  }
+  #foculus-unlocked:has(#foculus-stage[data-weather="drizzle"]) .foculus-side-window::after {opacity:.55;animation-duration:1.55s;}
+  #foculus-unlocked:has(#foculus-stage:is([data-weather="rain"][data-weather-intensity="heavy"],[data-weather="storm"])) .foculus-side-window::after {opacity:1;animation-duration:.42s;}
+  #foculus-unlocked:has(#foculus-stage[data-weather="snow"]) .foculus-side-window::after {
+    background:radial-gradient(circle,#fff 0 .9px,transparent 1.5px) 0 0/13px 15px,
+      radial-gradient(circle,#d8e6f4 0 .7px,transparent 1.2px) 5px 8px/17px 23px;
+    opacity:.95;animation:fc-side-snow 6s linear infinite;
+  }
+  #foculus-unlocked:has(#foculus-stage[data-weather="snow"][data-weather-intensity="heavy"]) .foculus-side-window::after {animation-duration:3.3s;opacity:1;}
+  #foculus-unlocked:has(#foculus-stage[data-weather="fog"]) .foculus-side-window::after {
+    opacity:.82;background:repeating-linear-gradient(175deg,transparent 0 12%,#bac4c999 24%,#c0c6c56e 36%,transparent 49%) 0 0/180% 100%;
+    animation:fc-window-fog 9s ease-in-out infinite;
+  }
+  #foculus-unlocked .foculus-side-window::before {content:"";position:absolute;inset:0;opacity:0;pointer-events:none;}
+  #foculus-unlocked:has(#foculus-stage[data-weather="storm"]) .foculus-side-window::before {
+    background:#dae6ff;animation:fc-side-lightning 23s linear infinite;
+  }
+  #foculus-unlocked:has(#foculus-stage[data-frost="true"]) .foculus-side-window {
+    box-shadow:inset 0 -12px 9px -4px #dce7edba,inset 2px 0 4px #b8ccd568;
+  }
+  #foculus-unlocked .foculus-side-window-hit {
+    display:block!important;position:absolute;z-index:0;
+    left:92.66%;top:22.98cqw;transform:translateX(-50%);
+    width:max(44px,2.08%);height:15.8cqw;
+    margin:0!important;padding:0!important;border:0!important;
+    background:transparent!important;box-shadow:none!important;
+    cursor:pointer;touch-action:manipulation;
+  }
+  #foculus-unlocked .foculus-side-window-hit:is(:hover,:focus-visible) {outline:1px solid #dcb8759e;outline-offset:1px;}
+  #foculus-unlocked .foculus-side-window-tooltip {
+    position:absolute;right:100%;bottom:3%;width:max-content;max-width:220px;
+    color:#f9e5bc;background:linear-gradient(150deg,#443020f5,#201610fa);
+    border:1px solid #9a7649;border-radius:3px;padding:7px 9px;
+    font-size:clamp(.65rem,1cqw,.82rem);line-height:1.35;
+    white-space:normal;opacity:0;visibility:hidden;pointer-events:none;
+  }
+  #foculus-unlocked .foculus-side-window-hit:focus-visible .foculus-side-window-tooltip {opacity:1;visibility:visible;}
+  @media (hover:hover) {
+    #foculus-unlocked .foculus-side-window-hit:hover .foculus-side-window-tooltip {opacity:1;visibility:visible;}
+  }
+}
+@keyframes fc-side-rain {to {background-position:-12px 26px,-14px 45px;}}
+@keyframes fc-side-snow {to {background-position:13px 30px,22px 54px;}}
+@keyframes fc-side-lightning {0%,20%,24%,100% {opacity:0}21%{opacity:.94}22%{opacity:.18}23%{opacity:.65}}
+@media (prefers-reduced-motion:reduce) {
+  #foculus-unlocked .foculus-side-window::before,#foculus-unlocked .foculus-side-window::after {animation:none!important;}
 }
