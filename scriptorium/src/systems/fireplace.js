@@ -281,6 +281,17 @@ const FireplaceSystem = {
         return t(tmpl).replace('{part}', t(partKey));
     },
 
+    // Visual classification of existing root cards, without touching shared systems.
+    _foculusCard: function(markup, kind, headingIcon = '') {
+        if (!markup) return '';
+        let h = markup.replace(/<div(?=\s)/, '<div class="foculus-card fc-' + kind + '"');
+        if (headingIcon) {
+            h = h.replace(/(<h4[^>]*>)([^<]*)(<\/h4>)/, (all, start, title, end) =>
+                start + (title.startsWith(headingIcon + ' ') ? title.slice(headingIcon.length + 1) : title) + end);
+        }
+        return h;
+    },
+
     // Centrální dashboard pod fuel panelem — stack section-karet, čte existující systémy (render-only).
     _renderDashboard: function() {
         const ds = (typeof DecaySystem !== 'undefined') ? DecaySystem : null;
@@ -292,7 +303,7 @@ const FireplaceSystem = {
 
         // ── Sekce Vigor (sytost/únava/vigor + Nona + Meditace + jíst/pít) ──
         if (typeof VigorSystem !== 'undefined' && VigorSystem.renderFullDisplay) {
-            h += VigorSystem.renderFullDisplay();
+            h += this._foculusCard(VigorSystem.renderFullDisplay(), 'vigor', '⚡');
         }
 
         // ── Sekce Valetudo (rychlý přehled aktivních neduhů, jen když nějaké jsou) ──
@@ -300,7 +311,7 @@ const FireplaceSystem = {
         const healthIds = Object.keys(activeHealth);
         if (healthIds.length > 0 && typeof HealthConditionsDB !== 'undefined') {
             const icons = healthIds.map(id => (HealthConditionsDB[id] ? HealthConditionsDB[id].icon : '')).join(' ');
-            h += `<div style="${card}"><div style="${row}; margin-bottom:0;">
+            h += `<div class="foculus-card fc-health" style="${card}"><div style="${row}; margin-bottom:0;">
                 <span>${icons} ${lang==='en' ? `${healthIds.length} active ailment(s)` : `${healthIds.length} aktivní neduh(y)`}</span>
                 <span style="opacity:0.6; font-size:0.85rem;">→ Persona</span>
             </div></div>`;
@@ -309,7 +320,7 @@ const FireplaceSystem = {
         h += '</div><div class="foculus-status">';
 
         // ── Sekce Stav (zápisky / groše / rank / techy / poslední kronika) ──
-        let stav = `<div style="${card}"><h4 style="margin:0 0 10px 0;color:var(--ink-primary);">📊 ${t('fireplace.dashStav')}</h4>`;
+        let stav = `<div class="foculus-card fc-status" style="${card}"><h4 style="margin:0 0 10px 0;color:var(--ink-primary);">${t('fireplace.dashStav')}</h4>`;
         const notes = (GameState.inventory && GameState.inventory['research']) || 0;
         stav += `<div style="${row}"><span>📜 ${t('fireplace.dashNotes')}</span><strong>${notes}</strong></div>`;
         const grose = (typeof CellariumSystem !== 'undefined' && CellariumSystem.getGrose) ? CellariumSystem.getGrose() : ((GameState.treasury && GameState.treasury.grose) || 0);
@@ -330,7 +341,7 @@ const FireplaceSystem = {
         h += stav;
 
         // ── Sekce Čas & Kalendář (čas / datum / luna / hora + bonus) ──
-        let cal = `<div style="${card}"><h4 style="margin:0 0 10px 0;color:var(--ink-primary);">🗓️ ${t('fireplace.dashTime')}</h4>`;
+        let cal = `<div class="foculus-card fc-calendar" style="${card}"><h4 style="margin:0 0 10px 0;color:var(--ink-primary);">${t('fireplace.dashTime')}</h4>`;
         if (typeof TimeSys !== 'undefined' && TimeSys.getPhase) {
             cal += `<div style="${row}"><span>🕐 ${t('fireplace.dashTimeLabel')}</span><strong>${TimeSys.getPhase()}</strong></div>`;
         }
@@ -354,7 +365,7 @@ const FireplaceSystem = {
         h += cal;
 
         // ── Sekce Prostředí (počasí + forecast + kočka + myši) ──
-        let env = `<div style="${card}"><h4 style="margin:0 0 10px 0;color:var(--ink-primary);">🌿 ${t('fireplace.dashEnviron')}</h4>`;
+        let env = `<div class="foculus-card fc-environment" style="${card}"><h4 style="margin:0 0 10px 0;color:var(--ink-primary);">${t('fireplace.dashEnviron')}</h4>`;
 
         // Počasí teď
         let wtxt = t('fireplace.dashWeatherNA');
@@ -1350,9 +1361,11 @@ const FireplaceSystem = {
                 this._checkTeaDone();
                 this._ensureCoffeeState();
                 this._checkCoffeeDone();
-                this._setHtml(teaEl, this._renderTea() + this._renderCoffee() + this._renderSweep()
-                    + (typeof DryingSystem !== 'undefined' ? DryingSystem.renderFoculus() : '')
-                    + this._renderPipe());
+                this._setHtml(teaEl, this._foculusCard(this._renderTea(), 'tea', '🍵')
+                    + this._foculusCard(this._renderCoffee(), 'coffee', '☕')
+                    + this._foculusCard(this._renderSweep(), 'sweep')
+                    + this._foculusCard(typeof DryingSystem !== 'undefined' ? DryingSystem.renderFoculus() : '', 'drying', '🌿')
+                    + this._foculusCard(this._renderPipe(), 'pipe', '🪈'));
                 teaEl.style.display = 'block';
                 this._ensureTeaInterval();
                 this._ensureCoffeeInterval();
@@ -1370,7 +1383,7 @@ const FireplaceSystem = {
         }
     }
 };
-// ── FoculusScene v1.1 ──────────────────────────────────────────────────────
+// ── FoculusScene v1.2 ──────────────────────────────────────────────────────
 // Scene renders existing state; the only new action explicitly consumes a
 // candle in a separate fixed mantel slot. Timestamp-based burn uses no
 // background game timer. Visual refresh stops when the scene is not visible.
@@ -1389,12 +1402,17 @@ const FoculusScene = {
             : hour >= 18 && hour < 22 ? 'evening' : 'night';
     },
     _weather: function(code) {
-        if (code === null || code === undefined || !Number.isFinite(Number(code))) return 'clear';
+        // The game's existing Open-Meteo cache is the sole source of truth.
+        // Never invent sunny weather when the cache is absent.
+        if (code === null || code === undefined || !Number.isFinite(Number(code))) return 'unknown';
         code = Number(code);
-        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
-        if (code >= 51) return 'rain';
-        if (code >= 2) return 'cloud';
-        return 'clear';
+        if ([95, 96, 99].includes(code)) return 'storm';
+        if ([45, 48].includes(code)) return 'fog';
+        if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snow';
+        if ([51, 53, 55, 56, 57].includes(code)) return 'drizzle';
+        if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return 'rain';
+        if ([1, 2, 3].includes(code)) return 'cloud';
+        return code === 0 ? 'clear' : 'unknown';
     },
 
     // Mirror ScavengeManager's displayed condition, not a second burn engine.
@@ -1555,6 +1573,8 @@ const FoculusScene = {
     _paint: function(stage, model) {
         stage.dataset.phase = model.phase;
         stage.dataset.weather = model.weather;
+        stage.dataset.weatherIntensity = [65, 67, 75, 82, 86, 96, 99].includes(Number(model.code))
+            ? 'heavy' : 'normal';
         const v = (key, value) => stage.style.setProperty(key, String(value));
         v('--fire-glow', model.fuel ? (.075 + model.fuel * .40).toFixed(3) : 0);
         const light = model.light;

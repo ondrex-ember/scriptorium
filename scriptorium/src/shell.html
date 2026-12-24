@@ -3911,7 +3911,7 @@
 	<link rel="stylesheet" href="/styles/illuminated-titles-and-lumen.css">
     <link rel="stylesheet" href="/styles/illuminated-bibliotheca-folio.css?v=1.1">
     <link rel="stylesheet" href="/styles/illuminated-forum-pecuarium.css?v=1.1">
-    <link rel="stylesheet" href="/styles/foculus-room.css?v=1.1">
+    <link rel="stylesheet" href="/styles/foculus-room.css?v=1.2">
     <!-- Phone landscape layout (all designs): rail full height + 56px header. Loaded last. -->
     <link rel="stylesheet" href="/styles/landscape-compact.css">
 </head>
@@ -4740,7 +4740,7 @@
                                     <button type="button" id="foculus-flies-caption" hidden onclick="FoculusScene.inspectPests('flies')"></button>
                                 </figcaption>
                             </figure>
-                            <div id="fireplace-fuel-panel"
+                            <div id="fireplace-fuel-panel" class="foculus-card fc-fuel"
                                 style="display:none; flex:1; min-width:220px; padding:12px; border:1px solid var(--ink-secondary); border-radius:8px;">
                                 <div
                                     style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:4px;">
@@ -4787,7 +4787,7 @@
                             <div class="foculus-cards-grid">
                                 <div class="foculus-rituals">
                                     <div id="foculus-tea" style="display:none; margin-top:12px;"></div>
-                                    <div id="foculus-incense" style="display:none; margin-top:12px;"></div>
+                                    <div id="foculus-incense" class="foculus-card fc-incense" style="display:none; margin-top:12px;"></div>
                                 </div>
                                 <div id="foculus-dashboard" style="display:none; margin-top:12px;"></div>
                             </div>
