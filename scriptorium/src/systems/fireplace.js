@@ -292,18 +292,54 @@ const FireplaceSystem = {
         return h;
     },
 
-    // Centrální dashboard pod fuel panelem — stack section-karet, čte existující systémy (render-only).
+    // Native details are a view-only wrapper around the original functional cards.
+    // The title is moved out of the card, not duplicated. Each panel keeps its key
+    // and identity during live refreshes, so player open/closed state stays intact.
+    _foculusFold: function(markup, kind, meta = '') {
+        if (!markup) return '';
+        const heading = markup.match(/<h4[^>]*>([\s\S]*?)<\/h4>/);
+        let title = heading ? heading[1] : '';
+        if (!title && kind === 'sweep') {
+            const button = markup.match(/<button[^>]*>([\s\S]*?)<\/button>/);
+            title = button ? button[1].replace(/^🧹\s*(?:🧹\s*)?/, '') : t('fireplace.sweepReady');
+        }
+        if (!title && kind === 'health') title = 'Valetudo';
+        // Existing brewing/ready information remains discoverable while a menu is closed.
+        // Reuse the renderer's live string rather than implementing a second timer.
+        if (kind === 'tea' || kind === 'coffee') {
+            const state = GameState.fire?.[kind]?.state;
+            if (state === 'brewing') {
+                const remaining = markup.match(/<div[^>]*font-size:0\.85rem[^>]*>([^<]+)<\/div>/);
+                if (remaining) meta = remaining[1];
+            } else if (state === 'ready') {
+                meta = t('fireplace.' + kind + 'Drink');
+            }
+        }
+        const content = heading ? markup.replace(heading[0], '') : markup;
+        const escape = value => String(value ?? '').replace(/[&<>"']/g, ch =>
+            ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+        return `<details class="foculus-fold fc-${kind}" data-fc-panel="${kind}">
+            <summary class="fc-fold-summary"><span class="fc-fold-label">
+                <span class="fc-fold-title">${title}</span>
+                ${meta !== '' ? `<span class="fc-fold-meta">${escape(meta)}</span>` : ''}
+            </span></summary>
+            <div class="fc-panel-content">${content}</div>
+        </details>`;
+    },
+
+    // Východní křídlo — čte existující systémy (render-only).
     _renderDashboard: function() {
         const ds = (typeof DecaySystem !== 'undefined') ? DecaySystem : null;
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const card = `background:rgba(0,0,0,0.05);padding:16px;border-radius:10px;border-left:3px solid var(--accent-gold);margin-bottom:12px;`;
         const row = `display:flex;justify-content:space-between;margin-bottom:6px;`;
-        // Dvě skupiny = dva sloupce na širším displeji (.foculus-cards v shell.html).
-        let h = '<div class="foculus-vigor">';
+        // Samostatné panely mají stabilní klíče pro průběžnou aktualizaci.
+        let h = '';
 
         // ── Sekce Vigor (sytost/únava/vigor + Nona + Meditace + jíst/pít) ──
         if (typeof VigorSystem !== 'undefined' && VigorSystem.renderFullDisplay) {
-            h += this._foculusCard(VigorSystem.renderFullDisplay(), 'vigor', '⚡');
+            h += this._foculusFold(this._foculusCard(VigorSystem.renderFullDisplay(), 'vigor', '⚡'), 'vigor',
+                typeof VigorSystem.getVigorPct === 'function' ? VigorSystem.getVigorPct() + '%' : '');
         }
 
         // ── Sekce Valetudo (rychlý přehled aktivních neduhů, jen když nějaké jsou) ──
@@ -311,13 +347,11 @@ const FireplaceSystem = {
         const healthIds = Object.keys(activeHealth);
         if (healthIds.length > 0 && typeof HealthConditionsDB !== 'undefined') {
             const icons = healthIds.map(id => (HealthConditionsDB[id] ? HealthConditionsDB[id].icon : '')).join(' ');
-            h += `<div class="foculus-card fc-health" style="${card}"><div style="${row}; margin-bottom:0;">
+            h += this._foculusFold(`<div class="foculus-card fc-health" style="${card}"><div style="${row}; margin-bottom:0;">
                 <span>${icons} ${lang==='en' ? `${healthIds.length} active ailment(s)` : `${healthIds.length} aktivní neduh(y)`}</span>
                 <span style="opacity:0.6; font-size:0.85rem;">→ Persona</span>
-            </div></div>`;
+            </div></div>`, 'health', healthIds.length);
         }
-
-        h += '</div><div class="foculus-status">';
 
         // ── Sekce Stav (zápisky / groše / rank / techy / poslední kronika) ──
         let stav = `<div class="foculus-card fc-status" style="${card}"><h4 style="margin:0 0 10px 0;color:var(--ink-primary);">${t('fireplace.dashStav')}</h4>`;
@@ -338,7 +372,7 @@ const FireplaceSystem = {
             if (kronTxt) stav += `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(197,160,89,0.2);font-size:0.78rem;opacity:0.75;"><span style="opacity:0.55;">📖 ${t('fireplace.dashKronika')}:</span> ${kronTxt}</div>`;
         }
         stav += `</div>`;
-        h += stav;
+        h += this._foculusFold(stav, 'status', '📜 ' + notes + ' · ' + grose + ' g');
 
         // ── Sekce Čas & Kalendář (čas / datum / luna / hora + bonus) ──
         let cal = `<div class="foculus-card fc-calendar" style="${card}"><h4 style="margin:0 0 10px 0;color:var(--ink-primary);">${t('fireplace.dashTime')}</h4>`;
@@ -362,7 +396,7 @@ const FireplaceSystem = {
             cal += `<div style="${row}"><span>⛪ ${t('fireplace.dashHora')}</span><strong>${ch.icon || ''} ${ch.name || ''}${bonus}</strong></div>`;
         }
         cal += `</div>`;
-        h += cal;
+        h += this._foculusFold(cal, 'calendar', typeof TimeSys !== 'undefined' && TimeSys.getPhase ? TimeSys.getPhase() : '');
 
         // ── Sekce Prostředí (počasí + forecast + kočka + myši) ──
         let env = `<div class="foculus-card fc-environment" style="${card}"><h4 style="margin:0 0 10px 0;color:var(--ink-primary);">${t('fireplace.dashEnviron')}</h4>`;
@@ -417,7 +451,7 @@ const FireplaceSystem = {
         if (fliesTxt) env += `<div style="display:flex;justify-content:space-between;"><span>🪰</span><span style="opacity:0.85;">${fliesTxt}</span></div>`;
 
         env += `</div>`;
-        h += env + '</div>';
+        h += this._foculusFold(env, 'environment', wtxt);
 
         // Fireside rumours are no longer part of the dashboard — see _renderGossip()
         // (own container, rendered outside the 1 s innerHTML rebuild).
@@ -522,7 +556,30 @@ const FireplaceSystem = {
     _setHtml: function(el, html) {
         if (el._lastHtml === html) return;
         el._lastHtml = html;
-        el.innerHTML = html;
+        // Only these two Foculus containers use this renderer. Reconcile native
+        // details by stable key instead of replacing their state on every tick.
+        const template = document.createElement('template');
+        template.innerHTML = html;
+        const old = new Map(Array.from(el.children).map(node => [node.dataset.fcPanel, node]));
+        const next = Array.from(template.content.children);
+        const wanted = new Set();
+        for (let i = 0; i < next.length; i++) {
+            const incoming = next[i];
+            const key = incoming.dataset.fcPanel;
+            const node = old.get(key) || incoming;
+            if (node !== incoming) {
+                for (const selector of ['.fc-fold-label', '.fc-panel-content']) {
+                    const a = node.querySelector(selector);
+                    const b = incoming.querySelector(selector);
+                    if (a && b && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML;
+                }
+            }
+            wanted.add(node);
+            if (el.children[i] !== node) el.insertBefore(node, el.children[i] || null);
+        }
+        for (const node of Array.from(el.children)) {
+            if (!wanted.has(node)) node.remove();
+        }
     },
 
     // Called from render(). Builds the markup once, then only syncs state:
@@ -1349,28 +1406,37 @@ const FireplaceSystem = {
         const techNotice = document.getElementById('foculus-tech-locked');
         const dash = document.getElementById('foculus-dashboard');
         const teaEl = document.getElementById('foculus-tea');
+        const incenseFold = document.getElementById('foculus-incense-fold');
 
         if (hasTech) {
             if (techNotice) techNotice.style.display = 'none';
             if (dash) {
                 this._setHtml(dash, this._renderDashboard());
-                dash.style.display = ''; // block / contents určuje CSS (.foculus-cards)
+                dash.style.display = ''; // presentation is scoped to the east wing
             }
             if (teaEl) {
                 this._ensureTeaState();
                 this._checkTeaDone();
                 this._ensureCoffeeState();
                 this._checkCoffeeDone();
-                this._setHtml(teaEl, this._foculusCard(this._renderTea(), 'tea', '🍵')
-                    + this._foculusCard(this._renderCoffee(), 'coffee', '☕')
-                    + this._foculusCard(this._renderSweep(), 'sweep')
-                    + this._foculusCard(typeof DryingSystem !== 'undefined' ? DryingSystem.renderFoculus() : '', 'drying', '🌿')
-                    + this._foculusCard(this._renderPipe(), 'pipe', '🪈'));
+                this._setHtml(teaEl, this._foculusFold(this._foculusCard(this._renderTea(), 'tea', '🍵'), 'tea')
+                    + this._foculusFold(this._foculusCard(this._renderCoffee(), 'coffee', '☕'), 'coffee')
+                    + this._foculusFold(this._foculusCard(this._renderSweep(), 'sweep'), 'sweep')
+                    + this._foculusFold(this._foculusCard(typeof DryingSystem !== 'undefined' ? DryingSystem.renderFoculus() : '', 'drying', '🌿'), 'drying')
+                    + this._foculusFold(this._foculusCard(this._renderPipe(), 'pipe', '🪈'), 'pipe'));
                 teaEl.style.display = 'block';
                 this._ensureTeaInterval();
                 this._ensureCoffeeInterval();
             }
+            if (incenseFold) incenseFold.hidden = typeof IncenseSystem === 'undefined';
             if (typeof IncenseSystem !== 'undefined') IncenseSystem.render();
+            const incenseMeta = document.getElementById('foculus-incense-meta');
+            if (incenseMeta) {
+                const remain = Math.ceil(Number(GameState.incense?.timerRemaining) || 0);
+                const label = remain > 0 ? remain + ' s' : '';
+                if (incenseMeta.textContent !== label) incenseMeta.textContent = label;
+                incenseMeta.hidden = remain <= 0;
+            }
             this._renderGossip();
         } else {
             if (techNotice) techNotice.style.display = 'block';
@@ -1378,12 +1444,13 @@ const FireplaceSystem = {
             if (teaEl) teaEl.style.display = 'none';
             const gossipHost = document.getElementById('foculus-gossip');
             if (gossipHost) gossipHost.style.display = 'none';
+            if (incenseFold) incenseFold.hidden = true;
             const incenseEl = document.getElementById('incense-panel');
             if (incenseEl) incenseEl.style.display = 'none';
         }
     }
 };
-// ── FoculusScene v1.2 ──────────────────────────────────────────────────────
+// ── FoculusScene v1.3 ──────────────────────────────────────────────────────
 // Scene renders existing state; the only new action explicitly consumes a
 // candle in a separate fixed mantel slot. Timestamp-based burn uses no
 // background game timer. Visual refresh stops when the scene is not visible.
@@ -1689,3 +1756,4 @@ const FoculusScene = {
         });
     }
 };
+

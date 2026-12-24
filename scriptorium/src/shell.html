@@ -3911,7 +3911,7 @@
 	<link rel="stylesheet" href="/styles/illuminated-titles-and-lumen.css">
     <link rel="stylesheet" href="/styles/illuminated-bibliotheca-folio.css?v=1.1">
     <link rel="stylesheet" href="/styles/illuminated-forum-pecuarium.css?v=1.1">
-    <link rel="stylesheet" href="/styles/foculus-room.css?v=1.2">
+    <link rel="stylesheet" href="/styles/foculus-room.css?v=1.3">
     <!-- Phone landscape layout (all designs): rail full height + 56px header. Loaded last. -->
     <link rel="stylesheet" href="/styles/landscape-compact.css">
 </head>
@@ -4702,9 +4702,11 @@
                         <div style="font-style:italic; font-size:0.9rem;" data-i18n="fireplace.foculusLocked"></div>
                     </div>
                     <div id="foculus-unlocked" style="display:none; position:relative;">
-                        <!-- Universal Foculus chamber: original fire sprite plus live presentation-only layers. -->
-                        <div class="foculus-layout">
-                            <figure class="foculus-room">
+                        <!-- v1.3: three architectural bays; the middle remains the live scene. -->
+                        <div class="foculus-hall">
+                            <span class="foculus-side-window" aria-hidden="true"></span>
+                            <div class="foculus-center">
+                                <figure class="foculus-room">
                                 <div id="foculus-stage" data-phase="evening" data-weather="clear">
                                     <div class="foculus-backdrop" aria-hidden="true"></div>
                                     <div class="foculus-window" aria-hidden="true"></div>
@@ -4740,16 +4742,27 @@
                                     <button type="button" id="foculus-flies-caption" hidden onclick="FoculusScene.inspectPests('flies')"></button>
                                 </figcaption>
                             </figure>
-                            <div id="fireplace-fuel-panel" class="foculus-card fc-fuel"
-                                style="display:none; flex:1; min-width:220px; padding:12px; border:1px solid var(--ink-secondary); border-radius:8px;">
-                                <div
-                                    style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:4px;">
-                                    <strong id="fireplace-status-text" style="color:var(--ink-secondary);"></strong>
-                                    <span id="fireplace-time-left"
-                                        style="font-weight:bold; color:var(--accent-gold);">0h
-                                        0m</span>
-                                </div>
-                                <div id="fireplace-temp-fuel-line"
+                                <div id="foculus-gossip" style="display:none; flex:1; min-width:260px;"></div>
+                                <div id="foculus-tech-locked"
+                            style="display:none; margin-top:16px; padding:16px; border:1px dashed rgba(197,160,89,0.4); border-radius:8px; text-align:center; background:rgba(0,0,0,0.15);">
+                            <div style="font-size:1.4rem; margin-bottom:6px;">🔒</div>
+                            <div style="font-style:italic; font-size:0.9rem; color:var(--accent-gold);"
+                                data-i18n="fireplace.foculusSubLocked">
+                                Další rituály Ohniště (čaje, kávoviny, sušení, kadidelnice...) vyžadují výzkum
+                                technologie Meteorologica.
+                            </div>
+                        </div>
+                            </div>
+                            <aside class="foculus-wing foculus-west" aria-label="Foculus · Coquina">
+                                <details id="fireplace-fuel-panel" class="foculus-fold fc-fuel" data-fc-panel="fuel" open style="display:none;">
+                                    <summary class="fc-fold-summary">
+                                        <span class="fc-fold-label">
+                                            <strong id="fireplace-status-text" class="fc-fold-title"></strong>
+                                            <span id="fireplace-time-left" class="fc-fold-meta"></span>
+                                        </span>
+                                    </summary>
+                                    <div class="fc-panel-content foculus-card fc-fuel">
+                                    <div id="fireplace-temp-fuel-line"
                                     style="font-size:0.76rem; opacity:0.7; margin-bottom:10px;"></div>
                                 <div
                                     style="height:8px; background:rgba(0,0,0,0.2); border-radius:4px; overflow:hidden; margin-bottom:14px; border:1px solid rgba(197,160,89,0.3);">
@@ -4768,29 +4781,19 @@
                                     <button class="filter-btn" onclick="FireplaceSystem.addFuel('wood')"
                                         id="btn-fuel-wood" title="+2h">+ Dřevo</button>
                                 </div>
-                            </div>
-                            <!-- foculus-gossip-ui-mrd (6.12.2026): zvěsti jako 3. sloupec vedle paliva;
-                                 na užším displeji se flex-wrap zalomí pod ohniště/palivo -->
-                            <div id="foculus-gossip" style="display:none; flex:1; min-width:260px;"></div>
-                        </div>
-                        <div id="foculus-tech-locked"
-                            style="display:none; margin-top:16px; padding:16px; border:1px dashed rgba(197,160,89,0.4); border-radius:8px; text-align:center; background:rgba(0,0,0,0.15);">
-                            <div style="font-size:1.4rem; margin-bottom:6px;">🔒</div>
-                            <div style="font-style:italic; font-size:0.9rem; color:var(--accent-gold);"
-                                data-i18n="fireplace.foculusSubLocked">
-                                Další rituály Ohniště (čaje, kávoviny, sušení, kadidelnice...) vyžadují výzkum
-                                technologie Meteorologica.
-                            </div>
-                        </div>
-                        <!-- Karty vedle sebe podle šířky obsahu — viz .foculus-cards v <style> -->
-                        <div class="foculus-cards">
-                            <div class="foculus-cards-grid">
-                                <div class="foculus-rituals">
-                                    <div id="foculus-tea" style="display:none; margin-top:12px;"></div>
-                                    <div id="foculus-incense" class="foculus-card fc-incense" style="display:none; margin-top:12px;"></div>
-                                </div>
-                                <div id="foculus-dashboard" style="display:none; margin-top:12px;"></div>
-                            </div>
+                                    </div>
+                                </details>
+                                <div id="foculus-tea" style="display:none;"></div>
+                                <details id="foculus-incense-fold" class="foculus-fold fc-incense" data-fc-panel="incense" hidden>
+                                    <summary class="fc-fold-summary">
+                                        <span class="fc-fold-label"><span class="fc-fold-title" data-i18n="fireplace.incenseTitle">Kadidlo (Thuribulum)</span><span id="foculus-incense-meta" class="fc-fold-meta" hidden></span></span>
+                                    </summary>
+                                    <div id="foculus-incense" class="fc-panel-content foculus-card fc-incense" style="display:none;"></div>
+                                </details>
+                            </aside>
+                            <aside class="foculus-wing foculus-east" aria-label="Foculus · Valetudo">
+                                <div id="foculus-dashboard" style="display:none;"></div>
+                            </aside>
                         </div>
                     </div>
                 </div>
@@ -5804,3 +5807,4 @@
 </body>
 
 </html>
+
