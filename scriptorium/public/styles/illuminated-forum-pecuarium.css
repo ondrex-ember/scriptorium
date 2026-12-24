@@ -1,0 +1,262 @@
+/* Scriptorium — Forum Pecuarium v1.1 — all three design modes
+   Pure visual layer over existing loan cards. All eligibility, costs,
+   duration, save and the original action remain in the game engine. */
+
+/* Fallback before the design class is initialized. */
+.forum-pecuarium .forum-pecuarium-card { display: contents; }
+.forum-pecuarium :is(.forum-pecuarium-art,.forum-pecuarium-caption,.forum-pecuarium-note,.forum-pecuarium-action-label) {
+    display: none;
+}
+
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium {
+    --forum-brass: #ac8244;
+    --forum-gilt: #d3b479;
+    --forum-rubric: #742d21;
+    min-width: 0;
+    background: linear-gradient(125deg,#d9bc7412,transparent 58%), var(--bg-parchment) !important;
+    border: 1px solid var(--forum-brass) !important;
+    outline: 1px solid #bd975b55;
+    outline-offset: -4px;
+    box-shadow: 0 2px 6px #4c33121c;
+    border-radius: 4px !important;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium > summary {
+    padding: 11px 13px !important;
+    color: var(--ink-primary);
+    font: 700 1.15rem/1.2 'Crimson Text',Georgia,serif !important;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium[open] > summary {
+    border-bottom: 1px solid #c4a56888;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium > summary:focus-visible {
+    outline: 2px solid var(--forum-brass);
+    outline-offset: -3px;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-body {
+    container: forum-cards / inline-size;
+    min-width: 0;
+    padding: 9px 12px 12px !important;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-note {
+    display: block;
+    margin: 0 0 9px;
+    font: italic 1rem/1.3 'Crimson Text',Georgia,serif;
+    color: var(--ink-secondary);
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    align-items: stretch;
+    gap: clamp(7px,1vw,12px) !important;
+    min-width: 0;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    box-sizing: border-box;
+    background: linear-gradient(180deg,#d7b16b22,transparent 68%),var(--bg-card);
+    border: 1px solid var(--forum-brass);
+    border-radius: 4px;
+    padding: 5px;
+    box-shadow: inset 0 0 0 2px #e2c99526, 0 2px 5px #39251922;
+    overflow: hidden;
+}
+/* Atlas cells fill their own 3:2 miniature without stretching. */
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-art {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    flex: none;
+    background: #d7bc8a url('/ui/illuminated/saeculum/forum/pecuarium-atlas.webp') no-repeat;
+    background-size: 200% 200%;
+    background-position: var(--forum-x,0%) var(--forum-y,0%);
+    border-radius: 2px;
+    box-shadow: 0 1px 3px #55351e30;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium [data-animal="ram"] { --forum-x: 0%; --forum-y: 0%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium [data-animal="billy_goat"] { --forum-x: 100%; --forum-y: 0%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium [data-animal="boar"] { --forum-x: 0%; --forum-y: 100%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium [data-animal="bull"] { --forum-x: 100%; --forum-y: 100%; }
+
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 3px 7px;
+    min-width: 0;
+    min-height: 53px;
+    flex: 1;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-name {
+    font: 700 clamp(1.11rem,2vw,1.42rem)/1.1 'Crimson Text',Georgia,serif;
+    color: var(--forum-rubric);
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-pen {
+    font: italic .86rem/1.15 'Crimson Text',Georgia,serif;
+    color: var(--ink-secondary);
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-card[data-available="false"] .forum-pecuarium-art {
+    filter: saturate(.55);
+    opacity: .8;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-card[data-available="false"] .forum-pecuarium-pen {
+    color: var(--ink-primary);
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-original { display: none; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-action-label { display: inline; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-action {
+    box-sizing: border-box;
+    flex: none !important;
+    align-self: stretch;
+    width: 100%;
+    min-width: 0 !important;
+    min-height: 42px;
+    margin: 0 !important;
+    padding: 7px 4px !important;
+    text-align: center;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    border: 1px solid #b78a4c !important;
+    border-radius: 3px !important;
+    box-shadow: inset 0 0 0 1px #e9c98822, 0 1px 3px #36231544 !important;
+    background: linear-gradient(#984c34,#64281c) !important;
+    color: #fff3d3 !important;
+    font: 700 .99rem/1.18 'Crimson Text',Georgia,serif !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    transform: none !important;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-action:not(:disabled):hover {
+    background: linear-gradient(#ae5e3d,#772b1c) !important;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-action:disabled {
+    background: var(--bg-parchment) !important;
+    color: var(--ink-secondary) !important;
+    box-shadow: none !important;
+    opacity: .8 !important;
+    cursor: not-allowed;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-action:focus-visible {
+    outline: 2px solid var(--forum-gilt);
+    outline-offset: 2px;
+}
+
+/* Once a loan is active the actual renderer shows only the existing
+   remaining-hours/pen message; pair it with the matching illustration. */
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-active {
+    min-width: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--forum-brass);
+    border-radius: 4px;
+    padding: 6px;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-active[data-animal] {
+    display: grid;
+    grid-template-columns: minmax(0,clamp(110px,22%,260px)) minmax(0,1fr);
+    gap: 13px;
+    align-items: center;
+}
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-active-copy {
+    min-width: 0;
+    font: 600 1.06rem/1.35 'Crimson Text',Georgia,serif;
+    color: var(--ink-primary);
+    padding: 3px;
+    overflow-wrap: anywhere;
+}
+body:is(.theme-dark,.theme-night).design-iluminovana #saeculum-content .forum-pecuarium-name {
+    color: #e9cc90;
+}
+
+/* Container width, not physical viewport: the actual rail and content
+   wrapper determine whether four or two cards fit. */
+@media (max-width:900px) and (orientation:portrait) {
+    body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-body { padding: 7px 6px 8px !important; }
+    body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-card { padding: 4px; }
+    body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-caption { padding: 6px 2px; min-height: 48px; }
+}
+@media (max-width:280px) and (orientation:portrait) {
+    body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-grid { grid-template-columns:minmax(0,1fr); }
+}
+
+@container forum-cards (max-width: 760px) {
+    body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 7px !important;
+    }
+    body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-name { font-size: 1.13rem; }
+    body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-action {
+        min-height: 44px;
+        font-size: .92rem !important;
+    }
+}
+@container forum-cards (max-width: 230px) {
+    body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-grid { grid-template-columns: minmax(0,1fr); }
+    body:is(.design-pokorna,.design-marniva,.design-iluminovana) #saeculum-content .forum-pecuarium-active[data-animal] { grid-template-columns: minmax(0,1fr); }
+}
+
+/* Humble: illustrations are shared, surrounding controls remain flat. */
+body.design-pokorna #saeculum-content .forum-pecuarium {
+    --forum-brass: var(--border-color);
+    --forum-gilt: var(--accent-gold);
+    --forum-rubric: var(--ink-primary);
+    background: var(--bg-card) !important;
+    outline:none; box-shadow:none; border-radius:3px !important;
+}
+body.design-pokorna #saeculum-content .forum-pecuarium[open] > summary {
+    border-bottom-color:var(--border-color);
+}
+body.design-pokorna #saeculum-content :is(.forum-pecuarium-card,.forum-pecuarium-active) {
+    background:var(--bg-parchment); box-shadow:none; border-radius:3px;
+}
+body.design-pokorna #saeculum-content .forum-pecuarium-art { box-shadow:none; }
+body.design-pokorna #saeculum-content .forum-pecuarium-action {
+    background:var(--accent-wax) !important; color:#fff !important;
+    border:1px solid transparent !important; box-shadow:none !important;
+    border-radius:2px !important; font-weight:600 !important;
+}
+body.design-pokorna #saeculum-content .forum-pecuarium-action:not(:disabled):hover {
+    background:color-mix(in srgb,var(--accent-wax) 86%,#21160f) !important;
+}
+body:is(.theme-dark,.theme-night).design-pokorna #saeculum-content .forum-pecuarium-action:not(:disabled) {
+    background:color-mix(in srgb,var(--accent-wax) 64%,#21160f) !important;
+}
+
+/* Vanity: familiar ornate gold edges and the native red-gold CTA. */
+body.design-marniva #saeculum-content .forum-pecuarium {
+    --forum-brass:var(--accent-gold);
+    --forum-gilt:var(--accent-gold);
+    --forum-rubric:var(--ink-primary);
+    background:var(--bg-card) !important;
+    outline:1px solid color-mix(in srgb,var(--accent-gold) 45%,transparent);
+    outline-offset:-4px; box-shadow:0 3px 9px var(--shadow);
+}
+body.design-marniva #saeculum-content .forum-pecuarium[open] > summary {
+    border-bottom-color:var(--accent-gold);
+}
+body.design-marniva #saeculum-content .forum-pecuarium-card {
+    background:linear-gradient(140deg,color-mix(in srgb,var(--bg-parchment) 86%,var(--accent-gold)),var(--bg-parchment) 74%);
+    border-color:var(--accent-gold); box-shadow:0 3px 7px var(--shadow);
+}
+body.design-marniva #saeculum-content .forum-pecuarium-action {
+    background:linear-gradient(180deg,#9e3d2c,#632015) !important;
+    color:#fff !important; border-color:var(--accent-gold) !important;
+}
+body.design-marniva #saeculum-content .forum-pecuarium-action:not(:disabled):hover {
+    background:linear-gradient(180deg,#b34633,#78281a) !important;
+}
+
+/* Specificity wins over decorative enabled-button styling; readable in
+   every light, dark, night and seasonal palette. */
+body:is(.design-pokorna,.design-marniva) #saeculum-content .forum-pecuarium-action:disabled {
+    background:var(--bg-parchment) !important;
+    border:1px solid var(--border-color) !important;
+    color:var(--ink-secondary) !important;
+    opacity:.8 !important; box-shadow:none !important;
+}

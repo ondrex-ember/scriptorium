@@ -78,30 +78,45 @@ const SaeculumSystem = {
 
     if (!GameState.ui) GameState.ui = {};
     const forumOpen = GameState.ui.saeculumForumOpen !== false;
-    let h = `<details ${forumOpen ? 'open' : ''} ontoggle="GameState.ui.saeculumForumOpen = this.open; Game.save();" style="margin-bottom:16px; background:rgba(0,0,0,0.03);
+    let h = `<details class="forum-pecuarium" ${forumOpen ? 'open' : ''} ontoggle="GameState.ui.saeculumForumOpen = this.open; Game.save();" style="margin-bottom:16px; background:rgba(0,0,0,0.03);
                          border-radius:8px; border-left:3px solid var(--accent-gold);">`;
     h += `<summary style="cursor:pointer; padding:10px 14px; font-size:0.92rem; font-weight:bold; list-style:none; user-select:none; display:flex; align-items:center; justify-content:space-between; gap:6px;">
             <span>🐏 Forum Pecuarium</span><span style="opacity:0.5; font-weight:normal;">▾</span>
           </summary>`;
-    h += `<div style="padding:10px 14px 14px;">`;
+    h += `<div class="forum-pecuarium-body" style="padding:10px 14px 14px;">`;
 
     if (active) {
       const ty = this.LOAN_TYPES.find(x => x.type === loan.type);
       const remH = (typeof FarmyardSystem !== 'undefined') ? FarmyardSystem.loanMaleRemainingH() : 0;
-      h += `<div style="font-size:0.85rem;">
+      h += `<div class="forum-pecuarium-active" ${ty ? 'data-animal="' + ty.type + '"' : ''} style="font-size:0.85rem;">
+              ${ty ? '<span class="forum-pecuarium-art" aria-hidden="true"></span>' : ''}
+              <div class="forum-pecuarium-active-copy">
               ${ty ? ty.icon : '🐾'} ${lang === 'en' ? (ty ? ty.label_en : loan.type) : (ty ? ty.label : loan.type)}
               — ${lang === 'en' ? 'returns in' : 'vrátí se za'} <strong>${remH}h</strong>
               ${ty ? `<div style="font-size:0.75rem;opacity:0.6;margin-top:4px;">${lang === 'en' ? 'Visit the' : 'Zamiř do'} ${ty.penLabel}.</div>` : ''}
+              </div>
             </div>`;
     } else {
-      h += `<div style="display:flex;gap:8px;flex-wrap:wrap;">`;
+      h += `<div class="forum-pecuarium-note">${lang === 'en' ? 'Breeding stock · loan for 3 days' : 'Plemenní samci · výpůjčka na 3 dny'}</div>
+            <div class="forum-pecuarium-grid" style="display:flex;gap:8px;flex-wrap:wrap;">`;
       this.LOAN_TYPES.forEach(ty => {
         const penBuilt = !!(GameState[ty.pen] && GameState[ty.pen].built);
         const name = lang === 'en' ? ty.label_en : ty.label;
-        h += `<button class="craft-btn" onclick="FarmyardSystem.borrowMale('${ty.type}', ${ty.cost}) && SaeculumSystem.switchEntity(GameState.ui.saeculumEntity || 'tavern');" ${penBuilt ? '' : 'disabled'}
-                style="flex:1 1 calc(33% - 8px); min-width:0; white-space:normal; word-break:break-word; line-height:1.25;">
-                ${ty.icon} ${name} (${ty.cost}g)
-              </button>`;
+        const penLabel = lang === 'en' && ty.type === 'bull' ? 'Cowbyre (Armentum)' : ty.penLabel;
+        const borrow = lang === 'en' ? 'Borrow' : 'Vypůjčit';
+        h += `<article class="forum-pecuarium-card" data-animal="${ty.type}" data-available="${penBuilt}">
+                <span class="forum-pecuarium-art" aria-hidden="true"></span>
+                <div class="forum-pecuarium-caption">
+                  <strong class="forum-pecuarium-name">${name}</strong>
+                  <span class="forum-pecuarium-pen">${penBuilt ? penLabel : (lang === 'en' ? 'Requires ' : 'Vyžaduje ') + penLabel}</span>
+                </div>
+                <button class="craft-btn forum-pecuarium-action" onclick="FarmyardSystem.borrowMale('${ty.type}', ${ty.cost}) && SaeculumSystem.switchEntity(GameState.ui.saeculumEntity || 'tavern');" ${penBuilt ? '' : 'disabled'}
+                  aria-label="${borrow}: ${name} (${ty.cost}g)"
+                  style="flex:1 1 calc(33% - 8px); min-width:0; white-space:normal; word-break:break-word; line-height:1.25;">
+                  <span class="forum-pecuarium-original">${ty.icon} ${name} (${ty.cost}g)</span>
+                  <span class="forum-pecuarium-action-label">${borrow} · ${ty.cost} g</span>
+                </button>
+              </article>`;
       });
       h += `</div>`;
     }
