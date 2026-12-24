@@ -97,6 +97,10 @@ const CanonicalHours = {
         if (GameState.researchedTechs && GameState.researchedTechs.includes('tech_canonical_hours')) {
             this.enabled = true;
         }
+
+        // Older saves kept "off" among the sounds; it is a mode now
+        const s = GameState.settings;
+        if (s && s.hourChimeSound === 'off') { s.hourChimeMode = 'off'; s.hourChimeSound = 'avemaria'; }
         
         // Check current hour immediately
         this.checkCurrentHour();
@@ -106,6 +110,8 @@ const CanonicalHours = {
     // CORE LOGIC — Called every 1s from TimeSys.update()
     // ────────────────────────────────────────────────────────────────
     checkCurrentHour: function() {
+        // Researched during play: the hours start at once, not after a reload
+        if (!this.enabled && (GameState.researchedTechs || []).includes('tech_canonical_hours')) this.enabled = true;
         if (!this.enabled) return;
         
         const currentTime = (typeof TimeSys !== 'undefined') ? TimeSys.gameHour(true) : (new Date().getHours() + new Date().getMinutes() / 60);  // e.g. 6:30 = 6.5, Prague-anchored
@@ -194,11 +200,6 @@ const CanonicalHours = {
                     UI.notify('⚠️ ' + t('canonical.vesperae_warning'), true);
                 }
                 break;
-        }
-        
-        // Play bell sound (optional - if AudioSystem exists)
-        if (typeof AudioSystem !== 'undefined' && AudioSystem.playBell) {
-            AudioSystem.playBell();
         }
         
         // Analytics
@@ -352,7 +353,7 @@ const CanonicalHours = {
     },
     
     /**
-     * Play hour chime sound (called from TimeSys.update() at XX:00:00)
+     * Play hour chime sound (called from TimeSys.update() once within the first minute of an hour)
      * @param {number} hour - Current hour (0-23)
      */
     playHourChime: function(hour) {
@@ -379,30 +380,51 @@ const CanonicalHours = {
         
         // POST-TECH: Canonical bells
         const mode = GameState.settings.hourChimeMode || 'auto';
-        const customSound = GameState.settings.hourChimeSound || 'avemaria';
-        
-        // Check if chimes are disabled
-        if (customSound === 'off') {
+        if (mode === 'off') {
             console.log('🔕 Hour chimes disabled');
             return;
         }
-        
-        // Determine which bell to play
-        let bellType;
-        if (mode === 'auto') {
-            bellType = this.getBellForHour(hour);
-        } else {
-            bellType = customSound;
-        }
-        
-        // Play the bell
-        if (bellType === 'cink') {
-            audioSys.playCink();
-        } else {
-            audioSys.playChurchBell(bellType);
-        }
+        const bellType = (mode === 'auto') ? this.getBellForHour(hour) : (GameState.settings.hourChimeSound || 'avemaria');
+        this._ringBell(bellType);
         
         console.log(`🔔 ${hour}:00 - ${mode} mode: ${bellType}`);
+    },
+
+    _ringBell: function(bellType) {
+        if (bellType === 'cink') audioSys.playCink();
+        else audioSys.playChurchBell(bellType);
+    },
+
+    // Settings: ring the chosen bell at once; in auto mode the bell of the canonical hour that is on now.
+    previewChime: function() {
+        const mode = GameState.settings.hourChimeMode || 'auto';
+        if (mode === 'off' || typeof audioSys === 'undefined' || !audioSys) return;
+        this._ringBell(mode === 'custom' ? (GameState.settings.hourChimeSound || 'avemaria')
+            : this.getBellForHour(this.currentHour ? Math.floor(this.currentHour.time) : TimeSys.gameHour()));
+    },
+
+    // Settings: the sound picker belongs to the custom mode, the bell schedule to the auto mode.
+    renderChimeSettings: function() {
+        const mode = GameState.settings.hourChimeMode || 'auto';
+        const radio = document.querySelector(`input[name="chimeMode"][value="${mode}"]`);
+        const sound = document.getElementById('chime-sound');
+        const soundRow = document.getElementById('chime-sound-row');
+        const schedule = document.getElementById('chime-schedule');
+        if (!radio || !sound || !soundRow || !schedule) return;
+        radio.checked = true;
+        sound.value = GameState.settings.hourChimeSound || 'avemaria';
+        soundRow.style.display = mode === 'custom' ? '' : 'none';
+        schedule.style.display = mode === 'auto' ? '' : 'none';
+
+        const label = key => `<span data-i18n="settingsUI.hourChime.${key}">${t('settingsUI.hourChime.' + key)}</span>`;
+        const byBell = {};
+        for (let h = 0; h < 24; h++) {
+            const bell = this.getBellForHour(h);
+            if (bell !== 'cink') (byBell[bell] = byBell[bell] || []).push(h + ':00');
+        }
+        schedule.innerHTML = Object.keys(byBell)
+            .map(bell => `<div>${label(bell)}: ${byBell[bell].join(', ')}</div>`).join('')
+            + `<div>${label('cink')}: ${label('otherHours')}</div>`;
     },
 
     // canonical-pray-mrd (9.8.2026) — chybějící explicitní modlitba, dřív jen

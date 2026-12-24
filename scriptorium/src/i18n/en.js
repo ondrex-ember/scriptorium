@@ -174,6 +174,7 @@ const STRINGS_en = {
             compline: 'Compline (deep)',
             deathknell: 'Death Knell (dark)',
             off: 'Disabled',
+            otherHours: 'every other hour',
 
             // Quiet hours
             quietTitle: 'Quiet Hours',

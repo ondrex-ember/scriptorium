@@ -287,7 +287,7 @@ const TavernDice = {
         if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: 'Výhra v kostkách', source: 'Hospoda', source_en: 'Tavern' });
         else GameState.coins += payout;
         this.streak++;
-        if (typeof AudioSystem !== 'undefined' && AudioSystem.playCink) AudioSystem.playCink(1.2);
+        if (typeof audioSys !== 'undefined' && audioSys) audioSys.playCink(1.2);
         this.lastResult = {
           win: true,
           payout: payout,
@@ -326,7 +326,7 @@ const TavernDice = {
         if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: 'Výhra v kostkách', source: 'Hospoda', source_en: 'Tavern' });
         else GameState.coins += payout;
         this.streak++;
-        if (typeof AudioSystem !== 'undefined' && AudioSystem.playCink) AudioSystem.playCink(1.2);
+        if (typeof audioSys !== 'undefined' && audioSys) audioSys.playCink(1.2);
         this.lastResult = {
           win: true,
           payout: payout,
@@ -373,7 +373,7 @@ const TavernDice = {
       if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: 'Výhra v kostkách', source: 'Hospoda', source_en: 'Tavern' });
       else GameState.coins += payout;
       this.streak++;
-      if (typeof AudioSystem !== 'undefined' && AudioSystem.playCink) AudioSystem.playCink(1.2);
+      if (typeof audioSys !== 'undefined' && audioSys) audioSys.playCink(1.2);
       this.lastResult = {
         win: true,
         payout: payout,
@@ -411,7 +411,7 @@ const TavernDice = {
       if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: 'Výhra v kostkách', source: 'Hospoda', source_en: 'Tavern' });
       else GameState.coins += payout;
       this.streak++;
-      if (typeof AudioSystem !== 'undefined' && AudioSystem.playCink) AudioSystem.playCink(1.2);
+      if (typeof audioSys !== 'undefined' && audioSys) audioSys.playCink(1.2);
       this.lastResult = {
         win: true,
         payout: payout,

@@ -699,6 +699,8 @@ const Game = {
         document.querySelectorAll('input[name="chimeMode"]').forEach(radio => {
             radio.addEventListener('change', (e) => {
                 GameState.settings.hourChimeMode = e.target.value;
+                CanonicalHours.renderChimeSettings();
+                CanonicalHours.previewChime();
                 Game.save();
             });
         });
@@ -707,6 +709,7 @@ const Game = {
         if (chimeSound) {
             chimeSound.addEventListener('change', (e) => {
                 GameState.settings.hourChimeSound = e.target.value;
+                CanonicalHours.previewChime();
                 Game.save();
             });
         }

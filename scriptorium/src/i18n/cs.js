@@ -189,6 +189,7 @@ const STRINGS_cs = {
             compline: 'Compline (hluboký)',
             deathknell: 'Death Knell (temný)',
             off: 'Vypnuto',
+            otherHours: 'v ostatní hodiny',
 
             // Quiet hours
             quietTitle: 'Noční klid',

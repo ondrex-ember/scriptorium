@@ -3906,10 +3906,7 @@
     <link rel="stylesheet" href="/styles/illuminated-minor-miniatures.css">
     <link rel="stylesheet" href="/styles/illuminated-theme-tint.css">
     <link rel="stylesheet" href="/styles/illuminated-library-study.css?v=1.3">
-    <link rel="stylesheet" href="/styles/illuminated-library-codices.css?v=1.1">
-    <link rel="stylesheet" href="/styles/illuminated-cellarium-buildings.css?v=1.0">
 	<link rel="stylesheet" href="/styles/illuminated-titles-and-lumen.css">
-    <link rel="stylesheet" href="/styles/illuminated-bibliotheca-folio.css?v=1.1">
     <!-- Phone landscape layout (all designs): rail full height + 56px header. Loaded last. -->
     <link rel="stylesheet" href="/styles/landscape-compact.css">
 </head>
@@ -5278,7 +5275,17 @@
                             </label>
                         </div>
 
-                        <div style="margin-top: 12px;">
+                        <div style="margin-left: 12px; margin-bottom: 8px;">
+                            <label style="display: flex; align-items: center; cursor: pointer;">
+                                <input type="radio" name="chimeMode" value="off" style="margin-right: 8px;">
+                                <span data-i18n="settingsUI.hourChime.off">Vypnuto</span>
+                            </label>
+                        </div>
+
+                        <!-- Bell schedule of the auto mode, filled by CanonicalHours.renderChimeSettings() -->
+                        <div id="chime-schedule" style="margin-top: 12px; font-size: 0.85rem; color: var(--ink-secondary);"></div>
+
+                        <div id="chime-sound-row" style="margin-top: 12px;">
                             <label style="display: flex; align-items: center;">
                                 <span data-i18n="settingsUI.hourChime.sound" style="margin-right: 8px;">Zvuk:</span>
                                 <select id="chime-sound"
@@ -5292,7 +5299,6 @@
                                         (hluboký)</option>
                                     <option value="deathknell" data-i18n="settingsUI.hourChime.deathknell">Death Knell
                                         (temný)</option>
-                                    <option value="off" data-i18n="settingsUI.hourChime.off">Vypnuto</option>
                                 </select>
                             </label>
                         </div>

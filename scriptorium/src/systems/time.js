@@ -180,10 +180,11 @@ const TimeSys = {
         
         // ========== NEW: Hour chime check ==========
         const now = new Date();
-        const minutes = now.getMinutes();
-        const seconds = now.getSeconds();
+        const chimeMinute = Math.floor(now.getTime() / 60000);
         
-        if (minutes === 0 && seconds === 0 && typeof CanonicalHours !== 'undefined') {
+        // Any tick of the first minute will do (ticks can be late), once per hour
+        if (now.getMinutes() === 0 && this._lastChimeMinute !== chimeMinute && typeof CanonicalHours !== 'undefined') {
+            this._lastChimeMinute = chimeMinute;
             CanonicalHours.playHourChime(TimeSys.gameHour());
         }
         

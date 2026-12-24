@@ -199,12 +199,7 @@ const UI = {
                     canonicalSection.style.display = 'block';
                     basicSection.style.display = 'none';
 
-                    // Set current values
-                    const mode = GameState.settings.hourChimeMode || 'auto';
-                    document.querySelector(`input[name="chimeMode"][value="${mode}"]`).checked = true;
-
-                    const sound = GameState.settings.hourChimeSound || 'avemaria';
-                    document.getElementById('chime-sound').value = sound;
+                    CanonicalHours.renderChimeSettings();
                 } else {
                     canonicalSection.style.display = 'none';
                     basicSection.style.display = 'block';
