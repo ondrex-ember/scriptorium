@@ -2132,7 +2132,8 @@ const ConversiManager = {
         // ── Piscina (L1): přiřazený konvrš krmí ryby, přesouvá čekající plůdek
         //    a sklízí dospělé kapry — self-guarded 24h. Přiřazený bratr
         //    (specializace "Rybář") dělá totéž sám i bez konvrše; s konvršem
-        //    násobí sklizený počet kaprů (krmení/přesun plůdku beze změny). ──
+        //    násobí sklizený počet kaprů (krmení/přesun plůdku beze změny).
+        //    The same role also fishes the river once a day (ScavengeManager.riverRound), with or without a pond. ──
         const fisherman = GameState.conversi
             .filter(k => k.task === 'piscina'
                 && k.fatigue < (this._konvrsTraits(k).includes('pilny') ? 90 : 80)
@@ -2143,7 +2144,7 @@ const ConversiManager = {
             .sort((a, b) => a.fatigue - b.fatigue)[0];
         const piscinaBrother = (GameState.dormitorium && GameState.dormitorium.brothers || [])
             .find(b => b.assignedTab === 'piscina');
-        if ((!onlyTab || onlyTab === 'piscina') && (fisherman || piscinaBrother) && GameState.piscina && GameState.piscina.tier >= 1) {
+        if ((!onlyTab || onlyTab === 'piscina') && (fisherman || piscinaBrother) && GameState.piscina && (GameState.piscina.tier >= 1 || ScavengeManager.riverRoundPlace())) {
             if (!GameState.conversiPiscinaLastTick) GameState.conversiPiscinaLastTick = 0;
             if (Date.now() - GameState.conversiPiscinaLastTick >= DAY) {
                 GameState.conversiPiscinaLastTick = Date.now();
@@ -2152,6 +2153,8 @@ const ConversiManager = {
                 const brotherMult = piscinaBrother ? this.dormitoriumBrotherMult(piscinaBrother, 'piscina') : 1.0;
                 const kEff = this.conversiEfficiency(fisherman); // TECH DEBT #24 — Oblát rampa
                 let didFeed = false, didTransfer = false, carpCaught = 0;
+                const riverCaught = ScavengeManager.riverRound(brotherMult * kEff);
+                if (riverCaught > 0) didWork = true;
 
                 // Pond rest: under ice or while draining, the helper neither feeds nor harvests (pond-audit O61-2/O61-5).
                 const pondResting = PiscinaManager.isFrozen() || PiscinaManager.isVylovActive();
@@ -2167,7 +2170,7 @@ const ConversiManager = {
                 }
 
                 // Přesun čekajícího plůdku do prvního stupně — vlastní řádek
-                if ((p.pendingFry || 0) > 0) {
+                if (p.tier >= 1 && (p.pendingFry || 0) > 0) {
                     p.fish = p.fish || [];
                     p.fish.push({ id: Game._piscinaNextId(), species: 'kapr', stage: 'fry', qty: p.pendingFry, enteredStageAt: Date.now() });
                     p.pendingFry = 0;
@@ -2203,6 +2206,7 @@ const ConversiManager = {
                     if (didFeed) { parts_cs.push('nakrmil ryby'); parts_en.push('fed the fish'); }
                     if (didTransfer) { parts_cs.push('přesunul plůdek'); parts_en.push('moved the fry'); }
                     if (carpCaught) { parts_cs.push(`vylovil ${carpCaught}× kapra (na chov nechal ${PiscinaManager.keepCount()})`); parts_en.push(`caught ${carpCaught}× carp (kept ${PiscinaManager.keepCount()} for breeding)`); }
+                    if (riverCaught) { parts_cs.push(`z řeky přinesl ryby (${riverCaught})`); parts_en.push(`brought fish from the river (${riverCaught})`); }
                     this._reportWork(
                         `🐟 ${who} (Piscina): ${parts_cs.join(', ')}.`,
                         `🐟 ${who} (Fishpond): ${parts_en.join(', ')}.`

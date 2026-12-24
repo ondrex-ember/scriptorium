@@ -136,6 +136,16 @@ const ScavengeManager = {
     // open in winter, otherwise a new player has no fibre -> no rope -> no knife and the
     // tutorial step 2 cannot be finished. Game parameter, not a historical datum.
     AVAILABILITY_FLOOR: { nature: 0.25 },
+    // River fishing in a mild winter: Dec-Feb without the ice of _iceOk the river stays open at this
+    // availability, so there is always one way to fish, on the river or under the ice. Same value as
+    // WCSI.THAW_FLOOR for gathering. Game parameter [hypothesis].
+    OPEN_RIVER_WINTER: 0.30,
+    // One day of the Fisherman (lay brother or monk, role 'piscina') with a rod on the river, before season and
+    // experience. Game parameter [hypothesis]; no source for monastery river fishers near Olomouc.
+    RIVER_ROUND_FISH: 4,
+    // Share of attempts that end with a fish on the hook, on the river and under the ice. Set on 24 Dec 2026
+    // so that a 10-minute trip (about 39 fish) sells for less than one journey of the merchant's wagon.
+    FISH_BITE: 1 / 3,
     // Below this the action is refused up front (no fatigue charged) instead of
     // letting the player pay vigor for a near-zero yield.
     AVAILABILITY_CLOSED_BELOW: 0.05,
@@ -237,12 +247,14 @@ const ScavengeManager = {
     },
     // Player-facing reason line ('' when the weather changed nothing).
     weatherNoteText: function (type, atMs) {
+        if (type === 'fishing') return this._availability(type, atMs) > this._availability(type, atMs, true) ? t('actions.riverOpen') : '';
         const n = this.weatherNote(type, atMs);
         if (!n) return '';
         return n.kind === 'frost' ? t('actions.frostNote').replace('{n}', n.n) : t('actions.thawNote');
     },
     // Frost has shut an action that the calendar alone leaves open -> the reason text, else ''.
     weatherClosedText: function (type, atMs) {
+        if (type === 'fishing') return this._isWinter(atMs) && this._iceOk() ? t('actions.riverFrozen') : '';
         const n = this.weatherNote(type, atMs);
         if (!n || n.kind !== 'frost') return '';
         if (this._availability(type, atMs) >= this.AVAILABILITY_CLOSED_BELOW) return '';
@@ -255,7 +267,14 @@ const ScavengeManager = {
         return 'wx:' + (f === null ? '-' : f) + ':' + this._dateKey(new Date());
     },
 
-    // calendarOnly: skip the WCSI weather step (the Winter card scans the calendar windows).
+    // Winter, the weather of the last 5 days is known and the ice does not bear. Without weather data
+    // (or for a future date) the calendar decides alone, as in WCSI.
+    _riverOpenInWinter: function (atMs) {
+        if (!this._isWinter(atMs) || (typeof atMs === 'number' && atMs > Date.now())) return false;
+        return WeatherSystem.countFrostDays(4, -3).total === 5 && !this._iceOk();
+    },
+
+    // calendarOnly: skip the weather steps (the Winter card scans the calendar windows).
     _availability: function (type, atMs, calendarOnly) {
         if (type === 'ice_fishing') return this._iceOk() ? this.ICE_AVAILABILITY : 0;
         // I1 Ice Pit: same ice rule, plus a pit with room (IceCellarSystem owns the reasons).
@@ -270,9 +289,48 @@ const ScavengeManager = {
         const v0 = curve[((loMonth % 12) + 12) % 12];
         const v1 = curve[(((loMonth + 1) % 12) + 12) % 12];
         let v = v0 + (v1 - v0) * (at.getTime() - t0) / (t1 - t0);
+        if (!calendarOnly && curveKey === 'water' && this._riverOpenInWinter(atMs)) v = Math.max(v, this.OPEN_RIVER_WINTER);
         if (!calendarOnly && curveKey === 'ground') v = this._wcsiAdjust(v, atMs);   // WCSI: weather moves the calendar base
         const floor = this.AVAILABILITY_FLOOR[type];
         return (typeof floor === 'number') ? Math.max(v, floor) : v;
+    },
+
+    // Tool that does the work: the owned one with the highest yield, else a worn one at 20 %, else undefined.
+    _toolFor: function (req) {
+        const best = req.filter(r => GameState.inventory[r.item] > 0).sort((a, b) => b.mult - a.mult)[0];
+        if (best) return best;
+        const worn = req.find(r => GameState.inventory['worn_' + r.item] > 0);
+        return worn && { item: 'worn_' + worn.item, mult: 0.2 };
+    },
+
+    // Species of one catch, shared by the player's trips and the Fisherman's daily round.
+    _fishSpecies: function (ice) {
+        const sr = Math.random();
+        // Under the ice pike bites best (Hoffmann, Internet Archaeology 3); eels lie buried in winter.
+        if (ice) return sr < 0.55 ? 'stika' : sr < 0.85 ? 'pstruh' : 'carp';
+        return sr < 0.35 ? 'pstruh' : sr < 0.65 ? 'carp' : sr < 0.85 ? 'uhor' : 'stika';
+    },
+
+    // Where the Fisherman can cast today: { ice, availability }, or null. Needs the Fishing tech and a rod in the
+    // stores; under the ice also the ice fishing tech and an axe. The tools do not wear on his round.
+    riverRoundPlace: function () {
+        const has = id => (GameState.inventory[id] || 0) > 0;
+        if (!this._hasTech('tech_fishing') || !has('fishing_rod')) return null;
+        const river = this._availability('fishing');
+        if (river >= this.AVAILABILITY_CLOSED_BELOW) return { ice: false, availability: river };
+        const axe = ['stone_axe', 'iron_axe', 'worn_iron_axe'].some(has);
+        const under = this._hasTech('tech_ice_fishing') && axe ? this._availability('ice_fishing') : 0;
+        return under >= this.AVAILABILITY_CLOSED_BELOW ? { ice: true, availability: under } : null;
+    },
+
+    // His daily catch goes to the stores; returns the number of fish. The 24 h guard is in checkConversiChores.
+    riverRound: function (mult) {
+        const place = this.riverRoundPlace();
+        if (!place) return 0;
+        const expected = this.RIVER_ROUND_FISH * place.availability * mult;
+        const qty = Math.floor(expected) + (Math.random() < expected % 1 ? 1 : 0);
+        for (let i = 0; i < qty; i++) Game.addItem(this._fishSpecies(place.ice), 1);
+        return qty;
     },
 
     // One-time-per-winter warning (panel entry). Early text 15 Oct - 30 Nov (winter draws near),
@@ -357,11 +415,7 @@ const ScavengeManager = {
             // 4 itemy (dnes vázané na Piscina/sádky kvalitu, ale stejná ryba,
             // ať z řeky nebo rybníka). Množství jako dřív (1-2 kusy).
             const qty = r < 0.3 ? 2 : 1;
-            const sr = Math.random();
-            if (sr < 0.35) Game.addItem('pstruh', qty);
-            else if (sr < 0.65) Game.addItem('carp', qty);
-            else if (sr < 0.85) Game.addItem('uhor', qty);
-            else Game.addItem('stika', qty);
+            if (Math.random() < this.FISH_BITE) Game.addItem(this._fishSpecies(false), qty);
             if (r > 0.8) Game.addItem('water', 1);
             // Říční poklady — mirror ostatních LOST_ITEM_POOLS, ~0.5% šance
             if (Math.random() < 0.005) {
@@ -372,12 +426,8 @@ const ScavengeManager = {
             }
         }
         else if (type === 'ice_fishing') {
-            // Under the ice pike bites best (Hoffmann, Internet Archaeology 3); eels lie buried in winter.
-            const qty = r < 0.3 ? 2 : 1;
-            const sr = Math.random();
-            if (sr < 0.55) Game.addItem('stika', qty);
-            else if (sr < 0.85) Game.addItem('pstruh', qty);
-            else Game.addItem('carp', qty);
+            if (Math.random() >= this.FISH_BITE) return false;
+            Game.addItem(this._fishSpecies(true), r < 0.3 ? 2 : 1);
         }
         else if (type === 'foraging') {
             const _forPick = this._weightedSeasonPick([
@@ -750,7 +800,7 @@ const ScavengeManager = {
                     Game.save(); UI.renderMineActions(); return;
                 }
                 // Doručit loot
-                const _mFoundC = _mineAction.req ? _mineAction.req.find(r => (GameState.inventory[r.item] > 0) || (GameState.inventory['worn_' + r.item] > 0)) : null;
+                const _mFoundC = _mineAction.req ? this._toolFor(_mineAction.req) : null;
                 const _mMultC = _mFoundC ? (_mFoundC.mult || 0.7) : 1.0;
                 const _tier = GameState.activeAction.durationMin || 5;
                 const _freshMult = (typeof GameState.activeAction.freshMult === 'number') ? GameState.activeAction.freshMult : 1.0;
@@ -811,7 +861,7 @@ const ScavengeManager = {
             if (_mineAction.requiresTech && !(GameState.researchedTechs && GameState.researchedTechs.includes(_mineAction.requiresTech))) {
                 return;
             }
-            const _mFound = _mineAction.req ? _mineAction.req.find(r => (GameState.inventory[r.item] > 0) || (GameState.inventory['worn_' + r.item] > 0)) : null;
+            const _mFound = _mineAction.req ? this._toolFor(_mineAction.req) : null;
             if (_mineAction.req && !_mFound) {
                 const lang = (GameState.settings && GameState.settings.language) || 'cs';
                 const _toolNames = _mineAction.req.map(r => ItemsDB[r.item] ? ItemsDB[r.item].name : r.item).join('/');
@@ -849,17 +899,8 @@ const ScavengeManager = {
         let _usedToolId = null; // ID použitého nástroje pro useToolCharge
         if (action && action.req) {
             if (Array.isArray(action.req)) {
-                // Pole req — najít první dostupný nástroj a jeho multiplier
-                let found = action.req.find(r => GameState.inventory[r.item] > 0);
-                // Fallback: worn varianta s 20% výtěží
-                if (!found) {
-                    found = action.req.reduce((best, r) => {
-                        const wornId = 'worn_' + r.item;
-                        if (!best && GameState.inventory[wornId] > 0)
-                            return { item: wornId, mult: 0.2 };
-                        return best;
-                    }, null);
-                }
+                // The best tool in the stores does the work (iron before stone), not the first one in the list.
+                const found = this._toolFor(action.req);
                 if (!found) {
                     const names = action.req.map(r => ItemsDB[r.item] ? ItemsDB[r.item].name : r.item).join('/');
                     UI.notify(t('game.missingItem').replace('{item}', names), true);
@@ -886,8 +927,9 @@ const ScavengeManager = {
             const elapsed = now - GameState.activeAction.startTime;
             const multiplier = GameState.activeAction.multiplier;
             let count = 0; let msg = "";
-            if (now >= GameState.activeAction.endTime) { count = Math.round(multiplier * _toolMult); msg = t('game.done'); }
-            else { const ratio = elapsed / totalDur; count = Math.floor(multiplier * ratio * _toolMult); msg = t('game.interrupted'); }
+            // `multiplier` already holds the tool: it is applied once, when the trip starts.
+            if (now >= GameState.activeAction.endTime) { count = Math.round(multiplier); msg = t('game.done'); }
+            else { const ratio = elapsed / totalDur; count = Math.floor(multiplier * ratio); msg = t('game.interrupted'); }
             // Availability is judged at the moment the work was done, not when it is claimed.
             const _availAt = Math.min(now, GameState.activeAction.endTime);
             GameState.activeAction = null;
@@ -999,6 +1041,8 @@ const ScavengeManager = {
             let r = Math.random();
             if (['hunt', 'nature', 'basic', 'bark', 'fishing', 'ice_fishing', 'ice_cutting', 'foraging', 'wetlands', 'resin_harvest', 'wild_beekeeping', 'grass_gather', 'wood_harvest', 'worms_dig', 'dig_clay', 'yard_cleanup'].includes(type)) {
                 _s0hit = this._scavengeReward(type, r);
+                // An iron tool (mult 1.2) gives one more try in every fifth click; stone and worn tools change nothing here.
+                if (Math.random() < _toolMult - 1) _s0hit = this._scavengeReward(type, Math.random()) || _s0hit;
             }
             // ── notifyAccum: single scavenge ──
             {

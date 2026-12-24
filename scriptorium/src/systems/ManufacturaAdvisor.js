@@ -271,8 +271,15 @@ const ManufacturaAdvisor = {
 
     _scan_piscina: function (ctx) {
         const p = GameState.piscina;
-        if (!p || !(p.tier >= 1)) return { ok: false, needs: 'piscina' };
+        // The same role fishes the river once a day (ScavengeManager.riverRound), with or without a pond.
+        // Only an INFO hint, not waiting work: it would be "waiting" every day for everybody who owns a rod.
+        const place = ScavengeManager.riverRoundPlace();
+        const pond = !!p && p.tier >= 1;
+        if (!pond && !place) return { ok: false, needs: 'piscina' };
         const hints = [];
+        if (place) this._hint(ctx, hints, place.ice ? 'piscinaRiverIce' : 'piscinaRiver', 'INFO', { n: Math.max(1, Math.round(ScavengeManager.RIVER_ROUND_FISH * place.availability)) });
+        else if (ctx.techs.includes('tech_fishing') && this._inv('fishing_rod') <= 0) this._hint(ctx, hints, 'piscinaNoRod', 'INFO');
+        if (!pond) return { ok: true, waiting: 0, hints: hints };
         const frozen = PiscinaManager.isFrozen();
         const vylov = PiscinaManager.isVylovActive();
         const hasFish = PiscinaManager.hasFish();
@@ -286,7 +293,7 @@ const ManufacturaAdvisor = {
         if (level >= 1 && p.tier >= 3) this._hint(ctx, hints, 'piscinaHungry', 'LOSS', { pct: Math.round(PiscinaManager.hungerPenalty(ctx.now) * 100) });
         if (fry > 0) this._hint(ctx, hints, 'piscinaFry', 'GAIN', { n: fry });
         if (surplus > 0) this._hint(ctx, hints, 'piscinaCatch', 'GAIN', { n: surplus });
-        return { ok: true, resting: frozen || vylov, waiting: (needsFeed ? 1 : 0) + (fry > 0 ? 1 : 0) + (surplus > 0 ? 1 : 0), hints: hints };
+        return { ok: true, resting: (frozen || vylov) && !place, waiting: (needsFeed ? 1 : 0) + (fry > 0 ? 1 : 0) + (surplus > 0 ? 1 : 0), hints: hints };
     },
 
     // Mirrors FarmyardSystem.workerTickColumbarium (columbarium-worker-mrd v0.4): eggs and feathers on their own 24 h timers,

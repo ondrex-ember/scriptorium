@@ -412,12 +412,15 @@ const CookingSystem = {
     // any future slot limit) stays in startCooking and nothing is duplicated
     // here. Limited to cheap, fast-spoiling recipes — one click must never
     // swallow the ingredients of an expensive dish.
-    COOK_ALL_TYPES: ['cooked_meat'],
+    COOK_ALL_TYPES: ['cooked_meat', 'cooked_fish'],
+    // Dearer kinds that one click leaves in the store. They are the last ones InventoryManager.removeReq takes.
+    COOK_ALL_KEEPS: { cooked_fish: ['uhor', 'stika'] },
 
     cookAllBatches: function(typeKey) {
         const def = this.COOK_TYPES[typeKey];
         if (!def) return 0;
-        return Math.floor((GameState.inventory[def.input] || 0) / def.inputQty);
+        const kept = (this.COOK_ALL_KEEPS[typeKey] || []).reduce((n, id) => n + (GameState.inventory[id] || 0), 0);
+        return Math.floor((InventoryManager.reqHave(def.input) - kept) / def.inputQty);
     },
 
     startCookingAll: function(typeKey) {
@@ -681,7 +684,7 @@ const CookingSystem = {
                       </div>
                       <div style="display:flex; flex-direction:column; gap:4px;">
                         <button class="craft-btn" onclick="CookingSystem.startCooking('${key}')" ${can ? '' : 'disabled'} style="font-size:0.72rem;">🍲 ${isCs ? 'Vařit' : 'Start'}</button>
-                        ${this.COOK_ALL_TYPES.includes(key) ? `<button class="craft-btn" onclick="CookingSystem.startCookingAll('${key}')" ${can && this.cookAllBatches(key) > 1 ? '' : 'disabled'} style="font-size:0.72rem;">🍲 ${t('game.cookAll')} (${this.cookAllBatches(key)})</button>` : ''}
+                        ${this.COOK_ALL_TYPES.includes(key) ? `<button class="craft-btn" onclick="CookingSystem.startCookingAll('${key}')" ${can && this.cookAllBatches(key) > 1 ? '' : 'disabled'} style="font-size:0.72rem;">🍲 ${t('game.cookAll')} (${this.cookAllBatches(key)})</button>${this.COOK_ALL_KEEPS[key] ? `<div style="font-size:0.62rem; opacity:0.7; text-align:center;">${t('game.cookAllKeepsFish')}</div>` : ''}` : ''}
                       </div>
                     </div>
                   </div>`;
