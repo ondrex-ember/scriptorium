@@ -57,7 +57,7 @@ const LibrarySystem = {
                 ? 'Play between <strong>midnight and 3 AM</strong> real time with <strong>1000+ research</strong>.'
                 : 'Hraj mezi <strong>půlnocí a 3:00</strong> reálného času s <strong>1000+ výzkumu</strong>.');
             if (hints.length) {
-                hiddenBookHints = `<div style="text-align:center;margin-bottom:15px;padding:8px 12px;background:rgba(0,0,0,0.03);border-radius:6px;font-size:0.78rem;opacity:0.75;font-style:italic;">
+                hiddenBookHints = `<div class="codices-hints" style="text-align:center;margin-bottom:15px;padding:8px 12px;background:rgba(0,0,0,0.03);border-radius:6px;font-size:0.78rem;opacity:0.75;font-style:italic;">
                     ${lang === 'en'
                         ? 'A few books are not unlocked by time, but by unusual conditions:'
                         : 'Několik knih se neodemyká časem, ale neobvyklými podmínkami:'}
@@ -67,7 +67,7 @@ const LibrarySystem = {
         }
 
         let h = `
-            <div style="text-align:center;margin-bottom:15px;border:1px solid var(--accent-gold);padding:10px;">
+            <div class="codices-tally" style="text-align:center;margin-bottom:15px;border:1px solid var(--accent-gold);padding:10px;">
                 📚 ${t('library_lore.lib_title')}: <strong>${unlocked}/${total}</strong> ${t('library_lore.lib_unlocked')} | 
                 📖 ${t('library_lore.lib_read')}: <strong>${read}/${total}</strong>
             </div>
@@ -146,7 +146,7 @@ const LibrarySystem = {
         const _libLang = (GameState.settings && GameState.settings.language) || 'cs';
         const _scribePrice = (typeof LibraryHelpers !== 'undefined' && LibraryHelpers.getScribePrice) ? LibraryHelpers.getScribePrice() : 10;
         h += `
-            <div style="margin-bottom:20px;padding:12px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:5px;">
+            <div class="codices-scribe" style="margin-bottom:20px;padding:12px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:5px;">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
                     <div style="display:flex;align-items:center;gap:10px;min-width:180px;flex:1;">
                         <div style="font-size:1.8rem;flex-shrink:0;">🖋️</div>
@@ -200,6 +200,27 @@ const LibrarySystem = {
             }
         };
 
+        // Purely visual binding assignment: no book/state data is changed.
+        const codicesCover = (book) => {
+            const special = {
+                book_ars_magna: 0, book_gutenberg_betrayal: 1,
+                book_czech_glass: 7, book_pseudo_geber_fornacum: 7,
+                book_mattioli_herbar: 4, book_cerny_herbar: 4,
+                book_ruralia_apibus: 6, book_agricola: 7,
+                book_physica_hildegardis: 11,
+            };
+            const palettes = {
+                history: [0, 1, 2, 8], innovation: [1, 5, 0],
+                conflict: [0, 8, 2], local: [2, 0, 8, 1],
+                viticis: [9], technical: [5, 4, 6, 7, 2],
+                coquina: [10], valetudo: [4, 11],
+            };
+            if (Object.prototype.hasOwnProperty.call(special, book.id)) return special[book.id];
+            const palette = palettes[book.category] || [0, 1, 2, 8];
+            const hash = Array.from(book.id).reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 0);
+            return palette[hash % palette.length];
+        };
+
         if (hasCatalogus) {
             const libFilters = [
                 { key: 'all', label: lang === 'en' ? 'All' : 'Vše' },
@@ -207,7 +228,7 @@ const LibrarySystem = {
                 { key: 'toread', label: lang === 'en' ? 'To Read' : 'Ke čtení' },
                 { key: 'locked', label: lang === 'en' ? 'Unacquired' : 'Bez akvizice' },
             ];
-            h += `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">`;
+            h += `<div class="codices-filters" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">`;
             libFilters.forEach(f => {
                 h += `<button class="filter-btn${libFilter === f.key ? ' active' : ''}" onclick="UI.filterLibrary('${f.key}')">${f.label}</button>`;
             });
@@ -223,18 +244,18 @@ const LibrarySystem = {
             const catName = t(`library_lore.categories.${catId}`); // Získáme přeložený název kategorie
             const collapsed = hasCatalogus && !!(GameState.uiPrefs && GameState.uiPrefs.libCollapsed && GameState.uiPrefs.libCollapsed[catId]);
 
-            h += `<div style="margin-top:20px;">`;
+            h += `<div class="codices-category" style="margin-top:20px;">`;
             if (hasCatalogus) {
-                h += `<h3 style="color:var(--accent-gold);border-bottom:2px solid var(--accent-gold);padding-bottom:5px;cursor:pointer;display:flex;align-items:center;gap:8px;" onclick="UI.toggleLibraryCategory('${catId}')">
+                h += `<h3 class="codices-category-head" style="color:var(--accent-gold);border-bottom:2px solid var(--accent-gold);padding-bottom:5px;cursor:pointer;display:flex;align-items:center;gap:8px;" onclick="UI.toggleLibraryCategory('${catId}')">
                         <span id="lib-cat-chevron-${catId}" style="font-size:0.7rem;display:inline-block;transition:transform 0.15s;transform:rotate(${collapsed ? 0 : 90}deg);">▶</span>
-                        ${catData.icon} ${catName} (${unlockedInCat.length}/${books.length})
+                        <span class="codices-category-label">${catData.icon} ${catName}</span> <span class="codices-category-count">(${unlockedInCat.length}/${books.length})</span>
                       </h3>`;
-                h += `<div id="lib-cat-body-${catId}" style="display:${collapsed ? 'none' : ''};">`;
+                h += `<div id="lib-cat-body-${catId}" class="codices-grid" style="display:${collapsed ? 'none' : ''};">`;
             } else {
-                h += `<h3 style="color:var(--accent-gold);border-bottom:2px solid var(--accent-gold);padding-bottom:5px;">
-                        ${catData.icon} ${catName} (${unlockedInCat.length}/${books.length})
+                h += `<h3 class="codices-category-head" style="color:var(--accent-gold);border-bottom:2px solid var(--accent-gold);padding-bottom:5px;">
+                        <span class="codices-category-label">${catData.icon} ${catName}</span> <span class="codices-category-count">(${unlockedInCat.length}/${books.length})</span>
                       </h3>`;
-                h += `<div class="lib-cat-body">`;
+                h += `<div class="lib-cat-body codices-grid">`;
             }
 
             visibleBooks.forEach(book => {
@@ -280,16 +301,17 @@ const LibrarySystem = {
                     const _bookForgery = GameState.library.suspectedForgery && GameState.library.suspectedForgery[book.id];
 
                     h += `
-                        <div class="card" style="border-color:${isRead ? 'var(--accent-gold)' : 'var(--ink-secondary)'};">
-                            <div class="item-icon" style="background:${isRead ? '#c5a059' : '#e8dec0'}">
+                        <div class="card codices-card ${isRead ? 'codices-read' : 'codices-unread'}${hasCatalogus ? ' codices-has-catalog' : ''}" style="border-color:${isRead ? 'var(--accent-gold)' : 'var(--ink-secondary)'};">
+                            <div class="item-icon codices-cover" data-codices-cover="${codicesCover(book)}" style="background:${isRead ? '#c5a059' : '#e8dec0'}">
                                 ${book.icon}
                             </div>
-                            <div style="flex:1;">
+                            <div class="codices-copy" style="flex:1;">
                                 <strong>${bookTitle}</strong> ${isRead ? '✓' : ''} ${_bookProt ? `<span title="${_bookProtTitle}">${_bookProtIcon}</span>` : ''} ${_bookDamaged ? '<span title="' + (currentLang === 'en' ? 'Damaged — needs repair' : 'Poškozeno — potřebuje opravu') + '">📕</span>' : ''} ${_bookLoan ? (_bookLoan.internal ? `<span title="${currentLang === 'en' ? 'Being read by ' + _bookLoan.borrowerName : 'Čte si ji ' + _bookLoan.borrowerName}">📖</span>` : `<span title="${currentLang === 'en' ? 'Out on loan to ' + _bookLoan.borrowerName : 'Zapůjčeno: ' + _bookLoan.borrowerName}">📤</span>`) : ''} ${_bookForgery ? `<span title="${currentLang === 'en' ? 'Secundo folio mismatch — possible forgery' : 'Secundo folio nesedí — možný padělek'}">🔍</span>` : ''}
                                 <div class="text-sm">${bookAuthor} (${LibraryHelpers.bookPeriod(book, currentLang).yearLabel})</div>
+                                <span class="codices-status">${isRead ? (currentLang === 'en' ? '✓ Read' : '✓ Přečteno') : (currentLang === 'en' ? 'To read' : 'Ke čtení')}</span>
                             </div>
-                            ${hasCatalogus ? `<button class="craft-btn" style="font-size:0.75rem;padding:4px 8px;min-width:auto;" onclick="UI.showCatalogModal(LibraryDB.books.find(b=>b.id==='${book.id}'))" title="${t('library_lore.btn_catalog')}">📇</button>` : ''}
-                            <button class="craft-btn" onclick="LibraryHelpers.readBook('${book.id}')" ${btnDisabled}>
+                            ${hasCatalogus ? `<button class="craft-btn codices-catalog-btn" style="font-size:0.75rem;padding:4px 8px;min-width:auto;" onclick="UI.showCatalogModal(LibraryDB.books.find(b=>b.id==='${book.id}'))" title="${t('library_lore.btn_catalog')}">📇</button>` : ''}
+                            <button class="craft-btn codices-read-btn" onclick="LibraryHelpers.readBook('${book.id}')" ${btnDisabled}>
                                 ${btnLabel}
                             </button>
                         </div>
@@ -300,15 +322,15 @@ const LibrarySystem = {
                     );
                     const currentLang = (typeof GameState !== 'undefined' && GameState.settings && GameState.settings.language) || 'cs';
                     const researchBtn = book.unlockResearch
-                        ? `<button class="craft-btn" style="font-size:0.78rem;" onclick="LibraryHelpers.unlockBookByResearch('${book.id}')">
+                        ? `<button class="craft-btn codices-research-btn" style="font-size:0.78rem;" onclick="LibraryHelpers.unlockBookByResearch('${book.id}')">
                                🔬 ${currentLang === 'en' ? 'Unlock' : 'Odemknout'} (${book.unlockResearch} ⚗️)
                            </button>`
                         : '';
 
                     h += `
-                        <div class="card" style="opacity:0.6;">
-                            <div class="item-icon" style="background:#666;">🔒</div>
-                            <div style="flex:1;">
+                        <div class="card codices-card codices-locked" style="opacity:0.6;">
+                            <div class="item-icon codices-cover" data-codices-cover="3" style="background:#666;">🔒</div>
+                            <div class="codices-copy" style="flex:1;">
                                 <strong>???</strong>
                                 <div class="text-sm">${t('library_lore.lib_unlocks_in')} ${daysToUnlock} ${t('library_lore.lib_days')}</div>
                             </div>

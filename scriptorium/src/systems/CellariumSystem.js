@@ -3508,6 +3508,11 @@ const CellariumSystem = {
   // ════════════════════════════════════════════════════════════════════
   // BUILDINGS — stavby skladů + dílen
   // ════════════════════════════════════════════════════════════════════
+  // Presentation only; the original build conditions, actions and saved tiers are authoritative.
+  _buildingArt: function (id, state) {
+    return `<span class="aedificia-art" data-building-art="${id}" data-building-state="${state}" aria-hidden="true"></span>`;
+  },
+
   renderBuildings: function () {
     const lang = (GameState.settings && GameState.settings.language) || 'cs';
     const storage = GameState.storage || {};
@@ -3810,17 +3815,18 @@ const CellariumSystem = {
       }).join(' &nbsp;');
       const statusIcon = built ? '✅' : (locked ? '🔒' : (waitBuild ? '⏳' : '🏗️'));
       const statusColor = built ? '#5a9a5a' : (locked ? 'rgba(0,0,0,0.3)' : 'var(--accent-gold)');
-      return `<div style="padding:12px; background:rgba(197,160,89,0.05);
+      return `<div class="aedificia-card" data-building-status="${built ? 'built' : locked ? 'locked' : waitBuild ? 'waiting' : 'planned'}" style="padding:12px; background:rgba(197,160,89,0.05);
                         border-radius:8px; border:1px solid rgba(197,160,89,${built ? '0.5' : '0.2'});
                         border-left:4px solid ${statusColor};">
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
-          <span style="font-size:1.6rem;">${b.icon}</span>
+        <div class="aedificia-heading" style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+          ${this._buildingArt(b.id, built ? 'built' : locked ? 'locked' : waitBuild ? 'waiting' : 'planned')}
+          <span class="aedificia-emoji" style="font-size:1.6rem;">${b.icon}</span>
           <div style="flex:1;">
             <div style="font-weight:bold; font-size:0.92rem;">${statusIcon} ${lang === 'en' ? b.name_en : b.name}</div>
             <div style="font-size:0.78rem; opacity:0.75; margin-top:2px;">${lang === 'en' ? b.desc_en : b.desc}</div>
           </div>
         </div>
-        ${!built ? `<div style="font-size:0.73rem; opacity:0.7; margin-bottom:6px; display:flex; flex-wrap:wrap; gap:6px;">${costStr}</div>` : ''}
+        ${!built ? `<div class="aedificia-materials" style="font-size:0.73rem; opacity:0.7; margin-bottom:6px; display:flex; flex-wrap:wrap; gap:6px;">${costStr}</div>` : ''}
         ${b.req_label && !built ? `<div style="font-size:0.73rem; color:#e67e22; margin-bottom:6px;">⚠️ ${b.req_label}</div>` : ''}
         ${b.petition_type && !built ? (() => {
           const pet = GameState.abbotPetition && GameState.abbotPetition[b.petition_type];
@@ -3852,8 +3858,8 @@ const CellariumSystem = {
       ? `Current capacity: <strong>${totalCap} units</strong>`
       : `Aktuální kapacita: <strong>${totalCap} j</strong>`;
 
-    let h = `<div style="padding:15px; background:rgba(0,0,0,0.03); border-radius:8px; border-left:3px solid var(--accent-gold);">`;
-    h += `<div style="font-size:0.75rem; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-gold); margin-bottom:14px;">${title}</div>`;
+    let h = `<div class="aedificia-root" style="padding:15px; background:rgba(0,0,0,0.03); border-radius:8px; border-left:3px solid var(--accent-gold);">`;
+    h += `<div class="aedificia-title" style="font-size:0.75rem; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-gold); margin-bottom:14px;">${title}</div>`;
 
     // Pozemky — pozemky-mrd.md §2, v1.3, 16.8.2026. Vždy dostupnej dotaz,
     // nezávislej na tech_regalia (opat odpoví podmíněně, viz Game.
@@ -3874,8 +3880,9 @@ const CellariumSystem = {
     if (GameState.flags && GameState.flags.pozemky_active) {
       const _m = (GameState.storage && GameState.storage.mill) || { tier: -1 };
       const _mTier = (typeof _m.tier === 'number') ? _m.tier : -1;
-      h += `<div style="padding:12px 14px; margin-bottom:14px; background:rgba(197,160,89,0.06); border-radius:8px; border-left:3px solid var(--accent-gold);">`;
-      h += `<div style="font-weight:bold; font-size:0.9rem; margin-bottom:6px;">🏛️ ${lang === 'en' ? 'Water Mill' : 'Vodní mlýn'}</div>`;
+      h += `<div class="aedificia-card aedificia-project" data-building-status="${!_mlynParcelOwned ? 'locked' : _m.buildUntil ? 'building' : _mTier >= 0 ? 'built' : 'planned'}" style="padding:12px 14px; margin-bottom:14px; background:rgba(197,160,89,0.06); border-radius:8px; border-left:3px solid var(--accent-gold);">`;
+      h += this._buildingArt('mill-' + (!_mlynParcelOwned ? -1 : Math.max(-1, Math.min(2, _mTier))), !_mlynParcelOwned ? 'locked' : _m.buildUntil ? 'building' : _mTier >= 0 ? 'built' : 'planned');
+      h += `<div class="aedificia-label" style="font-weight:bold; font-size:0.9rem; margin-bottom:6px;">🏛️ ${lang === 'en' ? 'Water Mill' : 'Vodní mlýn'}</div>`;
       if (!_mlynParcelOwned) {
         h += `<div style="font-size:0.78rem; opacity:0.6; font-style:italic;">${lang === 'en' ? 'Requires the Mill Race parcel (Cellarium → Land).' : 'Vyžaduje vlastněnou parcelu Mlýnský náhon (Cellarium → Pozemky).'}</div>`;
       } else if (_m.buildUntil) {
@@ -3918,8 +3925,9 @@ const CellariumSystem = {
     if (GameState.flags && GameState.flags.pozemky_active && _kolarTechs.includes('tech_kolarstvi')) {
       const _k = (GameState.storage && GameState.storage.kolarna) || { tier: -1 };
       const _kTier = (typeof _k.tier === 'number') ? _k.tier : -1;
-      h += `<div style="padding:12px 14px; margin-bottom:14px; background:rgba(197,160,89,0.06); border-radius:8px; border-left:3px solid var(--accent-gold);">`;
-      h += `<div style="font-weight:bold; font-size:0.9rem; margin-bottom:6px;">🛞 ${lang === 'en' ? "Wheelwright's Workshop" : 'Kolárna'}</div>`;
+      h += `<div class="aedificia-card aedificia-project" data-building-status="${!_kolarenskyDvurOwned ? 'locked' : _k.buildUntil ? 'building' : _kTier >= 0 ? 'built' : 'planned'}" style="padding:12px 14px; margin-bottom:14px; background:rgba(197,160,89,0.06); border-radius:8px; border-left:3px solid var(--accent-gold);">`;
+      h += this._buildingArt('kolarna-' + (!_kolarenskyDvurOwned ? -1 : Math.max(-1, Math.min(3, _kTier))), !_kolarenskyDvurOwned ? 'locked' : _k.buildUntil ? 'building' : _kTier >= 0 ? 'built' : 'planned');
+      h += `<div class="aedificia-label" style="font-weight:bold; font-size:0.9rem; margin-bottom:6px;">🛞 ${lang === 'en' ? "Wheelwright's Workshop" : 'Kolárna'}</div>`;
       if (!_kolarenskyDvurOwned) {
         h += `<div style="font-size:0.78rem; opacity:0.6; font-style:italic;">${lang === 'en' ? "Requires the Wheelwright's Yard parcel (Cellarium → Land)." : 'Vyžaduje vlastněnou parcelu Kolárenský dvůr (Cellarium → Pozemky).'}</div>`;
       } else if (_k.buildUntil) {
@@ -3970,7 +3978,7 @@ const CellariumSystem = {
     } else {
       // Collapsible sekce — grid: mobil 1 sloupec, desktop 2 (auto-fit)
       const section = (icon, label, inner) => `
-        <details open style="background:rgba(197,160,89,0.04); border:1px solid rgba(197,160,89,0.2); border-radius:8px; padding:0;">
+        <details class="aedificia-section" open style="background:rgba(197,160,89,0.04); border:1px solid rgba(197,160,89,0.2); border-radius:8px; padding:0;">
           <summary style="cursor:pointer; padding:10px 12px; font-size:0.78rem; font-weight:bold; letter-spacing:0.06em; text-transform:uppercase; opacity:0.8; user-select:none; list-style:none;">
             ${icon} ${label} <span style="float:right; opacity:0.5;">▾</span>
           </summary>
@@ -4007,8 +4015,9 @@ const CellariumSystem = {
           const have = GameState.inventory[id] || 0;
           return `<div style="font-size:0.72rem; ${have >= n ? '' : 'color:#c0392b;'}">${it ? it.icon : '📦'} ${(typeof iName === 'function') ? iName(id) : id} ×${n} <span style="opacity:0.6;">(${lang === 'en' ? 'has' : 'máš'}: ${have})</span></div>`;
         }).join('');
-        dvurInner += `<div style="padding:10px; background:rgba(197,160,89,0.05); border-radius:8px; border:1px solid rgba(197,160,89,0.18);">
-          <div style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">${d.icon} ${t('dvur.title_' + d.pen)}</div>
+        dvurInner += `<div class="aedificia-card" data-building-status="${built ? 'built' : hasT ? 'planned' : 'locked'}" style="padding:10px; background:rgba(197,160,89,0.05); border-radius:8px; border:1px solid rgba(197,160,89,0.18);">
+          ${this._buildingArt(d.pen, built ? 'built' : hasT ? 'planned' : 'locked')}
+          <div class="aedificia-label" style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">${d.icon} ${t('dvur.title_' + d.pen)}</div>
           <div style="font-size:0.75rem; opacity:0.7; margin-bottom:6px;">${t('dvur.buildDesc_' + d.pen)}</div>
           ${built
             ? `<div style="font-size:0.78rem; color:#5a9a5a;">✅ ${lang === 'en' ? 'Built' : 'Postaveno'}</div>`
@@ -4044,8 +4053,9 @@ const CellariumSystem = {
           const have = GameState.inventory[id] || 0;
           return `<div style="font-size:0.72rem; ${have >= n ? '' : 'color:#c0392b;'}">${it ? it.icon : '📦'} ${(typeof iName === 'function') ? iName(id) : id} ×${n} <span style="opacity:0.6;">(${lang === 'en' ? 'has' : 'máš'}: ${have})</span></div>`;
         }).join('');
-        dvurInner += `<div style="padding:10px; background:rgba(197,160,89,0.05); border-radius:8px; border:1px solid rgba(197,160,89,0.18);">
-          <div style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">${d.icon} ${t(d.titleK)}</div>
+        dvurInner += `<div class="aedificia-card" data-building-status="${built ? 'built' : hasT ? 'planned' : 'locked'}" style="padding:10px; background:rgba(197,160,89,0.05); border-radius:8px; border:1px solid rgba(197,160,89,0.18);">
+          ${this._buildingArt(d.key, built ? 'built' : hasT ? 'planned' : 'locked')}
+          <div class="aedificia-label" style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">${d.icon} ${t(d.titleK)}</div>
           <div style="font-size:0.75rem; opacity:0.7; margin-bottom:6px;">${t(d.descK)}</div>
           ${built
             ? `<div style="font-size:0.78rem; color:#5a9a5a;">✅ ${lang === 'en' ? 'Built' : 'Postaveno'}</div>`
@@ -4072,8 +4082,9 @@ const CellariumSystem = {
         const have = GameState.inventory[id] || 0;
         return `<div style="font-size:0.72rem; ${have >= n ? '' : 'color:#c0392b;'}">${it ? it.icon : '📦'} ${(typeof iName === 'function') ? iName(id) : id} ×${n} <span style="opacity:0.6;">(${lang === 'en' ? 'has' : 'máš'}: ${have})</span></div>`;
       }).join('') + `<div style="font-size:0.72rem; ${libHasGrose ? '' : 'color:#c0392b;'}">💰 ${libGrose}g</div>`;
-      let libInner = `<div style="padding:10px; background:rgba(197,160,89,0.05); border-radius:8px; border:1px solid rgba(197,160,89,0.18);">
-        <div style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">📖 ${lang === 'en' ? 'Knihovna — Grade I' : 'Knihovna — Stupeň I'}</div>
+      let libInner = `<div class="aedificia-card" data-building-status="${libBuilt ? 'built' : hasStudovnaTech ? 'planned' : 'locked'}" style="padding:10px; background:rgba(197,160,89,0.05); border-radius:8px; border:1px solid rgba(197,160,89,0.18);">
+        ${this._buildingArt('knihovna_grade_i', libBuilt ? 'built' : hasStudovnaTech ? 'planned' : 'locked')}
+        <div class="aedificia-label" style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">📖 ${lang === 'en' ? 'Knihovna — Grade I' : 'Knihovna — Stupeň I'}</div>
         <div style="font-size:0.75rem; opacity:0.7; margin-bottom:6px;">${lang === 'en' ? "A private study room by the library — receives the Lord's guests." : 'Studovna při knihovně — přijímá hosty Vrchnosti.'}</div>
         ${libBuilt
           ? `<div style="font-size:0.78rem; color:#5a9a5a;">✅ ${lang === 'en' ? 'Built' : 'Postaveno'}</div>`
@@ -4113,8 +4124,9 @@ const CellariumSystem = {
           const have = GameState.inventory[id] || 0;
           return `<div style="font-size:0.72rem; ${have >= n ? '' : 'color:#c0392b;'}">${it ? it.icon : '📦'} ${(typeof iName === 'function') ? iName(id) : id} ×${n} <span style="opacity:0.6;">(${lang === 'en' ? 'has' : 'máš'}: ${have})</span></div>`;
         }).join('') + `<div style="font-size:0.72rem; ${hasGrose ? '' : 'color:#c0392b;'}">💰 ${d.grose}g</div>`;
-        dormInner += `<div style="padding:10px; background:rgba(197,160,89,0.05); border-radius:8px; border:1px solid rgba(197,160,89,0.18);">
-          <div style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">${d.icon} ${d.label}</div>
+        dormInner += `<div class="aedificia-card" data-building-status="${built ? 'built' : prevOk ? 'planned' : 'locked'}" style="padding:10px; background:rgba(197,160,89,0.05); border-radius:8px; border:1px solid rgba(197,160,89,0.18);">
+          ${this._buildingArt(d.id, built ? 'built' : prevOk ? 'planned' : 'locked')}
+          <div class="aedificia-label" style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">${d.icon} ${d.label}</div>
           <div style="font-size:0.75rem; opacity:0.7; margin-bottom:6px;">${d.desc}</div>
           ${built
             ? `<div style="font-size:0.78rem; color:#5a9a5a;">✅ ${lang === 'en' ? 'Built' : 'Postaveno'}</div>`
@@ -4125,7 +4137,7 @@ const CellariumSystem = {
       });
 
       // Sekce pod sebou (full-width), karty uvnitř v responsivním gridu
-      const grid = (inner) => `<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:8px; align-items:start;">${inner}</div>`;
+      const grid = (inner) => `<div class="aedificia-grid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:8px; align-items:start;">${inner}</div>`;
       h += `<div style="display:flex; flex-direction:column; gap:12px;">`;
       h += section('📦', lang === 'en' ? 'Storage' : 'Sklady', grid(storInner));
       h += section('⚒️', lang === 'en' ? 'Workshops' : 'Dílny', grid(workInner));
@@ -4176,8 +4188,9 @@ const CellariumSystem = {
       action = `<div style="font-size:0.78rem; color:#5a9a5a; font-style:italic;">✨ ${t('wellUI.maxLevel')}</div>`;
     }
 
-    return `<div style="padding:10px; background:rgba(197,160,89,0.05); border-radius:8px; border:1px solid rgba(197,160,89,0.18);">
-      <div style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">🚰 ${t('wellUI.buildingName')}</div>
+    return `<div class="aedificia-card" data-building-status="${lvl === 'none' ? 'planned' : 'built'}" style="padding:10px; background:rgba(197,160,89,0.05); border-radius:8px; border:1px solid rgba(197,160,89,0.18);">
+      ${this._buildingArt('well-' + (['none','basic','stone','blessed'].includes(lvl) ? lvl : 'blessed'), lvl === 'none' ? 'planned' : 'built')}
+      <div class="aedificia-label" style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">🚰 ${t('wellUI.buildingName')}</div>
       <div style="font-size:0.75rem; opacity:0.7; margin-bottom:6px;">${t('wellUI.buildingDesc')}</div>
       <div style="font-size:0.8rem; margin-bottom:6px;">${statusLine}</div>
       ${action}
