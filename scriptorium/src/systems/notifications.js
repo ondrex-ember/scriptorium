@@ -299,6 +299,7 @@ const NotificationSystem = {
         game_kapitula:       ()   => `Game.reopenKapitula()`,
         house_chapter:       ()   => `HouseChapter.openCase()`,
         house_request:       ()   => `HouseChapter.openRequest()`,
+        wolf_season:         ()   => `WolfSystem.openEvent()`,
         haulage_raid:        (id) => `HaulageSystem.openRaid('${id}')`,
         calendar_walpurgis:  ()   => `CalendarSystem.reopenWalpurgis()`,
         calendar_midsummer:  ()   => `CalendarSystem.reopenMidsummer()`,

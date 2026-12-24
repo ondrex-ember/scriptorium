@@ -174,6 +174,7 @@ const WinterReadinessSystem = {
             if (fruit < this.FRUIT_NEEDED) h += this._warn(tt('fruitWarn'));
         }
         if (this.hasAnimals()) h += this._row(tt('yard'));
+        if (WolfSystem.isVisible()) h += this._row('🐺 ' + WolfSystem.statusLine() + ' ' + t('wolves.seeYard'));
         h += '</div>';
         return h;
     },

@@ -2111,6 +2111,8 @@ const FarmyardSystem = {
         // tech_inventarium, so a player without it is told nothing.
         if (ds && ds.isActive && ds.isActive() && ds.coldFuzzyShort) h += `<div style="font-size:0.8rem;">❄️ ${ds.coldFuzzyShort()}</div>`;
 
+        h += WolfSystem.renderRow();
+
         if (hasCatTech) {
             const title = (typeof ScriptoriumCat !== 'undefined' && ScriptoriumCat.getTitle) ? ScriptoriumCat.getTitle() : '';
             const state = (cat.satiety !== undefined && cat.satiety < 30) ? t('dvur.catHunting') : t('dvur.catFed');

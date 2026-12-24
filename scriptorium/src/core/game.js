@@ -958,6 +958,8 @@ const Game = {
                     if (typeof FarmyardSystem !== 'undefined' && FarmyardSystem.rabbitryPredatorTick) FarmyardSystem.rabbitryPredatorTick();
                     // Ovčinec/Kozinec/Chlév — denní riziko vlka, ustájená zvířata (eventy-audit-mrd §4.2 Fáze 2)
                     if (typeof FarmyardSystem !== 'undefined' && FarmyardSystem.wolfPenTick) FarmyardSystem.wolfPenTick();
+                    // Wolf season — pressure and warnings (self-guarded, once per calendar day)
+                    WolfSystem.tick();
                     // Columbarium — pasivní přírůstek do stropu 13 (self-guarded 24h, holubnik-mrd)
                     if (typeof FarmyardSystem !== 'undefined' && FarmyardSystem.columbariumRegrowTick) FarmyardSystem.columbariumRegrowTick();
                     // Columbarium — dokončení výcviku (self-guarded přes readyAt, holubnik-mrd)

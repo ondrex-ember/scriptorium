@@ -100,6 +100,7 @@ const JS_MAIN = [
     'src/systems/IncenseSystem.js',
     'src/systems/GardenSystem.js',
     'src/systems/FarmyardSystem.js',
+    'src/systems/WolfSystem.js',     // wolf season: pressure, warnings, watch and fires
     'src/systems/ScriptoriumCat.js',
     'src/systems/CatCounsel.js',     // cat-guide-counsel-mrd (10.12.2026) — cat points the player to visible needs
     'src/systems/PersonaSystem.js',
