@@ -47,6 +47,7 @@ const JS_MAIN = [
     'src/data/gossipTemplates.js',  // GossipTemplatesDB — Foculus gossip mill templates
     'src/data/gossipNames.js',      // GossipNamesDB — Czech declension table for names used in gossip
     'src/data/dormitorium.js',      // DormitoriumRosterDB, DormitoriumSpecializationDB
+    'src/data/brotherVoices.js',    // BrotherVoicesDB — living-community-mrd-2026-12-24 (L-2)
     'src/data/contacts.js',         // ContactsDB (Clientela)
     'src/data/guilds.js',           // GuildsDB (Cechy) — K1 infrastruktura
     'src/data/land.js',             // LandParcelsDB (Pozemky) — K1 infrastruktura
@@ -105,6 +106,7 @@ const JS_MAIN = [
     'src/systems/CommitmentsSystem.js',
     'src/systems/AbbotSystem.js', // abbot-lineage-mrd (9.8.2026)
     'src/systems/HouseBonds.js',  // living-community-mrd-2026-12-24 (L-1)
+    'src/systems/HouseVoices.js', // living-community-mrd-2026-12-24 (L-2)
     'src/systems/SecretsSystem.js',
     'src/systems/TutorialSystem.js',
     'src/systems/athanor.js',

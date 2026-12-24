@@ -282,6 +282,7 @@ const FarmyardSystem = {
 
         lh.lastLosses = losses;
         if (losses.length && typeof this._notifyLooseHerdLosses === 'function') this._notifyLooseHerdLosses(losses);
+        if (losses.some(l => l.reason === 'predator')) HouseVoices.deed('wolf');
         if (typeof Game !== 'undefined' && Game.save) Game.save();
     },
 
@@ -1078,6 +1079,7 @@ const FarmyardSystem = {
             NotificationSystem.panel('🐺 ' + (lang === 'en'
                 ? `A wolf slipped past the fence at ${nm.en} — one animal lost.`
                 : `Vlk se protáhl kolem ohrady u ${nm.cs} — ztraceno jedno zvíře.`), 'warning');
+            HouseVoices.deed('wolf');
         };
 
         // Ovčinec — starý integer model (GameState.sheepfold.sheep), ne animals[].
@@ -1426,6 +1428,7 @@ const FarmyardSystem = {
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(1.0);
         if (typeof UI !== 'undefined') UI.notify('🔪 ' + t('dvur.pigSlaughtered'));
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important', '🐖 Zabijačka! Klášterní spižírna se naplnila vepřovým masem a sádlem.', '🐖 Pig slaughter! The monastery larder filled with pork and lard.', '🐖 Porcus mactatus est.');
+        HouseVoices.deed('slaughter');
         if (typeof Game !== 'undefined') Game.save();
         this.renderFarmyard();
     },
@@ -1451,6 +1454,7 @@ const FarmyardSystem = {
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(1.0);
         if (typeof UI !== 'undefined') UI.notify('🔪 ' + t('dvur.cowSlaughtered'));
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important', '🐄 Zabijačka! Klášterní spižírna se naplnila hovězím masem.', '🐄 Cattle slaughter! The monastery larder filled with beef.', '🐄 Bos mactatus est.');
+        HouseVoices.deed('slaughter');
         if (typeof Game !== 'undefined') Game.save();
         this.renderFarmyard();
     },
@@ -1491,6 +1495,7 @@ const FarmyardSystem = {
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(1.0);
         if (typeof UI !== 'undefined') UI.notify('🔪 ' + (t('farmyard.bullSlaughtered') || 'Býk poražen.'));
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important', '🐂 Plemenný býk poražen.', '🐂 The breeding bull was slaughtered.', '🐂 Taurus mactatus est.');
+        HouseVoices.deed('slaughter');
         if (typeof Game !== 'undefined') Game.save();
         this.renderFarmyard();
     },
@@ -1508,6 +1513,7 @@ const FarmyardSystem = {
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(1.0);
         if (typeof UI !== 'undefined') UI.notify('🔪 ' + (t('farmyard.calfSlaughtered') || 'Tele poraženo. +2 Telecí, +1 Telecí kůže.'));
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important', '🐮 Tele poraženo — sváteční telecí na stůl.', '🐮 A calf was slaughtered — festive veal for the table.', '🐮 Vitulus mactatus est.');
+        HouseVoices.deed('slaughter');
         if (typeof Game !== 'undefined') Game.save();
         this.renderFarmyard();
     },
@@ -1540,6 +1546,7 @@ const FarmyardSystem = {
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(1.0);
         if (typeof UI !== 'undefined') UI.notify('🔪 ' + (t('farmyard.oxSlaughtered') || 'Vůl poražen.'));
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important', '🐂 Vůl poražen.', '🐂 An ox was slaughtered.', '🐂 Bos mactatus est.');
+        HouseVoices.deed('slaughter');
         if (typeof Game !== 'undefined') Game.save();
         this.renderFarmyard();
     },
@@ -2750,6 +2757,7 @@ const FarmyardSystem = {
         Game.addItem('lamb_hide', qty);
         Game.addItem('rennet', qty);
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(1.0);
+        HouseVoices.deed('slaughter');
         Game.save(); FarmyardSystem.renderFarmyard();
         UI.notify('🥩 ' + t('game.lambSlaughtered').replace('{qty}', qty));
     },
@@ -2763,6 +2771,7 @@ const FarmyardSystem = {
         Game.addItem('raw_hide', 1);
         if (Math.random() < 0.5) Game.addItem('rennet', 1);
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(1.0);
+        HouseVoices.deed('slaughter');
         Game.save(); FarmyardSystem.renderFarmyard();
         UI.notify('🥩 ' + t('game.sheepSlaughtered'));
     },
@@ -2807,6 +2816,7 @@ const FarmyardSystem = {
         if (isPig) this.consumePigFeed(hayNeeded); else Game.removeItem('hay', hayNeeded);
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
         this._checkFeedWater(waterNeeded, true);
+        if (this._isStarved(pen)) HouseVoices.deed('fed_hungry');
         st.lastFedAt = Date.now();
         Game.save(); FarmyardSystem.renderFarmyard();
         UI.notify('🌾 ' + t('farmyard.feed'));
@@ -2838,6 +2848,7 @@ const FarmyardSystem = {
         Game.removeItem('fiber', fiberNeeded);
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
         this._checkFeedWater(waterNeeded, true);
+        if (this._isStarved('sheepfold')) HouseVoices.deed('fed_hungry');
         s.lastFedAt = Date.now();
         Game.save(); FarmyardSystem.renderFarmyard();
         UI.notify('🌿 ' + t('game.sheepFed'));

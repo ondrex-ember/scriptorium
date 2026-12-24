@@ -863,6 +863,7 @@ const FireplaceSystem = {
         const roll = Math.floor(Math.random() * 3);
         if (!GameState.flags) GameState.flags = {};
         GameState.flags.dymkaEffectUntil = Date.now() + this.DYMKA_MS;
+        HouseVoices.deed('pipe');
 
         // Kosmetická vrstva (nezávislá na tom, který ze 3 efektů padl) —
         // zpomalení: toast + Zprávy z kláštera hned; paranoia: 1 náhodná

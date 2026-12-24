@@ -1826,6 +1826,7 @@ const EventsSystem = {
                 type: 'default',
                 effect: () => {
                     const result = choice.action();
+                    if (String(event.id).startsWith('road_lapkove')) HouseVoices.deed('bandits');
                     // Auto-resolve z fronty jen pro vlastní eventy (events.js pooly) —
                     // u cizích volajících (source='chronicon' aj.) může volba znamenat
                     // "odložit" (defer) a záznam má zůstat pending; ten systém si

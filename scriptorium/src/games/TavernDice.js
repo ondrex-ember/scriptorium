@@ -39,6 +39,7 @@ const TavernDice = {
   // roste NEZÁVISLE na výsledku (za pouhou účast), plus navíc při velkém
   // výkyvu (výhra i prohra > 50g v kole).
   _settleGamblingConsequences: function(won, payout) {
+    HouseVoices.deed('dice');
     if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addZboznost && !won) {
       PersonaSystem.addZboznost(this.bet >= 20 ? -2 : -1);
     }

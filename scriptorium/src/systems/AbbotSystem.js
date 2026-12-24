@@ -518,7 +518,8 @@ const AbbotSystem = {
             </div>
             ${this._chroniconLiveSection(isCs)}
             ${(() => {
-                const waiting = this.CANDIDATES.filter(cd => cd.id !== (GameState.knownAbbotId || 'bernard'));
+                const dead = HouseBonds._deadAbbotIds();
+                const waiting = this.CANDIDATES.filter(cd => cd.id !== (GameState.knownAbbotId || 'bernard') && !dead.includes(cd.id));
                 if (waiting.length === 0) return '';
                 return `
             <div style="margin-bottom:16px;">

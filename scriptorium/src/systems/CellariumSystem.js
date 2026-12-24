@@ -2473,6 +2473,7 @@ const CellariumSystem = {
     Game.addKronikaEntry('important',
       'Najat žoldnéř: ' + arch.name + '.', 'Mercenary hired: ' + arch.name_en + '.', 'Mercenarius conductus est.'
     );
+    HouseVoices.deed('mercenary');
     Game.save();
     if (typeof PersonaSystem !== 'undefined') PersonaSystem.rerenderIfOpen();
     this.switchEntity('tavern');

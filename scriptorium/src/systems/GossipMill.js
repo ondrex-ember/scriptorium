@@ -288,7 +288,7 @@ const GossipMill = {
             brothers: ((GameState.dormitorium && GameState.dormitorium.brothers) || []).filter(b => b.name && b.name !== 'Bratr' && b.name !== 'Brother').map(b => ({
                 name: b.name, rosterId: b.rosterId || null, stress: b.stress || 0, assignedTab: b.assignedTab || null, hiredAt: b.hiredAt || 0,
             })),
-            events: this._eventsFromKronika(now),
+            events: this._eventsFromKronika(now).concat(HouseVoices.heard()),
             abbot: GameState.abbotLocation || 'present',
             abbotName: this._abbotName(),
             weekday: (typeof TimeSys !== 'undefined') ? TimeSys.gameWeekday() : new Date().getDay(),
@@ -332,6 +332,10 @@ const GossipMill = {
 ['vrchnost', 'mlynar', 'kovar', 'uhlic', 'vorar', 'rybnikar', 'prevoznik', 'valach', 'vcelar'].forEach(id => {
     GossipMill.MATCHERS['actor_' + id + '_low'] = c => (typeof c.actors[id] === 'number' && c.actors[id] <= GossipMill.ACTOR_MOOD_LOW) ? [{ key: 'actor:' + id + ':low', persistent: true }] : [];
     GossipMill.MATCHERS['actor_' + id + '_high'] = c => (typeof c.actors[id] === 'number' && c.actors[id] >= GossipMill.ACTOR_MOOD_HIGH) ? [{ key: 'actor:' + id + ':high', persistent: true }] : [];
+});
+// What the brothers said to the player's deeds (BrotherVoicesDB ids, noted by HouseVoices).
+['slaughter', 'fed_hungry', 'athanor_fail', 'athanor_blast', 'hive_lost', 'mercenary', 'bandits', 'wolf', 'pipe', 'dice'].forEach(id => {
+    GossipMill.MATCHERS['deed_' + id] = c => (c.events || []).filter(e => e.key === 'deed_' + id).map(e => ({ key: 'deed:' + id + ':' + e.ts, subject: e.subject, ts: e.ts }));
 });
 // Feast days from the game calendar (instant, no hearsay delay).
 ['12-06', '12-13', '11-11', '11-01', '02-02', '07-11', '09-28', 'cal_christmas', 'cal_all_souls', 'cal_easter', 'cal_ash_wednesday', 'cal_midsummer'].forEach(key => {

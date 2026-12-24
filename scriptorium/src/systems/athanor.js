@@ -2952,7 +2952,9 @@ const AthanorSystem = {
       AthanorSystem.playBrewingFail();
 
       // B2 — Exploze v Athanoru (2% šance při neúspěchu)
-      if (Math.random() < 0.02) {
+      const exploded = Math.random() < 0.02;
+      HouseVoices.deed(exploded ? 'athanor_blast' : 'athanor_fail');
+      if (exploded) {
         if (!GameState.flags) GameState.flags = {};
         GameState.flags.athanorSealedUntil = Date.now() + (2 * 3600000);
         VigorSystem.addFatigue(15);

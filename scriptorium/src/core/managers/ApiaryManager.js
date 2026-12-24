@@ -469,7 +469,7 @@ const ApiaryManager = {
                     : t('game.hiveDied'));
             }
         });
-        if (changed) { Game.save(); UI.renderApiary(); }
+        if (changed) { HouseVoices.deed('hive_lost'); Game.save(); UI.renderApiary(); }
     },
 
     // ── Náhodný Varroa event (volá se z EventsSystem nebo manuálně) ──────────
