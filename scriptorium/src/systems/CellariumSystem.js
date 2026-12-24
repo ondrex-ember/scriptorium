@@ -3660,8 +3660,8 @@ const CellariumSystem = {
       {
         id: 'humno', icon: '🏚️',
         name: 'Humno — Area', name_en: 'Humno — Threshing Floor',
-        desc: 'Mlátecí plocha z udusané hlíny. Mlácení obilí na slámě. +sláma ze sklizně.',
-        desc_en: 'Threshing floor of tamped earth. Threshing grain on straw. +straw from harvest.',
+        desc: 'Mlátecí plocha z udusané hlíny. Víc slámy ze sklizně a snopy, ze kterých cepem vymlátíš zrno navíc.',
+        desc_en: 'Threshing floor of tamped earth. More straw from the harvest, and sheaves from which a flail gets extra grain.',
         cost: { cut_stone: 8, plank: 6, rope: 3 },
         req_tech: hasCrop,
         req_build: GameState.storage && GameState.storage.sulci && GameState.storage.sulci.built,

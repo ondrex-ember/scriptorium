@@ -394,123 +394,123 @@ const RecipesDB = [
 
   // Zelenina → semínka (nůž)
   {
-    id: "carrot_to_seed", output: "seeds_vegetable", qty: 1, req: { "carrot": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "carrot_to_seed", output: "seeds_vegetable", qty: 1, req: { "carrot": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyříznutá jádra mrkve ponechaná na osivo.", desc_en: "Carrot seeds cut out with a knife, set aside for sowing."
   },
   {
-    id: "onion_to_seed", output: "seeds_vegetable", qty: 1, req: { "onion": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "onion_to_seed", output: "seeds_vegetable", qty: 1, req: { "onion": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyříznutá semínka cibule ponechaná na osivo.", desc_en: "Onion seeds cut out with a knife, set aside for sowing."
   },
   {
-    id: "leek_to_seed", output: "seeds_leek", qty: 1, req: { "leek": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "leek_to_seed", output: "seeds_leek", qty: 1, req: { "leek": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyříznutá semínka pórku ponechaná na osivo.", desc_en: "Leek seeds cut out with a knife, set aside for sowing."
   },
   {
-    id: "cabbage_to_seed", output: "seeds_cabbage", qty: 1, req: { "cabbage": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "cabbage_to_seed", output: "seeds_cabbage", qty: 1, req: { "cabbage": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyříznutá semínka zelí ponechaná na osivo.", desc_en: "Cabbage seeds cut out with a knife, set aside for sowing."
   },
   {
-    id: "radish_to_seed", output: "seeds_radish", qty: 1, req: { "radish": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "radish_to_seed", output: "seeds_radish", qty: 1, req: { "radish": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyříznutá semínka ředkve ponechaná na osivo.", desc_en: "Radish seeds cut out with a knife, set aside for sowing."
   },
   {
-    id: "turnip_to_seed", output: "seeds_turnip", qty: 1, req: { "turnip": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "turnip_to_seed", output: "seeds_turnip", qty: 1, req: { "turnip": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyříznutá semínka řepy ponechaná na osivo.", desc_en: "Turnip seeds cut out with a knife, set aside for sowing."
   },
   {
-    id: "garlic_to_seed", output: "seeds_garlic", qty: 1, req: { "garlic": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "garlic_to_seed", output: "seeds_garlic", qty: 1, req: { "garlic": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem rozebraný stroužek česneku ponechaný na osivo.", desc_en: "Garlic clove separated with a knife, set aside for sowing."
   },
 
   // Byliny → semínka (nůž)
   {
-    id: "herb_red_to_seed", output: "seeds_herb", qty: 1, req: { "herb_red": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "herb_red_to_seed", output: "seeds_herb", qty: 1, req: { "herb_red": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka krvavého květu ponechaná na osivo.", desc_en: "Bloodwort seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "chamomile_to_seed", output: "seeds_yellow", qty: 1, req: { "chamomile": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "chamomile_to_seed", output: "seeds_yellow", qty: 1, req: { "chamomile": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka heřmánku ponechaná na osivo.", desc_en: "Chamomile seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "herb_blue_to_seed", output: "seeds_blue", qty: 1, req: { "herb_blue": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "herb_blue_to_seed", output: "seeds_blue", qty: 1, req: { "herb_blue": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka levandule ponechaná na osivo.", desc_en: "Lavender seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "mint_to_seed", output: "seeds_mint", qty: 1, req: { "mint": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "mint_to_seed", output: "seeds_mint", qty: 1, req: { "mint": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka máty ponechaná na osivo.", desc_en: "Mint seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "thyme_to_seed", output: "seeds_thyme", qty: 1, req: { "thyme": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "thyme_to_seed", output: "seeds_thyme", qty: 1, req: { "thyme": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka tymiánu ponechaná na osivo.", desc_en: "Thyme seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "st_johns_wort_to_seed", output: "seeds_herb", qty: 1, req: { "st_johns_wort": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "st_johns_wort_to_seed", output: "seeds_herb", qty: 1, req: { "st_johns_wort": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka třezalky ponechaná na osivo.", desc_en: "St. John's Wort seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "sage_to_seed", output: "seeds_sage", qty: 1, req: { "sage": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "sage_to_seed", output: "seeds_sage", qty: 1, req: { "sage": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka šalvěje ponechaná na osivo.", desc_en: "Sage seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "fennel_to_seed", output: "seeds_fennel", qty: 1, req: { "fennel": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "fennel_to_seed", output: "seeds_fennel", qty: 1, req: { "fennel": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka fenyklu ponechaná na osivo.", desc_en: "Fennel seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "wormwood_to_seed", output: "seeds_wormwood", qty: 1, req: { "wormwood": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "wormwood_to_seed", output: "seeds_wormwood", qty: 1, req: { "wormwood": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka pelynku ponechaná na osivo.", desc_en: "Wormwood seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "hyssop_to_seed", output: "seeds_hyssop", qty: 1, req: { "hyssop": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "hyssop_to_seed", output: "seeds_hyssop", qty: 1, req: { "hyssop": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka yzopu ponechaná na osivo.", desc_en: "Hyssop seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "yarrow_to_seed", output: "seeds_yarrow", qty: 1, req: { "yarrow": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "yarrow_to_seed", output: "seeds_yarrow", qty: 1, req: { "yarrow": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka řebříčku ponechaná na osivo.", desc_en: "Yarrow seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "plantain_to_seed", output: "seeds_plantain", qty: 1, req: { "plantain": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "plantain_to_seed", output: "seeds_plantain", qty: 1, req: { "plantain": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka jitrocele ponechaná na osivo.", desc_en: "Plantain seeds picked out with a knife, set aside for sowing."
   },
 
   // Ovoce → semínka (nůž)
   {
-    id: "apple_to_seed", output: "seed_apple", qty: 1, req: { "apple": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "apple_to_seed", output: "seed_apple", qty: 1, req: { "apple": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyříznutá jádra jablka ponechaná na osivo.", desc_en: "Apple seeds cut out with a knife, set aside for sowing."
   },
   {
-    id: "pear_to_seed", output: "seed_pear", qty: 1, req: { "pear": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "pear_to_seed", output: "seed_pear", qty: 1, req: { "pear": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyříznutá jádra hrušky ponechaná na osivo.", desc_en: "Pear seeds cut out with a knife, set aside for sowing."
   },
   {
-    id: "plum_to_seed", output: "seed_plum", qty: 1, req: { "plum": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "plum_to_seed", output: "seed_plum", qty: 1, req: { "plum": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyňatá peckovina švestky ponechaná na osivo.", desc_en: "Plum stone cut out with a knife, set aside for sowing."
   },
   {
-    id: "cherry_to_seed", output: "seed_cherry", qty: 1, req: { "cherry": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "cherry_to_seed", output: "seed_cherry", qty: 1, req: { "cherry": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyňatá peckovina třešně ponechaná na osivo.", desc_en: "Cherry stone cut out with a knife, set aside for sowing."
   },
   {
-    id: "walnut_to_seed", output: "seed_walnut", qty: 1, req: { "walnut": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "walnut_to_seed", output: "seed_walnut", qty: 1, req: { "walnut": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem rozlousknutý ořech ponechaný na osivo.", desc_en: "Walnut cracked open with a knife, set aside for sowing."
   },
   {
-    id: "mulberry_to_seed", output: "seed_mulberry", qty: 1, req: { "mulberry": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "mulberry_to_seed", output: "seed_mulberry", qty: 1, req: { "mulberry": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyloupaná semínka moruše ponechaná na osivo.", desc_en: "Mulberry seeds picked out with a knife, set aside for sowing."
   },
   {
-    id: "quince_to_seed", output: "seed_quince", qty: 1, req: { "quince": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "quince_to_seed", output: "seed_quince", qty: 1, req: { "quince": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyříznutá jádra kdoule ponechaná na osivo.", desc_en: "Quince seeds cut out with a knife, set aside for sowing."
   },
   {
-    id: "sorb_to_seed", output: "seed_sorb", qty: 1, req: { "sorb": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "sorb_to_seed", output: "seed_sorb", qty: 1, req: { "sorb": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyňatá semínka oskeruše ponechaná na osivo.", desc_en: "Sorb apple seeds cut out with a knife, set aside for sowing."
   },
   {
-    id: "rowan_to_seed", output: "seed_rowan", qty: 1, req: { "rowan": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "rowan_to_seed", output: "seed_rowan", qty: 1, req: { "rowan": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem vyňatá semínka jeřabiny ponechaná na osivo.", desc_en: "Rowan berry seeds cut out with a knife, set aside for sowing."
   },
   {
-    id: "linden_fruit_to_seed", output: "seed_linden", qty: 1, req: { "linden_fruit": 1 }, toolReq: [{ item: "stone_knife" }], cat: "craft",
+    id: "linden_fruit_to_seed", output: "seed_linden", qty: 1, req: { "linden_fruit": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], cat: "craft",
     desc: "Nožem oddělená nažka lípy ponechaná na osivo.", desc_en: "Linden nutlet separated with a knife, set aside for sowing."
   },
 
@@ -596,7 +596,7 @@ const RecipesDB = [
   { id: "premium_vellum", output: "premium_vellum", qty: 1, req: { "premium_stretched_hide": 1, "pumice": 0, "chalk": 1 }, cat: "parchment", locked: true, desc: "Nejjemnější pergamen. Italský standard.", desc_en: "The finest vellum. The Italian standard." },
 
   // QUILL (Husí brko)
-  { id: "quill", output: "quill", qty: 1, req: { "feather": 1, "stone_knife": 0 }, cat: "parchment", locked: true, desc: "Řez pod úhlem. 10x použití.", desc_en: "Cut at an angle. 10 uses." },
+  { id: "quill", output: "quill", qty: 1, req: { "feather": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], toolWear: 0, cat: "parchment", locked: true, desc: "Řez pod úhlem. 10x použití.", desc_en: "Cut at an angle. 10 uses." },
 
   // GALLIC INK (Železitoduběnkový inkoust - 15. století standard)
   { id: "iron_sulfate", output: "iron_sulfate", qty: 1, req: { "rock": 2, "ash": 1, "water": 1 }, cat: "parchment", locked: true, desc: "Vitriol. Chemická reakce.", desc_en: "Vitriol. Chemical reaction." },
@@ -807,7 +807,7 @@ const RecipesDB = [
   },
   {
     id: "stone_sickle", output: "stone_sickle", qty: 1, req: { stick: 1, rock: 2, rope: 1 }, cat: "stone", locked: true,
-    desc: "Malé kamenné ostří. Žeň bylin.", desc_en: "Small stone blade. For harvesting herbs."
+    desc: "Malé kamenné ostří. Žeň obilí.", desc_en: "Small stone blade. For reaping grain."
   },
   {
     id: "stone_flail", output: "stone_flail", qty: 1, req: { stick: 3, rope: 2, rock: 1 }, cat: "stone", locked: true,
@@ -878,6 +878,11 @@ const RecipesDB = [
   {
     id: "iron_scythe", output: "iron_scythe", qty: 1, req: { iron_ingot: 2, stick: 3, rope: 2, wild_leather: 1 }, cat: "iron", locked: true, maxStack: 1,
     desc: "Dlouhá zahnutá čepel. Historicky 3dílná rukojeť.", desc_en: "Long curved blade. Historically 3-piece handle."
+  },
+  // The best mowing tool. Kovárna tier 3 (generic kovarnaTier gate); also sold by the smith (contacts.js).
+  {
+    id: "scythe", output: "scythe", qty: 1, req: { iron_ingot: 4, charcoal: 3, plank: 1, rope: 1, wild_leather: 1 }, cat: "iron", kovarnaTier: 3, locked: true, maxStack: 1,
+    desc: "Dlouhý list vykovaný ze čtyř ingotů. Vyžaduje Kovárnu (stupeň 3).", desc_en: "A long blade forged from four ingots. Needs the Kovárna (tier 3)."
   },
   {
     id: "iron_sickle", output: "iron_sickle", qty: 1, req: { iron_ingot: 1, stick: 1, rope: 1, wild_leather: 1 }, cat: "iron", locked: true, maxStack: 1,

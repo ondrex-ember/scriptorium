@@ -16,10 +16,10 @@ const ActionsDB = [
     // Vrací honey/wax dřív slité do resin_harvest do vlastní akce.
     { id: 'wild_beekeeping', cat: 'scavenge', name: 'Brtnictví', name_en: 'Wild beekeeping', icon: '🍯', desc: 'Med/Vosk', desc_en: 'Honey / Wax', yield: 1 },
     { id: 'well_water', cat: 'scavenge', name: 'Jít pro vodu', name_en: 'Draw water', icon: '🚰', desc: 'Ze studny', desc_en: 'From the well', yield: 1 },
-    { id: 'grass_gather', cat: 'scavenge', name: 'Posečení trávy', name_en: 'Mow grass', icon: '🌿', desc: 'Tráva na seno', desc_en: 'Grass for hay', yield: 1, req: [{ item: 'stone_scythe', mult: 0.7 }, { item: 'iron_scythe', mult: 1.2 }] },
+    { id: 'grass_gather', cat: 'scavenge', name: 'Posečení trávy', name_en: 'Mow grass', icon: '🌿', desc: 'Tráva na seno', desc_en: 'Grass for hay', yield: 1, req: [{ item: 'stone_scythe', mult: 0.7 }, { item: 'iron_scythe', mult: 1.2 }, { item: 'scythe', mult: 1.5 }] },
     { id: 'wood_harvest', cat: 'scavenge', name: 'Těžba dřeva', name_en: 'Harvest wood', icon: '🪓', desc: 'Kulatina/Větve', desc_en: 'Logs / Branches', yield: 1, req: [{ item: 'stone_axe', mult: 0.7 }, { item: 'iron_axe', mult: 1.2 }] },
     { id: 'worms_dig', cat: 'scavenge', name: 'Kopání červů', name_en: 'Dig for worms', icon: '🪱', desc: 'Krmivo pro kapry', desc_en: 'Feed for carp', yield: 1, req: [{ item: 'stone_spade', mult: 0.7 }, { item: 'iron_spade', mult: 1.2 }] },
-    { id: 'dig_clay', cat: 'scavenge', name: 'Kopání hlíny', name_en: 'Dig for clay', icon: '🟤', desc: 'Jílovitá hlína', desc_en: 'Clay from the bank', yield: 1, req: [{ item: 'stone_spade', mult: 0.7 }, { item: 'iron_spade', mult: 1.2 }] },
+    { id: 'dig_clay', cat: 'scavenge', name: 'Kopání hlíny', name_en: 'Dig for clay', icon: '🟤', desc: 'Jílovitá hlína', desc_en: 'Clay from the bank', yield: 1, req: [{ item: 'stone_spade', mult: 0.7 }, { item: 'iron_spade', mult: 1.2 }, { item: 'stone_shovel', mult: 0.7, wear: 2 }, { item: 'iron_shovel', mult: 1.2, wear: 2 }] },
     { id: 'yard_cleanup', cat: 'scavenge', name: 'Uklidit hospodářství', name_en: 'Clean the farmyard', icon: '🧹', desc: 'Zbytky + bonusy', desc_en: 'Scraps + bonuses', yield: 1 },
     // ── MINE ──────────────────────────────────────────────────────────────────
     {

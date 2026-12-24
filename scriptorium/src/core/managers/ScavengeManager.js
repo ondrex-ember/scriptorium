@@ -300,7 +300,7 @@ const ScavengeManager = {
         const best = req.filter(r => GameState.inventory[r.item] > 0).sort((a, b) => b.mult - a.mult)[0];
         if (best) return best;
         const worn = req.find(r => GameState.inventory['worn_' + r.item] > 0);
-        return worn && { item: 'worn_' + worn.item, mult: 0.2 };
+        return worn && { item: 'worn_' + worn.item, mult: 0.2, wear: worn.wear };
     },
 
     // Species of one catch, shared by the player's trips and the Fisherman's daily round.
@@ -897,6 +897,7 @@ const ScavengeManager = {
         const action = ActionsDB.find(a => a.id === type);
         let _toolMult = 1.0; // multiplier z nástroje
         let _usedToolId = null; // ID použitého nástroje pro useToolCharge
+        let _toolWear = 1; // uses spent by one trip or click
         if (action && action.req) {
             if (Array.isArray(action.req)) {
                 // The best tool in the stores does the work (iron before stone), not the first one in the list.
@@ -908,6 +909,7 @@ const ScavengeManager = {
                 }
                 _toolMult = found.mult;
                 _usedToolId = found.item;
+                _toolWear = found.wear || 1;
             } else {
                 if (!(GameState.inventory[action.req] > 0)) {
                     UI.notify(t('game.missingItem').replace('{item}', ItemsDB[action.req] ? ItemsDB[action.req].name : action.req), true);
@@ -995,7 +997,7 @@ const ScavengeManager = {
                 GameState.kronikaDailyBuffer.gains[_actionLabel] = (GameState.kronikaDailyBuffer.gains[_actionLabel] || 0) + total;
             }
             ScavengeManager._scavenging = false;
-            if (_usedToolId) Game.useToolCharge(_usedToolId);
+            if (_usedToolId) Game.useToolCharge(_usedToolId, _toolWear);
             Game.checkAchievements();
             Game.save(); UI.renderAll(); return;
         }
@@ -1041,7 +1043,7 @@ const ScavengeManager = {
             let r = Math.random();
             if (['hunt', 'nature', 'basic', 'bark', 'fishing', 'ice_fishing', 'ice_cutting', 'foraging', 'wetlands', 'resin_harvest', 'wild_beekeeping', 'grass_gather', 'wood_harvest', 'worms_dig', 'dig_clay', 'yard_cleanup'].includes(type)) {
                 _s0hit = this._scavengeReward(type, r);
-                // An iron tool (mult 1.2) gives one more try in every fifth click; stone and worn tools change nothing here.
+                // An iron tool (mult 1.2) gives one more try in every fifth click, the forged scythe (1.5) in every other; stone and worn tools change nothing here.
                 if (Math.random() < _toolMult - 1) _s0hit = this._scavengeReward(type, Math.random()) || _s0hit;
             }
             // ── notifyAccum: single scavenge ──
@@ -1103,7 +1105,7 @@ const ScavengeManager = {
                 }
             }
             ScavengeManager._scavenging = false;
-            if (_usedToolId) Game.useToolCharge(_usedToolId);
+            if (_usedToolId) Game.useToolCharge(_usedToolId, _toolWear);
             Game.checkAchievements();
             Game.save(); UI.renderAll(); return;
         } else {
@@ -1259,15 +1261,6 @@ const ScavengeManager = {
         if (btnCandle) btnCandle.disabled = !GameState.flags.fireplaceLit;
         if (btnTorch) btnTorch.disabled = !GameState.flags.fireplaceLit;
         UI.renderActions();
-        // Tech backpack filter visibility
-        const filterBar = document.getElementById('inv-filter-bar');
-        if (filterBar) {
-            if (GameState.researchedTechs.includes("tech_backpack")) {
-                filterBar.style.display = 'flex';
-            } else {
-                filterBar.style.display = 'none';
-            }
-        }
     },
 
     // ── L3b: Oka na drobnou zvěř (Lovec řetěz). Paralelní k noži — aktivní lov (tuk gate) NEDOTČEN. ──

@@ -290,7 +290,7 @@ const InventoryManager = {
             if (_tallowDiscount > 0 && (item === 'fat' || item === 'tallow') && Math.random() < _tallowDiscount) continue; // vrácena zdarma
             InventoryManager.removeReq(item, amt);
         }
-        if (_foundTool) InventoryManager.useToolCharge(_foundTool.item);
+        if (_foundTool && r.toolWear !== 0) InventoryManager.useToolCharge(_foundTool.item);   // toolWear 0: the tool only has to be at hand
 
         // Voda na kalení — minimální spotřeba, jen když se kovalo u hořící
         // pece v Kovárně (kovarna-dilna-mrd.md v0.6, 30.8.2026). 1 voda po
@@ -952,7 +952,8 @@ const InventoryManager = {
     },
 
     // ─── TOOL USES SYSTÉM ──────────────────────────────────────────────────────
-    useToolCharge: function (itemId) {
+    // wear: how many uses the work costs (a shovel wears twice as fast in clay)
+    useToolCharge: function (itemId, wear = 1) {
         const item = ItemsDB[itemId];
         if (!item || !item.maxUses) return; // Nástroj bez maxUses — nespotřebovává se (pestle atd.)
 
@@ -961,7 +962,7 @@ const InventoryManager = {
             GameState.toolUses[itemId] = item.maxUses;
         }
 
-        GameState.toolUses[itemId]--;
+        GameState.toolUses[itemId] -= wear;
         const remaining = GameState.toolUses[itemId];
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const name = (typeof iName === 'function') ? iName(itemId) : itemId;
@@ -1003,7 +1004,7 @@ const InventoryManager = {
                         ? '⚠️ ' + name + ': ' + remaining + ' use(s) left — repair or replace!'
                         : '⚠️ ' + name + ': zbývají ' + remaining + ' použití — oprav nebo vykov nové!'), 'warning');
                 }
-            } else if (remaining === 3) {
+            } else if (remaining <= 3 && remaining + wear > 3) {
                 // Varování před koncem pro normální nástroje
                 UI.notify((lang === 'en' ? '⚠️ ' + name + ': ' + remaining + ' uses left.' : '⚠️ ' + name + ': zbývají ' + remaining + ' použití.'));
             }

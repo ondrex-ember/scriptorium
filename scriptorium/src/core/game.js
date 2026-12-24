@@ -1195,7 +1195,7 @@ const Game = {
     checkDailyReward: function () { return InventoryManager.checkDailyReward(); },
     checkAchievements: function () { return InventoryManager.checkAchievements(); },
     checkAnimalFeeding: function () { return InventoryManager.checkAnimalFeeding(); },
-    useToolCharge: function (itemId) { return InventoryManager.useToolCharge(itemId); },
+    useToolCharge: function (itemId, wear) { return InventoryManager.useToolCharge(itemId, wear); },
     buildStorage: function (type) { return InventoryManager.buildStorage(type); },
     checkCalendarium: function () { return InventoryManager.checkCalendarium(); },
 

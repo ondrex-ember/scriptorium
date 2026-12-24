@@ -163,6 +163,8 @@ const ContactsDB = {
                 // levnější kanál než Trh (mirror hrebiky/kovani vzoru).
                 podkovarske_kladivo: { price: 25, stock: 2 },
                 raspa_kopytni: { price: 15, stock: 1 },
+                // the best mowing tool, for a trusted customer; cheaper to forge at Kovárna tier 3
+                scythe: { price: 110, stock: 1, minRelation: 30 },
                 // metallurgia-rara-mrd (21.9.2026) — drahá nákupní cesta vedle vlastní
                 // těžby (mine_antimony_ore/mine_cinnabar), gated stejným techem.
                 antimony: { price: 30, stock: 2, requiresTech: 'tech_metallurgia_rara' },

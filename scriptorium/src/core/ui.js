@@ -830,7 +830,9 @@ const UI = {
         if (item.tier === 'stone') props.push('🪨 ' + (lang === 'en' ? 'Stone tier' : 'Kamenný tier'));
         if (item.tier === 'iron') props.push('⚙️ ' + (lang === 'en' ? 'Iron tier' : 'Železný tier'));
         if (item.lostItem) props.push('🔍 ' + (lang === 'en' ? 'Found item' : 'Nalezený předmět'));
-        if (item.type === 'tool') props.push('🔨 ' + (lang === 'en' ? 'Tool (not consumed)' : 'Nástroj (nespotřebovává se)'));
+        if (item.type === 'tool') props.push('🔨 ' + (item.maxUses
+            ? (lang === 'en' ? 'Tool (wears out)' : 'Nástroj (opotřebovává se)')
+            : (lang === 'en' ? 'Tool (not consumed)' : 'Nástroj (nespotřebovává se)')));
         if (item.type === 'key') props.push('🗝️ ' + (lang === 'en' ? 'Key' : 'Klíč'));
         // coquina-kotlik-mrd (9.8.2026): Kotlík tier je dynamický (GameState.cookingPotTier),
         // ne statické item.tier pole — jiný mechanismus než stone_axe/iron_axe.
@@ -1114,7 +1116,7 @@ const UI = {
                 <button class="action-btn" onclick="Game.collectSnares()" ${readyCnt > 0 ? '' : 'disabled'}>${lang === 'en' ? 'Collect' : 'Sebrat'} (${readyCnt})</button>
             </div></div>`;
             if (caughtInv > 0) {
-                const hasKnife = (GameState.inventory['stone_knife'] || 0) > 0;
+                const hasKnife = ScavengeManager._hasDressingKnife();
                 newHTML += `<div class="card"><div class="item-icon">🐿️</div><div><strong>${lang === 'en' ? 'Caught small game' : 'Ulovená drobná zvěř'} (${caughtInv})</strong><div class="text-sm">${lang === 'en' ? 'Dress with a knife: wild meat + fat + scraps (bone by chance). Or sell whole to the Hunter.' : 'Zpracuj nožem: divoké maso + tuk + zbytky (kost s šancí). Nebo prodej vcelku Lovci.'}</div></div><div style="display:flex;flex-direction:column;gap:4px;"><button class="action-btn" onclick="Game.processCaughtGame()" ${hasKnife ? '' : 'disabled'}>🔪 ${lang === 'en' ? 'Dress ×1' : 'Zpracovat ×1'}</button><button class="action-btn" onclick="Game.processAllCaughtGame()" ${hasKnife && caughtInv > 1 ? '' : 'disabled'}>🔪 ${t('game.dressAll')} (${caughtInv})</button></div></div>`;
             }
         }
@@ -1354,7 +1356,8 @@ const UI = {
         const bar = document.getElementById('inv-filter-bar');
         if (!bar) return;
         const techs = GameState.researchedTechs || [];
-        const hasL1 = techs.includes('tech_commonplace');
+        // The only place that shows or hides the bar: either of the two researches is enough.
+        const hasL1 = techs.includes('tech_backpack') || techs.includes('tech_commonplace');
         const hasL2 = techs.includes('tech_inventarium');
         const hasL3 = techs.includes('tech_backpack_ii'); // Registrum Cellarii
 

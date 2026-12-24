@@ -2604,6 +2604,8 @@ const GardenSystem = {
             : null;
         html += this._zahradaStatsBar(lang, [trojpolniMsg, this._poleWorkersBadge(lang), this._brotherBadge('pole', lang), this._poleBrotherMultBadge(lang), this._poleCapacityBadge(lang)], droughtMsg);
 
+        html += this._sheavesHtml(hasHumno);
+
         // Sloty
         html += '<div class="garden-grid" style="margin-bottom:16px;">';
         GameState.fields.forEach((field, idx) => {
@@ -2654,6 +2656,12 @@ const GardenSystem = {
                        ${amtSelector}
                        <div id="field-sow-info-${idx}" style="font-size:0.66rem;line-height:1.35;opacity:0.85;margin-bottom:4px;text-align:left;"></div>
                        <button class="craft-btn" id="field-sow-btn-${idx}" onclick="${sowCall}">🌱 ${lang==='en'?'Sow':'Osít'}</button>`;
+                const manureCost = this._manureCost(idx, field);
+                const manureHave = GameState.inventory['manure'] || 0;
+                const shovel = this._shovel();
+                if (field.manured) content += `<div class="text-sm">♻️ ${this._fmt(t('garden.manured'), { p: Math.round(this.MANURE_BONUS * 100) })}</div>`;
+                else if (shovel || manureHave > 0) btn += `<div style="margin-top:4px;"><button class="craft-btn" onclick="GardenSystem.manureField(${idx})" ${shovel && manureHave >= manureCost ? '' : 'disabled'}>♻️ ${t('garden.manure')}</button></div>
+                       <div style="font-size:0.66rem;opacity:0.85;">${shovel ? this._fmt(t('garden.manureStock'), { have: manureHave, need: manureCost }) : t('garden.manureNoShovel')}</div>`;
             }
             else if (field.state === 'growing') {
                 const crop = this.CROPS_DB[field.crop];
@@ -2705,8 +2713,9 @@ const GardenSystem = {
             💧 ${lang==='en'?'Water per irrigation':'Voda na závlahu'}: ${waterCost} | 
             🌾 ${t('garden.fieldGrowthTime')}: ${seasonNames[seasonNow]} ×${fmtMult(growthMultNow)}${growthMultNow > 1 ? ' (' + t('garden.fieldSlower') + ')' : ''} | 
             📉 ${t('garden.fieldYieldAtHarvest')}: ×${fmtMult(yieldMultNow)} | 
-            ${hasHumno ? '✅ Humno: +sláma' : `🏗️ ${lang==='en'?'Build Humno for +straw':'Postav Humno pro +slámu'}`}
+            ${hasHumno ? '✅ ' + t('garden.humnoOn') : '🏗️ ' + t('garden.humnoOff')}
         </div>`;
+        html += this._harvestToolsHtml();
 
         el.innerHTML = html;
         // sowing-info: the cost / season / frost lines depend on the selected crop
@@ -2728,6 +2737,101 @@ const GardenSystem = {
 
     // Počet semen potřebných k osetí celého pole (na rozdíl od záhonu, kde stačí 1)
     FIELD_SEED_COST: 30,
+
+    // ── Farm tools (farm-tools-report-and-mrd-2026-12-24) ────────────────────────────────
+    // A tool is never required for the harvest, it only adds. All numbers are [hypothesis].
+    // History: monastery inventories record dunging from the early 14th c. (Charvátová 1990); reaping with
+    // the sickle and threshing with a wooden flail are shown in medieval calendars. The scythe for oats and
+    // vetch around 1465, and the stone tools, are game fiction.
+    MANURE_BONUS: 0.20,
+    HARVEST_TOOLS: {
+        sickle: { crops: ['rye', 'wheat', 'barley', 'millet', 'pohanka'], tools: [{ item: 'iron_sickle', bonus: 0.10 }, { item: 'stone_sickle', bonus: 0.05 }] },
+        scythe: { crops: ['oats', 'vetch'], tools: [{ item: 'scythe', bonus: 0.15 }, { item: 'iron_scythe', bonus: 0.10 }, { item: 'stone_scythe', bonus: 0.05 }] },
+    },
+    // Threshing floor (Humno): every grain harvest also leaves sheaves; the flail gets this share of the
+    // harvest out of them, at any time of the year.
+    SHEAF_CROPS: ['rye', 'wheat', 'barley', 'oats', 'millet', 'pohanka'],
+    SHEAF_SHARE: 0.15,
+    THRESH_BATCH: 30,          // grain threshed by one click (one use of the flail)
+    THRESH_GRAIN_PER_STRAW: 5,
+
+    // Whole pieces of a small share: the fraction is decided by chance, so small plots do not lose it.
+    _wholeShare: function(x) { return Math.floor(x) + (Math.random() < x % 1 ? 1 : 0); },
+
+    _ownedTool: function(list) { return list.find(x => (GameState.inventory[x.item] || 0) > 0) || null; },
+
+    _harvestTool: function(cropKey) {
+        const kind = Object.values(this.HARVEST_TOOLS).find(k => k.crops.includes(cropKey));
+        return kind ? this._ownedTool(kind.tools) : null;
+    },
+
+    // Manure for one plot follows its largest seed amount: 4 (small), 7 (flexible), 10 (full field).
+    _manureCost: function(idx, field) {
+        const range = this._fieldSeedRange(idx, field);
+        return Math.ceil((range ? range.max : this.FIELD_SEED_COST) / 3);
+    },
+
+    _shovel: function() { return this._ownedTool([{ item: 'iron_shovel' }, { item: 'stone_shovel' }]); },
+
+    manureField: function(idx) {
+        this._initFields();
+        const field = GameState.fields[idx];
+        if (!field || field.locked || field.state !== 'ploughed' || field.manured) return;
+        const cost = this._manureCost(idx, field);
+        const shovel = this._shovel();
+        if (!shovel || (GameState.inventory['manure'] || 0) < cost) return;
+        Game.removeItem('manure', cost);
+        Game.useToolCharge(shovel.item);
+        if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
+        field.manured = true;
+        Game.save();
+        this.renderFieldTab();
+    },
+
+    _flail: function() { return this._ownedTool([{ item: 'wooden_flail' }, { item: 'stone_flail' }]); },
+
+    _sheafTotal: function() { return Object.values(GameState.sheaves || {}).reduce((s, n) => s + n, 0); },
+
+    threshSheaves: function() {
+        const flail = this._flail();
+        const humno = GameState.storage && GameState.storage.humno && GameState.storage.humno.built;
+        if (!humno || !flail || this._sheafTotal() <= 0) return;
+        let left = this.THRESH_BATCH, total = 0;
+        Object.keys(GameState.sheaves).forEach(id => {
+            const n = Math.min(left, GameState.sheaves[id]);
+            if (n <= 0) return;
+            Game.addItem(id, n);
+            left -= n; total += n;
+            GameState.sheaves[id] -= n;
+            if (GameState.sheaves[id] <= 0) delete GameState.sheaves[id];
+        });
+        const straw = this._wholeShare(total / this.THRESH_GRAIN_PER_STRAW);
+        if (straw > 0) Game.addItem('straw', straw);
+        Game.useToolCharge(flail.item);
+        if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(1);
+        Game.save();
+        this.renderFieldTab();
+    },
+
+    // Field tab: which tools help at the harvest.
+    _harvestToolsHtml: function() {
+        const pct = x => Math.round(x * 100);
+        const lines = Object.keys(this.HARVEST_TOOLS).map(key => {
+            const k = this.HARVEST_TOOLS[key];
+            const tool = this._ownedTool(k.tools);
+            return this._fmt(t(tool ? 'garden.harvestTool.' + key : 'garden.harvestTool.' + key + 'None'),
+                tool ? { tool: iName(tool.item), p: pct(tool.bonus) } : {});
+        });
+        return `<div style="font-size:0.78rem; opacity:0.75; padding:8px 12px; margin-top:8px; background:rgba(0,0,0,0.04); border-radius:6px; border-left:3px solid rgba(197,160,89,0.3);">${lines.map(l => `<div>${l}</div>`).join('')}</div>`;
+    },
+
+    // Field tab, above the plots: sheaves waiting in the Humno.
+    _sheavesHtml: function(hasHumno) {
+        if (!hasHumno || this._sheafTotal() <= 0) return '';
+        const flail = this._flail();
+        const list = Object.keys(GameState.sheaves).map(id => iName(id) + ' ' + GameState.sheaves[id]).join(', ');
+        return `<div class="card"><div class="item-icon">🌾</div><div><strong>${t('garden.sheavesTitle')}</strong><div class="text-sm">${this._fmt(t('garden.sheavesInfo'), { list })}</div>${flail ? '' : `<div class="text-sm" style="color:#c0392b;">${t('garden.sheavesNoFlail')}</div>`}</div><button class="craft-btn" onclick="GardenSystem.threshSheaves()" ${flail ? '' : 'disabled'}>${t('garden.thresh')}</button></div>`;
+    },
 
     // sowing-info (31.10.2026): seed-amount range the player may choose for a slot,
     // or null for a slot with the fixed FIELD_SEED_COST. Same rules as before:
@@ -2891,6 +2995,15 @@ const GardenSystem = {
             }
         } catch(e) {}
 
+        // Manure and the harvest tool: both only add to the yield above.
+        const extras = [];
+        const manureGain = field.manured ? this._wholeShare(yieldAmt * this.MANURE_BONUS) : 0;
+        const tool = this._harvestTool(field.crop);
+        const toolGain = tool ? this._wholeShare(yieldAmt * tool.bonus) : 0;
+        if (manureGain > 0) extras.push(iName('manure') + ' +' + manureGain);
+        if (toolGain > 0) extras.push(iName(tool.item) + ' +' + toolGain);
+        yieldAmt += manureGain + toolGain;
+
         // Kvalita zrna — jen pšenice a žito (systém kvality zrna, mill-implementation-plan.md)
         let outputId = crop.id;
         if (isWheat || isRye) {
@@ -2905,7 +3018,15 @@ const GardenSystem = {
         }
 
         Game.addItem(outputId, yieldAmt);
+        if (tool) Game.useToolCharge(tool.item);
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
+
+        // Sheaves for the flail (Humno only)
+        if (hasHumno && this.SHEAF_CROPS.includes(field.crop)) {
+            const sheaf = this._wholeShare(yieldAmt * this.SHEAF_SHARE);
+            if (!GameState.sheaves) GameState.sheaves = {};
+            if (sheaf > 0) GameState.sheaves[outputId] = (GameState.sheaves[outputId] || 0) + sheaf;
+        }
 
         // Sláma
         const strawAmt = hasHumno ? crop.strawYield * 2 : Math.min(1, crop.strawYield);
@@ -2918,11 +3039,12 @@ const GardenSystem = {
         field.phaseStart = 0;
         field.watered = false;
         field.wateredPhases = 0;
+        field.manured = false;
 
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const cropName = lang === 'en' ? crop.name_en : crop.name;
         const outName = (typeof ItemsDB !== 'undefined' && ItemsDB[outputId]) ? (lang === 'en' ? ItemsDB[outputId].name_en : ItemsDB[outputId].name) : cropName;
-        if (typeof UI !== 'undefined') UI.notify(`🌾 ${lang==='en'?'Harvested':'Sklizeno'}: ${outName} ×${yieldAmt}`);
+        if (typeof UI !== 'undefined') UI.notify(`🌾 ${lang==='en'?'Harvested':'Sklizeno'}: ${outName} ×${yieldAmt}${extras.length ? ' (' + extras.join(', ') + ')' : ''}`);
         Game.addKronikaEntry('important', `🌾 Sklizeno: ${outName} ×${yieldAmt}`, `🌾 Harvested: ${outName} ×${yieldAmt}`, `🌾 Messis: ${outName} ×${yieldAmt}`);
         Game.save();
         this.renderFieldTab();
