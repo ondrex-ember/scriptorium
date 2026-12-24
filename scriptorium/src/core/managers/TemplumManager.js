@@ -961,7 +961,11 @@ const TemplumManager = {
 
         const vill = 5;
         const zboz = 1;
-        if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('village', vill);
+        const abb = 2; // the abbot's trust (needed for Domus II and for a good start with his successor)
+        if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) {
+            PersonaSystem.addInfluence('village', vill);
+            PersonaSystem.addInfluence('abbot', abb);
+        }
         if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addZboznost) PersonaSystem.addZboznost(zboz);
         // Pověst — Lidovost, tiered diminishing returns (povest-frakcni-reputace-mrd.md R3)
         if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addReputation) {
@@ -993,8 +997,8 @@ const TemplumManager = {
 
         if (typeof UI !== 'undefined' && UI.notifyPanel) {
             UI.notifyPanel('🥖 ' + (lang === 'en'
-                ? 'Alms distributed. Village +' + vill + ', piety +' + zboz + '.'
-                : 'Almužna rozdána. Vesnice +' + vill + ', zbožnost +' + zboz + '.'), 'success');
+                ? 'Alms distributed. Village +' + vill + ', piety +' + zboz + ', influence with the abbot +' + abb + '.'
+                : 'Almužna rozdána. Vesnice +' + vill + ', zbožnost +' + zboz + ', vliv u opata +' + abb + '.'), 'success');
         }
         Game.addKronikaEntry('important',
             '🥖 Almužník rozdal přebytek jídla chudým ve vsi.',

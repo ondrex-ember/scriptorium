@@ -1639,6 +1639,7 @@ const CellariumSystem = {
     const el = document.getElementById('cellarium-content');
     if (el) el.outerHTML = this.renderCellariumContent();
     else this.renderCellariumTab();
+    ViewMemory.mark('entity', entityId);
   },
 
   renderEntityPanel: function (entity) {

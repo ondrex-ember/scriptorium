@@ -308,8 +308,9 @@ const KolarnaManager = {
         Game.removeItem('carriage', 1);
         if (!GameState.secrets) GameState.secrets = {};
         GameState.secrets.abbotFavor = (GameState.secrets.abbotFavor || 0) + 10;
+        if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('abbot', 10);
         Game.save();
-        UI.notifyPanel('🛞 ' + (lang === 'en' ? 'The carriage is presented to the abbot.' : 'Kočár je darován opatovi.'), 'success');
+        UI.notifyPanel('🛞 ' + (lang === 'en' ? 'The carriage is presented to the abbot. Influence with the abbot +10.' : 'Kočár je darován opatovi. Vliv u opata +10.'), 'success');
         Game.addKronikaEntry('important',
             '🛞 Nový kočár byl slavnostně darován opatovi.',
             '🛞 A new carriage has been ceremonially presented to the abbot.',

@@ -264,6 +264,7 @@ const PersonaSystem = {
             const d = document.getElementById('persona-subtab-' + t);
             if (d) d.style.display = t === tab ? '' : 'none';
         });
+        ViewMemory.mark('persona', tab);
     },
 
     // ── Sekce 1: Persona ─────────────────────────────────────────────────────
@@ -729,7 +730,7 @@ const PersonaSystem = {
             lang==='en'?'Venetian merchant — high influence → rare goods, special orders.':'Benátský obchodník — vysoký vliv → vzácné zboží, speciální zakázky.', false);
         h += bar('✝️', lang==='en'?'The Abbot':'Opat',
             inf.abbot,
-            lang==='en'?'Father of the monastery — Scrinium access, rank advancement.':'Otec kláštera — přístup do Scrinia, postup v ranku.', false);
+            lang==='en'?'Father of the monastery — Scrinium access, rank advancement, Domus Conversorum II (needs 40). Grows with alms, church commissions, a book lent to him, a carriage given and a decision of the Prior he praises. Falls by 1 a week.':'Otec kláštera — přístup do Scrinia, postup v ranku, Domus Conversorum II (potřeba 40). Roste almužnou, církevní zakázkou, knihou půjčenou opatovi, darovaným kočárem a rozhodnutím Priora, které pochválí. Týdně klesá o 1.', false);
 
         h += `<div style="font-size:0.75rem;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;opacity:0.55;margin:14px 0 10px;">${lang==='en'?'Faction relations':'Vztahy s frakcemi'}</div>`;
 

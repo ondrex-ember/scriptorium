@@ -658,6 +658,9 @@ const Game = {
 
         VigorSystem.renderMiniDisplay();
 
+        // Back to the last place of the previous session (screen, tab, scroll)
+        ViewMemory.init();
+
         // Consent banner – musí být až po načtení UI
         ConsentManager.init();
 
@@ -888,6 +891,8 @@ const Game = {
                     if (typeof AbbotSystem !== 'undefined' && AbbotSystem.checkSuccession) AbbotSystem.checkSuccession();
                     // The player as Prior: abbot's judgement of a decision, warning, recall (L-3, 24.12.2026)
                     AbbotSystem.checkPriorOffice();
+                    // Chapter of the brothers (about once a month), requests for people in the region (L-4, L-5)
+                    HouseChapter.tick();
                     // Decay — denní kažení zásob (self-guarded 24h, gate tech_inventarium)
                     if (typeof DecaySystem !== 'undefined' && DecaySystem.dailyTick) DecaySystem.dailyTick();
                     // Ice pit — melt per elapsed day + one-time notices (I1, winter-decay-ice-cellar-mrd)

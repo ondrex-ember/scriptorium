@@ -162,6 +162,7 @@ const TemplumSystem = {
         GameState.ui.templumEntity = entityId;
         const el = document.getElementById('home-templum-content');
         if (el) el.innerHTML = this.renderTemplumTab();
+        ViewMemory.mark('entity', entityId);
     },
 
     toggleCemeteryMap: function() {

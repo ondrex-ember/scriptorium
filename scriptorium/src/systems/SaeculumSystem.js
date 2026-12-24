@@ -470,6 +470,7 @@ const SaeculumSystem = {
         : 'Zatím žádné Dormitorium — postav ho v Cellarium → Budovy.'}</div>`;
     } else {
       h += `<div style="font-size:0.85rem; margin-bottom:8px;">${lang === 'en' ? 'Beds' : 'Lůžka'}: <strong>${list.length} / ${cap}</strong></div>`;
+      h += HouseChapter.bannerHtml();
 
       // Přehled práce za poslední tick — co konvrši/bratři stihli udělat
       const report = GameState.lastTickReport || [];
@@ -605,6 +606,7 @@ const SaeculumSystem = {
       h += `</div></div>`;
     }
 
+    h += HouseChapter.trustHtml(b);
     h += HouseBonds.forPerson(b.rosterId);
 
     // ── Flavor text — krátká, denně se měnící hláška, čistě kosmetická ──
@@ -2042,6 +2044,7 @@ const SaeculumSystem = {
     const el = document.getElementById('saeculum-content');
     if (el) el.outerHTML = this.renderSaeculumContent();
     else this.renderSaeculumTab();
+    ViewMemory.mark('entity', entityId);
   },
 
 };

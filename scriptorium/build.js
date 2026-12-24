@@ -48,6 +48,7 @@ const JS_MAIN = [
     'src/data/gossipNames.js',      // GossipNamesDB — Czech declension table for names used in gossip
     'src/data/dormitorium.js',      // DormitoriumRosterDB, DormitoriumSpecializationDB
     'src/data/brotherVoices.js',    // BrotherVoicesDB — living-community-mrd-2026-12-24 (L-2)
+    'src/data/chapterCases.js',     // ChapterCasesDB, KinRequestsDB — living-community-mrd-2026-12-24 (L-4, L-5)
     'src/data/contacts.js',         // ContactsDB (Clientela)
     'src/data/guilds.js',           // GuildsDB (Cechy) — K1 infrastruktura
     'src/data/land.js',             // LandParcelsDB (Pozemky) — K1 infrastruktura
@@ -107,6 +108,7 @@ const JS_MAIN = [
     'src/systems/AbbotSystem.js', // abbot-lineage-mrd (9.8.2026)
     'src/systems/HouseBonds.js',  // living-community-mrd-2026-12-24 (L-1)
     'src/systems/HouseVoices.js', // living-community-mrd-2026-12-24 (L-2)
+    'src/systems/HouseChapter.js', // living-community-mrd-2026-12-24 (L-4, L-5)
     'src/systems/SecretsSystem.js',
     'src/systems/TutorialSystem.js',
     'src/systems/athanor.js',
@@ -154,6 +156,7 @@ const JS_MAIN = [
     // Herní logika — závisí na všem výše
     'src/core/game.js',             // Game
     'src/core/ui.js',               // UI
+    'src/core/viewMemory.js',       // ViewMemory — last screen, tab and scroll position (24.12.2026)
 
     // Astro - iching, calendar
     'src/systems/iching.js',

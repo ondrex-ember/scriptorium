@@ -198,6 +198,7 @@ const GardenSystem = {
         if (tab === 'chmelnice') GardenSystem.renderChmelnice();
         // Kočka — init při prvním otevření Zahrady + kontrola, zda sídlí na tomto subtabu
         if (typeof ScriptoriumCat !== 'undefined') { ScriptoriumCat.show(); ScriptoriumCat.onTabSwitch(); }
+        ViewMemory.mark('garden', tab);
     },
 
     renderFarmyard: function() {
@@ -210,7 +211,7 @@ const GardenSystem = {
 
     _dvurTab: 'kurnik',
     switchDvurTab: function(tab) {
-        if (typeof FarmyardSystem !== 'undefined') { FarmyardSystem._dvurTab = tab; FarmyardSystem.renderFarmyard(); }
+        if (typeof FarmyardSystem !== 'undefined') { FarmyardSystem.switchDvurTab(tab); }
     },
     buildAnimalPen: function(pen) { if (typeof FarmyardSystem !== 'undefined') FarmyardSystem.buildAnimalPen(pen); },
     placeAnimal: function(pen)    { if (typeof FarmyardSystem !== 'undefined') FarmyardSystem.placeAnimal(pen); },
@@ -1232,7 +1233,7 @@ const GardenSystem = {
     renderGarden: function() {
         // Obnovit aktivní tab po renderAll
         const activeTab = this._activeTab || 'zahony';
-        if (activeTab !== 'zahony') {
+        if (activeTab !== 'zahony' || document.getElementById('garden-tab-zahony').style.display === 'none') {
             // Přepnout na správný tab bez animace
             const btn = document.getElementById('garden-tab-btn-' + activeTab);
             this.switchGardenTab(activeTab, btn);

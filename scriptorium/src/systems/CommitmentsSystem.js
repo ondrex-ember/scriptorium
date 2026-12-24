@@ -1496,7 +1496,9 @@ const CommitmentsSystem = {
             // Kombinační element: nízký LOKÁLNÍ abbotFavor gatuje příspěvek
             // do SVĚTOVÉHO — opatovy pochybnosti o tobě znamenají, že tvá
             // zbožnost teď nereprezentuje dům dobře navenek.
-            if (raw.actorId === 'cirkevni_mimo_biskupa') {
+            const isChurchCommission = raw.actorId === 'cirkevni_mimo_biskupa';
+            if (isChurchCommission) {
+                if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('abbot', 3);
                 const currentFavor = (GameState.secrets && GameState.secrets.abbotFavor) || 0;
                 if (currentFavor >= -15 && typeof ChroniconSystem !== 'undefined' && ChroniconSystem._reportActorFavorIfNewDay) {
                     ChroniconSystem._reportActorFavorIfNewDay('klaster');
@@ -1506,7 +1508,8 @@ const CommitmentsSystem = {
                 '📜 ' + item.title + ' — vyhotoveno.',
                 '📜 ' + item.title + ' — completed.',
                 '📜 Opus peractum est.');
-            if (typeof UI !== 'undefined') UI.notify('📜 ' + (lang==='en' ? 'Commission completed.' : 'Zakázka vyhotovena.'));
+            if (typeof UI !== 'undefined') UI.notify('📜 ' + (lang==='en' ? 'Commission completed.' : 'Zakázka vyhotovena.')
+                + (isChurchCommission ? (lang==='en' ? ' Influence with the abbot +3.' : ' Vliv u opata +3.') : ''));
             this._pushHistory({ icon: item.icon, title: item.title, outcome: 'accept' });
 
             GameState.localAkterZakazky.splice(idx, 1);

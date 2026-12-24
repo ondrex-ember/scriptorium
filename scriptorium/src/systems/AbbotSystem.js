@@ -364,7 +364,7 @@ const AbbotSystem = {
 
     // Favor carryover — zrcadlo existující ChroniconSystem.js normalizace
     // (relations['klaster'] = clamp(50 + abbotFavor, 0, 100)), obráceně.
-    // persona.influence.abbot (0-100, neeroduje) = obecná pověst mezi
+    // persona.influence.abbot (0-100, −1 týdně) = obecná pověst mezi
     // klérem, ne osobní vztah s předchůdcem — dělení /2.5 tlumí extrém.
     _successionFavorSeed: function () {
         const influence = (GameState.persona && GameState.persona.influence && GameState.persona.influence.abbot) || 0;
@@ -489,7 +489,7 @@ const AbbotSystem = {
     // (newAbbot = just elected, he does not know the player yet: only the warning text differs)
     RECALL_FAVOR: -15,
     RECALL_DAYS: 7,
-    JUDGE_PRAISE: 3,
+    JUDGE_PRAISE: 3,            // favour, and the same amount of influence with the abbot
     JUDGE_BLAME: -5,
 
     _priorOffice: function () {
@@ -525,6 +525,7 @@ const AbbotSystem = {
             const praise = Math.random() < this._praiseChance();
             GameState.secrets = GameState.secrets || {};
             GameState.secrets.abbotFavor = this._favor() + (praise ? this.JUDGE_PRAISE : this.JUDGE_BLAME);
+            if (praise && typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('abbot', this.JUDGE_PRAISE);
             this._announce(praise ? 'priorOffice.praised' : 'priorOffice.blamed', { abbot: abbot, matter: st.act }, praise ? 'Abbas priorem laudavit.' : 'Abbas priorem reprehendit.');
             st.act = null;
             Game.save();

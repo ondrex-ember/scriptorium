@@ -77,8 +77,8 @@ const UI = {
     },
 
     // vyroba-stavby-mrd (5.9.2026) — "Do dílny" tlačítko z karty ve Výrobě.
-    // Pořadí volání je závazné: switchHomeTab('main') si interně resetuje
-    // subtab na 'scavenge', takže switchHomeSubTab musí přijít až po něm.
+    // Pořadí volání je závazné: switchHomeTab('main') si interně otevře
+    // naposledy použitý subtab, takže switchHomeSubTab musí přijít až po něm.
     goToWorkshop: function (subtab) {
         UI.switchScreen('home', document.getElementById('nav-home'));
         UI.switchHomeTab('main', document.getElementById('home-tab-main'));
@@ -231,6 +231,7 @@ const UI = {
                 quietEnd.value = (GameState.settings.quietHoursEnd || 6).toString();
             }
         }
+        ViewMemory.mark('screen', name);
     },
 
     navigateToSaeculum: function (entity) {
@@ -1308,9 +1309,10 @@ const UI = {
     },
     filterCrafting: function (cat, btn) {
         this.currentFilter = cat;
-        if (btn) { document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+        if (btn) { document.querySelectorAll('#screen-craft .filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
         this.renderCrafting();
         this.renderResourceTracker();
+        ViewMemory.mark('craft', cat);
     },
     toggleCraftCategory: function (cat) {
         if (!GameState.uiPrefs) GameState.uiPrefs = { craftCollapsed: {} };
@@ -1345,6 +1347,7 @@ const UI = {
         container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
         this.renderInventory();
+        ViewMemory.mark('inv', cat);
     },
 
     _updateInvFilterBar: function () {
@@ -2068,6 +2071,7 @@ const UI = {
         } else if (tab === 'commitments') {
             if (_lcommitEl) { _lcommitEl.style.display = 'block'; if (typeof CommitmentsSystem !== 'undefined') CommitmentsSystem.render(); }
         }
+        ViewMemory.mark('lore', tab);
     },
 
     switchLibraryTab: function (tab, btn) {
@@ -2118,6 +2122,7 @@ const UI = {
             const el = document.getElementById('library-opat-content');
             if (el) { el.style.display = 'block'; if (typeof AbbotSystem !== 'undefined') AbbotSystem.render(); }
         }
+        ViewMemory.mark('library', tab);
     },
 
     renderMonasticTasks: function () {
@@ -2710,8 +2715,12 @@ const UI = {
         if (tab === 'foculus' && typeof FireplaceSystem !== 'undefined') FireplaceSystem.render();
         if (tab === 'templum' && tmplEl && typeof TemplumSystem !== 'undefined') tmplEl.innerHTML = TemplumSystem.renderTemplumTab();
         if (tab === 'infirmarium' && infEl && typeof InfirmariumSystem !== 'undefined') infEl.innerHTML = InfirmariumSystem.renderInfirmariumTab();
-        // Reset sub-tab to scavenge when switching back to main
-        if (tab === 'main') this.switchHomeSubTab('scavenge', document.getElementById('home-sub-scavenge'));
+        // Back in the workshop the player finds the sub-tab he left (goToWorkshop picks its own afterwards)
+        if (tab === 'main') {
+            const last = ViewMemory.lastWorkshop();
+            this.switchHomeSubTab(last, document.getElementById('home-sub-' + last));
+        }
+        ViewMemory.mark('home', tab);
     },
 
     switchHomeSubTab: function (tab, btn) {
@@ -2778,6 +2787,7 @@ const UI = {
         if (tab === 'kolarna' && kolarna && typeof KolarnaManager !== 'undefined') {
             kolarna.innerHTML = KolarnaManager.render();
         }
+        ViewMemory.mark('workshop', tab);
     },
 
     renderMineYieldInfo: function () {

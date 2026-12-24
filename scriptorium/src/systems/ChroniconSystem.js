@@ -302,6 +302,7 @@ const ChroniconSystem = {
             // registru (chronicon-link-mrd, 6.8.2026). Dřív dělal jen klaster
             // po mši, teď libovolný questový aktér po splnění požadavku.
             ChroniconSystem._reportActorFavorIfNewDay(actorId);
+            HouseChapter.onActorHelped(actorId);
 
             if (typeof Game !== 'undefined' && Game.save) Game.save();
 
@@ -1236,6 +1237,7 @@ const ChroniconSystem = {
             if (isAbbot) {
                 if (!GameState.secrets) GameState.secrets = {};
                 GameState.secrets.abbotFavor = (GameState.secrets.abbotFavor || 0) + 2;
+                if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('abbot', 2);
             } else if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
                 CellariumSystem.addGrose(deposit, { title: lang === 'en' ? 'Loan pledge' : 'Zástava za výpůjčku', source: borrowerNameCs, source_en: borrowerNameEn });
             }
@@ -1260,8 +1262,8 @@ const ChroniconSystem = {
             Game.save();
             return isAbbot
                 ? (lang === 'en'
-                    ? `"${bookTitle}" travels with the Abbot for ${days} days.`
-                    : `"${bookTitle}" cestuje s Opatem na ${days} dní.`)
+                    ? `"${bookTitle}" travels with the Abbot for ${days} days. Influence with the abbot +2.`
+                    : `"${bookTitle}" cestuje s Opatem na ${days} dní. Vliv u opata +2.`)
                 : (lang === 'en'
                     ? `"${bookTitle}" is lent for ${days} days. Pledge received: ${deposit} g.`
                     : `"${bookTitle}" je zapůjčena na ${days} dní. Zástava přijata: ${deposit} g.`);

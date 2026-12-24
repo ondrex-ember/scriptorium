@@ -1873,6 +1873,7 @@ const FarmyardSystem = {
     switchDvurTab: function (tab) {
         this._dvurTab = tab;
         this.renderFarmyard();
+        ViewMemory.mark('dvur', tab);
     },
 
     renderFarmyard: function () {

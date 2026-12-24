@@ -13,15 +13,16 @@ const HouseVoices = {
     LINE_COOLDOWN_H: 1,
     DEED_COOLDOWN_H: 12,
 
-    // { name, icon } of the brother, or null when he is not in the house.
+    // { name, icon } of the brother, or null when he is not in the house or will not speak.
     _speaker: function (who) {
         if (who === 'augustin') {
             // as the abbot's chaplain he travels with him
             const away = AbbotSystem._playerIsPrior() && (GameState.abbotLocation || 'present') !== 'present';
             return away ? null : { name: AbbotSystem.CURRENT.deputyName, icon: '✉️' };
         }
-        const here = ((GameState.dormitorium && GameState.dormitorium.brothers) || []).some(b => b.rosterId === who);
-        return here ? DormitoriumRosterDB[who] : null;
+        const b = ((GameState.dormitorium && GameState.dormitorium.brothers) || []).find(x => x.rosterId === who);
+        if (!b || HouseChapter.trustOf(b) <= HouseChapter.TRUST_SILENT) return null; // he does not trust the player: silent
+        return DormitoriumRosterDB[who];
     },
 
     deed: function (id) {
