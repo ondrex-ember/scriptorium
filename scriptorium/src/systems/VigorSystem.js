@@ -402,6 +402,18 @@ const VigorSystem = {
         this.renderPill();
     },
 
+    // Změna Vigoru ze svátku (CalendarSystem). Vigor = sytost − únava, proto
+    // se mění únava: kladné číslo ji sníží, záporné zvýší.
+    add: function(amount) {
+        const before = GameState.fatigue || 0;
+        GameState.fatigue = Math.max(0, Math.min(this.MAX_FATIGUE, before - amount));
+        this.renderPill();
+        const gained = Math.round(before - GameState.fatigue);
+        if (gained !== 0 && typeof UI !== 'undefined' && UI.notify) {
+            UI.notify(`⚡ ${gained > 0 ? '+' : '−'}${Math.abs(gained)} Vigor`);
+        }
+    },
+
     // aula-ludi-vigor-audit (7.8.2026): odměna Vigoru po dohrání hry v Aula
     // Ludi — ať vyhraje nebo prohraje. Čistě únavová strana (mirror
     // holy_water: -20 v FATIGUE_RELIEF), ne sytost — hra nezasytí, jen
