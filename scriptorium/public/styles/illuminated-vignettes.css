@@ -558,3 +558,20 @@ body.design-iluminovana #screen-lore:not(.illum-room--hero-ready)
     letter-spacing: .02em !important;
     text-shadow: none !important;
 }
+
+/* =====================================================================
+   Garden — Chmelnice (medieval pole-grown hops)
+   Use the same responsive vignette contract as Pole and Apiarium.
+   ===================================================================== */
+body.design-iluminovana [data-illum-vignette="chmelnice"] {
+    --illum-vignette-image: url("/ui/illuminated/vignettes/chmelnice.webp");
+    --illum-vignette-position: center center;
+}
+
+@media (max-width: 600px) {
+    body.design-iluminovana [data-illum-vignette="chmelnice"] {
+        --illum-vignette-image: url("/ui/illuminated/vignettes/chmelnice-mobile.webp");
+        --illum-vignette-position: center center;
+    }
+}
+
