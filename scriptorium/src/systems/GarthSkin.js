@@ -1,4 +1,4 @@
-// HORTUS CONCLUSUS — Illuminated cloister garth skin v1.1.
+// HORTUS CONCLUSUS — Illuminated cloister garth skin v1.1.1 — permanent lantern fixtures.
 // Presentation only: keep CemeterySystem, NecrologySystem, the save and Game actions intact.
 // Loaded immediately AFTER NecrologySystem.js.
 (() => {
@@ -137,33 +137,48 @@
         }
         return `<g mask="url(#${id}-sky-mask)">${art}</g>`;
     }
-    function lantern(x,y,id,detail=false) {
+    function lantern(x,y,id,a,detail=false) {
         const s=detail?1.15:1;
-        return `<g transform="translate(${x} ${y}) scale(${s})">
-          <ellipse cx="0" cy="14" rx="24" ry="30" fill="url(#${id}-pool)"/>
-          <circle class="hortus-lamp-glow" r="17" fill="url(#${id}-halo)" style="animation-delay:-${f(rnd(x)*3)}s"/>
+        // The fixed iron housing and its unlit window are present all day.
+        // Only the emitted light (reflection, glowing glass and flame) fades.
+        return `<g class="hortus-lantern" data-hortus-lamp="${a>0?'lit':'unlit'}" transform="translate(${x} ${y}) scale(${s})">
+          ${a>0?`<g opacity="${a}"><ellipse cx="0" cy="14" rx="24" ry="30" fill="url(#${id}-pool)"/>
+          <circle class="hortus-lamp-glow" r="17" fill="url(#${id}-halo)" style="animation-delay:-${f(rnd(x)*3)}s"/></g>`:''}
           <path d="M0 -9V-5 M-3 -4L0 -6 3 -4 3 3 0 5 -3 3Z" fill="#32261b" stroke="#1b1917" stroke-width=".65"/>
-          <path d="M-2 -3H2V2.5L0 3.8 -2 2.5Z" fill="url(#${id}-glass)"/>
+          <path d="M-2 -3H2V2.5L0 3.8 -2 2.5Z" fill="#343a37"/>
+          <path d="M-1.6 -2.7V2.1M-1.5 -2.7H1.5" stroke="#9eaaa5" stroke-width=".37" opacity=".65" fill="none"/>
+          <path d="M0 -2.5V3.3" stroke="#201d19" stroke-width=".45"/>
+          ${a>0?`<g opacity="${a}"><path d="M-2 -3H2V2.5L0 3.8 -2 2.5Z" fill="url(#${id}-glass)"/>
           <path d="M0 -2.5V3.3" stroke="#b1743a" stroke-width=".45"/>
-          <path class="hortus-flame" d="M0 -2 Q-1.6 0 -.65 2 Q1.6 2 0 -2Z" fill="#fff2b7" opacity=".92"/>
+          <path class="hortus-flame" d="M0 -2 Q-1.6 0 -.65 2 Q1.6 2 0 -2Z" fill="#fff2b7" opacity=".92"/></g>`:''}
           </g>`;
     }
     function lights(env,id,detail=false) {
         // Oil lanterns and illuminated stone windows, not new clickable entities.
+        // Keep the architecture and lanterns independent of the lighting state.
         const a=f(env.lights);
-        if(!a) return '';
         let art='';
         if(!detail) {
-            const pairedX=env.isSnow?488:477.5;
-            for(const [x,y,w,h] of [[121.6,55,3,7],[176,55,3,7],[257,60,3.8,6.6],[320,60,3.8,6.6],[398,60,3.8,6.6],[pairedX,50,3.5,12],[pairedX+7.5,50,3.5,12]]) {
-                art+=`<ellipse cx="${x}" cy="${y}" rx="14" ry="14" fill="url(#${id}-halo)" opacity=".4"/><path d="M${x-w} ${y+h}V${y-h*.25}Q${x-w} ${y-h} ${x} ${y-h}Q${x+w} ${y-h} ${x+w} ${y-h*.25}V${y+h}Z" fill="url(#${id}-glass)" opacity=".68"/><path d="M${x} ${y-h*.7}V${y+h}" stroke="#75543c" stroke-width=".8"/>`;
+            if(a>0) {
+                const pairedX=env.isSnow?488:477.5;
+                let windows='';
+                for(const [x,y,w,h] of [[121.6,55,3,7],[176,55,3,7],[257,60,3.8,6.6],[320,60,3.8,6.6],[398,60,3.8,6.6],[pairedX,50,3.5,12],[pairedX+7.5,50,3.5,12]]) {
+                    windows+=`<ellipse cx="${x}" cy="${y}" rx="14" ry="14" fill="url(#${id}-halo)" opacity=".4"/><path d="M${x-w} ${y+h}V${y-h*.25}Q${x-w} ${y-h} ${x} ${y-h}Q${x+w} ${y-h} ${x+w} ${y-h*.25}V${y+h}Z" fill="url(#${id}-glass)" opacity=".68"/><path d="M${x} ${y-h*.7}V${y+h}" stroke="#75543c" stroke-width=".8"/>`;
+                }
+                art+=`<g opacity="${a}">${windows}</g>`;
             }
-            for(const x of [143,286,394,546]) {art+=`<ellipse cx="${x}" cy="150" rx="35" ry="10" fill="url(#${id}-pool)"/>`+lantern(x,102,id);}
-            art+=`<ellipse cx="340" cy="154" rx="38" ry="15" fill="url(#${id}-pool)" opacity=".5"/>`;
+            for(const x of [143,286,394,546]) {
+                if(a>0)art+=`<ellipse cx="${x}" cy="150" rx="35" ry="10" fill="url(#${id}-pool)" opacity="${a}"/>`;
+                art+=lantern(x,102,id,a);
+            }
+            if(a>0)art+=`<g opacity="${a}"><ellipse cx="340" cy="154" rx="38" ry="15" fill="url(#${id}-pool)" opacity=".5"/></g>`;
         } else {
-            for(const x of [66,254]) {art+=`<ellipse cx="${x}" cy="108" rx="62" ry="22" fill="url(#${id}-pool)"/>`+lantern(x,44,id,true);}
+            for(const x of [66,254]) {
+                if(a>0)art+=`<ellipse cx="${x}" cy="108" rx="62" ry="22" fill="url(#${id}-pool)" opacity="${a}"/>`;
+                art+=lantern(x,44,id,a,true);
+            }
         }
-        return `<g opacity="${a}">${art}</g>`;
+        return art;
     }
     const sceneCSS = `<style>
       .hortus-scroll{width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-color:var(--accent-gold) var(--leather-dark);background:#242820}

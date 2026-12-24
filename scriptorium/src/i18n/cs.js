@@ -1139,10 +1139,10 @@ const STRINGS_cs = {
         // ===== MONASTIC B5: PRIOR =====
         prior_name: 'Prior',
         prior_name_short: 'Prior',
-        prior_desc: 'Druhý v klášteře. Nejsi povýšen za body – jsi jmenován za zásluhy.',
+        prior_desc: 'Převor, druhý v klášteře hned po opatovi. Nejsi povýšen za body – jsi jmenován za zásluhy.',
         prior_lore: 'Prior nebyl kariérní postup – byl jmenován nebo volen komunitou. Opat ho mohl kdykoliv odvolat.',
         prior_toast: 'Prior – Opat tě jmenoval. Komunita tě přijala.',
-        prior_requirement: 'Armarius + nomination event',
+        prior_requirement: 'Armarius + pochvala biskupa při vizitaci (Laudatio)',
     },
 
     // minigames-i18n-fix (7.8.2026): memory.js a ur.js volají t('minigames.*'),
@@ -2932,6 +2932,19 @@ const STRINGS_cs = {
             leave_kronika: 'Záhadný cizinec navštívil opata ve Scriniu. Nikdo neví, o čem mluvili.',
             leave_res: 'Otočili jste se a odešli po svých. Ať si opat řeší své záležitosti sám — vy máte dost práce vlastní.',
         },
+    },
+    abbotTab: {
+        priorLabel: 'Prior (převor)',
+        priorAppointed: 'Do úřadu ho jmenoval opat Bernard po poradě s kapitulou. Když je opat na cestách, vede dům, dohlíží na kázeň a píše dopisy jeho jménem.',
+        priorConfirmed: 'Opat {abbot} ho v úřadu potvrdil. Když je opat na cestách, vede dům, dohlíží na kázeň a píše dopisy jeho jménem.',
+        priorWhat: 'Kdo je Prior: druhý muž kláštera hned po opatovi, česky převor. Vybírá si ho opat a může ho kdykoli odvolat.',
+        priorPath: 'Jednou můžeš být Priorem ty: staň se Armariem a získej při biskupově vizitaci pochvalu (Laudatio).',
+        chaplainLabel: 'opatův kaplan a písař',
+        chaplainNote: 'Býval priorem před tebou. Úřad ti předal, teď doprovází opata a píše jeho dopisy.',
+        playerPrior: 'Priorem jsi teď ty.',
+        vacantPrior: 'Opatský stolec je prázdný. Než kapitula zvolí nového opata, vede dům Prior {name}.',
+        vacantPlayer: 'Opatský stolec je prázdný. Než kapitula zvolí nového opata, vedeš dům ty jako Prior.',
+        handover: '{name} ti předal úřad Priora: „Dům jsem držel, dokud bylo třeba. Teď drž ty, a mě nech psát.“ Odchází k opatovi jako jeho kaplan a písař.',
     },
     abbotPetition: {
         fodina: {

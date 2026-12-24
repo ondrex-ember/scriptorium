@@ -201,6 +201,7 @@ const RankSystem = {
                 '⬆️ Monastic advancement: ' + this.getRankName(rankId) + '.',
                 '⬆️ Gradus monasticus ascensus est.');
         }
+        if (rankId === 'prior' && typeof AbbotSystem !== 'undefined') AbbotSystem.onPlayerPrior();
         if (typeof Analytics !== 'undefined' && Analytics.rankPromoted) Analytics.rankPromoted(oldRank, rankId, 'monastic');
         Game.save();
     },

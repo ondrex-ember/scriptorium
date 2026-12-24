@@ -5,7 +5,7 @@
 // žádná nová herní mechanika. Zobrazuje existující GameState.secrets.abbotFavor
 // (dnes tiše měněný Kategorií C/D zakázek), jinak jen historie/lore.
 //
-// Augustin NENÍ opat — je jeho přímý zástupce (mirror "Dekret opata"
+// Augustin NENÍ opat — je prior (převor), jeho zástupce (mirror "Dekret opata"
 // Chronicon vzoru: "skrze mne káže vám zvěstovati... bratr váš, Augustin").
 // Aktuální opat (Bernard) je často na cestách mezi klášterem a Olomouckým
 // opatstvím — připraveno jako háček pro budoucí "cestující opat" mechaniku,
@@ -52,8 +52,7 @@ const AbbotSystem = {
         note_cs: 'Třináctý opat od založení. Často na cestách mezi klášterem a Olomouckým opatstvím — jedná s biskupstvím, dohlíží na záležitosti řádu ve městě.',
         note_en: 'The thirteenth abbot since the founding. Often travelling between the monastery and the Olomouc Abbey — dealing with the bishopric, overseeing the order\'s affairs in the city.',
         deputyName: 'Augustin',
-        deputyNote_cs: 'Bratr Augustin, přímý zástupce opata. V jeho nepřítomnosti mluví jeho jménem a řídí denní chod domu.',
-        deputyNote_en: "Brother Augustin, the abbot's direct deputy. In his absence, he speaks in his name and runs the daily life of the house.",
+        deputyPortraitUrl: '/portraits/prior-augustin.webp',
     },
 
     // Charakterové rysy Bernarda — určují VÁHU (ne jen text), jak silně
@@ -81,7 +80,7 @@ const AbbotSystem = {
 
     // Připravená zásoba budoucích opatů — následníci pro engine úmrtí/volby
     // (checkSuccession/_applySuccession níže). Chronicon core/engine.js drží
-    // stejná id ('prokop'/'metodej'/'havel'/'bohuslav') — to je zdroj pravdy
+    // stejná id ('pribik'/'metodej'/'zacharias'/'bohuslav') — to je zdroj pravdy
     // pro shodu při nástupnictví (id-based, ne name-string matching).
     // Roky narození cíleně 50+ v roce 1465 (Bouvard, 15.8.2026) — vlastní
     // LINEAGE má historicky nástupní věk 33-39, ale nový standard pro
@@ -89,8 +88,8 @@ const AbbotSystem = {
     // opat-nastupnictvi-mrd (15.8.2026)
     CANDIDATES: [
         {
-            id: 'prokop',
-            name: 'Prokop',
+            id: 'pribik',
+            name: 'Přibík',
             born: '1410',
             motto: 'Iustitia cum clementia',
             motto_en_gloss: 'Justice with mercy',
@@ -122,8 +121,8 @@ const AbbotSystem = {
             ],
         },
         {
-            id: 'havel',
-            name: 'Havel',
+            id: 'zacharias',
+            name: 'Zachariáš',
             born: '1412',
             motto: 'Humilitas ante omnia',
             motto_en_gloss: 'Humility before all',
@@ -260,8 +259,8 @@ const AbbotSystem = {
     // CommitmentsSystem.resolveLocalAkter TĚSNĚ před zápisem do
     // GameState.secrets.abbotFavor — inquisitionHeatDelta zůstává
     // nedotčený (to je objektivní riziko, ne osobní reakce opata).
-    // opat-nastupnictvi-mrd (15.8.2026, revize) — rozšířeno o Prokopa/
-    // Metoděje/Havla/Bohuslava. Prokopova "hospodářské spory" polovina
+    // opat-nastupnictvi-mrd (15.8.2026, revize) — rozšířeno o Přibíka/
+    // Metoděje/Zachariáše/Bohuslava. Přibíkova "hospodářské spory" polovina
     // traitu teď mechanická přes 'vrchnost' (hranicni_listina jediná
     // s abbotFavorDelta — erbovník je vanity, žádný spor).
     _abbotFavorMultiplier: function (actorId, letterKey) {
@@ -269,21 +268,21 @@ const AbbotSystem = {
 
         // Vrchnost (Kategorie B) — jen hraniční listina nese abbotFavorDelta.
         if (actorId === 'vrchnost') {
-            return (knownId === 'prokop') ? 1.8 : 1.0;
+            return (knownId === 'pribik') ? 1.8 : 1.0;
         }
 
         if (actorId !== 'kacirska') return 1.0; // Přísný ve víře cílí jen na herezi, D-kategorie beze změny pro kteréhokoliv opata
 
-        // Prokop — Mírný soudce: kacířství ho bolí míň než Bernarda, žádná
+        // Přibík — Mírný soudce: kacířství ho bolí míň než Bernarda, žádná
         // "Věrný Římu" váha na konkrétní dopisy (ten trait nemá).
-        if (knownId === 'prokop') return 0.7;
+        if (knownId === 'pribik') return 0.7;
 
         // Metoděj — Učenec: bez traitu vůči herezi, neutrální základ.
         if (knownId === 'metodej') return 1.0;
 
-        // Havel — Pokorný, Bohuslav — Zkušený hospodář: žádný z obou traitů
+        // Zachariáš — Pokorný, Bohuslav — Zkušený hospodář: žádný z obou traitů
         // se netýká hereze, neutrální základ (mirror Metoděj).
-        if (knownId === 'havel' || knownId === 'bohuslav') return 1.0;
+        if (knownId === 'zacharias' || knownId === 'bohuslav') return 1.0;
 
         // Bernard (default) — Přísný ve víře + Věrný Římu, beze změny.
         let mult = 1.5; // Přísný ve víře — obecný základ pro celou Kategorii C
@@ -311,8 +310,8 @@ const AbbotSystem = {
     // (Nový rok → 1466 atd.) je otevřený backlog bod, mimo scope tady.
 
     // Efektivní CURRENT — statický Bernard, dokud nedošlo k nástupnictví,
-    // jinak poskládaný záznam z CANDIDATES. Deputy (Augustin) vždy ze
-    // statického CURRENT — úřad zástupce není vázán na osobu opata.
+    // jinak poskládaný záznam z CANDIDATES. Augustin vždy ze statického
+    // CURRENT; jeho úřad podle situace určuje _renderDeputy.
     getCurrentAbbot: function () {
         const knownId = GameState.knownAbbotId || 'bernard';
         if (knownId === 'bernard') return this.CURRENT;
@@ -328,8 +327,7 @@ const AbbotSystem = {
             note_cs: candidate.note_cs,
             note_en: candidate.note_en,
             deputyName: this.CURRENT.deputyName,
-            deputyNote_cs: this.CURRENT.deputyNote_cs,
-            deputyNote_en: this.CURRENT.deputyNote_en,
+            deputyPortraitUrl: this.CURRENT.deputyPortraitUrl,
         };
     },
 
@@ -400,17 +398,18 @@ const AbbotSystem = {
     // Portrétní medailon — dvojitý zlatý rám, zaoblené dolní rohy (mirror
     // románského okna/výklenku), rohové kudrlinky, placeholder dokud
     // Bouvarde nedodá skutečný soubor (portraitUrl zůstává null).
-    _portraitFrame: function (portraitUrl) {
+    // small = Augustin: poloviční rám, bez živého portrétu opata.
+    _portraitFrame: function (portraitUrl, small) {
         // abbot-persona-mrd (9.8.2026) — přednost živému Chronicon snapshotu
         // (abbot.portrait, nastaví GM přes "Dekret opata" panel), fallback
         // na statické CURRENT.portraitUrl, pak placeholder.
-        const liveUrl = (typeof ChroniconSystem !== 'undefined' && ChroniconSystem._snap && ChroniconSystem._snap.abbot)
+        const liveUrl = (!small && typeof ChroniconSystem !== 'undefined' && ChroniconSystem._snap && ChroniconSystem._snap.abbot)
             ? ChroniconSystem._snap.abbot.portrait : null;
         const url = liveUrl || portraitUrl;
         return `
-            <div style="position:relative; width:206px; height:246px; flex-shrink:0;">
-                <div style="position:absolute; inset:0; border:3px double #c5a059; border-radius:8px 8px 66px 66px; background:linear-gradient(180deg, rgba(197,160,89,0.10), rgba(197,160,89,0.02)); box-shadow:0 2px 6px rgba(0,0,0,0.15);"></div>
-                <div style="position:absolute; inset:7px; border-radius:4px 4px 60px 60px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.12);">
+            <div style="position:relative; ${small ? 'width:110px; height:130px;' : 'width:206px; height:246px;'} flex-shrink:0;">
+                <div style="position:absolute; inset:0; border:3px double #c5a059; border-radius:${small ? '6px 6px 36px 36px' : '8px 8px 66px 66px'}; background:linear-gradient(180deg, rgba(197,160,89,0.10), rgba(197,160,89,0.02)); box-shadow:0 2px 6px rgba(0,0,0,0.15);"></div>
+                <div style="position:absolute; inset:7px; border-radius:${small ? '3px 3px 30px 30px' : '4px 4px 60px 60px'}; overflow:hidden; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.12);">
                     ${url
                         ? `<img src="${url}" alt="" style="width:100%; height:100%; object-fit:cover;">`
                         : `<span style="font-size:2.4rem; opacity:0.3;">🧔</span>`}
@@ -418,6 +417,48 @@ const AbbotSystem = {
                 <span style="position:absolute; top:-7px; left:-5px; font-size:0.85rem; color:#c5a059; opacity:0.75;">❦</span>
                 <span style="position:absolute; top:-7px; right:-5px; font-size:0.85rem; color:#c5a059; opacity:0.75; display:inline-block; transform:scaleX(-1);">❦</span>
             </div>`;
+    },
+
+    // Opat zemřel a kapitula ještě nezvolila nástupce (Chronicon: 3 týdny).
+    _isVacant: function () {
+        const actors = (typeof ChroniconSystem !== 'undefined' && ChroniconSystem._snap && ChroniconSystem._snap.actors) || [];
+        const klaster = Array.isArray(actors) ? actors.find(a => a.id === 'klaster') : null;
+        return !!(klaster && klaster.status === 'mrtvy');
+    },
+
+    _playerIsPrior: function () {
+        return !!(GameState.rank && GameState.rank.monastic === 'prior');
+    },
+
+    // Prior je jen jeden: dokud jím není hráč, je to Augustin; pak je Augustin
+    // opatův kaplan a písař. augustin-prior-role-dossier-2026-12-24.md
+    _renderDeputy: function (c) {
+        const playerPrior = this._playerIsPrior();
+        const note = playerPrior ? t('abbotTab.chaplainNote')
+            : (GameState.knownAbbotId || 'bernard') === 'bernard' ? t('abbotTab.priorAppointed')
+            : t('abbotTab.priorConfirmed').replace('{abbot}', c.name);
+        return `
+                <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; align-items:flex-start;">
+                    ${this._portraitFrame(c.deputyPortraitUrl, true)}
+                    <div style="flex:1 1 220px; font-size:0.8rem;">
+                        <strong>${c.deputyName}</strong> — ${t(playerPrior ? 'abbotTab.chaplainLabel' : 'abbotTab.priorLabel')}
+                        <div style="font-size:0.78rem; opacity:0.75; font-style:italic; margin-top:4px;">${note}</div>
+                        <div style="font-size:0.78rem; opacity:0.75; margin-top:6px;">${t('abbotTab.priorWhat')}</div>
+                        <div style="font-size:0.78rem; margin-top:6px; color:#a08040;">${t(playerPrior ? 'abbotTab.playerPrior' : 'abbotTab.priorPath')}</div>
+                    </div>
+                </div>`;
+    },
+
+    // Volá RankSystem.promoteMonastic, když se priorem stane hráč.
+    onPlayerPrior: function () {
+        const name = this.CURRENT.deputyName;
+        const text = lang => tIn('abbotTab.handover', lang).replace('{name}', name);
+        if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
+            Game.addKronikaEntry('important', text('cs'), text('en'), 'Officium prioris traditum est.');
+        }
+        if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) {
+            NotificationSystem.panel('🗝️ ' + t('abbotTab.handover').replace('{name}', name), 'system');
+        }
     },
 
     _ornateDivider: function () {
@@ -447,12 +488,13 @@ const AbbotSystem = {
         el.innerHTML = `
             <div style="background:rgba(197,160,89,0.07); border:2px double rgba(197,160,89,0.4); border-radius:10px; padding:16px 18px; margin-bottom:16px;">
                 <div style="font-size:0.72rem; opacity:0.6; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:10px; text-align:center;">${this.MONASTERY_NAME_LAT}</div>
+                ${this._isVacant() ? `<div style="font-size:0.85rem; text-align:center; padding:8px 12px; margin-bottom:12px; border-radius:6px; background:rgba(192,57,43,0.10);">🕯️ ${t(this._playerIsPrior() ? 'abbotTab.vacantPlayer' : 'abbotTab.vacantPrior').replace('{name}', c.deputyName)}</div>` : ''}
                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; align-items:flex-start;">
                     ${this._portraitFrame(c.portraitUrl)}
                     <div style="flex:1 1 220px;">
                         <div style="font-size:1.05rem; font-weight:bold;">${c.name}</div>
                         <div style="font-size:0.76rem; opacity:0.65; margin-bottom:4px;">${isCs ? 'nar.' : 'b.'} ${c.born} — ${isCs ? ordinal + '. opat, od' : ordinal + 'th abbot, since'} ${c.since}</div>
-                        <div style="font-size:0.78rem; margin-bottom:4px;">${this.LOCATIONS[GameState.abbotLocation || 'present'].icon} ${isCs ? this.LOCATIONS[GameState.abbotLocation || 'present'].name_cs : this.LOCATIONS[GameState.abbotLocation || 'present'].name_en}</div>
+                        ${this._isVacant() ? '' : `<div style="font-size:0.78rem; margin-bottom:4px;">${this.LOCATIONS[GameState.abbotLocation || 'present'].icon} ${isCs ? this.LOCATIONS[GameState.abbotLocation || 'present'].name_cs : this.LOCATIONS[GameState.abbotLocation || 'present'].name_en}</div>`}
                         <div style="font-size:0.78rem; font-style:italic; color:#a08040;">„${c.motto}“ <span style="opacity:0.6;">— ${c.motto_en_gloss}</span></div>
                         <div style="font-size:0.78rem; margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
                             ${this.getCurrentTraits().map(tr => `<span style="background:rgba(197,160,89,0.15); border-radius:4px; padding:2px 8px;" title="${isCs ? tr.desc_cs : tr.desc_en}">${isCs ? tr.name_cs : tr.name_en}</span>`).join('')}
@@ -472,10 +514,7 @@ const AbbotSystem = {
                     </div>
                 </div>
                 ${this._ornateDivider()}
-                <div style="font-size:0.8rem;">
-                    👤 <strong>${c.deputyName}</strong> — ${isCs ? 'zástupce opata' : "abbot's deputy"}
-                    <div style="font-size:0.78rem; opacity:0.75; font-style:italic; margin-top:2px;">${isCs ? c.deputyNote_cs : c.deputyNote_en}</div>
-                </div>
+                ${this._renderDeputy(c)}
             </div>
             ${this._chroniconLiveSection(isCs)}
             ${(() => {

@@ -663,7 +663,7 @@ const TemplumManager = {
     // vrchcaby-confessor-agency-mrd (16.8.2026): sdílené pro obě zpovědi
     // (kacířství i hazard) — opat rozhoduje sám, váha podle jeho
     // charakterového rysu + mírný posun podle aktuálního Podezření.
-    ABBOT_STRICTNESS: { bernard: 0.50, prokop: 0.65, metodej: 0.35, havel: 0.30, bohuslav: 0.55 },
+    ABBOT_STRICTNESS: { bernard: 0.50, pribik: 0.65, metodej: 0.35, zacharias: 0.30, bohuslav: 0.55 },
     _rollAbbotStrict: function () {
         const abbotId = GameState.knownAbbotId || 'bernard';
         const heat = (GameState.secrets && GameState.secrets.inquisitionHeat) || 0;

@@ -20,8 +20,8 @@ const ABBOT_PROFILES = {
         voice_cs: 'Třináctý opat, často na cestách mezi klášterem a Olomoucí, jedná s biskupstvím. Věcný, mírně unavený správce — hřích bere vážně, ale bez teatrálnosti.',
         voice_en: 'The thirteenth abbot, often travelling between the monastery and Olomouc, dealing with the bishopric. A matter-of-fact, mildly weary administrator — takes sin seriously, without theatrics.',
     },
-    prokop: {
-        name: 'Prokop',
+    pribik: {
+        name: 'Přibík',
         voice_cs: 'Mírný soudce — kacířské myšlenky ho zraní méně než jiné, ale hospodářské spory a marnotratnost ho tíží víc než ostatní. U hazardu (ztráta grošů) bude přísnější než u jiných hříchů.',
         voice_en: 'A gentle judge — heretical thoughts wound him less than others, but economic disputes and wastefulness weigh on him more than most. He will be stricter about gambling (loss of coin) than about other sins.',
     },
@@ -30,8 +30,8 @@ const ABBOT_PROFILES = {
         voice_cs: 'Učenec, nakloněn skriptoriu a knihovně nad hospodářstvím. Ke zpovědi přistupuje s intelektuálním odstupem — víc se ptá "proč", než že by soudil.',
         voice_en: 'A scholar, favouring the scriptorium and library over the estate. He approaches confession with intellectual distance — asking "why" more than judging.',
     },
-    havel: {
-        name: 'Havel',
+    zacharias: {
+        name: 'Zachariáš',
         voice_cs: 'Pokorný, hluboce zbožný, celoživotní tichá služba. Modlitbu staví nad okázalost — u hazardu bude smutný spíš než hněvivý, mluví o marnosti světských věcí.',
         voice_en: 'Humble, deeply devout, a lifetime of quiet service. He places prayer above pomp — about gambling he will be sorrowful rather than angry, speaking of the vanity of worldly things.',
     },

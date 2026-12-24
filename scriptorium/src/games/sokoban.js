@@ -24,8 +24,8 @@ const SokobanGame = {
             "name": "Komnata I — Skriptorium začátečníků",
             "name_en": "Chamber I — The Novice’s Scriptorium",
             "subtitle": "Quiet cloister study table",
-            "desc": "U krbu ve Foculu dohasínají polena. Bratr Bernard vám svěřil první dva manuskripty: Liber Herbalis a De Sphaera. Uložte je na osvětlené pulty.",
-            "desc_en": "Brother Bernard left rare manuscripts scattered across the study tables. Guide each tome to its designated illuminated lectern.",
+            "desc": "U krbu ve Foculu dohasínají polena. Bratr Radim vám svěřil první dva manuskripty: Liber Herbalis a De Sphaera. Uložte je na osvětlené pulty.",
+            "desc_en": "Brother Radim left rare manuscripts scattered across the study tables. Guide each tome to its designated illuminated lectern.",
             "parMoves": 17,
             "grid": [
                 [

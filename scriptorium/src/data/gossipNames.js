@@ -55,9 +55,11 @@ const GossipNamesDB = (function () {
         'Vratislav': ['Vratislava', 'Vratislavovi', 'Vratislava', 'Vratislavovi', 'Vratislavem'],
         'Nezamysl': ['Nezamysla', 'Nezamyslovi', 'Nezamysla', 'Nezamyslovi', 'Nezamyslem'],
         'Ctirad': ['Ctirada', 'Ctiradovi', 'Ctirada', 'Ctiradovi', 'Ctiradem'],
-        // abbots (AbbotSystem CURRENT + CANDIDATES; Prokop and Havel are above)
+        // abbots (AbbotSystem CURRENT + CANDIDATES)
         'Bernard': ['Bernarda', 'Bernardovi', 'Bernarda', 'Bernardovi', 'Bernardem'],
         'Metoděj': ['Metoděje', 'Metodějovi', 'Metoděje', 'Metodějovi', 'Metodějem'],
+        'Přibík': ['Přibíka', 'Přibíkovi', 'Přibíka', 'Přibíkovi', 'Přibíkem'],
+        'Zachariáš': ['Zachariáše', 'Zachariášovi', 'Zachariáše', 'Zachariášovi', 'Zachariášem'],
         'Bohuslav': ['Bohuslava', 'Bohuslavovi', 'Bohuslava', 'Bohuslavovi', 'Bohuslavem'],
     };
     const out = {};

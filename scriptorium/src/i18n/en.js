@@ -1959,10 +1959,10 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
         // ===== MONASTIC B5: PRIOR =====
         prior_name: 'Prior',
         prior_name_short: 'Prior',
-        prior_desc: 'Second in the monastery. Thou art not promoted for points — thou art appointed for merit.',
+        prior_desc: 'Second in the monastery, right after the abbot. Thou art not promoted for points — thou art appointed for merit.',
         prior_lore: 'The prior was not a career advancement — he was appointed or elected by the community. The abbot could recall him at any time.',
         prior_toast: 'Prior — the abbot hath named thee. The community hath accepted thee.',
-        prior_requirement: 'Armarius + nomination event',
+        prior_requirement: 'Armarius + the bishop\'s praise at a visitation (Laudatio)',
     },
 
 
@@ -3916,6 +3916,19 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
             leave_kronika: 'A mysterious stranger visited the Abbot in Scrinium. No one knows what they discussed.',
             leave_res: 'Thou turned and went about thy business. Let the Abbot manage his own affairs — thou hast enough work of thine own.',
         },
+    },
+    abbotTab: {
+        priorLabel: 'the Prior',
+        priorAppointed: 'Abbot Bernard named him to the office with the counsel of the chapter. While the abbot travels, he runs the house, keeps its discipline and writes letters in his name.',
+        priorConfirmed: 'Abbot {abbot} confirmed him in the office. While the abbot travels, he runs the house, keeps its discipline and writes letters in his name.',
+        priorWhat: 'Who the Prior is: the second man of the monastery, right after the abbot. The abbot chooses him and may remove him at any time.',
+        priorPath: 'One day thou mayest be Prior thyself: become Armarius and earn praise (Laudatio) at the bishop\'s visitation.',
+        chaplainLabel: 'the abbot\'s chaplain and scribe',
+        chaplainNote: 'He was Prior before thee. He handed thee the office and now attends the abbot and writes his letters.',
+        playerPrior: 'Thou art now the Prior.',
+        vacantPrior: 'The abbot\'s seat is empty. Until the chapter elects a new abbot, Prior {name} runs the house.',
+        vacantPlayer: 'The abbot\'s seat is empty. Until the chapter elects a new abbot, thou runnest the house as Prior.',
+        handover: '{name} handed thee the office of Prior: "I held the house as long as was needed. Hold it now, and let me write." He leaves to serve the abbot as his chaplain and scribe.',
     },
     abbotPetition: {
         fodina: {
