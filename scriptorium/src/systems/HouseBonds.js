@@ -28,7 +28,7 @@ const HouseBonds = {
         }
         if (id === 'augustin') {
             return { name: AbbotSystem.CURRENT.deputyName, portraitUrl: AbbotSystem.CURRENT.deputyPortraitUrl,
-                role: AbbotSystem._playerIsPrior() ? 'chaplain' : 'prior', state: 'here' };
+                role: AbbotSystem._playerIsPrior() ? 'chaplain' : AbbotSystem.getCurrentAbbot().deputyName === AbbotSystem.CURRENT.deputyName ? 'prior' : 'scribe', state: 'here' };
         }
         const rec = id === 'bernard' ? AbbotSystem.CURRENT : AbbotSystem.CANDIDATES.find(c => c.id === id);
         if (!rec) return null;

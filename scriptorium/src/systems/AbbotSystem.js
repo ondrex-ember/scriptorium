@@ -144,6 +144,8 @@ const AbbotSystem = {
             note_cs: 'Zkušený hospodář. Léta vedl hospodářství kláštera — hospodářské spory ho nerozhoupou tak snadno jako jiné.',
             note_en: "A seasoned steward. Ran the monastery's estate for years — economic disputes rattle him less easily than others.",
             portraitUrl: null, // ← sem cesta, až Bouvarde dodá obrázek
+            // The only abbot who replaces Augustin as Prior (decision R-4, 24.12.2026).
+            ownPrior: { name: 'Dětřich', portraitUrl: null },
             traits: [
                 { id: 'hospodar', name_cs: 'Zkušený hospodář', name_en: 'Seasoned Steward',
                   desc_cs: 'Léta vedl hospodářství kláštera — hospodářské spory ho nerozhoupou tak snadno jako jiné.',
@@ -163,6 +165,22 @@ const AbbotSystem = {
         abbey: { icon: '🏛️', name_cs: 'V Olomouckém opatství', name_en: 'At the Olomouc Abbey' },
     },
     LOCATION_TICK_DAYS: 3,
+
+    // Hours the abbot needs to reply to a petition, by where he is when it is sent.
+    // Vacant see: the chapter answers for him.
+    REPLY_HOURS: { present: 6, abbey: 24, traveling: 48, vacant: 24 },
+
+    _replyPlace: function () {
+        return this._isVacant() ? 'vacant' : (GameState.abbotLocation || 'present');
+    },
+
+    replyHours: function () {
+        return this.REPLY_HOURS[this._replyPlace()];
+    },
+
+    replyNote: function () {
+        return t('abbotReply.' + this._replyPlace()).replace('{h}', this.replyHours());
+    },
 
     _locationWeights: function () {
         const favor = (GameState.secrets && GameState.secrets.abbotFavor) || 0;
@@ -221,13 +239,15 @@ const AbbotSystem = {
 
         const newLoc = this._pickWeighted(this._locationWeights());
         if (newLoc === GameState.abbotLocation) return; // beze změny, žádná notifikace navíc
+        const leaving = GameState.abbotLocation === 'present';
         GameState.abbotLocation = newLoc;
         this.renderPill();
 
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const isCs = lang !== 'en';
         if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) {
-            NotificationSystem.panel(this.LOCATIONS[newLoc].icon + ' ' + this._locationChangeFlavor(newLoc, isCs), 'system');
+            NotificationSystem.panel(this.LOCATIONS[newLoc].icon + ' ' + this._locationChangeFlavor(newLoc, isCs)
+                + (leaving && this._playerIsPrior() ? ' ' + t('priorOffice.leaving') : ''), 'system');
         }
         // ZPĚT do Chroniconu (abbot-travel-mrd, 9.8.2026) — dřív jednosměrné
         // (svět → poloha), teď i poloha → svět. Osobní přítomnost v Olomouci
@@ -326,8 +346,8 @@ const AbbotSystem = {
             portraitUrl: candidate.portraitUrl,
             note_cs: candidate.note_cs,
             note_en: candidate.note_en,
-            deputyName: this.CURRENT.deputyName,
-            deputyPortraitUrl: this.CURRENT.deputyPortraitUrl,
+            deputyName: candidate.ownPrior ? candidate.ownPrior.name : this.CURRENT.deputyName,
+            deputyPortraitUrl: candidate.ownPrior ? candidate.ownPrior.portraitUrl : this.CURRENT.deputyPortraitUrl,
         };
     },
 
@@ -392,6 +412,11 @@ const AbbotSystem = {
         if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) {
             NotificationSystem.panel('🕯️ ' + (isCs ? msgCs : msgEn), 'system');
         }
+        Object.assign(this._priorOffice(), { warnedAt: 0, newAbbot: true }); // a dead abbot's warning is void
+        const now = this.getCurrentAbbot();
+        if (!this._playerIsPrior() && now.deputyName !== old.deputyName) {
+            this._announce(candidate.ownPrior ? 'priorOffice.replaced' : 'priorOffice.restored', { abbot: now.name, name: now.deputyName }, 'Prior novus constitutus est.');
+        }
         if (typeof Game !== 'undefined' && Game.save) Game.save();
     },
 
@@ -434,30 +459,173 @@ const AbbotSystem = {
     // opatův kaplan a písař. augustin-prior-role-dossier-2026-12-24.md
     _renderDeputy: function (c) {
         const playerPrior = this._playerIsPrior();
+        const augustin = this.CURRENT.deputyName;
+        const past = GameState.abbotLineageExtra || [];
+        const previous = past.length ? this.CANDIDATES.find(cd => cd.name === past[past.length - 1].name) : null;
         const note = playerPrior ? t('abbotTab.chaplainNote')
             : (GameState.knownAbbotId || 'bernard') === 'bernard' ? t('abbotTab.priorAppointed')
-            : t('abbotTab.priorConfirmed').replace('{abbot}', c.name);
+            : t(c.deputyName !== augustin ? 'abbotTab.priorReplaced' : previous && previous.ownPrior ? 'abbotTab.priorRestored' : 'abbotTab.priorConfirmed').replace('{abbot}', c.name);
+        // While the player is Prior, the man beside the abbot is always Augustin.
+        const name = playerPrior ? augustin : c.deputyName;
+        const portrait = playerPrior ? this.CURRENT.deputyPortraitUrl : c.deputyPortraitUrl;
         return `
                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; align-items:flex-start;">
-                    ${this._portraitFrame(c.deputyPortraitUrl, true)}
+                    ${this._portraitFrame(portrait, true)}
                     <div style="flex:1 1 220px; font-size:0.8rem;">
-                        <strong>${c.deputyName}</strong> — ${t(playerPrior ? 'abbotTab.chaplainLabel' : 'abbotTab.priorLabel')}
+                        <strong>${name}</strong> — ${t(playerPrior ? 'abbotTab.chaplainLabel' : 'abbotTab.priorLabel')}
                         <div style="font-size:0.78rem; opacity:0.75; font-style:italic; margin-top:4px;">${note}</div>
                         <div style="font-size:0.78rem; opacity:0.75; margin-top:6px;">${t('abbotTab.priorWhat')}</div>
                         <div style="font-size:0.78rem; margin-top:6px; color:#a08040;">${t(playerPrior ? 'abbotTab.playerPrior' : 'abbotTab.priorPath')}</div>
                     </div>
-                </div>`;
+                </div>${playerPrior ? this._renderPriorOffice() : ''}`;
+    },
+
+    // ── The player as Prior (living-community-mrd-2026-12-24, L-3) ──────────
+    // 1. Once per absence of the abbot he may approve one waiting petition; when the
+    //    abbot is back (or a new one is elected) he judges it: favour up or down.
+    // 2. At favour <= RECALL_FAVOR the abbot warns him, and recalls him if the favour
+    //    is still that low RECALL_DAYS later.
+    // State: GameState.priorOffice = { act: { cs, en, ts } | null, warnedAt, newAbbot }
+    // (newAbbot = just elected, he does not know the player yet: only the warning text differs)
+    RECALL_FAVOR: -15,
+    RECALL_DAYS: 7,
+    JUDGE_PRAISE: 3,
+    JUDGE_BLAME: -5,
+
+    _priorOffice: function () {
+        if (!GameState.priorOffice) GameState.priorOffice = { act: null, warnedAt: 0 };
+        return GameState.priorOffice;
+    },
+
+    _abbotAway: function () {
+        return this._isVacant() || (GameState.abbotLocation || 'present') !== 'present';
+    },
+
+    _favor: function () {
+        return (GameState.secrets && GameState.secrets.abbotFavor) || 0;
+    },
+
+    _praiseChance: function () {
+        return Math.max(0.2, Math.min(0.9, 0.5 + this._favor() * 0.02));
+    },
+
+    // Chronicle in both languages + toast and bell in the current one.
+    _announce: function (key, vars, la, icon) {
+        const text = lang => Object.keys(vars).reduce((s, v) => s.replace('{' + v + '}', typeof vars[v] === 'object' ? vars[v][lang] : vars[v]), tIn(key, lang));
+        const lang = (GameState.settings && GameState.settings.language) || 'cs';
+        Game.addKronikaEntry('important', text('cs'), text('en'), la);
+        UI.notifyPanel((icon || '🗝️') + ' ' + text(lang === 'en' ? 'en' : 'cs'), 'system');
+    },
+
+    // Called by the game tick after locationTick / checkSuccession.
+    checkPriorOffice: function () {
+        const st = this._priorOffice();
+        const abbot = this.getCurrentAbbot().name;
+        if (st.act && !this._abbotAway()) {
+            const praise = Math.random() < this._praiseChance();
+            GameState.secrets = GameState.secrets || {};
+            GameState.secrets.abbotFavor = this._favor() + (praise ? this.JUDGE_PRAISE : this.JUDGE_BLAME);
+            this._announce(praise ? 'priorOffice.praised' : 'priorOffice.blamed', { abbot: abbot, matter: st.act }, praise ? 'Abbas priorem laudavit.' : 'Abbas priorem reprehendit.');
+            st.act = null;
+            Game.save();
+        }
+        if (!this._playerIsPrior() || this._isVacant()) return;
+        if (this._favor() > this.RECALL_FAVOR) {
+            st.newAbbot = false;
+            if (st.warnedAt) {
+                st.warnedAt = 0;
+                this._announce('priorOffice.forgiven', { abbot: abbot }, 'Abbas priori ignovit.');
+                Game.save();
+            }
+            return;
+        }
+        if (this._abbotAway()) return;
+        if (!st.warnedAt) {
+            st.warnedAt = Date.now();
+            this._announce(st.newAbbot ? 'priorOffice.warnedNew' : 'priorOffice.warned', { abbot: abbot, days: String(this.RECALL_DAYS) }, 'Abbas priorem monuit.', '⚠️');
+            Game.save();
+            return;
+        }
+        if (Date.now() - st.warnedAt < this.RECALL_DAYS * 24 * 3600000) return;
+        st.warnedAt = 0;
+        RankSystem.recallPrior();
+        this._announce('priorOffice.recalled', { abbot: abbot, name: this.getCurrentAbbot().deputyName }, 'Prior ab officio amotus est.');
+        Game.save();
+        if (UI.renderAll) UI.renderAll();
+    },
+
+    // Button on the Opat tab.
+    askActAsPrior: function (kind, key) {
+        const p = PetitionManager.pendingForAbbot().find(x => x.kind === kind && x.key === key);
+        if (!p || p.own || !this._playerIsPrior() || !this._abbotAway() || this._priorOffice().act) { this.render(); return; }
+        const lang = (GameState.settings && GameState.settings.language) === 'en' ? 'en' : 'cs';
+        NotificationSystem.modal({
+            icon: '🗝️',
+            title: t('priorOffice.confirmTitle'),
+            text: `<strong>${p[lang]}</strong><br><br>${this._riskText()}`,
+            choices: [
+                { label: t('priorOffice.approve'), type: 'primary', effect: () => this._actAsPrior(p) },
+                { label: t('priorOffice.postpone'), type: 'default', effect: () => {} },
+            ],
+        });
+    },
+
+    _actAsPrior: function (p) {
+        if (!PetitionManager.decideAsPrior(p.kind, p.key)) {
+            UI.notify(t('priorOffice.notMet'), true); // the reason was already shown by the evaluation
+            this.render();
+            return;
+        }
+        this._priorOffice().act = { cs: p.cs, en: p.en, ts: Date.now() };
+        this._announce('priorOffice.acted', { matter: p }, 'Prior vice abbatis petitionem approbavit.');
+        Game.save();
+        this.render();
+    },
+
+    _riskText: function () {
+        const f = this._favor();
+        return t('priorOffice.risk')
+            .replace('{when}', t(this._isVacant() ? 'priorOffice.whenElected' : 'priorOffice.whenBack'))
+            .replace('{odds}', t(this._isVacant() ? 'priorOffice.oddsUnknown' : f >= 5 ? 'priorOffice.oddsGood' : f > -5 ? 'priorOffice.oddsEven' : 'priorOffice.oddsBad'));
+    },
+
+    _renderPriorOffice: function () {
+        const st = this._priorOffice();
+        const lang = (GameState.settings && GameState.settings.language) === 'en' ? 'en' : 'cs';
+        const line = (html, extra) => `<div style="font-size:0.8rem; margin-top:6px; ${extra || ''}">${html}</div>`;
+        let h = `<div style="margin-top:14px; padding:10px 12px; border-radius:6px; border-left:3px solid var(--accent-gold); background:rgba(197,160,89,0.10);">
+            <div style="font-size:0.72rem; font-weight:bold; opacity:0.7; text-transform:uppercase; letter-spacing:0.06em;">🗝️ ${t('priorOffice.title')}</div>`;
+        if (st.warnedAt) {
+            const days = Math.max(1, Math.ceil((st.warnedAt + this.RECALL_DAYS * 24 * 3600000 - Date.now()) / (24 * 3600000)));
+            h += line('⚠️ ' + t('priorOffice.warning').replace('{days}', days), 'padding:6px 8px; border-radius:4px; background:rgba(192,57,43,0.10);');
+        }
+        if (st.act) {
+            h += line(t('priorOffice.used').replace('{matter}', st.act[lang]).replace('{when}', t(this._isVacant() ? 'priorOffice.whenElected' : 'priorOffice.whenBack')));
+        } else if (!this._abbotAway()) {
+            h += line(t('priorOffice.abbotHere'));
+        } else {
+            const waiting = PetitionManager.pendingForAbbot();
+            h += line(t(this._isVacant() ? 'priorOffice.canActVacant' : 'priorOffice.canAct') + ' ' + (waiting.length ? this._riskText() : t('priorOffice.nothing')));
+            h += waiting.map(p => `<div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-top:8px; padding:8px 10px; border-radius:6px; background:rgba(255,255,255,0.4);">
+                <span style="font-size:0.8rem; flex:1 1 160px;">📜 ${p[lang]}</span>
+                ${p.own ? `<span style="font-size:0.74rem; opacity:0.7; font-style:italic;">${t('priorOffice.own')}</span>`
+                    : `<button class="craft-btn" style="font-size:0.74rem; padding:6px 10px;" onclick="AbbotSystem.askActAsPrior('${p.kind}','${p.key}')">${t('priorOffice.approve')}</button>`}
+            </div>`).join('');
+        }
+        h += line(t('priorOffice.also'), 'opacity:0.75;');
+        return h + '</div>';
     },
 
     // Volá RankSystem.promoteMonastic, když se priorem stane hráč.
     onPlayerPrior: function () {
-        const name = this.CURRENT.deputyName;
-        const text = lang => tIn('abbotTab.handover', lang).replace('{name}', name);
+        const name = this.getCurrentAbbot().deputyName;
+        const key = name === this.CURRENT.deputyName ? 'abbotTab.handover' : 'abbotTab.handoverReplaced';
+        const text = lang => tIn(key, lang).replace('{name}', name);
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
             Game.addKronikaEntry('important', text('cs'), text('en'), 'Officium prioris traditum est.');
         }
         if (typeof NotificationSystem !== 'undefined' && NotificationSystem.panel) {
-            NotificationSystem.panel('🗝️ ' + t('abbotTab.handover').replace('{name}', name), 'system');
+            NotificationSystem.panel('🗝️ ' + t(key).replace('{name}', name), 'system');
         }
     },
 
@@ -494,7 +662,7 @@ const AbbotSystem = {
                     <div style="flex:1 1 220px;">
                         <div style="font-size:1.05rem; font-weight:bold;">${c.name}</div>
                         <div style="font-size:0.76rem; opacity:0.65; margin-bottom:4px;">${isCs ? 'nar.' : 'b.'} ${c.born} — ${isCs ? ordinal + '. opat, od' : ordinal + 'th abbot, since'} ${c.since}</div>
-                        ${this._isVacant() ? '' : `<div style="font-size:0.78rem; margin-bottom:4px;">${this.LOCATIONS[GameState.abbotLocation || 'present'].icon} ${isCs ? this.LOCATIONS[GameState.abbotLocation || 'present'].name_cs : this.LOCATIONS[GameState.abbotLocation || 'present'].name_en}</div>`}
+                        ${this._isVacant() ? '' : `<div style="font-size:0.78rem; margin-bottom:4px;">${this.LOCATIONS[GameState.abbotLocation || 'present'].icon} ${isCs ? this.LOCATIONS[GameState.abbotLocation || 'present'].name_cs : this.LOCATIONS[GameState.abbotLocation || 'present'].name_en} <span style="opacity:0.65;">— ${t('abbotReply.card').replace('{h}', this.replyHours())}</span></div>`}
                         <div style="font-size:0.78rem; font-style:italic; color:#a08040;">„${c.motto}“ <span style="opacity:0.6;">— ${c.motto_en_gloss}</span></div>
                         <div style="font-size:0.78rem; margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
                             ${this.getCurrentTraits().map(tr => `<span style="background:rgba(197,160,89,0.15); border-radius:4px; padding:2px 8px;" title="${isCs ? tr.desc_cs : tr.desc_en}">${isCs ? tr.name_cs : tr.name_en}</span>`).join('')}

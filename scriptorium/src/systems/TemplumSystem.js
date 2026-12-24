@@ -385,7 +385,7 @@ const TemplumSystem = {
                     </div>`;
                 } else if (pet && pet.status === 'pending') {
                     h += `<div style="padding:10px 15px; margin-bottom:16px; background:rgba(197,160,89,0.06); border-left:3px solid var(--accent-gold); border-radius:6px; font-size:0.8rem;">
-                        ⏳ ${lang==='en'?'Petition awaits the Abbot\'s reply.':'Žádost čeká na odpověď opata.'}
+                        ⏳ ${lang==='en'?'Petition awaits the Abbot\'s reply':'Žádost čeká na odpověď opata'} (${PetitionManager.replyHoursLeft(pet)} h).
                     </div>`;
                 } else {
                     h += `<div style="padding:10px 15px; margin-bottom:16px; background:rgba(197,160,89,0.06); border-left:3px solid var(--accent-gold); border-radius:6px; font-size:0.8rem;">

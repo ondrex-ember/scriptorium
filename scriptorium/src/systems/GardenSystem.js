@@ -2405,7 +2405,7 @@ const GardenSystem = {
             const pet = GameState.abbotPetition && GameState.abbotPetition.chmelnice;
             const st = pet ? pet.status : 'none';
             const action = (st === 'pending')
-                ? `<span style="font-size:0.85rem; opacity:0.7;">${t('chmelnice.petitionPending')}</span>`
+                ? `<span style="font-size:0.85rem; opacity:0.7;">${t('chmelnice.petitionPending')} (${PetitionManager.replyHoursLeft(pet)} h)</span>`
                 : `<button class="craft-btn" onclick="Game.submitAbbotPetition('chmelnice'); GardenSystem.renderChmelnice();">${t('chmelnice.petitionBtn')}</button>`;
             el.innerHTML = card(`
                 <p style="font-size:0.85rem; opacity:0.75; margin:0 0 12px 0; font-style:italic;">${t('chmelnice.needPetition')}</p>

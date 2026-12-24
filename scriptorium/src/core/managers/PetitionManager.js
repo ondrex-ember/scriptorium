@@ -9,6 +9,32 @@
 // záměrně — patří sémanticky do D14 (Conversi/Dormitorium), ne sem, i
 // když seděl mezi těmito bloky v souboru. Zaestává v game.js do D14.
 const PetitionManager = {
+    // ── How long the abbot takes to reply (approved 24.12.2026) ─────────────
+    // Depends on where he is when the petition is sent (AbbotSystem.REPLY_HOURS).
+    // The promised time is stored in pet.replyAt and does not move when he travels on.
+    // Petitions sent before this change have no replyAt and keep the old 24 h.
+    _markSent: function (pet) {
+        pet.status = 'pending';
+        pet.submittedAt = Date.now();
+        pet.replyAt = pet.submittedAt + AbbotSystem.replyHours() * 3600000;
+    },
+
+    replyAt: function (pet) {
+        return pet.replyAt || pet.submittedAt + 86400000;
+    },
+
+    replyHoursLeft: function (pet) {
+        return Math.max(0, Math.ceil((this.replyAt(pet) - Date.now()) / 3600000));
+    },
+
+    // Date and hour in the game year 1465.
+    replyDateText: function (pet) {
+        const d = new Date(this.replyAt(pet));
+        return new Date(1465, d.getMonth(), d.getDate(), d.getHours(), d.getMinutes())
+            .toLocaleString(GameState.settings && GameState.settings.language === 'en' ? 'en-GB' : 'cs-CZ',
+                { day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    },
+
     _checkDomusIIConditions: function () {
         if (!(GameState.storage && GameState.storage.domus_conversorum_i && GameState.storage.domus_conversorum_i.built)) {
             return 'denied_phase2';
@@ -255,13 +281,10 @@ const PetitionManager = {
         }
 
         // Vše OK — odeslat žádost
-        pet.status = 'pending';
-        pet.submittedAt = Date.now();
+        this._markSent(pet);
         pet.deniedReason = null;
 
-        const _toGameDate = (ts) => { const d = new Date(ts); return new Date(1465, d.getMonth(), d.getDate()); };
-        const submitDate = _toGameDate(Date.now()).toLocaleDateString(cs ? 'cs-CZ' : 'en-GB');
-        const responseDate = _toGameDate(Date.now() + 86400000).toLocaleDateString(cs ? 'cs-CZ' : 'en-GB');
+        const responseDate = this.replyDateText(pet);
 
         const kronikaCs = t('abbotPetition.' + type + '.kronika_submit')
             .replace('{responseDate}', responseDate);
@@ -269,8 +292,8 @@ const PetitionManager = {
             .replace('{responseDate}', responseDate);
 
         UI.notifyPanel('📜 ' + (cs
-            ? 'Žádost odeslána opatovi. Odpověď očekávána ' + responseDate + '.'
-            : 'Petition submitted to the Abbot. Reply expected by ' + responseDate + '.'), 'system');
+            ? 'Žádost odeslána opatovi. '
+            : 'Petition submitted to the Abbot. ') + AbbotSystem.replyNote() + ' (' + responseDate + ')', 'system');
 
         Game.addKronikaEntry('important',
             kronikaCs,
@@ -288,14 +311,13 @@ const PetitionManager = {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const cs = lang === 'cs';
         const now = Date.now();
-        const DAY_MS = 86400000;
 
         ['fodina', 'fornax', 'furnus', 'land_dvur_pekarsky', 'kovarna', 'land_u_hradby', 'land_prazdroj', 'pivovar', 'columbarium', 'domus_ii', 'domus_iii', 'probost', 'mercenaries', 'land_zvonarsky_dvur', 'kovarna_ii', 'land_kolarensky_dvur', 'chmelnice', 'land_chmelnice_ii', 'land_chmelnice_iii'].forEach(type => {
             const pet = GameState.abbotPetition[type];
             if (!pet || pet.status !== 'pending') return;
-            if (now - pet.submittedAt < DAY_MS) return;
+            if (now < this.replyAt(pet)) return;
 
-            // 24h uplynulo — vyhodnotit
+            // lhůta uplynula — vyhodnotit
             let deniedKey = null;
 
             if (type === 'fodina') {
@@ -425,17 +447,55 @@ const PetitionManager = {
                     if (!GameState.flags) GameState.flags = {};
                     GameState.flags.porta_active = true;
                 }
-                UI.notifyPanel('✅ ' + t('abbotPetition.' + type + '.approved'), 'success');
-                UI.notifyPanel('🔍 ' + t('abbotPetition.' + type + '.inspect_hint'), 'info');
-                Game.addKronikaEntry('important',
-                    t('abbotPetition.' + type + '.kronika_approved'),
-                    type === 'fodina' ? 'The Abbot granted mining rights (Fodina).' : 'The Abbot approved the Fornax Ferraria.',
-                    'Abbas petitionem approbavit.'
-                );
+                if (!this._byPrior) {
+                    UI.notifyPanel('✅ ' + t('abbotPetition.' + type + '.approved'), 'success');
+                    UI.notifyPanel('🔍 ' + t('abbotPetition.' + type + '.inspect_hint'), 'info');
+                    Game.addKronikaEntry('important',
+                        t('abbotPetition.' + type + '.kronika_approved'),
+                        type === 'fodina' ? 'The Abbot granted mining rights (Fodina).' : 'The Abbot approved the Fornax Ferraria.',
+                        'Abbas petitionem approbavit.'
+                    );
+                }
             }
             Game.save();
             if (typeof UI !== 'undefined' && UI.renderAll) UI.renderAll();
         });
+    },
+
+    // ── The Prior acts for the absent abbot (living-community-mrd-2026-12-24, L-3) ──
+    // Petitions waiting for the abbot, in both languages. A provostship is the
+    // player's own promotion, so the Prior cannot grant it (own: true).
+    pendingForAbbot: function () {
+        const out = [];
+        const waits = p => p && p.status === 'pending';
+        Object.keys(GameState.abbotPetition || {}).filter(k => waits(GameState.abbotPetition[k])).forEach(k => {
+            out.push({ kind: 'abbot', key: k, own: k === 'probost', cs: tIn('abbotPetition.' + k + '.title', 'cs'), en: tIn('abbotPetition.' + k + '.title', 'en') });
+        });
+        Object.keys(GameState.ubytovnaPetition || {}).filter(k => waits(GameState.ubytovnaPetition[k])).forEach(k => {
+            out.push({ kind: 'ubytovna', key: k, cs: tIn('priorOffice.guesthouse', 'cs'), en: tIn('priorOffice.guesthouse', 'en') });
+        });
+        Object.keys(GameState.guildPhase0 || {}).filter(k => waits(GameState.guildPhase0[k])).forEach(k => {
+            const g = GuildsDB[k.split(':')[0]];
+            const m = g && (g.matters || []).find(x => x.key === k);
+            if (m) out.push({ kind: 'guild', key: k, cs: tIn('priorOffice.guildTalks', 'cs').replace('{matter}', m.label), en: tIn('priorOffice.guildTalks', 'en').replace('{matter}', m.label_en || m.label) });
+        });
+        return out;
+    },
+
+    _byPrior: false,
+
+    // Runs the regular evaluation at once, without the wait and without the
+    // "Abbot approved" messages. Same conditions as the abbot's own decision.
+    decideAsPrior: function (kind, key) {
+        const queue = { abbot: GameState.abbotPetition, ubytovna: GameState.ubytovnaPetition, guild: GameState.guildPhase0 }[kind];
+        queue[key].replyAt = 1;
+        this._byPrior = true;
+        try {
+            if (kind === 'abbot') this.checkAbbotPetitions();
+            else if (kind === 'ubytovna') this.checkUbytovnaPetitions();
+            else this.checkGuildPhase0Petitions();
+        } finally { this._byPrior = false; }
+        return queue[key].status === 'approved';
     },
 
     // ── UBYTOVNA — kapacita hostů, vlastní tier žebřík (I→IV: 1/3/6/9) ──────
@@ -473,11 +533,10 @@ const PetitionManager = {
             UI.notify(lang === 'en' ? '✅ The Abbot already approved this.' : '✅ Opat už tuto žádost schválil.', true);
             return;
         }
-        pet.status = 'pending';
-        pet.submittedAt = Date.now();
+        this._markSent(pet);
         if (typeof UI !== 'undefined' && UI.notifyPanel) UI.notifyPanel('📜 ' + (lang === 'en'
-            ? 'Petition submitted to the Abbot. Reply expected in 24h.'
-            : 'Žádost odeslána opatovi. Odpověď se čeká za 24 hodin.'), 'system');
+            ? 'Petition submitted to the Abbot. '
+            : 'Žádost odeslána opatovi. ') + AbbotSystem.replyNote(), 'system');
         if (typeof Game !== 'undefined' && Game.save) Game.save();
     },
 
@@ -505,12 +564,11 @@ const PetitionManager = {
             return;
         }
 
-        p0.status = 'pending';
-        p0.submittedAt = Date.now();
+        this._markSent(p0);
 
         if (typeof UI !== 'undefined' && UI.notifyPanel) UI.notifyPanel('📜 ' + (lang === 'en'
-            ? `Petition submitted to the Abbot to open negotiations regarding ${matter.label_en || matter.label}. Reply expected in 24h.`
-            : `Žádost odeslána opatovi o otevření jednání: ${matter.label}. Odpověď se čeká za 24 hodin.`), 'system');
+            ? `Petition submitted to the Abbot to open negotiations regarding ${matter.label_en || matter.label}. `
+            : `Žádost odeslána opatovi o otevření jednání: ${matter.label}. `) + AbbotSystem.replyNote(), 'system');
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important',
             `📜 Žádost opatovi o zahájení jednání — ${g.name} (${matter.label}).`,
             `📜 Petition to Abbot to open negotiations — ${g.name_en} (${matter.label_en}).`,
@@ -524,11 +582,10 @@ const PetitionManager = {
         if (typeof GuildsDB === 'undefined') return;
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const now = Date.now();
-        const DAY_MS = 86400000;
         Object.keys(GameState.guildPhase0).forEach(matterKey => {
             const p0 = GameState.guildPhase0[matterKey];
             if (!p0 || p0.status !== 'pending') return;
-            if (now - p0.submittedAt < DAY_MS) return;
+            if (now < this.replyAt(p0)) return;
 
             const guildId = matterKey.split(':')[0];
             const g = GuildsDB[guildId];
@@ -537,10 +594,10 @@ const PetitionManager = {
             if (!matter) return;
             p0.status = 'approved';
 
-            if (typeof UI !== 'undefined' && UI.notifyPanel) UI.notifyPanel('✅ ' + (lang === 'en'
+            if (!this._byPrior && typeof UI !== 'undefined' && UI.notifyPanel) UI.notifyPanel('✅ ' + (lang === 'en'
                 ? `The Abbot approved opening negotiations with ${g.name_en} (${g.masterName}) — ${matter.label_en}.`
                 : `Opat schválil zahájení jednání s cechem: ${g.name} (${g.masterName}) — ${matter.label}.`), 'success');
-            if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important',
+            if (!this._byPrior && typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important',
                 `📜 Opat schválil zahájení jednání — ${g.name} (${matter.label}).`,
                 `📜 The Abbot approved opening negotiations — ${g.name_en} (${matter.label_en}).`,
                 `📜 Abbas negotiationem cum collegio approbavit.`);
@@ -597,14 +654,13 @@ const PetitionManager = {
         }
 
         Game.removeItem('zlaty_prut', 1);
-        pet.status = 'pending';
-        pet.submittedAt = Date.now();
+        this._markSent(pet);
         if (!GameState.guildPravo) GameState.guildPravo = {};
         GameState.guildPravo[matterKey] = { status: 'negotiating', mechanism: 'privilegium' };
 
         if (typeof UI !== 'undefined' && UI.notifyPanel) UI.notifyPanel('📜 ' + (lang === 'en'
-            ? `Petition for a Privilege (${matterLabel}) sent to the Abbot on ${guildName}'s behalf. Reply expected in 24h.`
-            : `Žádost o Privilegium (${matterLabel}) k ${guildName} odeslána opatovi. Odpověď se čeká za 24 hodin.`), 'system');
+            ? `Petition for a Privilege (${matterLabel}) sent to the Abbot on ${guildName}'s behalf. `
+            : `Žádost o Privilegium (${matterLabel}) k ${guildName} odeslána opatovi. `) + AbbotSystem.replyNote(), 'system');
         if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important',
             `📜 Žádost o Privilegium — ${g.name} (${matter.privilegeLabel}).`,
             `📜 Petition for a Privilege — ${g.name_en} (${matter.privilegeLabel_en}).`,
@@ -750,16 +806,15 @@ const PetitionManager = {
         if (!GameState.ubytovnaPetition) return;
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const now = Date.now();
-        const DAY_MS = 86400000;
         ['ubytovna_ii', 'ubytovna_iii', 'ubytovna_iv'].forEach(tier => {
             const pet = GameState.ubytovnaPetition[tier];
             if (!pet || pet.status !== 'pending') return;
-            if (now - pet.submittedAt < DAY_MS) return;
+            if (now < this.replyAt(pet)) return;
             pet.status = 'approved';
-            if (typeof UI !== 'undefined' && UI.notifyPanel) {
+            if (!this._byPrior && typeof UI !== 'undefined' && UI.notifyPanel) {
                 UI.notifyPanel('✅ ' + (lang === 'en' ? 'The Abbot approved the guesthouse expansion.' : 'Opat schválil rozšíření Ubytovny.'), 'success');
             }
-            if (typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important',
+            if (!this._byPrior && typeof Game !== 'undefined' && Game.addKronikaEntry) Game.addKronikaEntry('important',
                 '📜 Opat schválil rozšíření Ubytovny.',
                 '📜 The Abbot approved the expansion of the Guesthouse.',
                 '📜 Abbas hospitii ampliationem approbavit.');
@@ -777,13 +832,12 @@ const PetitionManager = {
         if (!GameState.guildPetition) return;
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const now = Date.now();
-        const DAY_MS = 86400000;
         // Iterace přes matterKey (ne přes seznam aktivních cechů) — Pekařský
         // má dvě samostatné věci, obě potřebují vlastní vyhodnocení (v0.6 bod 4).
         Object.keys(GameState.guildPetition).forEach(matterKey => {
             const pet = GameState.guildPetition[matterKey];
             if (!pet || pet.status !== 'pending') return;
-            if (now - pet.submittedAt < DAY_MS) return;
+            if (now < this.replyAt(pet)) return;
 
             const guildId = matterKey.split(':')[0];
             const g = GuildsDB[guildId];

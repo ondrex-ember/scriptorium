@@ -2245,7 +2245,7 @@ const FarmyardSystem = {
                 const cs = lang !== 'en';
                 const _toGameDate = (ts) => { const d = new Date(ts); return new Date(1465, d.getMonth(), d.getDate()); };
                 const submitDate = pet.submittedAt ? _toGameDate(pet.submittedAt).toLocaleDateString(cs ? 'cs-CZ' : 'en-GB') : '?';
-                const responseDate = pet.submittedAt ? _toGameDate(pet.submittedAt + 86400000).toLocaleDateString(cs ? 'cs-CZ' : 'en-GB') : '?';
+                const responseDate = pet.submittedAt ? PetitionManager.replyDateText(pet) : '?';
                 const pendingText = t('abbotPetition.columbarium.pending').replace('{date}', submitDate).replace('{responseDate}', responseDate);
                 h += `<div style="font-size:0.8rem; opacity:0.7; font-style:italic;">⏳ ${pendingText}</div>`;
             } else {

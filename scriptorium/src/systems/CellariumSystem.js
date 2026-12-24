@@ -1909,7 +1909,7 @@ const CellariumSystem = {
     } else if (!phase2Built) {
       h += `<div style="font-size:0.72rem; opacity:0.6; font-style:italic;">${lang === 'en' ? 'Requires Phase 2 first.' : 'Nutná nejprve Fáze 2.'}</div>`;
     } else if (petition.status === 'pending') {
-      const remH = Math.max(0, Math.ceil((petition.submittedAt + 86400000 - Date.now()) / 3600000));
+      const remH = PetitionManager.replyHoursLeft(petition);
       h += `<div style="font-size:0.8rem;">⏳ ${lang === 'en' ? 'Awaiting the Abbot\'s reply —' : 'Čeká na odpověď opata —'} <strong>${remH}h</strong></div>`;
     } else if (petition.status === 'approved') {
       h += `<div style="font-size:0.75rem; opacity:0.6; margin-bottom:6px;">${costStr3}</div>`;
@@ -1932,7 +1932,7 @@ const CellariumSystem = {
     } else if (!phase3Built) {
       h += `<div style="font-size:0.72rem; opacity:0.6; font-style:italic;">${lang === 'en' ? 'Requires Phase 3 first.' : 'Nutná nejprve Fáze 3.'}</div>`;
     } else if (petition3.status === 'pending') {
-      const remH = Math.max(0, Math.ceil((petition3.submittedAt + 86400000 - Date.now()) / 3600000));
+      const remH = PetitionManager.replyHoursLeft(petition3);
       h += `<div style="font-size:0.8rem;">⏳ ${lang === 'en' ? 'Awaiting the Abbot\'s reply —' : 'Čeká na odpověď opata —'} <strong>${remH}h</strong></div>`;
     } else if (petition3.status === 'approved') {
       h += `<div style="font-size:0.75rem; opacity:0.6; margin-bottom:6px;">${costStr4}</div>`;
@@ -1969,7 +1969,7 @@ const CellariumSystem = {
       } else if (!prevOk) {
         h += `<div style="font-size:0.72rem; opacity:0.6; font-style:italic;">${lang === 'en' ? 'Requires the previous tier first.' : 'Nutná nejprve předchozí úroveň.'}</div>`;
       } else if (pet.status === 'pending') {
-        const remH = Math.max(0, Math.ceil((pet.submittedAt + 86400000 - Date.now()) / 3600000));
+        const remH = PetitionManager.replyHoursLeft(pet);
         h += `<div style="font-size:0.8rem;">⏳ ${lang === 'en' ? 'Awaiting the Abbot\'s reply —' : 'Čeká na odpověď opata —'} <strong>${remH}h</strong></div>`;
       } else if (pet.status === 'approved') {
         h += `<div style="font-size:0.75rem; opacity:0.6; margin-bottom:6px;">${costStr}</div>`;
@@ -2499,7 +2499,7 @@ const CellariumSystem = {
     if (pet.status === 'pending') {
       const _toGameDate = (ts) => { const d = new Date(ts); return new Date(1465, d.getMonth(), d.getDate()); };
       const sd = pet.submittedAt ? _toGameDate(pet.submittedAt).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-GB') : '?';
-      const rd = pet.submittedAt ? _toGameDate(pet.submittedAt + 86400000).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-GB') : '?';
+      const rd = pet.submittedAt ? PetitionManager.replyDateText(pet) : '?';
       h += `<div style="opacity:0.75; font-size:0.85rem; font-style:italic;">⏳ ${t('abbotPetition.mercenaries.pending').replace('{date}', sd).replace('{responseDate}', rd)}</div>`;
       return h;
     }
@@ -2845,7 +2845,7 @@ const CellariumSystem = {
         if (landPet.status === 'none') {
           actionHtml = `<button onclick="Game.submitAbbotPetition('${landPetKey}')" style="font-size:0.78rem; padding:6px 14px; cursor:pointer;">🏛️ ${lang === 'en' ? 'Ask the Abbot' : 'Požádat opata'}</button>`;
         } else if (landPet.status === 'pending') {
-          actionHtml = `<span style="font-size:0.78rem; opacity:0.7;">⏳ ${lang === 'en' ? 'Abbot considers…' : 'Opat zvažuje…'}</span>`;
+          actionHtml = `<span style="font-size:0.78rem; opacity:0.7;">⏳ ${lang === 'en' ? 'Abbot considers…' : 'Opat zvažuje…'} (${PetitionManager.replyHoursLeft(landPet)} h)</span>`;
         } else if (landPet.status === 'approved') {
           actionHtml = `<button onclick="Game.buyLandParcel('${id}')" style="font-size:0.78rem; padding:6px 14px; cursor:pointer;">${lang === 'en' ? `Buy — ${parcel.price}g` : `Koupit — ${parcel.price}g`}</button>`;
         }
@@ -2984,7 +2984,7 @@ const CellariumSystem = {
         if (p0.status === 'none') {
           phase0Html = `<button onclick="Game.submitGuildPhase0Petition('${id}','${matterKey}')" style="font-size:0.72rem; padding:4px 10px; cursor:pointer; background:rgba(197,160,89,0.15); border:1px solid var(--accent-gold); border-radius:4px;">📜 ${lang === 'en' ? 'Phase 0: Ask Abbot to open negotiations' : '📜 Fáze 0: Požádat opata o zahájení jednání'}</button>`;
         } else if (p0.status === 'pending') {
-          phase0Html = `<span style="font-size:0.72rem; opacity:0.7; font-style:italic;">⏳ ${lang === 'en' ? 'Phase 0: Abbot negotiating (~24h)...' : 'Fáze 0: Opat vyjednává (~24h)...'}</span>`;
+          phase0Html = `<span style="font-size:0.72rem; opacity:0.7; font-style:italic;">⏳ ${lang === 'en' ? 'Phase 0: awaiting the Abbot' : 'Fáze 0: Čeká se na opata'} (${PetitionManager.replyHoursLeft(p0)} h)</span>`;
         } else {
           phase0Html = `<span style="font-size:0.72rem; color:#4CAF50; font-weight:bold;">✅ ${lang === 'en' ? 'Phase 0: Negotiations Open' : 'Fáze 0: Jednání otevřeno'}</span>`;
         }
@@ -3001,7 +3001,7 @@ const CellariumSystem = {
               phase2Html = `<span style="font-size:0.68rem; opacity:0.6; margin-left:8px; font-style:italic;">🔒 Phase 2: ${reason}</span>`;
             }
           } else if (p2.status === 'pending' || p2.status === 'negotiating') {
-            phase2Html = `<span style="font-size:0.72rem; opacity:0.7; margin-left:8px; font-style:italic;">⏳ ${lang === 'en' ? 'Phase 2: Ratification in progress (~24h)' : 'Fáze 2: Ratifikace probíhá (~24h)'}</span>`;
+            phase2Html = `<span style="font-size:0.72rem; opacity:0.7; margin-left:8px; font-style:italic;">⏳ ${lang === 'en' ? 'Phase 2: Ratification in progress' : 'Fáze 2: Ratifikace probíhá'}${GameState.guildPetition && GameState.guildPetition[matterKey] && GameState.guildPetition[matterKey].status === 'pending' ? ` (${PetitionManager.replyHoursLeft(GameState.guildPetition[matterKey])} h)` : ''}</span>`;
           } else if (p2.status === 'granted') {
             phase2Html = `<span style="font-size:0.72rem; color:#4CAF50; font-weight:bold; margin-left:8px;">✅ ${lang === 'en' ? 'Privilege Granted (10% fee)' : 'Privilegium Uděleno (10% poplatek)'}</span>`;
           }
@@ -3794,7 +3794,7 @@ const CellariumSystem = {
           } else if (pStatus === 'pending') {
             const _toGameDate = (ts) => { const d = new Date(ts); return new Date(1465, d.getMonth(), d.getDate()); };
             const sd = pet.submittedAt ? _toGameDate(pet.submittedAt).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-GB') : '?';
-            const rd = pet.submittedAt ? _toGameDate(pet.submittedAt + 86400000).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-GB') : '?';
+            const rd = pet.submittedAt ? PetitionManager.replyDateText(pet) : '?';
             return `<div style="font-size:0.78rem; opacity:0.7; font-style:italic;">⏳ ${t('abbotPetition.' + b.petition_type + '.pending').replace('{date}', sd).replace('{responseDate}', rd)}</div>`;
           }
           return '';

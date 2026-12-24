@@ -206,6 +206,15 @@ const RankSystem = {
         Game.save();
     },
 
+    // The abbot recalls the Prior (AbbotSystem.checkPriorOffice). The way back is
+    // the same as the first time: praise (Laudatio) at a later visitation.
+    recallPrior: function() {
+        GameState.rank.monastic = 'armarius';
+        GameState.rank.priorNomination = false;
+        GameState.rank.rankHistory = GameState.rank.rankHistory || [];
+        GameState.rank.rankHistory.push({ type: 'demotion', from: 'prior', to: 'armarius', ts: Date.now() });
+    },
+
     // MODIFIED: Use t() for rank name and toast
     promoteSecular: function(rankId) {
         if (!GameState.rank) this._initRankState();
