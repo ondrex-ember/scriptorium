@@ -30,7 +30,8 @@ body.design-iluminovana {
    ===================================================================== */
 
 body.design-iluminovana .illum-major-tabs {
-    display: flex !important;
+    /* Preserve JS-owned visibility (inline display:none while locked). */
+    display: flex;
     flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: flex-start !important;
@@ -174,7 +175,8 @@ body.design-iluminovana .illum-major-tabs > .filter-btn.active::after {
    ===================================================================== */
 
 body.design-iluminovana .illum-filter-chips {
-    display: flex !important;
+    /* Preserve JS-owned visibility (inline display:none while locked). */
+    display: flex;
     flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: flex-start !important;

@@ -32,7 +32,8 @@ body.design-iluminovana {
    ===================================================================== */
 
 body.design-iluminovana .illum-minor-tabs {
-    display: flex !important;
+    /* Preserve JS-owned visibility; inline display:none must always win. */
+    display: flex;
     flex-wrap: wrap !important;
     align-items: stretch !important;
     justify-content: flex-start !important;
@@ -63,7 +64,8 @@ body.design-iluminovana .illum-minor-tabs {
 body.design-iluminovana .illum-minor-tab {
     position: relative !important;
 
-    display: inline-flex !important;
+    /* An unavailable workshop stays hidden until its existing game gate opens. */
+    display: inline-flex;
     align-items: center !important;
     justify-content: flex-start !important;
 
