@@ -1,0 +1,192 @@
+/* SCRIPTORIUM — Illuminated / Rubrica et Lumen v1
+   Load after illuminated-library-study.css, before landscape-compact.css.
+   Presentation only; no new state, markup, assets, or JS. */
+
+/* 1. The six manuscript room headings: ink, rubric and painted initial.
+   The text remains the original localized heading (including its accents).
+   Scope to direct root headings: never affect panels or book titles. */
+body.design-iluminovana #main-content > .illum-room > .illum-room-header > h2 {
+    display: inline-block;
+    font-family: "IM Fell English", "Crimson Text", Georgia, serif !important;
+    font-size: clamp(1.65rem, 2.6vw, 2.2rem) !important;
+    font-weight: 400 !important;
+    line-height: 1.23 !important;
+    letter-spacing: .012em !important;
+    text-transform: none !important;
+    color: #492b22 !important;
+    text-shadow: 0 1px 0 rgba(255, 246, 211, .68) !important;
+    max-width: 100% !important;
+    padding-bottom: 0 !important;
+}
+
+/* Small gilded initial, painted in the lapis/red palette already in
+   use throughout the manuscript. No extra text or duplicate letter. */
+body.design-iluminovana #main-content > .illum-room > .illum-room-header > h2::first-letter {
+    font-family: "UnifrakturMaguntia", "Cinzel Decorative", Georgia, serif !important;
+    font-size: 1.12em;
+    font-weight: 400;
+    color: #f2d89a !important;
+    background:
+        radial-gradient(ellipse at 18% 15%, #395a74 0%, transparent 57%),
+        linear-gradient(145deg, #253f5a 18%, #24374a 58%, #71342b 100%) !important;
+    border: 1px solid #b68b43 !important;
+    outline: none;
+    padding: .025em .12em .025em;
+    margin-right: .095em;
+    text-shadow: 0 1px 1px #24170e !important;
+    box-shadow: inset 0 0 0 2px rgba(227, 192, 111, .20),
+                0 1px 2px rgba(65, 36, 16, .22);
+}
+
+/* Retain the pale/golden contrast on the existing dark Scriptorium hero.
+   Keep the same title-row layout and the resource tracker untouched. */
+body.design-iluminovana #main-content > .illum-room.illum-room--hero-ready > .illum-room-header > h2 {
+    color: #f4e1b4 !important;
+    font-size: clamp(1.75rem, 3.1vw, 2.55rem) !important;
+    text-shadow: 0 2px 3px #24170e, 0 0 10px rgba(23, 12, 6, .69) !important;
+}
+
+/* 2. Main rail/dock captions. Use the same manuscript hand, but in a
+   compact, readable size. Czech Script<br>orium becomes one word.
+   No changes to the rail width, dock geometry, or submenu wrapping. */
+body.design-iluminovana .main-nav .nav-btn .nav-label {
+    display: block !important;
+    font-family: "IM Fell English", "Crimson Text", "Times New Roman", Georgia, serif !important;
+    font-size: .79rem !important;
+    font-weight: 400 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    line-height: 1.14 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    max-height: none !important;
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset !important;
+    text-shadow: inherit !important;
+}
+
+body.design-iluminovana .main-nav #nav-lore .nav-label {
+    font-size: .72rem !important;
+}
+
+body.design-iluminovana .main-nav #nav-lore .nav-label br {
+    display: none !important;
+}
+
+/* 3. Lumen: the ScavengeManager already applies and removes these two
+   classes on #nav-lore according to the actual light state.
+   Deliberately do not use .active as the trigger: a selected room is
+   not the same as a lit/unlocked room. No changes to access rules. */
+body.design-iluminovana .main-nav #nav-lore.nav-candle-active {
+    --illum-lumen-core: #ffe8ad;
+    --illum-lumen-edge: #d3a454;
+    --illum-lumen-halo: rgba(245, 188, 84, .83);
+    --illum-lumen-outer: rgba(209, 137, 41, .40);
+    --illum-lumen-reflection: rgba(255, 231, 162, .46);
+    --illum-lumen-period: 3.8s;
+}
+
+body.design-iluminovana .main-nav #nav-lore.nav-torch-active {
+    --illum-lumen-core: #ffcf83;
+    --illum-lumen-edge: #d39a45;
+    --illum-lumen-halo: rgba(249, 167, 56, .88);
+    --illum-lumen-outer: rgba(183, 85, 24, .45);
+    --illum-lumen-reflection: rgba(255, 188, 98, .51);
+    --illum-lumen-period: 2.15s;
+}
+
+/* The miniature itself glows, not the entire button/rail. The halo
+   is static and always perceptible; we only animate internal opacity. */
+body.design-iluminovana .main-nav #nav-lore:is(.nav-candle-active, .nav-torch-active):not(:disabled) .nav-art {
+    position: relative;
+    border-color: var(--illum-lumen-edge) !important;
+    outline-color: var(--illum-lumen-core) !important;
+    filter: sepia(.06) saturate(1.15) brightness(1.12) contrast(1.01) !important;
+    box-shadow:
+        inset 0 0 0 1px var(--illum-lumen-core),
+        0 0 3px 1px var(--illum-lumen-core),
+        0 0 8px 3px var(--illum-lumen-halo),
+        0 0 15px 3px var(--illum-lumen-outer) !important;
+}
+
+/* Reflected light in the miniature, using a child pseudo-element.
+   Existing rail ornament/active-indicator pseudo-elements stay intact. */
+body.design-iluminovana .main-nav #nav-lore:is(.nav-candle-active, .nav-torch-active):not(:disabled) .nav-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 56% 68%, var(--illum-lumen-reflection) 0%, transparent 68%),
+        linear-gradient(145deg, rgba(255, 250, 210, .16), transparent 50%);
+    opacity: .48;
+    animation: illum-lumen-breathe var(--illum-lumen-period) ease-in-out infinite;
+}
+
+@keyframes illum-lumen-breathe {
+    0%, 100% { opacity: .36; }
+    48% { opacity: .90; }
+    72% { opacity: .62; }
+}
+
+/* Portrait dock: preserve the existing dimensions; title and label
+   typography downscale only. No scroll/wrap or resource-bar changes. */
+@media (max-width: 900px) and (orientation: portrait) {
+    body.design-iluminovana #main-content > .illum-room > .illum-room-header > h2,
+    body.design-iluminovana #main-content > .illum-room.illum-room--hero-ready > .illum-room-header > h2 {
+        font-size: clamp(1.48rem, 5.3vw, 1.9rem) !important;
+    }
+    body.design-iluminovana #main-content > .illum-room > .illum-room-header > h2::first-letter {
+        font-size: 1.06em;
+        padding-inline: .09em;
+        margin-right: .075em;
+    }
+    body.design-iluminovana .main-nav .nav-btn .nav-label {
+        font-size: clamp(.60rem, 1.65vw, .76rem) !important;
+        letter-spacing: -.015em !important;
+    }
+    body.design-iluminovana .main-nav #nav-lore .nav-label {
+        font-size: clamp(.55rem, 1.50vw, .70rem) !important;
+    }
+    /* Compact glow radius avoids bleeding over neighboring artwork. */
+    body.design-iluminovana .main-nav #nav-lore:is(.nav-candle-active, .nav-torch-active):not(:disabled) .nav-art {
+        box-shadow:
+            inset 0 0 0 1px var(--illum-lumen-core),
+            0 0 3px 1px var(--illum-lumen-core),
+            0 0 6px 2px var(--illum-lumen-halo),
+            0 0 9px 2px var(--illum-lumen-outer) !important;
+    }
+}
+
+/* Reserve enough typesetting width for wider offline fallback fonts on
+   the smallest docks, then fit that width visually inside the caption.
+   The button itself is not resized. */
+@media (max-width: 400px) and (orientation: portrait) {
+    body.design-iluminovana .main-nav #nav-lore .nav-label {
+        width: 116% !important;
+        max-width: none !important;
+        transform: scaleX(.86) !important;
+        transform-origin: center;
+        letter-spacing: -.01em !important;
+    }
+}
+
+/* Short phone landscape rail has limited vertical space. */
+@media (orientation: landscape) and (max-height: 500px) {
+    body.design-iluminovana .main-nav .nav-btn .nav-label {
+        font-size: .60rem !important;
+    }
+    body.design-iluminovana .main-nav #nav-lore .nav-label {
+        font-size: .55rem !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.design-iluminovana .main-nav #nav-lore:is(.nav-candle-active, .nav-torch-active):not(:disabled) .nav-art::after {
+        animation: none !important;
+        opacity: .70;
+    }
+}
