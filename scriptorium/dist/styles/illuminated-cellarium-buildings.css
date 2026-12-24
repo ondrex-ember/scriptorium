@@ -1,44 +1,44 @@
-/* Aedificia v1.0 — only Cellarium → Buildings in the Illuminated skin.
+/* Aedificia v1.1 — Cellarium → Buildings in all three design modes.
    Art describes the completed project or the real current tier; buttons and locks are unchanged. */
 .aedificia-art { display:none; }
-body.design-iluminovana .aedificia-root { min-width:0; container-type:inline-size; padding:9px !important; color:var(--ink-primary); }
-body.design-iluminovana .aedificia-root .aedificia-title {
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root { min-width:0; container-type:inline-size; padding:9px !important; color:var(--ink-primary); }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-title {
   color:var(--ink-primary) !important; font:700 1.35rem/1.2 'Cinzel',Georgia,serif !important;
   text-align:center; letter-spacing:.08em !important; padding:7px 8px; margin-bottom:12px !important;
   border-bottom:3px double var(--accent-gold);
 }
-body.design-iluminovana .aedificia-root .aedificia-section {
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-section {
   background:color-mix(in srgb,var(--bg-parchment) 75%,transparent) !important;
   border:1px solid var(--accent-gold) !important; border-radius:4px !important;
 }
-body.design-iluminovana .aedificia-root .aedificia-section > summary {
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-section > summary {
   opacity:1 !important; text-transform:none !important; letter-spacing:.015em !important;
   color:var(--ink-primary) !important; font:700 1.12rem/1.2 'Crimson Text',Georgia,serif !important;
   border:3px double #bd954a; border-radius:3px;
   background:linear-gradient(180deg,color-mix(in srgb,var(--bg-parchment) 75%,var(--accent-gold)),var(--bg-card) 48%,var(--bg-parchment));
   box-shadow:inset 0 0 8px #b1894125; min-width:0;
 }
-body.design-iluminovana .aedificia-root .aedificia-section > summary > span { opacity:1 !important; }
-body.design-iluminovana .aedificia-root .aedificia-section:not([open]) > summary > span { transform:rotate(-90deg); }
-body.design-iluminovana .aedificia-root .aedificia-section > div { padding:7px !important; min-width:0; }
-body.design-iluminovana .aedificia-root .aedificia-grid {
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-section > summary > span { opacity:1 !important; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-section:not([open]) > summary > span { transform:rotate(-90deg); }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-section > div { padding:7px !important; min-width:0; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-grid {
   grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)) !important;
   align-items:start !important; gap:7px !important; min-width:0;
 }
-body.design-iluminovana .aedificia-root .aedificia-card {
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-card {
   display:flow-root; min-width:0; overflow-wrap:anywhere; position:relative;
   border:1px solid color-mix(in srgb,var(--accent-gold) 75%,var(--border-color)) !important;
   border-left:3px solid var(--accent-gold) !important;
   border-radius:4px !important; background:var(--bg-parchment) !important;
   padding:10px !important; box-shadow:0 2px 4px #291b121c;
 }
-body.design-iluminovana .aedificia-root .aedificia-card[data-building-status="built"] { border-left-color:#72905e !important; }
-body.design-iluminovana .aedificia-root .aedificia-card[data-building-status="locked"] { border-left-color:#857d6e !important; }
-body.design-iluminovana .aedificia-root .aedificia-card[data-building-status="building"] { border-left-color:#dbab46 !important; }
-body.design-iluminovana .aedificia-root .aedificia-heading { align-items:flex-start !important; gap:9px !important; min-width:0; }
-body.design-iluminovana .aedificia-root .aedificia-heading > div { min-width:0; overflow-wrap:anywhere; }
-body.design-iluminovana .aedificia-root .aedificia-heading > .aedificia-emoji { display:none; }
-body.design-iluminovana .aedificia-root .aedificia-art {
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-card[data-building-status="built"] { border-left-color:#72905e !important; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-card[data-building-status="locked"] { border-left-color:#857d6e !important; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-card[data-building-status="building"] { border-left-color:#dbab46 !important; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-heading { align-items:flex-start !important; gap:9px !important; min-width:0; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-heading > div { min-width:0; overflow-wrap:anywhere; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-heading > .aedificia-emoji { display:none; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-art {
   display:block; float:left; flex:none; width:clamp(78px,32%,116px); height:auto; aspect-ratio:1;
   margin:0 10px 6px 0; border:1px solid #977039; border-radius:3px;
   background-color:#dbc097; background-repeat:no-repeat;
@@ -47,80 +47,132 @@ body.design-iluminovana .aedificia-root .aedificia-art {
   background-position:var(--aedificia-x,0%) var(--aedificia-y,0%);
   box-shadow:0 2px 4px #35241544; box-sizing:border-box;
 }
-body.design-iluminovana .aedificia-root .aedificia-heading > .aedificia-art { float:none; margin:0; }
-body.design-iluminovana .aedificia-root .aedificia-art[data-building-state="locked"] { filter:saturate(.38) brightness(.92); }
-body.design-iluminovana .aedificia-root .aedificia-art[data-building-state="waiting"] { filter:saturate(.65); }
-body.design-iluminovana .aedificia-root .aedificia-art[data-building-state="planned"] { filter:saturate(.78); }
-body.design-iluminovana .aedificia-root .aedificia-project .aedificia-art { width:clamp(96px,25%,166px); }
-body.design-iluminovana .aedificia-root .aedificia-label,
-body.design-iluminovana .aedificia-root .aedificia-heading > div > div:first-child {
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-heading > .aedificia-art { float:none; margin:0; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-art[data-building-state="locked"] { filter:saturate(.38) brightness(.92); }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-art[data-building-state="waiting"] { filter:saturate(.65); }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-art[data-building-state="planned"] { filter:saturate(.78); }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-project .aedificia-art { width:clamp(96px,25%,166px); }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-label,
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-heading > div > div:first-child {
   font:700 1.05rem/1.18 'Crimson Text',Georgia,serif !important;
   color:var(--ink-primary); margin-bottom:5px !important;
 }
-body.design-iluminovana .aedificia-root .aedificia-materials { opacity:1 !important; gap:4px 8px !important; line-height:1.25; }
-body.design-iluminovana .aedificia-root .aedificia-card > .craft-btn {
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-materials { opacity:1 !important; gap:4px 8px !important; line-height:1.25; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-card > .craft-btn {
   max-width:100%; min-width:0 !important; white-space:normal; overflow-wrap:anywhere;
   min-height:38px; text-align:center;
 }
 @container (max-width:640px) {
-  body.design-iluminovana .aedificia-root { padding:5px !important; }
-  body.design-iluminovana .aedificia-root .aedificia-grid { grid-template-columns:minmax(0,1fr) !important; }
-  body.design-iluminovana .aedificia-root .aedificia-card { padding:8px !important; }
-  body.design-iluminovana .aedificia-root .aedificia-card > .craft-btn { min-height:44px; }
-  body.design-iluminovana .aedificia-root .aedificia-art { width:clamp(76px,32%,108px); }
+  body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root { padding:5px !important; }
+  body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-grid { grid-template-columns:minmax(0,1fr) !important; }
+  body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-card { padding:8px !important; }
+  body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-card > .craft-btn { min-height:44px; }
+  body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-art { width:clamp(76px,32%,108px); }
 }
-body.design-iluminovana .aedificia-root [data-building-art="almarium"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="cella"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="horreum"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="ice_pit"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="fabrica"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="fornax_ferraria"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="furnus"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="kovarna"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="pivovar"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="sulci"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="humno"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="uvarium"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="prelum_olei"] { --aedificia-image:url("/ui/illuminated/buildings/prelum-olei.webp"); --aedificia-size:cover; --aedificia-x:50%; --aedificia-y:50%; }
-body.design-iluminovana .aedificia-root [data-building-art="vapenice"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="susarna"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="cerna_kuchyne"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="udirna"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="velky_hmozdir"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="rozen"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="vinea"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="prelum"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="cella_fermentaria"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="foudres"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="cellarium_vini"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="bedna_dilna"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="rabbitry"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="goatpen"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="cowbyre"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="pigsty"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="stable"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="donkeyStall"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="henhouse"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:50.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="sheepfold"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="columbarium"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="kolarna--1"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="unused-construction"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="mill--1"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:0.00000%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="mill-0"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:33.33333%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="mill-1"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:66.66667%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="mill-2"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:100.00000%; --aedificia-y:0.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="kolarna-0"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:0.00000%; --aedificia-y:33.33333%; }
-body.design-iluminovana .aedificia-root [data-building-art="kolarna-1"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:33.33333%; --aedificia-y:33.33333%; }
-body.design-iluminovana .aedificia-root [data-building-art="kolarna-2"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:66.66667%; --aedificia-y:33.33333%; }
-body.design-iluminovana .aedificia-root [data-building-art="kolarna-3"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:100.00000%; --aedificia-y:33.33333%; }
-body.design-iluminovana .aedificia-root [data-building-art="dormitorium_i"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:0.00000%; --aedificia-y:66.66667%; }
-body.design-iluminovana .aedificia-root [data-building-art="dormitorium_ii"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:33.33333%; --aedificia-y:66.66667%; }
-body.design-iluminovana .aedificia-root [data-building-art="dormitorium_iii"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:66.66667%; --aedificia-y:66.66667%; }
-body.design-iluminovana .aedificia-root [data-building-art="study-building"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:100.00000%; --aedificia-y:66.66667%; }
-body.design-iluminovana .aedificia-root [data-building-art="well-none"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:0.00000%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="well-basic"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:33.33333%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="well-stone"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:66.66667%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="well-blessed"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:100.00000%; --aedificia-y:100.00000%; }
-body.design-iluminovana .aedificia-root [data-building-art="knihovna_grade_i"] { --aedificia-image:url("/ui/illuminated/library/study/room-v12.webp"); --aedificia-size:cover; --aedificia-x:50%; --aedificia-y:50%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="almarium"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="cella"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="horreum"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="ice_pit"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="fabrica"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="fornax_ferraria"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="furnus"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="kovarna"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="pivovar"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="sulci"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="humno"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="uvarium"] { --aedificia-image:url("/ui/illuminated/buildings/storage-workshops.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="prelum_olei"] { --aedificia-image:url("/ui/illuminated/buildings/prelum-olei.webp"); --aedificia-size:cover; --aedificia-x:50%; --aedificia-y:50%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="vapenice"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="susarna"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="cerna_kuchyne"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="udirna"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="velky_hmozdir"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="rozen"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="vinea"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="prelum"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="cella_fermentaria"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="foudres"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="cellarium_vini"] { --aedificia-image:url("/ui/illuminated/buildings/workshops-winery.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="bedna_dilna"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="rabbitry"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="goatpen"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="cowbyre"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="pigsty"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="stable"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="donkeyStall"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="henhouse"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:50.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="sheepfold"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:0.00000%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="columbarium"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:33.33333%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="kolarna--1"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:66.66667%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="unused-construction"] { --aedificia-image:url("/ui/illuminated/buildings/farmyard.webp"); --aedificia-size:400% 300%; --aedificia-x:100.00000%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="mill--1"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:0.00000%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="mill-0"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:33.33333%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="mill-1"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:66.66667%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="mill-2"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:100.00000%; --aedificia-y:0.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="kolarna-0"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:0.00000%; --aedificia-y:33.33333%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="kolarna-1"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:33.33333%; --aedificia-y:33.33333%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="kolarna-2"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:66.66667%; --aedificia-y:33.33333%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="kolarna-3"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:100.00000%; --aedificia-y:33.33333%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="dormitorium_i"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:0.00000%; --aedificia-y:66.66667%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="dormitorium_ii"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:33.33333%; --aedificia-y:66.66667%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="dormitorium_iii"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:66.66667%; --aedificia-y:66.66667%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="study-building"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:100.00000%; --aedificia-y:66.66667%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="well-none"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:0.00000%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="well-basic"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:33.33333%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="well-stone"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:66.66667%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="well-blessed"] { --aedificia-image:url("/ui/illuminated/buildings/progression.webp"); --aedificia-size:400% 400%; --aedificia-x:100.00000%; --aedificia-y:100.00000%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="knihovna_grade_i"] { --aedificia-image:url("/ui/illuminated/library/study/room-v12.webp"); --aedificia-size:cover; --aedificia-x:50%; --aedificia-y:50%; }
 
-body.design-iluminovana .aedificia-root [data-building-art="kolarna--1"][data-building-state="building"] { --aedificia-x:100%; --aedificia-y:100%; }
+body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root [data-building-art="kolarna--1"][data-building-state="building"] { --aedificia-x:100%; --aedificia-y:100%; }
+
+/* Humble: keep the illustrations and responsive card geometry, but use
+   thin ink rules and flat, restrained surfaces from the chosen palette. */
+body.design-pokorna .aedificia-root .aedificia-title {
+  border-bottom:1px solid var(--ink-secondary); letter-spacing:.025em !important;
+  font-family:'Crimson Text',Georgia,serif !important;
+}
+body.design-pokorna .aedificia-root .aedificia-section {
+  background:var(--bg-card) !important;
+  border-color:var(--border-color) !important; border-radius:3px !important;
+}
+body.design-pokorna .aedificia-root .aedificia-section > summary {
+  background:var(--bg-parchment);
+  border:1px solid var(--border-color); border-radius:2px; box-shadow:none;
+}
+body.design-pokorna .aedificia-root .aedificia-card {
+  background:var(--bg-parchment) !important;
+  border:1px solid var(--border-color) !important;
+  border-left:3px solid var(--ink-secondary) !important;
+  border-radius:3px !important; box-shadow:none;
+}
+body.design-pokorna .aedificia-root .aedificia-card[data-building-status="built"] { border-left-color:#72905e !important; }
+body.design-pokorna .aedificia-root .aedificia-card[data-building-status="locked"] { border-left-color:#857d6e !important; }
+body.design-pokorna .aedificia-root .aedificia-card[data-building-status="building"] { border-left-color:#dbab46 !important; }
+body.design-pokorna .aedificia-root .aedificia-art {
+  border-color:var(--ink-secondary); box-shadow:none; border-radius:2px;
+}
+
+/* Vanity: retain the existing gilded, Art Deco-inspired frame and
+   the current seasonal/night palette rather than importing a new skin. */
+body.design-marniva .aedificia-root .aedificia-section {
+  background:var(--bg-card) !important; border-color:var(--accent-gold) !important;
+}
+body.design-marniva .aedificia-root .aedificia-section > summary {
+  border-color:var(--accent-gold);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg-parchment) 75%,var(--accent-gold)),var(--bg-card) 48%,var(--bg-parchment));
+}
+body.design-marniva .aedificia-root .aedificia-card {
+  background:linear-gradient(140deg,color-mix(in srgb,var(--bg-parchment) 86%,var(--accent-gold)),var(--bg-parchment) 72%) !important;
+  outline:1px solid color-mix(in srgb,var(--accent-gold) 40%,transparent);
+  outline-offset:-4px; box-shadow:0 3px 9px var(--shadow);
+}
+body.design-marniva .aedificia-root .aedificia-art {
+  border-color:var(--accent-gold); box-shadow:0 2px 6px var(--shadow);
+}
+/* In portrait phones, old browsers without container queries retain
+   a single column; the real container rules handle tablet widths. */
+@media(max-width:640px) {
+  body:is(.design-pokorna,.design-marniva,.design-iluminovana) .aedificia-root .aedificia-grid {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
