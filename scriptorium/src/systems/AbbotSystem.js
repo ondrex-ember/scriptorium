@@ -47,9 +47,8 @@ const AbbotSystem = {
         since: '1459',
         motto: 'Fides sine dubio',
         motto_en_gloss: 'Faith without doubt',
-        // Cesta k portrétu — až Bouvarde dodá soubor, nahradí se tímhle
-        // řetězcem (zatím null = zobrazí se ozdobný placeholder v rámečku).
-        portraitUrl: null,
+        // Cesta k portrétu (public/portraits/, 192×232 px); null = placeholder.
+        portraitUrl: '/portraits/abbot-bernard.webp',
         note_cs: 'Třináctý opat od založení. Často na cestách mezi klášterem a Olomouckým opatstvím — jedná s biskupstvím, dohlíží na záležitosti řádu ve městě.',
         note_en: 'The thirteenth abbot since the founding. Often travelling between the monastery and the Olomouc Abbey — dealing with the bishopric, overseeing the order\'s affairs in the city.',
         deputyName: 'Augustin',
@@ -400,7 +399,7 @@ const AbbotSystem = {
 
     // Portrétní medailon — dvojitý zlatý rám, zaoblené dolní rohy (mirror
     // románského okna/výklenku), rohové kudrlinky, placeholder dokud
-    // Bouvarde nedodá skutečný soubor (CURRENT.portraitUrl zůstává null).
+    // Bouvarde nedodá skutečný soubor (portraitUrl zůstává null).
     _portraitFrame: function (portraitUrl) {
         // abbot-persona-mrd (9.8.2026) — přednost živému Chronicon snapshotu
         // (abbot.portrait, nastaví GM přes "Dekret opata" panel), fallback
