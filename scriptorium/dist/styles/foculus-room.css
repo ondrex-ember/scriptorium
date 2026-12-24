@@ -31,6 +31,9 @@
   --hearth-x:28.55%; --hearth-y:27.45%; --hearth-w:42.62%; --hearth-h:59.07%;
   --window-x:18.3%; --window-y:39.7%; --window-w:3.1%; --window-h:22.2%;
   --torch-x:73.55%; --torch-y:47.55%; --candle-x:82.46%; --candle-y:60.0%;
+  /* Wick of the painted candle on the LEFT of the mantel. */
+  --mantel-x:40.0%; --mantel-wick-y:38.85%; --mantel-glow:0;
+  --mantel-flame-power:1; --mantel-flame-speed:.48s;
   --fire-x:50%; --fire-y:68.8%; --cat-bottom:15.5%; --floor:14%;
   --ambient:1.04; --window-color:#b8d7e5; --window-intensity:.18;
   --day-beam:.10; --fire-glow:0; --torch-glow:0; --candle-glow:0;
@@ -44,6 +47,7 @@
     --hearth-x:21.7%; --hearth-y:31.3%; --hearth-w:56.4%; --hearth-h:45.8%;
     --window-x:14.5%; --window-y:39.55%; --window-w:4.15%; --window-h:17.2%;
     --torch-x:79.85%; --torch-y:40.9%; --candle-x:85.02%; --candle-y:54%;
+    --mantel-x:37.12%; --mantel-wick-y:39.75%;
     --fire-x:50%; --fire-y:64%; --cat-bottom:24%; --floor:20.8%;
   }
 }
@@ -53,6 +57,7 @@
     --hearth-x:21.7%; --hearth-y:31.3%; --hearth-w:56.4%; --hearth-h:45.8%;
     --window-x:14.5%; --window-y:39.55%; --window-w:4.15%; --window-h:17.2%;
     --torch-x:79.85%; --torch-y:40.9%; --candle-x:85.02%; --candle-y:54%;
+    --mantel-x:37.12%; --mantel-wick-y:39.75%;
     --fire-x:50%; --fire-y:64%; --cat-bottom:24%; --floor:20.8%;
   }
 }
@@ -75,6 +80,7 @@
     radial-gradient(ellipse at var(--fire-x) var(--fire-y), rgba(250,142,54,var(--fire-glow)) 0%, transparent 36%),
     radial-gradient(ellipse at var(--torch-x) calc(var(--torch-y) - 5%), rgba(252,144,50,var(--torch-glow)) 0%, transparent 26%),
     radial-gradient(ellipse at var(--candle-x) calc(var(--candle-y) - 4%), rgba(255,199,97,var(--candle-glow)) 0%, transparent 22%),
+    radial-gradient(ellipse at var(--mantel-x) var(--mantel-wick-y), rgba(255,190,103,var(--mantel-glow)) 0%, transparent 29%),
     radial-gradient(ellipse at calc(var(--window-x) + 2%) 63%,rgba(175,211,239,var(--day-beam)),transparent 39%);
   mix-blend-mode:screen; transition:opacity .4s; animation:foculus-light-breathe 3.9s ease-in-out infinite;
 }
@@ -132,6 +138,36 @@
 }
 #foculus-stage .foculus-lamp[data-kind="candle"] .foculus-lamp-flame { width:max(9px,1.46cqw); }
 @keyframes foculus-frames4 { to { background-position:100% 0 } }
+/* Fixed room candle: painted wax and candlestick remain part of the artwork.
+   The flame's base is pinned to the wick in both independent compositions.
+   Hit target remains >=44px also on a small portrait display. */
+#foculus-stage .foculus-mantel {
+  position:absolute; z-index:8; left:var(--mantel-x); top:var(--mantel-wick-y);
+  width:max(44px,5cqw); height:max(44px,6cqw);
+  transform:translate(-50%,-40%); display:block; overflow:visible;
+  border:0!important; padding:0!important; margin:0!important; border-radius:6px;
+  background:transparent!important; box-shadow:none!important;
+  color:#e7ca91; cursor:pointer; touch-action:manipulation;
+}
+#foculus-stage .foculus-mantel:focus-visible { outline:2px solid #e8c67b!important; outline-offset:3px; }
+#foculus-stage .foculus-mantel:hover { outline:1px solid #eac67e75; background:#eac67e0a!important; }
+#foculus-stage .foculus-mantel[data-available="true"][data-burning="false"]::after {
+  content:"+"; display:grid; place-items:center; position:absolute; top:1px; right:1px;
+  width:16px; height:16px; border:1px solid #c9a263; border-radius:50%;
+  font:700 14px/1 Georgia,serif; color:#f8e1ae; background:#302218d9; box-shadow:0 0 7px #dca35b40;
+  pointer-events:none;
+}
+#foculus-stage .foculus-mantel-flame {
+  position:absolute; left:50%; bottom:60%; width:max(8px,1.42cqw); aspect-ratio:11/16;
+  transform-origin:50% 100%; transform:translateX(-50%) scale(var(--mantel-flame-power));
+  background:url('../ui/foculus/flame.png') 0 0 / 400% 100% no-repeat;
+  image-rendering:pixelated; pointer-events:none; filter:drop-shadow(0 0 6px #ffc166);
+  animation:foculus-frames4 var(--mantel-flame-speed) steps(3,end) infinite;
+}
+#foculus-stage .foculus-mantel-flame[hidden] { display:none!important; }
+#foculus-stage .foculus-mantel[data-item="candle_wax"] .foculus-mantel-flame { filter:brightness(1.09) drop-shadow(0 0 6px #ffcf82); }
+#foculus-unlocked #foculus-mantel-caption[data-burning="true"] { border-color:#c49b58!important; color:#ffdda0!important; }
+
 /* Native cat actor continues to mount and handle her original clicks. */
 #foculus-stage #cat-lane-top {
   position:absolute; left:50%; transform:translateX(-50%); bottom:var(--cat-bottom);
