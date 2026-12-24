@@ -457,25 +457,25 @@ const AbbotSystem = {
                         <div style="font-size:0.78rem; margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
                             ${this.getCurrentTraits().map(tr => `<span style="background:rgba(197,160,89,0.15); border-radius:4px; padding:2px 8px;" title="${isCs ? tr.desc_cs : tr.desc_en}">${isCs ? tr.name_cs : tr.name_en}</span>`).join('')}
                         </div>
+                        <div style="font-size:0.8rem; opacity:0.8; margin-top:10px; font-style:italic;">${isCs ? c.note_cs : c.note_en}</div>
+                        <div style="font-size:0.8rem; margin-top:10px; padding-top:10px; border-top:1px solid rgba(197,160,89,0.2);">
+                            ${this._favorFuzzy(favor, isCs)}
+                        </div>
+                        ${(() => {
+                            const heat = Math.round((GameState.secrets && GameState.secrets.inquisitionHeat) || 0);
+                            const color = heat >= 60 ? '#c0392b' : heat >= 30 ? '#c5a059' : '#5a9a5a';
+                            return `<div style="font-size:0.78rem; margin-top:8px;">
+                                👁️ ${isCs ? 'Podezření' : 'Suspicion'}: <strong style="color:${color};">${heat}/100</strong>
+                                <span style="opacity:0.6; font-style:italic;"> — ${isCs ? 'vysoké podezření drží opata pryč, v Olomouci' : 'high suspicion keeps the abbot away, in Olomouc'}</span>
+                            </div>`;
+                        })()}
                     </div>
                 </div>
-                <div style="font-size:0.8rem; opacity:0.8; margin-top:10px; font-style:italic;">${isCs ? c.note_cs : c.note_en}</div>
                 ${this._ornateDivider()}
                 <div style="font-size:0.8rem;">
                     👤 <strong>${c.deputyName}</strong> — ${isCs ? 'zástupce opata' : "abbot's deputy"}
                     <div style="font-size:0.78rem; opacity:0.75; font-style:italic; margin-top:2px;">${isCs ? c.deputyNote_cs : c.deputyNote_en}</div>
                 </div>
-                <div style="font-size:0.8rem; margin-top:10px; padding-top:10px; border-top:1px solid rgba(197,160,89,0.2);">
-                    ${this._favorFuzzy(favor, isCs)}
-                </div>
-                ${(() => {
-                    const heat = Math.round((GameState.secrets && GameState.secrets.inquisitionHeat) || 0);
-                    const color = heat >= 60 ? '#c0392b' : heat >= 30 ? '#c5a059' : '#5a9a5a';
-                    return `<div style="font-size:0.78rem; margin-top:8px;">
-                        👁️ ${isCs ? 'Podezření' : 'Suspicion'}: <strong style="color:${color};">${heat}/100</strong>
-                        <span style="opacity:0.6; font-style:italic;"> — ${isCs ? 'vysoké podezření drží opata pryč, v Olomouci' : 'high suspicion keeps the abbot away, in Olomouc'}</span>
-                    </div>`;
-                })()}
             </div>
             ${this._chroniconLiveSection(isCs)}
             ${(() => {

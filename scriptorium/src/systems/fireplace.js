@@ -287,7 +287,8 @@ const FireplaceSystem = {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         const card = `background:rgba(0,0,0,0.05);padding:16px;border-radius:10px;border-left:3px solid var(--accent-gold);margin-bottom:12px;`;
         const row = `display:flex;justify-content:space-between;margin-bottom:6px;`;
-        let h = '';
+        // Dvě skupiny = dva sloupce na širším displeji (.foculus-cards v shell.html).
+        let h = '<div class="foculus-vigor">';
 
         // ── Sekce Vigor (sytost/únava/vigor + Nona + Meditace + jíst/pít) ──
         if (typeof VigorSystem !== 'undefined' && VigorSystem.renderFullDisplay) {
@@ -304,6 +305,8 @@ const FireplaceSystem = {
                 <span style="opacity:0.6; font-size:0.85rem;">→ Persona</span>
             </div></div>`;
         }
+
+        h += '</div><div class="foculus-status">';
 
         // ── Sekce Stav (zápisky / groše / rank / techy / poslední kronika) ──
         let stav = `<div style="${card}"><h4 style="margin:0 0 10px 0;color:var(--ink-primary);">📊 ${t('fireplace.dashStav')}</h4>`;
@@ -403,7 +406,7 @@ const FireplaceSystem = {
         if (fliesTxt) env += `<div style="display:flex;justify-content:space-between;"><span>🪰</span><span style="opacity:0.85;">${fliesTxt}</span></div>`;
 
         env += `</div>`;
-        h += env;
+        h += env + '</div>';
 
         // Fireside rumours are no longer part of the dashboard — see _renderGossip()
         // (own container, rendered outside the 1 s innerHTML rebuild).
@@ -1336,7 +1339,7 @@ const FireplaceSystem = {
             if (techNotice) techNotice.style.display = 'none';
             if (dash) {
                 this._setHtml(dash, this._renderDashboard());
-                dash.style.display = 'block';
+                dash.style.display = ''; // block / contents určuje CSS (.foculus-cards)
             }
             if (teaEl) {
                 this._ensureTeaState();

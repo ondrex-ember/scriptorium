@@ -1963,6 +1963,51 @@
             }
         }
 
+        /* ═══ Foculus — karty vedle sebe na širším displeji ═══
+           Řídí se šířkou obsahu (container query), ne okna: lišta a max-width
+           se mezi designy liší. Pod 620 px zůstává jeden sloupec.
+           Každá skupina má pevný sloupec, takže karty při změně obsahu
+           (vaření čaje, sušení) nepřeskakují jinam. */
+        .foculus-cards { container-type: inline-size; }
+
+        @container (min-width: 620px) {
+            .foculus-cards-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                column-gap: 16px;
+                align-items: start;
+                margin-top: 12px;
+            }
+            #foculus-dashboard { display: contents; }
+            #foculus-tea, #foculus-incense { margin-top: 0 !important; }
+            #foculus-incense {
+                padding: 14px;
+                border-radius: 10px;
+                border-left: 3px solid var(--accent-gold);
+                background: rgba(0, 0, 0, 0.05);
+                margin-bottom: 12px;
+            }
+            .foculus-status {
+                grid-column: 1 / -1;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                column-gap: 16px;
+                align-items: start;
+            }
+            /* Prostředí (nejvyšší karta) vpravo, Stav a Čas pod sebou vlevo */
+            .foculus-status > :last-child { grid-column: 2; grid-row: 1 / span 2; }
+        }
+
+        @container (min-width: 930px) and (max-width: 1239.98px) {
+            .foculus-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .foculus-status { display: block; grid-column: auto; }
+        }
+
+        @container (min-width: 1240px) {
+            .foculus-cards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .foculus-status { grid-column: span 2; }
+        }
+
         /* ═══ Foculus — zvěsti u ohně (banderola) — foculus-gossip-ui-mrd, 6.12.2026 ═══
            Pevná rezervovaná výška (3 řádky) → žádný layout shift při výměně textu.
            Animace jen opacity/transform. Papír má vlastní barvy (světlý/tmavý),
@@ -4707,9 +4752,16 @@
                                 technologie Meteorologica.
                             </div>
                         </div>
-                        <div id="foculus-tea" style="display:none; margin-top:12px;"></div>
-                        <div id="foculus-incense" style="display:none; margin-top:12px;"></div>
-                        <div id="foculus-dashboard" style="display:none; margin-top:12px;"></div>
+                        <!-- Karty vedle sebe podle šířky obsahu — viz .foculus-cards v <style> -->
+                        <div class="foculus-cards">
+                            <div class="foculus-cards-grid">
+                                <div class="foculus-rituals">
+                                    <div id="foculus-tea" style="display:none; margin-top:12px;"></div>
+                                    <div id="foculus-incense" style="display:none; margin-top:12px;"></div>
+                                </div>
+                                <div id="foculus-dashboard" style="display:none; margin-top:12px;"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
