@@ -3917,6 +3917,14 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
             leave_res: 'Thou turned and went about thy business. Let the Abbot manage his own affairs — thou hast enough work of thine own.',
         },
     },
+    houseBonds: {
+        title: 'Bonds',
+        titleLay: 'Bonds with the brothers',
+        titleHead: 'Bonds at the Head of the House',
+        note: 'Who gets along with whom, and who does not. It has no bearing on work.',
+        waiting: 'More bonds will show once these men join the monastery: {names}.',
+        role: { abbot: 'abbot', prior: 'prior', chaplain: "the abbot's chaplain", elder: 'waits in the order', lay: 'lay brother' },
+    },
     abbotTab: {
         priorLabel: 'the Prior',
         priorAppointed: 'Abbot Bernard named him to the office with the counsel of the chapter. While the abbot travels, he runs the house, keeps its discipline and writes letters in his name.',

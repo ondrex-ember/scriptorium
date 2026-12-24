@@ -605,6 +605,8 @@ const SaeculumSystem = {
       h += `</div></div>`;
     }
 
+    h += HouseBonds.forPerson(b.rosterId);
+
     // ── Flavor text — krátká, denně se měnící hláška, čistě kosmetická ──
     if (rec && rec.quotes) {
       const dayIdx = Math.floor(Date.now() / 86400000) + b.id.length; // mění se denně, jiné per bratr
@@ -796,6 +798,7 @@ const SaeculumSystem = {
         h += `</div>`;
       }
     }
+    h += HouseBonds.forPerson(k.rosterId);
 
     // ── Stav / přiřazení úkolu ──
     h += `<div style="border-top:1px solid rgba(197,160,89,0.3); margin-top:8px; padding-top:8px;">`;

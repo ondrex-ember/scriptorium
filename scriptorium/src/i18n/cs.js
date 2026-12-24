@@ -2933,6 +2933,14 @@ const STRINGS_cs = {
             leave_res: 'Otočili jste se a odešli po svých. Ať si opat řeší své záležitosti sám — vy máte dost práce vlastní.',
         },
     },
+    houseBonds: {
+        title: 'Vztahy',
+        titleLay: 'Vztahy s bratry',
+        titleHead: 'Vztahy v čele domu',
+        note: 'Kdo si s kým rozumí a kdo ne. Na práci to nemá vliv.',
+        waiting: 'Další vztahy se ukážou, až do kláštera přijde: {names}.',
+        role: { abbot: 'opat', prior: 'prior', chaplain: 'opatův kaplan', elder: 'čeká v řádu', lay: 'konvrš' },
+    },
     abbotTab: {
         priorLabel: 'Prior (převor)',
         priorAppointed: 'Do úřadu ho jmenoval opat Bernard po poradě s kapitulou. Když je opat na cestách, vede dům, dohlíží na kázeň a píše dopisy jeho jménem.',

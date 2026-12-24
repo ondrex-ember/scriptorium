@@ -539,6 +539,7 @@ const AbbotSystem = {
                 </div>
             </div>`;
             })()}
+            ${HouseBonds.forHead()}
             <div style="font-size:0.72rem; opacity:0.6; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:8px;">${isCs ? 'Rodokmen opatů' : 'Lineage of Abbots'}</div>
             <div>${lineageHtml}</div>
         `;
