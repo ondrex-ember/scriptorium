@@ -408,9 +408,9 @@ const AbbotSystem = {
             ? ChroniconSystem._snap.abbot.portrait : null;
         const url = liveUrl || portraitUrl;
         return `
-            <div style="position:relative; width:110px; height:130px; flex-shrink:0;">
-                <div style="position:absolute; inset:0; border:3px double #c5a059; border-radius:6px 6px 36px 36px; background:linear-gradient(180deg, rgba(197,160,89,0.10), rgba(197,160,89,0.02)); box-shadow:0 2px 6px rgba(0,0,0,0.15);"></div>
-                <div style="position:absolute; inset:7px; border-radius:3px 3px 30px 30px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.12);">
+            <div style="position:relative; width:206px; height:246px; flex-shrink:0;">
+                <div style="position:absolute; inset:0; border:3px double #c5a059; border-radius:8px 8px 66px 66px; background:linear-gradient(180deg, rgba(197,160,89,0.10), rgba(197,160,89,0.02)); box-shadow:0 2px 6px rgba(0,0,0,0.15);"></div>
+                <div style="position:absolute; inset:7px; border-radius:4px 4px 60px 60px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.12);">
                     ${url
                         ? `<img src="${url}" alt="" style="width:100%; height:100%; object-fit:cover;">`
                         : `<span style="font-size:2.4rem; opacity:0.3;">🧔</span>`}
@@ -447,9 +447,9 @@ const AbbotSystem = {
         el.innerHTML = `
             <div style="background:rgba(197,160,89,0.07); border:2px double rgba(197,160,89,0.4); border-radius:10px; padding:16px 18px; margin-bottom:16px;">
                 <div style="font-size:0.72rem; opacity:0.6; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:10px; text-align:center;">${this.MONASTERY_NAME_LAT}</div>
-                <div style="display:flex; gap:16px; align-items:flex-start;">
+                <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; align-items:flex-start;">
                     ${this._portraitFrame(c.portraitUrl)}
-                    <div style="flex:1;">
+                    <div style="flex:1 1 220px;">
                         <div style="font-size:1.05rem; font-weight:bold;">${c.name}</div>
                         <div style="font-size:0.76rem; opacity:0.65; margin-bottom:4px;">${isCs ? 'nar.' : 'b.'} ${c.born} — ${isCs ? ordinal + '. opat, od' : ordinal + 'th abbot, since'} ${c.since}</div>
                         <div style="font-size:0.78rem; margin-bottom:4px;">${this.LOCATIONS[GameState.abbotLocation || 'present'].icon} ${isCs ? this.LOCATIONS[GameState.abbotLocation || 'present'].name_cs : this.LOCATIONS[GameState.abbotLocation || 'present'].name_en}</div>
@@ -527,8 +527,9 @@ const AbbotSystem = {
             : [];
         const relHtml = relEntries.map(([id, val]) => {
             const color = val > 20 ? '#5a9a5a' : val < -5 ? '#c0392b' : '#a0722d';
-            const sign = val > 0 ? '+' : '';
-            return `<span style="display:inline-block; margin:2px 6px 2px 0; font-size:0.76rem;">${nameById[id]}: <strong style="color:${color};">${sign}${val}</strong></span>`;
+            const shown = Math.round(val);
+            const sign = shown > 0 ? '+' : '';
+            return `<span style="display:inline-block; margin:2px 6px 2px 0; font-size:0.76rem;">${nameById[id]}: <strong style="color:${color};">${sign}${shown}</strong></span>`;
         }).join('');
 
         return `
