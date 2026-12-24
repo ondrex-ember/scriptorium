@@ -626,3 +626,397 @@ body:is(.theme-dark,.theme-night) :is(#foculus-unlocked,#foculus-locked) {
 @container foculus-page (max-width:600px) {
   #foculus-locked { border-width:25px 19px!important; padding:8px!important; }
 }
+
+
+/* ─── Foculus v1.3 — the three-bay illustrated warming hall ───
+   Full-width artwork, not a frame around a dashboard. The existing live room
+   is an inset perspective through the central arch. Functional controls occupy
+   its two adjoining bays, with no UI overlays on the central actor layer. */
+#foculus-unlocked {
+  border:0!important;
+  border-image:none!important;
+  border-radius:0!important;
+  padding:0!important;
+  min-width:0;
+  background:
+    linear-gradient(180deg,transparent 0 42%,#1b100b25 72%,#1b100b60 100%),
+    url('../ui/foculus/hall-wide.webp') center top / 100% auto no-repeat,
+    repeating-linear-gradient(0deg,#2c1e16 0 34px,#1b130f 35px 37px,#3c291b 38px 39px),
+    #24190f;
+  box-shadow:inset 0 0 0 1px #8e633b,0 6px 21px #1a100a85;
+}
+#foculus-unlocked::before {
+  content:"";
+  pointer-events:none;position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(ellipse at 50% 32%,#d89b4c15 0%,transparent 42%),
+    linear-gradient(90deg,#0d09072c,transparent 9% 91%,#0d09072c);
+}
+#foculus-unlocked:has(#foculus-stage[data-phase="night"])::before {
+  background:linear-gradient(180deg,#100e1725,#0b080622);
+}
+#foculus-unlocked .foculus-hall {
+  --fc-ink:#f4e3bf;
+  --fc-ink-soft:#d9c39c;
+  --fc-gold:#e5bd78;
+  --fc-paper-a:#433022;
+  --fc-paper-b:#2b1d14;
+  --fc-edge:#ac8450;
+  --fc-button-a:#77502b;
+  --fc-button-b:#432919;
+  --fc-button-ink:#fff1ce;
+  --fc-disabled:#3a2c20;
+  --fc-disabled-ink:#cabb9c;
+  position:relative;
+  display:grid;
+  align-items:start;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:"center center" "west east";
+  gap:15px;
+  padding:clamp(54px,8cqw,136px) 5.2% 12%;
+  box-sizing:border-box;
+  min-height:66.6667cqw;
+}
+#foculus-unlocked .foculus-center { grid-area:center;min-width:0; }
+#foculus-unlocked .foculus-west { grid-area:west; }
+#foculus-unlocked .foculus-east { grid-area:east; }
+#foculus-unlocked .foculus-wing {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:8px;
+  align-self:start;
+}
+#foculus-unlocked .foculus-wing:empty { display:none; }
+#foculus-unlocked .foculus-room {
+  margin:0;
+  padding:0;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#foculus-unlocked #foculus-stage {
+  width:100%;
+  background:transparent;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  /* Only the outside edges blend into the continuous architectural painting.
+     Sprite coordinates, actual stage proportions and click targets are untouched. */
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 7%,#000 94%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0%,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 7%,#000 94%,transparent 100%);
+  mask-composite:intersect;
+}
+#foculus-unlocked #foculus-stage .foculus-vignette {
+  box-shadow:inset 0 0 clamp(10px,2.5cqw,30px) 2px #160b0655;
+}
+#foculus-unlocked .foculus-caption {
+  margin:0 clamp(4px,1cqw,12px);
+  padding:7px 8px;
+  border:0;
+  border-top:1px solid #98724875;
+  border-bottom:1px solid #98724875;
+  border-radius:0;
+  background:linear-gradient(90deg,#24180e10,#2c1c12e6 12% 88%,#24180e10);
+  box-shadow:none;
+  color:#e7d0a6;
+}
+#foculus-unlocked .foculus-caption button {
+  background:linear-gradient(160deg,#38261bdc,#1c130dce)!important;
+  border:1px solid #a87c435c!important;
+  box-shadow:none!important;
+  min-height:36px;
+}
+#foculus-unlocked #foculus-gossip {
+  min-width:0!important;
+  width:100%;
+  margin:14px 0 0;
+}
+#foculus-unlocked #foculus-tech-locked {
+  margin:14px 0 0!important;
+  --ink-primary:var(--fc-ink);--accent-gold:var(--fc-gold);
+  color:var(--fc-ink)!important;
+  background:#21150cdd!important;
+  border:1px solid #9a7145!important;
+  box-shadow:inset 0 0 0 2px #442b19;
+}
+
+/* Collapsible household plaques: clear icon+title, tiny useful live summary
+   for fuel, Vigor, state, time and weather. Each is a native <details>. */
+#foculus-unlocked #foculus-tea,
+#foculus-unlocked #foculus-dashboard {
+  margin:0!important;
+  min-width:0;
+}
+#foculus-unlocked #foculus-dashboard { display:block; }
+#foculus-unlocked #foculus-tea > .foculus-fold + .foculus-fold,
+#foculus-unlocked #foculus-dashboard > .foculus-fold + .foculus-fold { margin-top:8px!important; }
+#foculus-unlocked .foculus-fold {
+  display:block;
+  min-width:0!important;
+  width:100%;
+  max-width:100%;
+  padding:0!important;
+  margin:0;
+  border:0!important;
+  box-sizing:border-box;
+  background:transparent!important;
+  color:var(--fc-ink);
+  box-shadow:0 3px 8px #0e08069c;
+}
+#foculus-unlocked .foculus-fold[hidden],
+#foculus-unlocked .foculus-fold:not([open]) > .fc-panel-content { display:none!important; }
+#foculus-unlocked .fc-fold-summary {
+  display:flex!important;
+  align-items:center;
+  gap:8px;
+  position:relative;
+  cursor:pointer;
+  min-width:0;
+  min-height:58px;
+  list-style:none;
+  box-sizing:border-box;
+  padding:4px 8px 4px 4px;
+  border:1px solid #b78b52;
+  border-radius:3px;
+  background:
+    linear-gradient(102deg,#160d08f2,#372315f5 50%,#25170fea),
+    repeating-linear-gradient(0deg,#5b371925 0 1px,transparent 1px 5px);
+  box-shadow:inset 0 0 0 2px #150c07, inset 0 0 0 3px #8b61364a,0 2px 6px #0804038a;
+  color:#f6e5bb;
+  font-family:inherit;
+  font-size:clamp(.87rem,1.05cqw,1.06rem);
+  line-height:1.16;
+  text-shadow:0 1px 2px #000b;
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#foculus-unlocked .fc-fold-summary::-webkit-details-marker { display:none; }
+#foculus-unlocked .fc-fold-summary::marker { content:""; }
+#foculus-unlocked .fc-fold-summary::before {
+  content:"";
+  flex:0 0 48px;
+  width:48px;height:48px;
+  box-sizing:border-box;
+  border:1px solid #8761399e;
+  border-radius:2px;
+  background:#130b08 url('../ui/foculus/household-atlas.webp') var(--fc-ix,0%) var(--fc-iy,0%) / 400% 300% no-repeat;
+  box-shadow:inset 0 0 0 1px #130b08;
+}
+#foculus-unlocked .fc-health { --fc-ix:100%;--fc-iy:50%; }
+#foculus-unlocked .fc-fold-summary::after {
+  content:"";
+  width:7px;height:7px;flex:0 0 7px;
+  border-bottom:1px solid #e8c285;
+  border-right:1px solid #e8c285;
+  transform:rotate(45deg);
+  margin-left:auto;margin-right:2px;
+}
+#foculus-unlocked .foculus-fold[open] > .fc-fold-summary {
+  border-color:#dfb779;
+  border-radius:3px 3px 0 0;
+  background:linear-gradient(100deg,#181009,#50321d 55%,#332012);
+}
+#foculus-unlocked .foculus-fold[open] > .fc-fold-summary::after { transform:rotate(225deg);margin-top:5px; }
+#foculus-unlocked .fc-fold-summary:hover { border-color:#e1b979; }
+#foculus-unlocked .fc-fold-summary:focus-visible { outline:2px solid #ffdb95;outline-offset:3px; }
+#foculus-unlocked .fc-fold-label {
+  display:grid;
+  gap:3px;
+  min-width:0;
+  flex:1 1 0;
+  overflow-wrap:anywhere;
+}
+#foculus-unlocked .fc-fold-title { font-weight:700;color:#f5e1b5!important;line-height:1.19; }
+#foculus-unlocked .fc-fold-meta { font-size:.73rem;color:#d9b77f;line-height:1.2;overflow-wrap:anywhere; }
+#foculus-unlocked #fireplace-status-text {
+  display:block;
+  color:#f5e1b5!important;
+  font-size:inherit;
+  line-height:1.19;
+}
+#foculus-unlocked #fireplace-status-text::before,
+#foculus-unlocked .fc-sweep::before { content:none!important;display:none!important; }
+#foculus-unlocked #fireplace-time-left {
+  color:#d9b77f!important;
+  text-align:left;
+  font-size:.73rem;
+  font-weight:normal;
+}
+#foculus-unlocked .fc-panel-content {
+  color:var(--fc-ink);
+  background:linear-gradient(130deg,#342318f5,#251910f7)!important;
+  border:1px solid #a67d4b!important;
+  border-top:0!important;
+  border-radius:0 0 3px 3px!important;
+  padding:10px!important;
+  margin:0!important;
+  min-width:0;
+  box-sizing:border-box;
+  box-shadow:inset 0 0 0 2px #1f140c,0 4px 12px #10090570;
+  --ink-primary:var(--fc-ink);
+  --ink-secondary:var(--fc-ink-soft);
+  --accent-gold:var(--fc-gold);
+}
+#foculus-unlocked .fc-panel-content .foculus-card {
+  display:block!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--fc-ink);
+}
+#foculus-unlocked #foculus-incense {
+  --ink-primary:var(--fc-ink);
+  --ink-secondary:var(--fc-ink-soft);
+  --accent-gold:var(--fc-gold);
+  background:linear-gradient(130deg,#342318f5,#251910f7)!important;
+  border:1px solid #a67d4b!important;
+  border-top:0!important;
+  border-radius:0 0 3px 3px!important;
+  color:var(--fc-ink);
+  box-shadow:inset 0 0 0 2px #1f140c,0 4px 12px #10090570;
+}
+#foculus-unlocked #foculus-incense > div:first-child:has(> strong) { display:none!important; }
+#foculus-unlocked #foculus-incense > div:first-child:not(:has(> strong)) {
+  display:block;
+  min-height:0;
+  margin:0!important;
+  padding:0!important;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  font-size:.85rem;
+  font-weight:normal;
+  color:var(--fc-ink-soft)!important;
+  text-shadow:none;
+}
+#foculus-unlocked #foculus-incense > div:first-child::before { content:none!important;display:none!important; }
+#foculus-unlocked .fc-panel-content .foculus-card [style*="color:#27"] { color:#b8e3a8!important; }
+#foculus-unlocked .fc-panel-content :is(button,input,select) { max-width:100%; }
+#foculus-unlocked .fc-panel-content button { min-height:38px; }
+#foculus-unlocked .fc-panel-content .fuel-btn-row { gap:5px; }
+#foculus-unlocked .foculus-fold .fc-panel-content .fc-vigor button[onclick*="Game.eat"],
+#foculus-unlocked .foculus-fold .fc-panel-content .fc-vigor button[onclick*="Game.drink"] {
+  color:#f6e2bb!important;
+  background:linear-gradient(150deg,#553a24,#3c291b)!important;
+}
+
+/* Desktop: all three bays align with the artwork's masonry piers. The center
+   has the broadest share, the wings leave the columns and floor visible. */
+@container foculus (min-width:1000px) {
+  #foculus-unlocked .foculus-hall {
+    grid-template-columns:minmax(0,1fr) minmax(0,2.28fr) minmax(0,1fr);
+    grid-template-areas:"west center east";
+    gap:clamp(12px,1.4cqw,25px);
+    padding-top:clamp(88px,10.4cqw,195px);
+    padding-bottom:clamp(90px,10cqw,180px);
+  }
+  #foculus-unlocked .foculus-wing { margin-top:clamp(15px,4cqw,64px); }
+  #foculus-unlocked .foculus-center { margin-top:clamp(0px,1cqw,18px); }
+}
+/* Tablet: scene occupies the central arch; side bays below it still look like
+   rooms, not flat rows. The artwork is never scaled non-uniformly. */
+@container foculus (max-width:999.98px) {
+  #foculus-unlocked .foculus-hall { padding-top:clamp(52px,13cqw,112px);gap:12px; }
+  #foculus-unlocked .foculus-wing {
+    margin:0;
+    padding:13px 10%;
+    border:1px solid #95683f72;
+    background:
+      linear-gradient(180deg,#1d120824,#1d120830),
+      url('../ui/foculus/hall-wide.webp') var(--wing-x) top / auto max(480px,100%) no-repeat,
+      #261a12;
+  }
+  #foculus-unlocked .foculus-west { --wing-x:left; }
+  #foculus-unlocked .foculus-east { --wing-x:right; }
+}
+/* Small portrait: genuine alternate architectural illustration, authentic
+   pillars on the margins; native accordion panels flow below the live scene. */
+@container foculus-page (max-width:619.98px) {
+  #foculus-unlocked {
+    background:
+      linear-gradient(180deg,transparent 0 50%,#1b100b20 100%),
+      url('../ui/foculus/hall-portrait.webp') center top / 100% auto no-repeat,
+      repeating-linear-gradient(0deg,#2c1e16 0 34px,#1b130f 35px 37px,#3c291b 38px 39px),
+      #24190f;
+  }
+}
+@container foculus (max-width:619.98px) {
+  #foculus-unlocked .foculus-hall {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"center" "west" "east";
+    padding:clamp(45px,15cqw,92px) 3.8% 18px;
+    gap:16px;
+  }
+  #foculus-unlocked .foculus-center { min-width:0;margin-inline:2%; }
+  #foculus-unlocked .foculus-wing {
+    padding:16px 8%;
+    background:
+      linear-gradient(180deg,#1b100a0a,#1b100a22),
+      url('../ui/foculus/hall-portrait.webp') center top / 100% auto no-repeat,
+      #2b1b10;
+    border-color:#946a3b8c;
+    box-shadow:inset 0 0 12px #12090566;
+  }
+  #foculus-unlocked .fc-fold-summary { min-height:57px;font-size:.96rem; }
+  #foculus-unlocked .fc-fold-summary::before { width:46px;height:46px;flex-basis:46px; }
+  #foculus-unlocked .fc-panel-content button,
+  #foculus-unlocked .foculus-caption button { min-height:44px; }
+  #foculus-unlocked .foculus-caption { margin:0; padding:6px; justify-content:center; }
+  #foculus-unlocked #foculus-time-caption { margin:0 auto; }
+}
+@container foculus (max-width:350px) {
+  #foculus-unlocked .foculus-wing { padding:13px 5%; }
+  #foculus-unlocked .fc-fold-summary { padding-right:6px;gap:6px; }
+  #foculus-unlocked .fc-fold-summary::before { width:40px;height:40px;flex-basis:40px; }
+}
+
+/* The small second window in the wide painting is also merely a visual
+   reflection of the real central weather state. It has no new API or control. */
+#foculus-unlocked .foculus-side-window { display:none; }
+@container foculus (min-width:1000px) {
+  #foculus-unlocked .foculus-side-window {
+    display:block;
+    position:absolute;
+    pointer-events:none;
+    left:91%;
+    top:22.0cqw;
+    width:2.45%;
+    height:16.55cqw;
+    clip-path:polygon(50% 0,85% 13%,100% 24%,100% 100%,0 100%,0 24%,15% 13%);
+    overflow:hidden;
+    background:#18233818;
+  }
+  #foculus-unlocked .foculus-side-window::after {
+    content:"";position:absolute;inset:-40% -55%;
+    opacity:0;
+    pointer-events:none;
+    mix-blend-mode:screen;
+  }
+  #foculus-unlocked:has(#foculus-stage[data-phase="night"]) .foculus-side-window { background:#11192884; }
+  #foculus-unlocked:has(#foculus-stage[data-phase="day"]) .foculus-side-window { background:#aad4ec28; }
+  #foculus-unlocked:has(#foculus-stage:is([data-weather="drizzle"],[data-weather="rain"],[data-weather="storm"])) .foculus-side-window::after {
+    opacity:.64;
+    background:repeating-linear-gradient(110deg,transparent 0 7px,#b9dbfbba 7px 8px,transparent 8px 18px);
+    animation:fc-window-rain .65s linear infinite;
+  }
+  #foculus-unlocked:has(#foculus-stage[data-weather="drizzle"]) .foculus-side-window::after { opacity:.4;animation-duration:1.35s; }
+  #foculus-unlocked:has(#foculus-stage[data-weather="snow"]) .foculus-side-window::after {
+    opacity:.85;
+    background:radial-gradient(circle,#fff 0 .85px,transparent 1.5px) 0 0 / 13px 15px,radial-gradient(circle,#e8f0fa 0 1px,transparent 1.65px) 5px 8px / 17px 23px;
+    animation:fc-window-snow 6s linear infinite;
+  }
+  #foculus-unlocked:has(#foculus-stage[data-weather="fog"]) .foculus-side-window::after {
+    opacity:.65;
+    background:repeating-linear-gradient(175deg,transparent 0 12%,#bac4c999 24%,#c0c6c56e 36%,transparent 49%);
+    animation:fc-window-fog 9s ease-in-out infinite;
+  }
+  #foculus-unlocked .foculus-wing,#foculus-unlocked .foculus-center { position:relative;z-index:1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #foculus-unlocked .foculus-side-window::after { animation:none!important;transform:none!important; }
+}
