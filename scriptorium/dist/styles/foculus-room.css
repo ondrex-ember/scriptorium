@@ -230,3 +230,399 @@
   #foculus-stage .foculus-mouse { opacity:1;left:8%; }
   #foculus-stage .foculus-mouse.right { left:87%; }
 }
+
+/* ── v1.2: Foculus, the full Gothic hall — independent of graphic design ──
+   Use a nine-slice original stone frame on the entire content, not a
+   stretched room background. CSS alters only Foculus; existing DOM, gates,
+   actions, animation anchors and status values remain as before. */
+#foculus-unlocked,
+#foculus-locked {
+  --fc-paper-a:#f3e7c9;
+  --fc-paper-b:#e1cba1;
+  --fc-ink:#342519;
+  --fc-ink-soft:#614625;
+  --fc-gold:#86551f;
+  --fc-edge:#ac874f;
+  --fc-head:#271a13;
+  --fc-head-ink:#f4dfae;
+  --fc-button-a:#624323;
+  --fc-button-b:#3c2718;
+  --fc-button-ink:#fff1d2;
+  --fc-disabled:#d0bb92;
+  --fc-disabled-ink:#6d573c;
+  box-sizing:border-box;
+  position:relative;
+  isolation:isolate;
+  z-index:1;
+  background:
+    radial-gradient(ellipse at 48% 8%,#62432864,transparent 58%),
+    repeating-linear-gradient(0deg,#8565490c 0 1px,transparent 1px 5px),
+    #271e17;
+  border:solid transparent;
+  border-width:clamp(34px,4vw,55px) clamp(24px,3.8vw,48px);
+  border-image:url('../ui/foculus/gothic-frame.webp') 205 218 205 218 / 1 round;
+  padding:clamp(5px,1vw,18px);
+  color:var(--fc-head-ink);
+  box-shadow:0 6px 20px #160e0a60;
+  min-width:0;
+}
+body:is(.theme-dark,.theme-night) :is(#foculus-unlocked,#foculus-locked) {
+  /* Darkness of the room does not depend on the chosen graphic style.
+     The user's separate contrast palette still controls the reading surface. */
+  --fc-paper-a:#453326;
+  --fc-paper-b:#302218;
+  --fc-ink:#f1dfba;
+  --fc-ink-soft:#dbc39c;
+  --fc-gold:#e0bb73;
+  --fc-edge:#a6814c;
+  --fc-head:#201410;
+  --fc-button-a:#694825;
+  --fc-button-b:#48321e;
+  --fc-disabled:#47372a;
+  --fc-disabled-ink:#c6ad85;
+}
+#foculus-locked {
+  /* A locked room remains a locked room, not an interactive fake scene. */
+  color:var(--fc-head-ink);
+}
+#foculus-locked [style*="color:var(--accent-gold)"] { color:#e7c183!important; }
+#foculus-unlocked .foculus-layout { gap:14px; align-items:start; margin-bottom:16px; }
+#foculus-unlocked .foculus-room {
+  border:1px solid #b68b53;
+  padding:4px;
+  background:linear-gradient(145deg,#66492e,#35241a 34%,#221610 78%,#563820);
+  box-shadow:0 5px 13px #0e0806b3,inset 0 0 0 1px #342012;
+  border-radius:3px;
+  box-sizing:border-box;
+}
+#foculus-unlocked #foculus-stage {
+  border:1px solid #18100d;
+  border-radius:1px 1px 0 0;
+  box-shadow:none;
+}
+#foculus-unlocked .foculus-caption {
+  border-color:#59402b;border-radius:0;
+  background:linear-gradient(180deg,#34251b,#211710);
+  color:#e4cfa8;
+}
+
+/* Shared panel material and reading colors. Override only presentational
+   inline styles; button enabled/disabled state, progress widths and events
+   are deliberately not overridden. */
+#foculus-unlocked .foculus-card,
+#foculus-unlocked #foculus-tech-locked {
+  --ink-primary:var(--fc-ink);
+  --ink-secondary:var(--fc-ink-soft);
+  --accent-gold:var(--fc-gold);
+  color:var(--fc-ink);
+  background:
+    radial-gradient(ellipse at 12% 0%,#fff5ce18,transparent 62%),
+    repeating-linear-gradient(122deg,#96744508 0 1px,transparent 1px 4px),
+    linear-gradient(135deg,var(--fc-paper-a),var(--fc-paper-b))!important;
+  border:1px solid var(--fc-edge)!important;
+  border-radius:3px!important;
+  box-shadow:inset 0 0 0 2px #4c3422,inset 0 0 0 4px #a37d4f7f,0 4px 11px #130a0780;
+  padding:12px!important;
+  margin:0!important;
+  box-sizing:border-box;
+  min-width:0;
+  overflow-wrap:anywhere;
+  line-height:1.35;
+}
+#foculus-unlocked #foculus-tech-locked { margin-bottom:14px!important; }
+#foculus-unlocked .foculus-card :is(h4,strong,span,p) { overflow-wrap:anywhere; }
+#foculus-unlocked .foculus-card [style*="justify-content:space-between"] { gap:8px; align-items:baseline; }
+#foculus-unlocked .foculus-card [style*="justify-content:space-between"] > :last-child { text-align:right; min-width:0; }
+#foculus-unlocked .foculus-card [style*="opacity:0.5"]:not(button) { opacity:.78!important; }
+#foculus-unlocked .foculus-card [style*="opacity:0.6"]:not(button) { opacity:.83!important; }
+
+/* Original 4×3 atlas; each cell exactly one independent illustrated object. */
+#foculus-unlocked .fc-fuel        { --fc-ix:0%;        --fc-iy:0%; }
+#foculus-unlocked .fc-tea         { --fc-ix:33.3333%;  --fc-iy:0%; }
+#foculus-unlocked .fc-coffee      { --fc-ix:66.6667%;  --fc-iy:0%; }
+#foculus-unlocked .fc-sweep       { --fc-ix:100%;      --fc-iy:0%; }
+#foculus-unlocked .fc-drying      { --fc-ix:0%;        --fc-iy:50%; }
+#foculus-unlocked .fc-incense      { --fc-ix:33.3333%;  --fc-iy:50%; }
+#foculus-unlocked .fc-pipe        { --fc-ix:66.6667%;  --fc-iy:50%; }
+#foculus-unlocked .fc-vigor       { --fc-ix:100%;      --fc-iy:50%; }
+#foculus-unlocked .fc-status      { --fc-ix:0%;        --fc-iy:100%; }
+#foculus-unlocked .fc-calendar    { --fc-ix:33.3333%;  --fc-iy:100%; }
+#foculus-unlocked .fc-environment { --fc-ix:66.6667%;  --fc-iy:100%; }
+#foculus-unlocked #foculus-gossip { --fc-ix:100%;      --fc-iy:100%; }
+#foculus-unlocked .foculus-card h4,
+#foculus-unlocked .fc-incense > div:first-child {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:60px;
+  margin:-5px -5px 11px!important;
+  padding:3px 8px 3px 3px!important;
+  border:1px solid #9a7648;
+  border-radius:2px;
+  background:linear-gradient(115deg,#100906,var(--fc-head) 52%,#453020);
+  box-shadow:inset 0 0 0 1px #2b1d13,0 2px 3px #3a230d33;
+  color:var(--fc-head-ink)!important;
+  font-size:clamp(.94rem,1.05vw,1.13rem);
+  font-family:inherit;
+  font-weight:700;
+  letter-spacing:.015em;
+  text-shadow:0 1px 1px #000b;
+}
+#foculus-unlocked .foculus-card h4::before,
+#foculus-unlocked .fc-incense > div:first-child::before,
+#foculus-unlocked .fc-sweep::before,
+#foculus-unlocked #fireplace-status-text::before,
+#foculus-unlocked .gossip-title::before {
+  content:"";
+  display:block;
+  flex:0 0 60px;
+  width:60px;
+  height:60px;
+  background:#130b08 url('../ui/foculus/household-atlas.webp') var(--fc-ix) var(--fc-iy) / 400% 300% no-repeat;
+  border:1px solid #9b764658;
+  border-radius:2px;
+  box-sizing:border-box;
+}
+#foculus-unlocked .fc-sweep { display:flex; align-items:center; gap:9px; }
+#foculus-unlocked .fc-sweep > button { flex:1 1 0; min-width:0; }
+#foculus-unlocked .fc-incense > div:first-child[style*="opacity"] { opacity:1!important; }
+#foculus-unlocked #fireplace-fuel-panel > div:first-child {
+  display:flex; flex-wrap:wrap; align-items:center!important;
+  min-height:50px; margin:-5px -5px 10px!important;
+  padding:4px 8px; border:1px solid #9a7648;
+  border-radius:2px;
+  background:linear-gradient(110deg,#110a07,#39261a);
+  color:var(--fc-head-ink);
+}
+#foculus-unlocked #fireplace-status-text {
+  display:flex; align-items:center; gap:8px;
+  color:var(--fc-head-ink)!important;
+  font-size:1.04rem; line-height:1.2;
+}
+#foculus-unlocked #fireplace-status-text::before { width:52px;height:52px;flex-basis:52px; }
+#foculus-unlocked #fireplace-time-left {
+  color:#e6bc76!important; font-size:.78rem;
+  text-align:right; flex:1 1 auto;
+}
+#foculus-unlocked #fireplace-temp-fuel-line { opacity:.92!important; }
+#foculus-unlocked .fuel-btn-row {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+}
+
+/* Accessible real buttons, never cosmetic fake controls. */
+#foculus-unlocked :is(.foculus-card button,#fireplace-fuel-panel button) {
+  box-sizing:border-box; max-width:100%;
+  min-height:35px;
+  padding:7px 8px!important;
+  font-family:inherit;
+  font-size:clamp(.77rem,.88vw,.92rem)!important;
+  line-height:1.18!important;
+  text-transform:none!important;
+  letter-spacing:normal!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+  background:linear-gradient(180deg,var(--fc-button-a),var(--fc-button-b))!important;
+  border:1px solid #9f7944!important;
+  border-radius:3px!important;
+  color:var(--fc-button-ink)!important;
+  box-shadow:inset 0 0 0 1px #ba93522a,0 1px 3px #2f1e142c;
+}
+#foculus-unlocked .fc-vigor button[onclick*="Game.eat"],
+#foculus-unlocked .fc-vigor button[onclick*="Game.drink"] {
+  background:linear-gradient(170deg,var(--fc-paper-a),var(--fc-paper-b))!important;
+  color:var(--fc-ink)!important;
+}
+#foculus-unlocked .foculus-card button:not(:disabled):hover {
+  filter:brightness(1.13);
+}
+#foculus-unlocked .foculus-card button:focus-visible {
+  outline:2px solid #e1b06a!important; outline-offset:2px;
+}
+#foculus-unlocked .foculus-card button:disabled {
+  background:var(--fc-disabled)!important;
+  color:var(--fc-disabled-ink)!important;
+  border-color:#8064439a!important;
+  box-shadow:none!important;
+  opacity:1!important;
+  cursor:default;
+}
+
+/* Preserve the native animated scroll, its expand control and timer. */
+#foculus-unlocked #foculus-gossip .gossip {
+  margin:5px 10px 19px;
+  --g-paper-a:#f2dfb6; --g-paper-b:#dbc091;
+  --g-tail-a:#e1c89b; --g-tail-b:#c7a36f;
+  --g-roll:linear-gradient(90deg,#846334,#dcc28d 45%,#957143);
+  --g-ink:#382916; --g-ink2:#61431e; --g-edge:#b28950;
+}
+#foculus-unlocked #foculus-gossip .gossip-paper {
+  box-shadow:0 5px 11px #11080585,inset 0 0 0 3px #ad885e35;
+  padding:10px 14px;
+}
+#foculus-unlocked #foculus-gossip .gossip-head { align-items:center; gap:5px; }
+#foculus-unlocked #foculus-gossip .gossip-title { display:flex;align-items:center;gap:6px;opacity:1;letter-spacing:.045em;font-weight:700; }
+#foculus-unlocked #foculus-gossip .gossip-title::before { flex-basis:36px;width:36px;height:36px; }
+#foculus-unlocked #foculus-gossip .gossip-hint { white-space:normal;text-align:right;letter-spacing:normal; }
+
+/* Existing grouping and DOM order are retained; all columns use the actual
+   usable content width after the architectural surround. No grid masonry
+   reassignment while timers change. */
+#foculus-unlocked .foculus-cards { container: foculus-panels / inline-size; }
+#foculus-unlocked .foculus-cards-grid {
+  display:grid; grid-template-columns:minmax(0,1fr);
+  gap:14px; align-items:start; margin:0;
+}
+#foculus-unlocked :is(.foculus-rituals,.foculus-vigor,.foculus-status) { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; }
+#foculus-unlocked #foculus-tea { margin:0!important;min-width:0; }
+#foculus-unlocked #foculus-tea > .foculus-card + .foculus-card { margin-top:12px!important; }
+#foculus-unlocked #foculus-dashboard { display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0!important;min-width:0; }
+#foculus-unlocked .foculus-status > :last-child { grid-column:auto;grid-row:auto; }
+@container foculus-panels (min-width:620px) {
+  #foculus-unlocked .foculus-cards-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #foculus-unlocked #foculus-dashboard { display:contents; }
+  #foculus-unlocked .foculus-status { grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start; }
+  #foculus-unlocked .foculus-status > .fc-environment { grid-column:2;grid-row:1 / span 2; }
+}
+@container foculus-panels (min-width:930px) {
+  #foculus-unlocked .foculus-cards-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #foculus-unlocked .foculus-status { grid-column:auto;grid-template-columns:minmax(0,1fr); }
+  #foculus-unlocked .foculus-status > .fc-environment { grid-column:auto;grid-row:auto; }
+}
+@container foculus-panels (min-width:1240px) {
+  #foculus-unlocked .foculus-cards-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #foculus-unlocked .foculus-status { grid-column:span 2;grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #foculus-unlocked .foculus-status > .fc-environment { grid-column:2;grid-row:1 / span 2; }
+}
+@container foculus (max-width:500px) {
+  #foculus-unlocked .foculus-layout { gap:11px; }
+  #foculus-unlocked .foculus-cards-grid { gap:11px; }
+  #foculus-unlocked .foculus-card { padding:11px!important; }
+  #foculus-unlocked .foculus-card h4,
+  #foculus-unlocked .fc-incense > div:first-child { min-height:54px;font-size:1rem; }
+  #foculus-unlocked .foculus-card h4::before,
+  #foculus-unlocked .fc-incense > div:first-child::before,
+  #foculus-unlocked .fc-sweep::before { width:48px;height:48px;flex-basis:48px; }
+  #foculus-unlocked .foculus-card button { min-height:44px; }
+  #foculus-unlocked #fireplace-time-left { font-size:.78rem;line-height:1.2; }
+}
+@media (max-width:600px) {
+  #foculus-unlocked,#foculus-locked {
+    border-width:25px 19px;
+    padding:3px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #foculus-unlocked .gossip-sway { animation:none!important; }
+}
+
+/* ── Real weather seen THROUGH the small Gothic window ──
+   Sky glow and precipitation opacity are separate: the older dim nighttime
+   window no longer makes rain/snow invisible. Lead tracery stays in artwork.
+   WMO categories come from WeatherSystem.cache.current; no second fetch. */
+#foculus-stage .foculus-window {
+  z-index:3; /* above the artwork; below actors and interactive hit targets */
+  background:none;
+  opacity:1;
+  mix-blend-mode:screen;
+  transition:none;
+}
+#foculus-stage .foculus-window::before {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,var(--window-color),#5f7388 130%);
+  opacity:var(--window-intensity);
+  transition:opacity 1.8s,background 1.8s;
+  pointer-events:none;
+}
+#foculus-stage .foculus-window::after {
+  inset:-40% -55%;
+  background:none;
+  opacity:0;
+  pointer-events:none;
+  animation:none;
+}
+#foculus-stage[data-phase="night"] { --window-intensity:.13; --window-color:#293e70; }
+#foculus-stage[data-phase="night"][data-weather="snow"] { --window-intensity:.26; --window-color:#6681a5; }
+#foculus-stage[data-phase="night"][data-weather="rain"],
+#foculus-stage[data-phase="night"][data-weather="drizzle"],
+#foculus-stage[data-phase="night"][data-weather="storm"] { --window-intensity:.17; --window-color:#455a78; }
+#foculus-stage[data-weather="unknown"] { --window-color:#7a7880;--window-intensity:.13;--day-beam:.04; }
+#foculus-stage[data-weather="cloud"] .foculus-window::after {
+  inset:-20% -100%;
+  opacity:.22;
+  background:linear-gradient(160deg,transparent 15%,#b1b8c17a 37%,transparent 63%,#b3b9c066 80%,transparent);
+  animation:fc-window-cloud 13s ease-in-out infinite;
+}
+#foculus-stage[data-weather="clear"][data-phase="day"] { --window-color:#bee6ff;--window-intensity:.45;--day-beam:.30; }
+#foculus-stage[data-weather="fog"] .foculus-window::after {
+  inset:0 -150%;opacity:.66;
+  background:repeating-linear-gradient(175deg,transparent 0 12%,#bac4c999 24%,#c0c6c56e 36%,transparent 49%);
+  animation:fc-window-fog 9s ease-in-out infinite;
+}
+#foculus-stage[data-weather="fog"][data-phase="day"] { --ambient:.91; --window-color:#aab8bc;--window-intensity:.29;--day-beam:.08; }
+#foculus-stage[data-weather="fog"][data-phase="night"] { --window-color:#66737b;--window-intensity:.17; }
+#foculus-stage:is([data-weather="rain"],[data-weather="drizzle"],[data-weather="storm"]) .foculus-window::after {
+  opacity:.71;
+  background:
+    repeating-linear-gradient(110deg,transparent 0 6px,#b9dbfbba 6px 7px,transparent 7px 17px) 0 0 / 100% 100%,
+    repeating-linear-gradient(110deg,transparent 0 22px,#89acca80 22px 23px,transparent 23px 34px);
+  animation:fc-window-rain .65s linear infinite;
+}
+#foculus-stage[data-weather="drizzle"] .foculus-window::after { opacity:.45;animation-duration:1.35s; }
+#foculus-stage:is([data-weather="rain"],[data-weather="storm"])[data-weather-intensity="heavy"] .foculus-window::after,
+#foculus-stage[data-weather="storm"] .foculus-window::after {
+  opacity:.9;
+  background:repeating-linear-gradient(120deg,transparent 0 4px,#c5e0ffce 4px 5px,transparent 5px 12px);
+  animation-duration:.39s;
+}
+#foculus-stage[data-weather="drizzle"][data-phase="day"],
+#foculus-stage[data-weather="storm"][data-phase="day"] { --ambient:.91;--day-beam:.09;--window-intensity:.29; }
+#foculus-stage[data-weather="snow"] .foculus-window::after {
+  opacity:.93;
+  background:
+    radial-gradient(circle,#fff 0 .85px,transparent 1.5px) 0 0 / 13px 15px,
+    radial-gradient(circle,#e8f0fa 0 1px,transparent 1.65px) 5px 8px / 17px 23px;
+  animation:fc-window-snow 6s linear infinite;
+}
+#foculus-stage[data-weather="snow"][data-weather-intensity="heavy"] .foculus-window::after { animation-duration:3.3s; }
+#foculus-stage[data-weather="storm"] .foculus-window::before {
+  background:linear-gradient(180deg,#c6d9fc,#637caa);
+  animation:fc-window-thunder 23s ease-in-out infinite;
+}
+#foculus-stage .foculus-vignette::after {
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at calc(var(--window-x) + 2%) 55%,#c2d7ff70 0%,transparent 52%);
+  mix-blend-mode:screen;
+}
+#foculus-stage[data-weather="storm"] .foculus-vignette::after {
+  animation:fc-room-thunder 23s ease-in-out infinite;
+}
+@keyframes fc-window-rain { to { transform:translate(-9px,20px); } }
+@keyframes fc-window-snow { to { transform:translate(8px,43px); } }
+@keyframes fc-window-cloud { 0%,100%{transform:translateX(-22%)} 50%{transform:translateX(22%)} }
+@keyframes fc-window-fog { 0%,100%{transform:translateX(-13%)} 50%{transform:translateX(13%)} }
+/* One slow, muted reflection, not a strobe or repeated screen-wide flash. */
+@keyframes fc-window-thunder { 0%,21%,27%,100%{opacity:var(--window-intensity)} 23%{opacity:.79} }
+@keyframes fc-room-thunder { 0%,21%,27%,100%{opacity:0} 23%{opacity:.55} }
+@media (prefers-reduced-motion:reduce) {
+  #foculus-stage .foculus-window::before,
+  #foculus-stage .foculus-window::after,
+  #foculus-stage .foculus-vignette::after { animation:none!important;transform:none!important; }
+}
+/* True content width matters also on a wide window with a narrow layout. */
+#home-foculus-content { container:foculus-page / inline-size; }
+@container foculus-page (max-width:600px) {
+  #foculus-unlocked,#foculus-locked { border-width:25px 19px; padding:3px; }
+}
+#foculus-locked {
+  opacity:1!important;
+  border-style:solid!important;
+  border-width:clamp(34px,4vw,55px) clamp(24px,3.8vw,48px)!important;
+  border-image:url('../ui/foculus/gothic-frame.webp') 205 218 205 218 / 1 round!important;
+  padding:12px!important;
+  border-radius:0!important;
+}
+@container foculus-page (max-width:600px) {
+  #foculus-locked { border-width:25px 19px!important; padding:8px!important; }
+}
