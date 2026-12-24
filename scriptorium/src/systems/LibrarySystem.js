@@ -811,7 +811,7 @@ const LibrarySystem = {
                     const b = LibraryDB.books.find(bk => bk.id === id);
                     const title = b ? LibraryHelpers.bookTitle(b, lang) : id;
                     const daysLeft = Math.max(0, Math.ceil((loans[id].dueAt - Date.now()) / (24 * 3600000)));
-                    return `<div style="font-size:0.75rem;padding:2px 0;">📤 ${title} — <span style="opacity:0.7;">${LibraryHelpers.borrowerName(loans[id], lang)}, ${lang === 'en' ? daysLeft + 'd left' : 'zbývá ' + daysLeft + ' dní'}</span></div>`;
+                    return `<div style="font-size:0.75rem;padding:2px 0;">📤 ${title}${loans[id].cased ? ' 🧳' : ''} — <span style="opacity:0.7;">${LibraryHelpers.borrowerName(loans[id], lang)}, ${lang === 'en' ? daysLeft + 'd left' : 'zbývá ' + daysLeft + ' dní'}</span></div>`;
                 }).join('')}
                     </div>` : ''}
                     ${lostIds.length > 0 ? `<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;">

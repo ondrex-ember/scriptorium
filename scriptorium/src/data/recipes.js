@@ -596,7 +596,7 @@ const RecipesDB = [
   { id: "premium_vellum", output: "premium_vellum", qty: 1, req: { "premium_stretched_hide": 1, "pumice": 0, "chalk": 1 }, cat: "parchment", locked: true, desc: "Nejjemnější pergamen. Italský standard.", desc_en: "The finest vellum. The Italian standard." },
 
   // QUILL (Husí brko)
-  { id: "quill", output: "quill", qty: 1, req: { "feather": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], toolWear: 0, cat: "parchment", locked: true, desc: "Řez pod úhlem. 10x použití.", desc_en: "Cut at an angle. 10 uses." },
+  { id: "quill", output: "quill", qty: 1, req: { "feather": 1 }, toolReq: [{ item: "stone_knife" }, { item: "iron_knife" }], toolWear: 0, cat: "parchment", locked: true, desc: "Řez pod úhlem. Opíše 10 folií, každé páté bez inkoustu.", desc_en: "Cut at an angle. Copies 10 folios, every fifth without ink." },
 
   // GALLIC INK (Železitoduběnkový inkoust - 15. století standard)
   { id: "iron_sulfate", output: "iron_sulfate", qty: 1, req: { "rock": 2, "ash": 1, "water": 1 }, cat: "parchment", locked: true, desc: "Vitriol. Chemická reakce.", desc_en: "Vitriol. Chemical reaction." },
@@ -746,7 +746,7 @@ const RecipesDB = [
   // Kožené sedátko — komfort buff later
   {
     id: "cushion", output: "cushion", qty: 1, req: { leather: 2, fiber: 3 }, cat: "craft", locked: true,
-    desc: "Mniši seděli 6 hodin denně. Sedátko nebylo luxus — bylo nutnost.", desc_en: "Monks sat 6 hours daily. A cushion was not luxury — it was necessity."
+    desc: "Podle staré zprávy psal písař i šest hodin denně. Opisování s ním unaví o pětinu méně.", desc_en: "An old account gives a scribe six hours of writing a day. With it, copying tires a fifth less."
   },
 
   // Transportní pouzdro — pro export/trade later

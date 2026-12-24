@@ -808,13 +808,15 @@ const UI = {
         // dřív se v tom případě neukazovalo nic.
         let durabilityHtml = '';
         if (item.maxUses) {
-            const usesLeft = (GameState.toolUses && GameState.toolUses[id] !== undefined)
+            const isQuill = id === 'quill'; // its wear is kept by ScribeKit
+            const usesLeft = isQuill ? ScribeKit.usesLeft() : (GameState.toolUses && GameState.toolUses[id] !== undefined)
                 ? GameState.toolUses[id] : item.maxUses;
-            const pct = Math.max(0, Math.min(100, Math.round((usesLeft / item.maxUses) * 100)));
+            const maxUses = isQuill ? Math.max(usesLeft, ScribeKit.quillLife()) : item.maxUses;
+            const pct = Math.max(0, Math.min(100, Math.round((usesLeft / maxUses) * 100)));
             const color = pct > 50 ? '#5a9a5a' : (pct > 20 ? '#c5a059' : '#c0392b');
             const bgTint = pct > 50 ? 'rgba(90,154,90,0.08)' : (pct > 20 ? 'rgba(197,160,89,0.08)' : 'rgba(192,57,43,0.08)');
             durabilityHtml = `<div style="margin:10px 0;padding:8px 12px;background:${bgTint};border-radius:6px;border-left:3px solid ${color};font-size:0.85rem;">
-                🔧 ${lang === 'en' ? 'Condition' : 'Stav'}: <strong>${usesLeft}/${item.maxUses}</strong> ${lang === 'en' ? 'uses' : 'použití'} (${pct}%)
+                🔧 ${lang === 'en' ? 'Condition' : 'Stav'}: <strong>${usesLeft}/${maxUses}</strong> ${lang === 'en' ? 'uses' : 'použití'} (${pct}%)
                 <div style="margin-top:4px;height:5px;background:rgba(0,0,0,0.1);border-radius:3px;overflow:hidden;">
                     <div style="height:100%;width:${pct}%;background:${color};"></div>
                 </div></div>`;
@@ -2416,8 +2418,9 @@ const UI = {
         h += `<div>📜 ${isEn ? 'Paper' : 'Papír'}: <strong>${paper}</strong></div>`;
         h += `<div>📜 ${isEn ? 'Parchment' : 'Pergamen'}: <strong>${parchment}</strong></div>`;
         h += `<div>🖋️ ${isEn ? 'Ink' : 'Inkoust'}: <strong>${ink}</strong></div>`;
-        h += `<div>🪶 ${isEn ? 'Quills' : 'Brky'}: <strong>${quill}</strong></div>`;
+        h += `<div>🪶 ${isEn ? 'Quills' : 'Brka'}: <strong>${quill}</strong></div>`;
         h += `</div>`;
+        h += ScribeKit.renderStatus();
 
         // Dormitorium / Scriptor status card
         const scriptoriumBrother = (GameState.dormitorium && GameState.dormitorium.brothers || [])
@@ -2593,6 +2596,7 @@ const UI = {
 
         let copiesDone = 0;
         let bonusCopies = 0;
+        let savedInk = 0;
         for (let c = 0; c < count; c++) {
             const paper = GameState.inventory['paper'] || 0;
             const parchment = GameState.inventory['parchment'] || 0;
@@ -2603,13 +2607,17 @@ const UI = {
             const isBonus = mastery > 0 && Math.random() < bonusChance;
 
             if (!isBonus) {
-                if (ink <= 0 || (paper <= 0 && parchment <= 0)) {
+                const freeInk = ScribeKit.nextFolioFreeInk();
+                if ((ink <= 0 && !freeInk) || (paper <= 0 && parchment <= 0)) {
                     if (copiesDone === 0) {
                         UI.notify('⚠️ Chybí psací potřeby (Inkoust + Papír/Pergamen)!');
                     }
                     break;
                 }
-                GameState.inventory['ink'] = ink - 1;
+                if (freeInk) savedInk++;
+                else GameState.inventory['ink'] = ink - 1;
+                const quillEvent = ScribeKit.writeFolio();
+                if (quillEvent) UI.notify(t('scribeKit.' + quillEvent));
                 if (parchment > 0) {
                     GameState.inventory['parchment'] = parchment - 1;
                 } else {
@@ -2624,7 +2632,7 @@ const UI = {
             // fakt platí. Vždy hráč (Athanor/Scriptorium nejsou v
             // CONVERSI_TASKS), bezpečné bez dalšího rozlišování.
             // scriptorium-mastery-mrd: náklad klesá s masterou (min. 1).
-            if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(vigorPerFolium);
+            if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(ScribeKit.fatigue(vigorPerFolium));
 
             ms.progress = (ms.progress || 0) + 1;
             GameState.inventory['research'] = (GameState.inventory['research'] || 0) + 3;
@@ -2650,12 +2658,29 @@ const UI = {
 
         if (copiesDone > 0) {
             const bonusNote = bonusCopies > 0 ? ` (${bonusCopies}× zdarma, zkušenost)` : '';
-            UI.notify(`✒️ Opsáno ${copiesDone} folium (+${copiesDone * 3} Zápisky)${bonusNote}`);
+            const inkNote = savedInk > 0 ? t('scribeKit.inkSaved').replace('{n}', savedInk) : '';
+            UI.notify(`✒️ Opsáno ${copiesDone} folium (+${copiesDone * 3} Zápisky)${bonusNote}${inkNote}`);
         }
 
         UI.renderManuscriptCopying();
         if (typeof Game !== 'undefined' && Game.save) Game.save();
         return copiesDone > 0;
+    },
+
+    // Runs the hourly copying timer exactly when the automation is on. Also called after loading a game
+    // (Game.init): the switch is saved, the timer is not.
+    syncManuscriptTimer: function () {
+        if (window._msAutoTimer) {
+            clearInterval(window._msAutoTimer);
+            window._msAutoTimer = null;
+        }
+        if (!GameState.manuscriptsState || !GameState.manuscriptsState.auto) return;
+        window._msAutoTimer = setInterval(() => {
+            const success = UI.copyFolium(1);
+            if (!success) {
+                UI.toggleManuscriptAutomation();
+            }
+        }, 3600000); // 1 folium/hodinu — realistický tvůrčí čas (dřív 3s, exploit)
     },
 
     toggleManuscriptAutomation: function () {
@@ -2669,22 +2694,8 @@ const UI = {
         }
         GameState.manuscriptsState.auto = !GameState.manuscriptsState.auto;
 
-        if (window._msAutoTimer) {
-            clearInterval(window._msAutoTimer);
-            window._msAutoTimer = null;
-        }
-
-        if (GameState.manuscriptsState.auto) {
-            UI.notify('⚡ Automatika opisování zapnuta');
-            window._msAutoTimer = setInterval(() => {
-                const success = UI.copyFolium(1);
-                if (!success) {
-                    UI.toggleManuscriptAutomation();
-                }
-            }, 3600000); // 1 folium/hodinu — realistický tvůrčí čas (dřív 3s, exploit)
-        } else {
-            UI.notify('⚡ Automatika opisování vypnuta');
-        }
+        UI.syncManuscriptTimer();
+        UI.notify(GameState.manuscriptsState.auto ? '⚡ Automatika opisování zapnuta' : '⚡ Automatika opisování vypnuta');
 
         UI.renderManuscriptCopying();
         if (typeof Game !== 'undefined' && Game.save) Game.save();

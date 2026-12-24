@@ -2752,14 +2752,17 @@ const ConversiManager = {
                 const maxFoliosToCopy = 1 + level; // Úroveň 1 = 2 folia, Úroveň 4 = 5 folií za den
 
                 let foliosCopied = 0;
+                let quillSpent = false;
                 for (let f = 0; f < maxFoliosToCopy; f++) {
                     const paper = GameState.inventory['paper'] || 0;
                     const parchment = GameState.inventory['parchment'] || 0;
                     const ink = GameState.inventory['ink'] || 0;
 
-                    if (ink <= 0 || (paper <= 0 && parchment <= 0)) break;
+                    const freeInk = ScribeKit.nextFolioFreeInk();
+                    if ((ink <= 0 && !freeInk) || (paper <= 0 && parchment <= 0)) break;
 
-                    GameState.inventory['ink'] = ink - 1;
+                    if (!freeInk) GameState.inventory['ink'] = ink - 1;
+                    if (ScribeKit.writeFolio() === 'spent') quillSpent = true;
                     if (parchment > 0) GameState.inventory['parchment'] = parchment - 1;
                     else GameState.inventory['paper'] = paper - 1;
 
@@ -2783,10 +2786,10 @@ const ConversiManager = {
                 if (foliosCopied > 0) {
                     workDone = true;
                     this.dormitoriumAddXp(scriptoriumBrother, 'scriptorium');
-                    scriptoriumBrother.fatigue = Math.min(100, (scriptoriumBrother.fatigue || 0) + 10);
+                    scriptoriumBrother.fatigue = Math.min(100, (scriptoriumBrother.fatigue || 0) + ScribeKit.fatigue(10));
                     this._reportWork(
-                        `✒️ ${scriptoriumBrother.name} (Skriptor) opsal ${foliosCopied} folia kodexu „${msName}“ (+${foliosCopied * 3} Zápisků).`,
-                        `✒️ ${scriptoriumBrother.name} (Scriptor) copied ${foliosCopied} folios of "${msName}".`
+                        `✒️ ${scriptoriumBrother.name} (Skriptor) opsal ${foliosCopied} folia kodexu „${msName}“ (+${foliosCopied * 3} Zápisků).${quillSpent ? ' ' + tIn('scribeKit.spent', 'cs') : ''}`,
+                        `✒️ ${scriptoriumBrother.name} (Scriptor) copied ${foliosCopied} folios of "${msName}".${quillSpent ? ' ' + tIn('scribeKit.spent', 'en') : ''}`
                     );
                 }
 

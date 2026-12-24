@@ -1246,6 +1246,7 @@ const LibraryHelpers = {
             const axis = loan.contactId === 'vrchnost' ? 'slechta' : loan.contactId === 'klaster' ? 'cirkev' : 'lidovost';
             const returned = Math.random() * 100 >= loan.lossChance;
             if (returned) {
+                ScribeKit.unpackLoan(loan);
                 if (typeof PersonaSystem !== 'undefined') {
                     if (PersonaSystem.addInfluence) PersonaSystem.addInfluence(loan.contactId, 3);
                     if (PersonaSystem.addReputation) PersonaSystem.addReputation(axis, 2);

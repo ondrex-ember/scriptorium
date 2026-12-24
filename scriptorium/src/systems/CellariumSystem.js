@@ -1730,7 +1730,8 @@ const CellariumSystem = {
 
     // ── Reputace — info pruh (živé číslo, stejný zdroj jako calcPrice) ──────
     if (entity === 'tavern') {
-      const sub = GameState.ui.tavernSubtab || 'shop';
+      let sub = GameState.ui.tavernSubtab || 'shop';
+      if (sub === 'lapkove') sub = 'dice'; // removed subtab in old saves; Risk Stack lives in Hazard only
       h += `
       <div class="illum-minor-tabs" data-illum-role="minor-tabs" data-illum-group="tavern">
         <button class="filter-btn illum-minor-tab${sub === 'shop' ? ' active' : ''}" data-illum-subtab="shop"
@@ -1742,11 +1743,6 @@ const CellariumSystem = {
                 onclick="GameState.ui.tavernSubtab='dice'; SaeculumSystem.switchEntity('tavern');">
           <span class="illum-miniature-mark" aria-hidden="true">🎲</span>
           <span class="illum-minor-label">${lang === 'en' ? 'Hazard' : 'Hazard'}</span>
-        </button>
-        <button class="filter-btn illum-minor-tab${sub === 'lapkove' ? ' active' : ''}" data-illum-subtab="lapkove"
-                onclick="GameState.ui.tavernSubtab='lapkove'; SaeculumSystem.switchEntity('tavern');">
-          <span class="illum-miniature-mark" aria-hidden="true">🗡️</span>
-          <span class="illum-minor-label">${lang === 'en' ? 'The Lapkové Watch' : 'Lapková patrola'}</span>
         </button>
         <button class="filter-btn illum-minor-tab${sub === 'mercenaries' ? ' active' : ''}" data-illum-subtab="mercenaries"
                 onclick="GameState.ui.tavernSubtab='mercenaries'; SaeculumSystem.switchEntity('tavern');">
@@ -1760,18 +1756,11 @@ const CellariumSystem = {
         return h + this._renderMercenariesSub(lang);
       }
 
-      if (sub === 'dice' || sub === 'lapkove') {
+      if (sub === 'dice') {
         h += `<div id="tavern-dice-container"></div>`;
-        // eventy-audit-mrd (05.09.2026) bod 3 dodatek — samostatná záložka
-        // "Lapková patrola" skočí rovnou na Risk Stack (activeGame='riskstack')
-        // místo výchozí Hazard hry; Hazard záložka nechává activeGame beze
-        // změny (co bylo naposled zvoleno, výchozí 'hazard').
+        // Opens the game chosen last (default 'hazard').
         setTimeout(() => {
-            if (typeof TavernDice !== 'undefined') {
-                if (sub === 'lapkove') TavernDice.activeGame = 'riskstack';
-                else if (TavernDice.activeGame === 'riskstack') TavernDice.activeGame = 'hazard';
-                TavernDice.render();
-            }
+            if (typeof TavernDice !== 'undefined') TavernDice.render();
         }, 20);
         return h;
       }

@@ -122,7 +122,7 @@ const TechTree = [
   { id: "tech_vellum_mastery", name: "Mistrovství Pergamenu", name_en: "Vellum Mastery", cost: 7, desc: "Leštění pemzou, bělení křídou. 1 kodex = kůže 3 ovcí. Jak Olomoucký misál (1488).", desc_en: "Smoothing with pumice, whitening with chalk. 1 codex = 3 sheepskins. As the Olomouc Missal (1488).", unlocks: ["vellum", "pumice"], requires: ["tech_vellum_prep"] },
 
   // SCRIBE TOOLS & INK
-  { id: "tech_scribe_tools", name: "Nástroje Písaře", name_en: "Scribe's Tools", cost: 4, desc: "Husí brko — historický nástroj. 10x použití, +2 ink per craft.", desc_en: "The goose quill — the scribe's tool. 10 uses, +2 ink per craft.", unlocks: ["quill"], requires: [] },
+  { id: "tech_scribe_tools", name: "Nástroje Písaře", name_en: "Scribe's Tools", cost: 4, desc: "Husí brko, nástroj písaře. Opíše 10 folií, každé páté bez inkoustu.", desc_en: "The goose quill, the scribe's tool. Copies 10 folios, every fifth without ink.", unlocks: ["quill"], requires: [] },
   { id: "tech_gallic_ink", name: "Železitoduběnkový Inkoust", name_en: "Iron Gall Ink", cost: 6, desc: "Duběnky + vitriol + arabská guma. Standard 15. století. Permanentní, ale prožírá po 80 letech.", desc_en: "Oak galls + vitriol + gum arabic. 15th-century standard. Permanent, but eats through vellum after 80 years.", unlocks: ["ink_gallic", "iron_sulfate", "gum_arabic"], requires: ["tech_alchemy_2"] },
 
   // CODEX

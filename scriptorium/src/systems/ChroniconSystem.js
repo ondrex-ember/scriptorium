@@ -1246,6 +1246,8 @@ const ChroniconSystem = {
                 contactId: contactId, borrowerName: borrowerName, borrowerName_cs: borrowerNameCs, borrowerName_en: borrowerNameEn, loanedAt: Date.now(),
                 dueAt: Date.now() + days * 24 * 60 * 60 * 1000, lossChance: lossChance, deposit: deposit,
             };
+            const packed = ScribeKit.packLoan(GameState.library.loanedBooks[bookId]);
+            const packedNote = packed ? ' ' + tIn('scribeKit.packed', lang) : '';
             if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
                 if (isAbbot) {
                     Game.addKronikaEntry('minor',
@@ -1265,8 +1267,8 @@ const ChroniconSystem = {
                     ? `"${bookTitle}" travels with the Abbot for ${days} days. Influence with the abbot +2.`
                     : `"${bookTitle}" cestuje s Opatem na ${days} dní. Vliv u opata +2.`)
                 : (lang === 'en'
-                    ? `"${bookTitle}" is lent for ${days} days. Pledge received: ${deposit} g.`
-                    : `"${bookTitle}" je zapůjčena na ${days} dní. Zástava přijata: ${deposit} g.`);
+                    ? `"${bookTitle}" is lent for ${days} days. Pledge received: ${deposit} g.${packedNote}`
+                    : `"${bookTitle}" je zapůjčena na ${days} dní. Zástava přijata: ${deposit} g.${packedNote}`);
         }
         // Sepultura accept/decline zde odstraněno (krok 3c, 27.7.2026) —
         // od kroku 3b (ZAKAZKY_KINDS filtr) sem `kind==='sepultura'` už

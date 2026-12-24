@@ -268,7 +268,7 @@ const ItemsDB = {
 
     // QUILL
     "feather": { name: "Husí pero", name_en: "Goose Feather", icon: "🪶", type: "mat", desc: "Z křídla husy.", desc_en: "From a goose wing.", seasonCat: "lov" },
-    "quill": { maxUses: 10, name: "Brko", name_en: "Quill", icon: "🪶", type: "tool", desc: "10x použití. +2 ink/craft.", desc_en: "10 uses. +2 ink per craft." },
+    "quill": { maxUses: 10, name: "Brko", name_en: "Quill", icon: "🪶", type: "tool", desc: "Opíše 10 folií, každé páté z nich bez inkoustu.", desc_en: "Copies 10 folios, every fifth of them without ink." },
 
     // GALLIC INK
     "gall_nut": { name: "Duběnka", name_en: "Oak Gall", icon: "🫘", type: "alchemy_ing", desc: "Hálka na dubu. Obsahuje tanin.", desc_en: "Oak gall. Contains tannin." },
@@ -716,11 +716,11 @@ const ItemsDB = {
     "oak_log_seasoned": { name: "Dubová kulatina (vyzrálá)", name_en: "Oak Log (Seasoned)", icon: "🪵", type: "mat", desc: "Vyschlé, vyzrálé dubové dřevo. Na neustále mokrých částech vodního díla — hřídel, kolo, stavidla — tvrdne jako kámen.", desc_en: "Dried, seasoned oak. In parts that stay constantly wet — the shaft, the wheel, the sluice — it hardens like stone." },
     "bellows": { maxUses: 50, name: "Měchy", name_en: "Bellows", icon: "💨", type: "tool", cat: "tool", desc: "Kožené měchy. Rozdmýchají oheň při tavení rudy, takže z ní občas vyjde železný ingot navíc.", desc_en: "Leather bellows. They fan the fire when smelting ore, so now and then it yields an extra iron ingot." },
     "book_binding": { name: "Vazba knih", name_en: "Book Binding", icon: "📚", type: "mat", desc: "Kožená vazba drží složky pohromadě. Bez ní jsou jen listy.", desc_en: "Leather binding holds the quires. Without it, just loose leaves." },
-    "quill_case": { name: "Pouzdro na pera", name_en: "Quill Case", icon: "🖊️", type: "tool", cat: "tool", desc: "Kožené pouzdro chrání husí brka před zlomením.", desc_en: "Leather case protects quills from snapping." },
-    "scribes_belt": { name: "Opasek písaře", name_en: "Scribe's Belt", icon: "🪢", type: "tool", cat: "tool", desc: "Na opasku visí nůž, brousek a pouzdro na pero.", desc_en: "Knife, whetstone and quill case hang from it. The scribe's kit." },
+    "quill_case": { name: "Pouzdro na pera", name_en: "Quill Case", icon: "🖊️", type: "tool", cat: "tool", desc: "Kožené pouzdro chrání husí brka před zlomením. Brko pak vydrží 15 folií místo 10.", desc_en: "A leather case keeps quills from snapping. A quill then lasts 15 folios instead of 10." },
+    "scribes_belt": { name: "Opasek písaře", name_en: "Scribe's Belt", icon: "🪢", type: "tool", cat: "tool", desc: "Závěs na nůž, brousek a pouzdro na pero. Máš-li ve skladu nůž, otupené brko se třikrát přiřízne, místo aby se vyhodilo.", desc_en: "Holds the knife, whetstone and quill case. With a knife in the stores, a blunt quill is re-cut three times instead of thrown away." },
     "book_cover": { name: "Kožená deska", name_en: "Book Cover", icon: "📖", type: "mat", desc: "Dřevěná deska potažená kůží. Chrání kodex po staletí.", desc_en: "Wooden board covered in leather. Protects the codex for centuries." },
-    "cushion": { name: "Kožené sedátko", name_en: "Leather Cushion", icon: "🪑", type: "tool", cat: "tool", desc: "Mniši seděli 6 hodin denně. Sedátko nebylo luxus — nutnost.", desc_en: "Monks sat 6 hours daily. A cushion was necessity, not luxury." },
-    "scrinium_case": { name: "Transportní pouzdro", name_en: "Scrinium Case", icon: "🧳", type: "tool", cat: "tool", desc: "Kožené pouzdro na přepravu cenných kodexů.", desc_en: "Leather case for transporting precious codices." },
+    "cushion": { name: "Kožené sedátko", name_en: "Leather Cushion", icon: "🪑", type: "tool", cat: "tool", desc: "Opisování unaví o pětinu méně, tebe i bratra Skriptora.", desc_en: "Copying tires you and the brother Scriptor a fifth less." },
+    "scrinium_case": { name: "Transportní pouzdro", name_en: "Scrinium Case", icon: "🧳", type: "tool", cat: "tool", desc: "Kožené pouzdro na knihu půjčenou mimo klášter. Riziko, že se nevrátí, klesne o 30 %. Pouzdro se vrací s knihou.", desc_en: "A leather case for a book lent outside the monastery. The risk of losing it drops by 30%. The case comes back with the book." },
     "water_pouch": { name: "Kožený měšec", name_en: "Water Pouch", icon: "🫗", type: "tool", cat: "tool", desc: "Kožený měšec na vodu. Konvrš si ho vezme na výpravu, vypije jednu vodu a vrátí se méně unavený. Každý potřebuje svůj.", desc_en: "Leather pouch for water. A lay brother takes it on an expedition, drinks one water and returns less tired. Each needs his own." },
     "ink_pouch": { name: "Váček na inkoust", name_en: "Ink Pouch", icon: "🫙", type: "mat", desc: "Kožený váček na suchý inkoust a práškové pigmenty.", desc_en: "Leather pouch for dry ink and powdered pigments." },
     // ═══════════════════════════════════════════════════════════════════════════

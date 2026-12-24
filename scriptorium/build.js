@@ -69,6 +69,7 @@ const JS_MAIN = [
     'src/systems/notebook.js',      // NotebookSystem
     'src/systems/audio.js',
     'src/systems/VigorSystem.js',
+    'src/systems/ScribeKit.js',      // scribe-tools-mrd-2026-12-24 — quill, cases, belt and cushion at copying and lending
     'src/systems/HealthSystem.js',  // Valetudo — neduhy, napojeno na VigorSystem._tick()
     'src/systems/CellariumSystem.js',
     'src/systems/WinterReadinessSystem.js', // winter-readiness-mrd (25.11.2026) — read-only Winter card in the Cellarium

@@ -3636,6 +3636,17 @@ const STRINGS_cs = {
 
     // ------------------------------
     // Journeys to the market — HaulageSystem.js (wagons-haulage-mrd-2026-12-24)
+    // Scribe kit (ScribeKit): copying panel and lending
+    scribeKit: {
+        folios: '{n}/{max} folií',
+        none: 'žádné',
+        recuts: 'přiříznutí zbývá {n}',
+        noKnife: 'chybí nůž',
+        recut: '🪶 Brko se otupilo. Nožem od pasu ho přiřízneš a píšeš dál.',
+        spent: '🪶 Brko dopsalo.',
+        inkSaved: ', bez inkoustu {n}×',
+        packed: 'Kniha odešla v transportním pouzdře.',
+    },
     haulage: {
         title: 'Cesty na trh',
         intro: 'Vozy jezdí na trh do blízkého města. Koná se ve středu. Naložit můžeš kterýkoli den, vůz vyjede ve středu ráno. Každý vůz jede na jeden trh jednou. Kupecký vůz může i do Brna.',

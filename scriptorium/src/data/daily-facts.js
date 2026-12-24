@@ -48,8 +48,8 @@ const DailyFactsDB = [
         en: "Venetian glass was the finest in the world. Glassmakers lived in quarantine on the island of Murano."
     },
     {
-        cs: "Středověké knihy byly psány husím brkem. Jedno brko vydrželo 1 týden intensivního psaní.",
-        en: "Medieval books were written with goose quills. One quill lasted a week of intensive writing."
+        cs: "Středověké knihy byly psány husím brkem. Hrot se rychle tupil, a tak měl písař nožík stále po ruce.",
+        en: "Medieval books were written with goose quills. The tip dulled fast, so the scribe kept a penknife at hand."
     },
     {
         cs: "Mniši kopírovali antické texty tisíc let. Bez nich bychom neznali Aristotela ani Platóna.",

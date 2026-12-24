@@ -626,16 +626,16 @@ const LoreDB = {
         title_en: "Goose Feather (Penna anserina)",
         category: "Materiál",
         category_en: "Material",
-        text: `Z pravého křídla husy (pro praváky). Defeatherováno - jen malý chumáč na konci.\n\nJedna husa = 2-3 použitelná pera ročně. Klášterní husinci byli cenní jak knihovny.\n\n"Pero je těžší než meč" - Bulwer-Lytton, ale myšlenka středověká`,
-        text_en: `From the right wing of the goose (for right-handers). Plucked of its vanes - save for a small tuft at the end.\n\nOne goose = 2-3 usable feathers a year. Monastic goose-pens were prized as libraries.\n\n"The pen is mightier than the sword" - Bulwer-Lytton, yet the thought is medieval`
+        text: `Z levého křídla husy (pro praváky). Defeatherováno - jen malý chumáč na konci.\n\nJedna husa = 2-3 použitelná pera ročně. Klášterní husinci byli cenní jak knihovny.\n\n"Pero je těžší než meč" - Bulwer-Lytton, ale myšlenka středověká`,
+        text_en: `From the left wing of the goose (for right-handers). Plucked of its vanes - save for a small tuft at the end.\n\nOne goose = 2-3 usable feathers a year. Monastic goose-pens were prized as libraries.\n\n"The pen is mightier than the sword" - Bulwer-Lytton, yet the thought is medieval`
     },
     "quill": {
         title: "Brko (Calamus scriptorus)",
         title_en: "Quill (Calamus scriptorus)",
         category: "Nástroj",
         category_en: "Tool",
-        text: `Řez pod úhlem. Klínový tvar. 10 použití, pak otupí.\n\nPísaři si brousili nožem každých 30 minut. Jeden manuskript = desítky per.\n\n"Třemi prsty píšeš, ale celé tělo trpí" - colophon z 9. století`,
-        text_en: `Cut at an angle. Wedge-shaped. 10 uses, then it dulls.\n\nScribes sharpened it with a knife every half hour. One manuscript = scores of quills.\n\n"With three fingers thou writest, but the whole body suffers" - colophon from the 9th century`
+        text: `Řez pod úhlem. Klínový tvar. Deset folií, pak otupí.\n\nPísaři si brko během dne znovu a znovu přiřezávali nožem. Jeden manuskript = desítky per.\n\n"Třemi prsty píšeš, ale celé tělo trpí" - colophon z 9. století`,
+        text_en: `Cut at an angle. Wedge-shaped. Ten folios, then it dulls.\n\nScribes re-cut it with a knife again and again during the day. One manuscript = scores of quills.\n\n"With three fingers thou writest, but the whole body suffers" - colophon from the 9th century`
     },
     "gall_nut": {
         title: "Duběnka (Galla quercina)",

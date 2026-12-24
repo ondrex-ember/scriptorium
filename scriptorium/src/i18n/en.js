@@ -4618,6 +4618,17 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
 
     // ------------------------------
     // Journeys to the market — HaulageSystem.js (wagons-haulage-mrd-2026-12-24)
+    // Scribe kit (ScribeKit): copying panel and lending
+    scribeKit: {
+        folios: '{n}/{max} folios',
+        none: 'none',
+        recuts: '{n} re-cuts left',
+        noKnife: 'no knife',
+        recut: '🪶 The quill has gone blunt. You re-cut it with the knife from your belt and write on.',
+        spent: '🪶 The quill is worn out.',
+        inkSaved: ', no ink {n}×',
+        packed: 'The book left in the transport case.',
+    },
     haulage: {
         title: 'Journeys to the market',
         intro: 'The vehicles go to the market of a nearby town, held on Wednesday. Load on any day; the vehicle leaves on Wednesday morning. Each vehicle goes to each market once. The merchant\'s wagon can also go to Brno.',

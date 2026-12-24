@@ -631,6 +631,7 @@ const Game = {
         // v8.0: Initialize new systems BEFORE renderAll (GameState must be ready)
         RankSystem.init();
         VigorSystem.init();
+        UI.syncManuscriptTimer();
         if (typeof IncenseSystem !== 'undefined') IncenseSystem.init();
         CellariumSystem.init();
         PersonaSystem.init();

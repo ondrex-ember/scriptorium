@@ -104,9 +104,9 @@ const FontSpecimensDB = {
             fontClass: 'font-uncial',
             fontName: 'Unciála na pergamenu (4.–9. stol.)',
             sample: 'Membrana ex ovium pellibus · pergamena · arte facta',
-            context: 'Na pergamen se psalo jiným tlakem než na papír. Husí brk musel být přesně seříznutý. Písaři drželi brk v levé ruce a nožík (peciolus) v pravé – na okamžité škrabání chyb.',
+            context: 'Na pergamen se psalo jiným tlakem než na papír. Husí brk musel být přesně seříznutý. Písaři drželi brk v pravé ruce a nožík (peciolus) v levé – na přidržení pergamenu a okamžité škrabání chyb.',
             fontName_en: 'Uncial on parchment (4th–9th c.)',
-            context_en: 'Parchment was written on with a different pressure than paper. The goose quill had to be cut precisely. Scribes held the quill in the left hand and the knife (peciolus) in the right — for instant scraping of mistakes.'
+            context_en: 'Parchment was written on with a different pressure than paper. The goose quill had to be cut precisely. Scribes held the quill in the right hand and the knife (peciolus) in the left — to hold the parchment down and scrape out mistakes at once.'
         },
     }
 };
