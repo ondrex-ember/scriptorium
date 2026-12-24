@@ -100,6 +100,7 @@ const GameState = {
     candleStart: 0,
     torchStart: 0,
     torchItemId: null,
+    foculusMantelCandle: null, // independent room candle; expiry persisted as an absolute timestamp
     // hunger odstraněn — nahrazen VigorSystem (GameState.satiety + GameState.fatigue)
     garden: [
         // Fáze 1: 4x herb (2 odemčené, 2 za tech_garden_expand)

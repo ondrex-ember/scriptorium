@@ -3911,7 +3911,7 @@
 	<link rel="stylesheet" href="/styles/illuminated-titles-and-lumen.css">
     <link rel="stylesheet" href="/styles/illuminated-bibliotheca-folio.css?v=1.1">
     <link rel="stylesheet" href="/styles/illuminated-forum-pecuarium.css?v=1.1">
-    <link rel="stylesheet" href="/styles/foculus-room.css?v=1.0">
+    <link rel="stylesheet" href="/styles/foculus-room.css?v=1.1">
     <!-- Phone landscape layout (all designs): rail full height + 56px header. Loaded last. -->
     <link rel="stylesheet" href="/styles/landscape-compact.css">
 </head>
@@ -4720,13 +4720,22 @@
                                         <span class="foculus-fly" hidden></span><span class="foculus-fly" hidden></span>
                                     </div>
                                     <div id="cat-lane-top"></div>
-                                    <button type="button" class="foculus-lamp" id="foculus-lamp" data-kind="torch" hidden onclick="FoculusScene.inspectLight()">
+                                    <!-- The portable torch and candle have distinct wall fixtures. -->
+                                    <button type="button" class="foculus-lamp" id="foculus-portable-torch" data-kind="torch" hidden onclick="FoculusScene.inspectLight('torch')">
                                         <span class="foculus-lamp-body" aria-hidden="true"><span class="foculus-lamp-flame"></span></span>
+                                    </button>
+                                    <button type="button" class="foculus-lamp" id="foculus-portable-candle" data-kind="candle" hidden onclick="FoculusScene.inspectLight('candle')">
+                                        <span class="foculus-lamp-body" aria-hidden="true"><span class="foculus-lamp-flame"></span></span>
+                                    </button>
+                                    <!-- Independent consumable candle: the painted candlestick on the left of the mantel. -->
+                                    <button type="button" class="foculus-mantel" id="foculus-mantel-candle" data-burning="false" aria-label="Svícen na krbové římse" onclick="FoculusScene.inspectMantel()">
+                                        <span class="foculus-mantel-flame" aria-hidden="true" hidden></span>
                                     </button>
                                 </div>
                                 <figcaption class="foculus-caption">
                                     <span id="foculus-time-caption"></span>
                                     <button type="button" id="foculus-light-caption" hidden onclick="FoculusScene.inspectLight()"></button>
+                                    <button type="button" id="foculus-mantel-caption" onclick="FoculusScene.inspectMantel()">🕯 Svícen</button>
                                     <button type="button" id="foculus-mice-caption" hidden onclick="FoculusScene.inspectPests('mice')"></button>
                                     <button type="button" id="foculus-flies-caption" hidden onclick="FoculusScene.inspectPests('flies')"></button>
                                 </figcaption>

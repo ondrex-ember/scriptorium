@@ -1245,7 +1245,7 @@ const FireplaceSystem = {
             ScriptoriumCat.renderFoculusVisit();
         }
 
-        // Read-only, universal room skin; no new state, timers for gameplay, or resources.
+        // Universal room skin; the fixed mantel candle is independent of portable lights.
         FoculusScene.render();
 
         const btnStick = document.getElementById('btn-fuel-stick');
@@ -1370,12 +1370,13 @@ const FireplaceSystem = {
         }
     }
 };
-// ── FoculusScene v1.0 ──────────────────────────────────────────────────────
-// Presentation-only: native hearth sprite, existing cat actor and existing
-// GameState/DecaySystem/WeatherSystem. No state writes, saves or new actions.
-// Timer polls only while the scene is visible and stops on departure.
+// ── FoculusScene v1.1 ──────────────────────────────────────────────────────
+// Scene renders existing state; the only new action explicitly consumes a
+// candle in a separate fixed mantel slot. Timestamp-based burn uses no
+// background game timer. Visual refresh stops when the scene is not visible.
 const FoculusScene = {
     _timer: null,
+    CANDLE_IDS: ['candle', 'candle_tallow', 'candle_wax'],
 
     _clamp: function(n, lo, hi) { return Math.min(hi, Math.max(lo, Number(n) || 0)); },
     _en: function() { return GameState.settings?.language === 'en'; },
@@ -1420,6 +1421,103 @@ const FoculusScene = {
         return { kind, id, name, desc, duration, pct, tier, tierLabel,
             detail: translated && translated !== key ? translated : tierLabel };
     },
+    _candleDef: function(id) {
+        if (!this.CANDLE_IDS.includes(id) || typeof ItemsDB === 'undefined') return null;
+        const item = ItemsDB[id];
+        const hours = Number(item?.lightHours);
+        if (!item || !Number.isFinite(hours) || hours <= 0) return null;
+        return { id, name: this._en() ? item.name_en || item.name : item.name,
+            desc: this._en() ? item.desc_en || item.desc : item.desc,
+            durationMs: hours * 3600000, qty: Math.max(0, Math.floor(Number(GameState.inventory?.[id]) || 0)) };
+    },
+    _availableCandles: function() {
+        return this.CANDLE_IDS.map(id => this._candleDef(id)).filter(c => c && c.qty >= 1);
+    },
+    // A logical empty slot after expiry; no mutation or repeated saves per tick.
+    _mantelCandle: function(now) {
+        const saved = GameState.foculusMantelCandle;
+        if (!saved) return null;
+        const def = this._candleDef(saved.itemId);
+        const start = Number(saved.startedAt), end = Number(saved.expiresAt);
+        if (!def || !Number.isFinite(start) || !Number.isFinite(end) || end <= start || now >= end) return null;
+        const durationMs = end - start;
+        const remainingMs = this._clamp(end - now, 0, durationMs);
+        return { ...def, durationMs, remainingMs, pct: remainingMs / durationMs };
+    },
+    _remaining: function(ms) {
+        const mins = Math.max(0, Math.ceil(ms / 60000));
+        const hours = Math.floor(mins / 60);
+        return hours ? hours + ' h' + (mins % 60 ? ' ' + (mins % 60) + ' min' : '') : mins + ' min';
+    },
+    _escape: function(value) {
+        return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    },
+    // Native inventory removal calls Game.save() and refreshes the UI itself.
+    // Stage the slot before that call so the deduction and new state are saved together.
+    lightMantel: function(id) {
+        const stage = this._el('foculus-stage');
+        if (!this._visible(stage)) return false;
+        const now = Date.now();
+        if (this._mantelCandle(now)) {
+            UI.notify(this._text('Svíce na římse již hoří.', 'The mantel candle is already burning.'), true);
+            return false;
+        }
+        const def = this._candleDef(id);
+        if (!def || def.qty < 1) {
+            UI.notify(this._text('Tuto svíčku už nemáš v zásobách.', 'You no longer have this candle in stock.'), true);
+            return false;
+        }
+        const previous = GameState.foculusMantelCandle;
+        // Count actual candle ignition in the existing player record, just like portable candles.
+        const stats = GameState.achievements?.stats;
+        const previousCount = stats?.candlesLit;
+        GameState.foculusMantelCandle = { itemId: id, startedAt: now, expiresAt: now + def.durationMs };
+        if (stats) stats.candlesLit = (Number(previousCount) || 0) + 1;
+        if (!Game.removeItem(id, 1)) {
+            GameState.foculusMantelCandle = previous;
+            if (stats) {
+                if (previousCount === undefined) delete stats.candlesLit;
+                else stats.candlesLit = previousCount;
+            }
+            UI.notify(this._text('Svíčku se nepodařilo použít.', 'The candle could not be used.'), true);
+            return false;
+        }
+        UI.notify(this._text('Svíce na krbové římse zapálena: ', 'Mantel candle lit: ') + def.name);
+        this.render();
+        return true;
+    },
+    // Use the game's existing floating modal. A burning slot cannot be overwritten.
+    inspectMantel: function() {
+        if (typeof NotificationSystem === 'undefined') return;
+        const active = this._mantelCandle(Date.now());
+        const title = this._text('Svícen na krbové římse','Mantel candlestick');
+        const close = { label: this._text('Zavřít','Close'), type:'default', effect:function(){} };
+        if (active) {
+            const pct = Math.round(active.pct * 100);
+            NotificationSystem.modal({
+                icon:'🕯️', title,
+                text:'<strong>' + this._escape(active.name) + '</strong><br><em>' + this._escape(active.desc) + '</em><br><br>'
+                    + this._text('Zbývá hořet','Time left') + ': <strong>' + this._remaining(active.remainingMs) + '</strong><br>'
+                    + this._text('Kondice plamene','Flame condition') + ': ' + pct + '%'
+                    + '<div style="height:8px;margin:6px 0 10px;border:1px solid var(--ink-secondary,#8e7554);border-radius:4px;overflow:hidden;background:#5c514b30"><div style="height:100%;width:' + pct + '%;background:#c29d4b"></div></div>'
+                    + this._text('Svíce hoří nezávisle na přenosném svítidle.','The candle burns independently of your portable light.'),
+                choices:[close]
+            });
+            return;
+        }
+        const available = this._availableCandles();
+        NotificationSystem.modal({
+            icon:'🕯️', title,
+            text: available.length
+                ? this._text('Vyber svíčku a zapal ji na římse. Spotřebuješ jeden kus; dohoří sama podle druhu.',
+                    'Choose a candle to light on the mantel. One item is consumed; it burns out according to its type.')
+                : this._text('V zásobách nemáš žádnou svíčku.','You have no candles in stock.'),
+            choices: available.map(def => ({
+                label: this._text('Zapálit ', 'Light ') + this._escape(def.name) + ' · ' + (def.durationMs / 3600000) + ' h (' + def.qty + '×)',
+                type:'primary', effect:() => this.lightMantel(def.id)
+            })).concat([close])
+        });
+    },
     _snapshot: function(now) {
         const date = new Date(now);
         const hour = date.getHours() + date.getMinutes() / 60;
@@ -1435,7 +1533,7 @@ const FoculusScene = {
         const flyMult = typeof DecaySystem !== 'undefined' && DecaySystem.fliesMult ? DecaySystem.fliesMult() : 1;
         let flies = flyMult <= 1.05 ? 0 : flyMult <= 1.4 ? 1 : flyMult <= 1.7 ? 2 : 4;
         if (phase === 'night') flies = Math.max(0, flies - 1);
-        return { phase, weather, code, fuel, mice, flies, light: this._light(now) };
+        return { phase, weather, code, fuel, mice, flies, light: this._light(now), mantel:this._mantelCandle(now), candleStock:this._availableCandles().reduce((sum,c)=>sum+c.qty,0) };
     },
     _visible: function(stage) {
         return !!stage && stage.isConnected && stage.offsetParent !== null && !document.hidden;
@@ -1460,12 +1558,14 @@ const FoculusScene = {
         const v = (key, value) => stage.style.setProperty(key, String(value));
         v('--fire-glow', model.fuel ? (.075 + model.fuel * .40).toFixed(3) : 0);
         const light = model.light;
-        const lamp = this._el('foculus-lamp');
         const cap = this._el('foculus-light-caption');
-        if (lamp) {
-            lamp.hidden = !light;
-            if (light) {
-                lamp.dataset.kind = light.kind;
+        // Real, separately anchored buttons: the engine still carries one portable light.
+        for (const kind of ['torch','candle']) {
+            const lamp = this._el('foculus-portable-' + kind);
+            const shown = light?.kind === kind;
+            if (!lamp) continue;
+            lamp.hidden = !shown;
+            if (shown) {
                 lamp.title = light.name + ' · ' + light.tierLabel;
                 lamp.setAttribute('aria-label', light.name + ', ' + light.tierLabel + ', ' + this._text('zobrazit vlastnosti', 'inspect'));
             }
@@ -1482,6 +1582,31 @@ const FoculusScene = {
         v('--flame-speed', light && light.pct < .25 ? '.68s' : '.46s');
         v('--torch-glow', light?.kind === 'torch' ? (strength * .40).toFixed(3) : 0);
         v('--candle-glow', light?.kind === 'candle' ? (strength * .27).toFixed(3) : 0);
+        // The fixed candle's flame, local light and capacity are completely independent.
+        const mantel = model.mantel;
+        const stand = this._el('foculus-mantel-candle');
+        const standCap = this._el('foculus-mantel-caption');
+        const standName = mantel
+            ? mantel.name + ' · ' + this._remaining(mantel.remainingMs)
+            : model.candleStock > 0 ? this._text('Zapálit svíci','Light candle') + ' (' + model.candleStock + '×)'
+            : this._text('Svícen','Candlestick');
+        if (stand) {
+            stand.dataset.burning = String(!!mantel);
+            stand.dataset.available = String(model.candleStock > 0);
+            stand.dataset.item = mantel?.id || '';
+            stand.title = standName;
+            stand.setAttribute('aria-label', this._text('Svícen na krbové římse: ','Mantel candlestick: ') + standName);
+            const flame = stand.querySelector('.foculus-mantel-flame');
+            if (flame) flame.hidden = !mantel;
+        }
+        if (standCap) {
+            standCap.dataset.burning = String(!!mantel);
+            this._setText(standCap, '🕯 ' + standName);
+        }
+        const quality = mantel?.id === 'candle_wax' ? 1 : mantel?.id === 'candle_tallow' ? .85 : .69;
+        v('--mantel-glow', mantel ? ((.09 + .24 * mantel.pct) * quality).toFixed(3) : 0);
+        v('--mantel-flame-power', mantel ? ((.45 + .55 * mantel.pct) * quality).toFixed(3) : 0);
+        v('--mantel-flame-speed', mantel && mantel.pct < .25 ? '.72s' : mantel?.id === 'candle' ? '.34s' : '.49s');
         this._showCount('foculus-mice', model.mice);
         this._showCount('foculus-flies', model.flies);
         const hasMice = Number(GameState.mice?.count) > 1;
@@ -1515,9 +1640,9 @@ const FoculusScene = {
             }, 2000);
         }
     },
-    inspectLight: function() {
+    inspectLight: function(kind) {
         const light = this._light(Date.now());
-        if (!light || typeof NotificationSystem === 'undefined') return;
+        if (!light || (kind && light.kind !== kind) || typeof NotificationSystem === 'undefined') return;
         const pct = Math.round(light.pct * 100);
         const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         NotificationSystem.modal({
