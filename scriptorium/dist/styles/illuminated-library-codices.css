@@ -1,0 +1,122 @@
+/* Scriptorium — Codices v1.1. Only the Knihy / Books subtab of Illuminated.
+   The original headings, controls, gates, category IDs and inline visibility remain authoritative. */
+#library-books-content .codices-status { display:none; }
+body.design-iluminovana #library-books-content { min-width:0; container-type:inline-size; }
+body.design-iluminovana #library-books-content .codices-tally {
+  font:600 .94rem/1.35 'Crimson Text',Georgia,serif;
+  background:var(--bg-parchment); color:var(--ink-primary);
+  border:1px solid var(--accent-gold); outline:1px solid color-mix(in srgb,var(--accent-gold) 55%,transparent);
+  outline-offset:-4px; border-radius:4px;
+}
+body.design-iluminovana #library-books-content .codices-scribe {
+  background:var(--bg-card); border:1px solid var(--accent-gold); box-shadow:inset 0 0 10px #9f72241a;
+}
+body.design-iluminovana #library-books-content .codices-scribe > div > div { min-width:0 !important; }
+body.design-iluminovana #library-books-content .codices-scribe .craft-btn { white-space:normal !important; }
+body.design-iluminovana #library-books-content .codices-filters { gap:8px !important; justify-content:center; }
+body.design-iluminovana #library-books-content .codices-filters > .filter-btn { flex:1 1 124px; min-width:0; min-height:38px; white-space:normal; }
+body.design-iluminovana #library-books-content .codices-category { margin:14px 0 0 !important; min-width:0; }
+body.design-iluminovana #library-books-content .codices-category-head {
+  position:relative; display:flex !important; align-items:center; gap:9px !important;
+  min-width:0; margin:0 0 4px !important; padding:7px 11px !important;
+  border:3px double #c19a49 !important; outline:0; border-radius:4px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg-parchment) 75%,var(--accent-gold)),var(--bg-card) 48%,var(--bg-parchment));
+  box-shadow:inset 0 0 9px #b1894125,0 1px 3px #2b1d1126;
+  color:var(--ink-primary) !important; font:700 clamp(1rem,2cqi,1.3rem)/1.25 'Crimson Text',Georgia,serif !important;
+  text-shadow:none; letter-spacing:.01em; text-transform:none !important;
+}
+body.design-iluminovana #library-books-content .codices-category-head::after,
+body.design-iluminovana #library-books-content .codices-category-head::before { content:none !important; display:none !important; }
+body.design-iluminovana #library-books-content .codices-category-label { flex:1; min-width:0; overflow-wrap:anywhere; }
+body.design-iluminovana #library-books-content .codices-category-count { flex:none; white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--ink-secondary); font-weight:400; }
+body.design-iluminovana #library-books-content .codices-category-head > [id^="lib-cat-chevron-"] { order:2; flex:none; color:var(--accent-gold); }
+/* Intentionally NOT !important — toggleLibraryCategory uses inline display:none. */
+body.design-iluminovana #library-books-content .codices-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));
+  align-items:stretch; gap:6px; padding:3px 0; min-width:0;
+}
+body.design-iluminovana #library-books-content .codices-card.card {
+  display:grid !important; grid-template-columns:clamp(62px,21%,90px) auto minmax(0,1fr);
+  grid-template-rows:minmax(min-content,1fr) auto;
+  align-items:center; gap:5px 9px; min-width:0; min-height:0;
+  padding:7px; margin:0 !important; overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--accent-gold) 80%,var(--border-color)) !important;
+  outline:1px solid color-mix(in srgb,var(--accent-gold) 35%,transparent); outline-offset:-3px;
+  border-radius:3px; background:var(--bg-parchment);
+  color:var(--ink-primary); box-shadow:0 2px 4px #28190b21 !important;
+  transform:none; box-sizing:border-box;
+}
+body.design-iluminovana #library-books-content .codices-card.card:hover { transform:none; border-color:var(--accent-gold) !important; }
+body.design-iluminovana #library-books-content .codices-card.card::before,
+body.design-iluminovana #library-books-content .codices-card.card::after { display:none !important; }
+body.design-iluminovana #library-books-content .codices-card .codices-copy { grid-area:1 / 2 / 2 / 4; min-width:0; overflow-wrap:anywhere; align-self:center; font-size:.94rem; line-height:1.15; }
+body.design-iluminovana #library-books-content .codices-copy > strong {
+  font:700 1rem/1.13 'Crimson Text',Georgia,serif; letter-spacing:0; color:var(--ink-primary);
+}
+body.design-iluminovana #library-books-content .codices-copy .text-sm {
+  font:400 .86rem/1.17 'Crimson Text',Georgia,serif; color:var(--ink-secondary); margin-top:3px;
+}
+body.design-iluminovana #library-books-content .codices-status { display:block; margin-top:5px; font:600 .82rem/1.1 'Crimson Text',Georgia,serif; }
+body.design-iluminovana #library-books-content .codices-read .codices-status { color:var(--ink-primary); }
+body.design-iluminovana #library-books-content .codices-unread .codices-status { color:var(--ink-secondary); }
+/* Atlas: 4 columns x 3 rows. Each cell has the same 3:4 aspect ratio. */
+body.design-iluminovana #library-books-content .codices-cover.item-icon {
+  grid-area:1 / 1 / 3 / 2; align-self:start; justify-self:stretch;
+  width:100% !important; height:auto !important; min-width:0 !important;
+  min-height:0 !important; aspect-ratio:3/4; box-sizing:border-box;
+  font-size:0 !important; line-height:0; color:transparent;
+  background:#e1c49b url('/ui/illuminated/library/codices/bindings.webp') no-repeat !important;
+  background-size:400% 300% !important;
+  background-position:var(--codices-x,0%) var(--codices-y,0%) !important;
+  border:1px solid #966d37 !important; border-radius:3px !important;
+  outline:0; box-shadow:0 2px 4px #44290e44 !important;
+  transform:none !important; overflow:hidden;
+}
+body.design-iluminovana #library-books-content .codices-cover::before,
+body.design-iluminovana #library-books-content .codices-cover::after { content:none !important; display:none !important; }
+body.design-iluminovana #library-books-content [data-codices-cover="0"] { --codices-x:0%; --codices-y:0%; }
+body.design-iluminovana #library-books-content [data-codices-cover="1"] { --codices-x:33.333333%; --codices-y:0%; }
+body.design-iluminovana #library-books-content [data-codices-cover="2"] { --codices-x:66.666667%; --codices-y:0%; }
+body.design-iluminovana #library-books-content [data-codices-cover="3"] { --codices-x:100%; --codices-y:0%; }
+body.design-iluminovana #library-books-content [data-codices-cover="4"] { --codices-x:0%; --codices-y:50%; }
+body.design-iluminovana #library-books-content [data-codices-cover="5"] { --codices-x:33.333333%; --codices-y:50%; }
+body.design-iluminovana #library-books-content [data-codices-cover="6"] { --codices-x:66.666667%; --codices-y:50%; }
+body.design-iluminovana #library-books-content [data-codices-cover="7"] { --codices-x:100%; --codices-y:50%; }
+body.design-iluminovana #library-books-content [data-codices-cover="8"] { --codices-x:0%; --codices-y:100%; }
+body.design-iluminovana #library-books-content [data-codices-cover="9"] { --codices-x:33.333333%; --codices-y:100%; }
+body.design-iluminovana #library-books-content [data-codices-cover="10"] { --codices-x:66.666667%; --codices-y:100%; }
+body.design-iluminovana #library-books-content [data-codices-cover="11"] { --codices-x:100%; --codices-y:100%; }
+body.design-iluminovana #library-books-content .codices-card > .craft-btn {
+  grid-row:2; margin:0 !important; min-width:0 !important; min-height:38px; padding:4px 7px !important;
+  font:700 .88rem/1.15 'Crimson Text',Georgia,serif;
+  white-space:normal; overflow-wrap:anywhere; text-align:center;
+}
+body.design-iluminovana #library-books-content .codices-card > .codices-catalog-btn { grid-column:2; justify-self:start; width:auto; }
+body.design-iluminovana #library-books-content .codices-has-catalog > .codices-read-btn { grid-column:3; }
+body.design-iluminovana #library-books-content .codices-card:not(.codices-has-catalog) > .craft-btn { grid-column:2/4; justify-self:stretch; }
+body.design-iluminovana #library-books-content .codices-card > .codices-read-btn:not(:disabled),
+body.design-iluminovana #library-books-content .codices-card > .codices-research-btn:not(:disabled) {
+  color:#fff1cb !important; background:linear-gradient(#7e3525,#4c1c15) !important; border:1px solid #be954e !important;
+}
+body.design-iluminovana #library-books-content .codices-read > .codices-read-btn:not(:disabled) {
+  color:var(--ink-primary) !important; background:var(--bg-card) !important; border-color:var(--accent-gold) !important;
+}
+body.design-iluminovana #library-books-content .codices-card > .craft-btn:disabled { opacity:.62; }
+body.design-iluminovana #library-books-content .codices-card.codices-locked { opacity:1 !important; }
+body.design-iluminovana #library-books-content .codices-locked .codices-cover { filter:brightness(.85) saturate(.72); }
+body.design-iluminovana #library-books-content .codices-locked .codices-copy { color:var(--ink-secondary); }
+body.design-iluminovana #library-books-content .codices-card .craft-btn:focus-visible { outline:2px solid var(--accent-gold); outline-offset:2px; }
+@container (max-width:640px) {
+  body.design-iluminovana #library-books-content .codices-grid { grid-template-columns:minmax(0,1fr); gap:5px; }
+  body.design-iluminovana #library-books-content .codices-card.card { grid-template-columns:clamp(65px,25%,82px) auto minmax(0,1fr); gap:4px 8px; padding:7px; }
+  body.design-iluminovana #library-books-content .codices-card > .craft-btn { min-height:44px; }
+  body.design-iluminovana #library-books-content .codices-copy > strong { font-size:1rem; }
+  body.design-iluminovana #library-books-content .codices-filters > .filter-btn { flex:1 1 calc(50% - 8px); }
+  body.design-iluminovana #library-books-content .codices-scribe { padding:8px !important; }
+}
+@container (max-width:290px) {
+  body.design-iluminovana #library-books-content .codices-card.card { grid-template-columns:60px minmax(0,1fr); }
+  body.design-iluminovana #library-books-content .codices-card .codices-copy { grid-area:1/2/2/3; }
+  body.design-iluminovana #library-books-content .codices-card > .craft-btn { grid-column:2 !important; grid-row:auto; justify-self:stretch; }
+  body.design-iluminovana #library-books-content .codices-has-catalog .codices-cover { grid-row:1/4; }
+}
