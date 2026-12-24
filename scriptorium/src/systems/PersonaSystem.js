@@ -1188,16 +1188,32 @@ const PersonaSystem = {
         this._ensureEquipment();
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         if (GameState.equipment.weapon) return;
-        const invIds = Object.keys(GameState.inventory || {});
-        const weaponId = invIds.find(id => (GameState.inventory[id] > 0) && typeof ItemsDB !== 'undefined' && ItemsDB[id] && ItemsDB[id].type === 'weapon');
-        if (!weaponId) {
+        const weaponIds = Object.keys(GameState.inventory || {}).filter(id => (GameState.inventory[id] > 0) && typeof ItemsDB !== 'undefined' && ItemsDB[id] && ItemsDB[id].type === 'weapon');
+        if (!weaponIds.length) {
             UI.notify(lang === 'en' ? 'No weapon in your inventory. Craft one first.' : 'V inventáři nemáš žádnou zbraň. Nejprve nějakou vykuj.', true);
             return;
         }
+        if (weaponIds.length === 1) { this._takeWeapon(weaponIds[0]); return; }
+        // More weapons: the player chooses (party-equip-weapons-mrd, decision 2).
+        NotificationSystem.modal({
+            icon: '⚔️',
+            title: lang === 'en' ? 'Which weapon will you take?' : 'Kterou zbraň si vezmeš?',
+            text: weaponIds.map(id => `<strong>${iName(id)}</strong> (${this._weaponStats(ItemsDB[id], lang)})<br>${iDesc(id)}`).join('<br><br>'),
+            choices: weaponIds.map(id => ({ label: ItemsDB[id].icon + ' ' + iName(id), type: 'primary', effect: () => this._takeWeapon(id) }))
+                .concat([{ label: lang === 'en' ? 'None' : 'Žádnou', type: 'secondary', effect: () => { } }]),
+        });
+    },
+
+    _takeWeapon: function(weaponId) {
+        if (GameState.equipment.weapon || !(GameState.inventory[weaponId] > 0)) return;
         InventoryManager.removeItem(weaponId, 1);
         GameState.equipment.weapon = weaponId;
         Game.save();
         this.render();
+    },
+
+    _weaponStats: function(item, lang) {
+        return `+${item.atk_bonus} ⚔️` + (item.stun_bonus ? `, ${lang === 'en' ? 'stun' : 'omráčení'} +${Math.round(item.stun_bonus * 100)} %` : '');
     },
 
     unequipWeapon: function() {
@@ -1268,7 +1284,7 @@ const PersonaSystem = {
                 <div onclick="PersonaSystem.${eq.weapon ? 'unequipWeapon' : 'equipWeapon'}()" title="${eq.weapon ? (lang==='en'?'Click to unequip':'Klikni pro sundání') : (lang==='en'?'Click to equip a weapon':'Klikni pro vybavení zbraní')}" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; min-width:70px; padding:8px; border:2px ${eq.weapon ? 'solid rgba(197,160,89,0.6)' : 'dashed rgba(197,160,89,0.35)'}; border-radius:8px; background:rgba(0,0,0,0.03);">
                     <span style="font-size:1.4rem; opacity:${eqWeaponItem ? 1 : 0.35};">${eqWeaponItem ? eqWeaponItem.icon : '⚔️'}</span>
                     <span style="font-size:0.65rem; text-align:center; opacity:0.6; margin-top:2px;">${eqWeaponItem ? (lang==='en'?eqWeaponItem.name_en:eqWeaponItem.name) : (lang==='en'?'Empty':'Prázdný')}</span>
-                    ${eqWeaponItem ? `<span style="font-size:0.6rem; color:#5a9a5a; margin-top:1px;">+${eqWeaponItem.atk_bonus} ⚔️</span>` : ''}
+                    ${eqWeaponItem ? `<span style="font-size:0.6rem; color:#5a9a5a; margin-top:1px;">${this._weaponStats(eqWeaponItem, lang)}</span>` : ''}
                 </div>
                 <div onclick="PersonaSystem.${eq.consumable ? 'unequipConsumable' : 'equipConsumable'}()" title="${eq.consumable ? (lang==='en'?'Click to unequip':'Klikni pro sundání') : (lang==='en'?'Click to bring a Stamina Tonic to battle':'Klikni pro vybavení Tonikem síly do boje')}" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; min-width:70px; padding:8px; border:2px ${eq.consumable ? 'solid rgba(197,160,89,0.6)' : 'dashed rgba(197,160,89,0.35)'}; border-radius:8px; background:rgba(0,0,0,0.03);">
                     <span style="font-size:1.4rem; opacity:${eqConsItem ? 1 : 0.35};">${eqConsItem ? eqConsItem.icon : '⚡'}</span>

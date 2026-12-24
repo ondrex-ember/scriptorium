@@ -492,6 +492,8 @@ const DecaySystem = {
         iron_ingot: { rate: 0.0003 },
         iron_pickaxe: { rate: 0.0003 },
         iron_saw: { rate: 0.0003 },
+        iron_bucket: { rate: 0.0003 },
+        worn_iron_bucket: { rate: 0.0003 },
         iron_scythe: { rate: 0.0003 },
         scythe: { rate: 0.0003 },
         iron_shovel: { rate: 0.0003 },

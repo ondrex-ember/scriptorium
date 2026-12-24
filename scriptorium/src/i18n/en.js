@@ -227,6 +227,7 @@ const STRINGS_en = {
         needSeeds: 'Not enough seed: you have no seeds for this bed (need 1).',
         needWater: 'Water is needed!',
         watered: '💧 The plot has been watered.',
+        wateredCan: 'Watered with what was left in the pot.',
         wateredSpring: '💧 The plot has been watered with spring water.',
         growing: 'Growing...',
         needWell: '❌ Thou must first build a well in Crafting!',

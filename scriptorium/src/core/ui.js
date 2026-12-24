@@ -977,7 +977,7 @@ const UI = {
                 if (!hasWell) return; // Skip if no well
 
                 const hasPot = GameState.inventory.cooking_pot && GameState.inventory.cooking_pot > 0;
-                const hasBucket = GameState.inventory.bucket && GameState.inventory.bucket > 0;
+                const hasBucket = GameState.inventory.bucket > 0 || GameState.inventory.iron_bucket > 0;
 
                 if (!hasPot && !hasBucket) return; // Skip if no container
 

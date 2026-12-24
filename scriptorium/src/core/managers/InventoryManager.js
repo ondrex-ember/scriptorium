@@ -338,6 +338,12 @@ const InventoryManager = {
             if (_csb > 0 && Math.random() < _csb) craftQty += 1;
         }
 
+        // Bellows at the smelting of ore: an extra ingot now and then. [hypothesis]
+        if (r.id === 'iron_ingot' && (GameState.inventory['bellows'] || 0) > 0) {
+            if (Math.random() < 0.2) craftQty += 1;
+            InventoryManager.useToolCharge('bellows');
+        }
+
         // ── RESEARCH: diminishing returns ────────────────────────────────────
         if (r.output === 'research') {
             // abbot-persona-mrd (9.8.2026) — konečně zapojený scriptXpBonus,
@@ -983,15 +989,15 @@ const InventoryManager = {
                 InventoryManager.removeItem(itemId, 1);
                 InventoryManager.addItem(wornId, 1);
                 delete GameState.toolUses[itemId];
-                UI.notify((lang === 'en' ? name + ' worn out — repair it.' : name + ' se opotřebovala — oprav ji.'), true);
+                UI.notify((lang === 'en' ? name + ' worn out — repair it.' : name + ': nástroj se opotřeboval, oprav ho.'), true);
                 if (typeof NotificationSystem !== 'undefined') {
-                    NotificationSystem.panel((lang === 'en' ? '🔧 ' + name + ' worn out. Needs repair.' : '🔧 ' + name + ' opotřebována. Potřebuje opravu.'), 'system');
+                    NotificationSystem.panel((lang === 'en' ? '🔧 ' + name + ' worn out. Needs repair.' : '🔧 ' + name + ': nástroj potřebuje opravu.'), 'system');
                 }
             } else {
                 // Stone → smazat
                 InventoryManager.removeItem(itemId, 1);
                 delete GameState.toolUses[itemId];
-                UI.notify((lang === 'en' ? name + ' broke.' : name + ' se zlomila.'), true);
+                UI.notify((lang === 'en' ? name + ' broke.' : name + ': nástroj je rozbitý.'), true);
             }
         } else if (remaining > 0) {
             if (itemId.startsWith('worn_') && item.tier === 'iron') {

@@ -17,6 +17,7 @@ const WellSystem = {
     DRY_DRAIN:    { basic: 4, stone: 3, blessed: 2 },    // hladina −/suchý den
     RAIN_MURK:    { basic: 2, stone: 0.5, blessed: 0 },  // purity −/deštivý den (kalí nekrytou)
     DRY_MURK:     { basic: 2, stone: 1, blessed: 0.5 },  // purity −/suchý den (stojatá voda)
+    IRON_BUCKET_MULT: 1.5,                               // iron-bound bucket vs. the wooden one [hypothesis]
     DRAW_COST:    5,                                     // hladina −/čerpání
     TIME_DECAY:   { basic: 3, stone: 1.5, blessed: 0.5 },// purity −/den FALLBACK (když počasí nedostupné)
     CLEAN_AMT:    40,                                    // purity + za vyčištění
@@ -93,7 +94,7 @@ const WellSystem = {
         }
 
         // Check tool
-        const tool = useBucket ? "bucket" : "cooking_pot";
+        const tool = (GameState.inventory.iron_bucket > 0) ? "iron_bucket" : useBucket ? "bucket" : "cooking_pot";
         if (!GameState.inventory[tool] || GameState.inventory[tool] <= 0) {
             UI.notify(t('game.needItemAmt').replace('{amt}', 1).replace('{item}', ItemsDB[tool].name), true);
             return;
@@ -102,7 +103,8 @@ const WellSystem = {
         // Get water amount
         const level = GameState.well.level;
         const stats = this.getWellStats(level);
-        let waterAmount = useBucket ? stats.waterPerUseBucket : stats.waterPerUse;
+        let waterAmount = tool === "iron_bucket" ? Math.round(stats.waterPerUseBucket * this.IRON_BUCKET_MULT)
+            : useBucket ? stats.waterPerUseBucket : stats.waterPerUse;
 
         // Penalizace výnosu dle purity: <70 ×0.5, <30 ×0.4 (kriticky)
         const purity = GameState.well.purity;
@@ -150,6 +152,8 @@ const WellSystem = {
             const _isSummer = (_m === 6 && _d >= 21) || _m === 7 || _m === 8 || (_m === 9 && _d < 23);
             if (_isSummer && Math.random() < 0.01) HealthSystem.addCondition('mosquito_bites');
         }
+
+        if (tool === "iron_bucket") Game.useToolCharge(tool);
 
         // Track well uses
         if (GameState.achievements) {

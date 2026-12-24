@@ -70,8 +70,8 @@ const MercenaryBattle = {
         const playerWeapon = (typeof GameState !== 'undefined' && GameState.equipment && GameState.equipment.weapon && typeof ItemsDB !== 'undefined') ? ItemsDB[GameState.equipment.weapon] : null;
         const mercWeapon = (merc.equipment && merc.equipment.weapon && typeof ItemsDB !== 'undefined') ? ItemsDB[merc.equipment.weapon] : null;
         this._party = [
-            { key: 'player', name: companion || 'Ty', name_en: companion || 'You', icon: '🧑', hp: 60, max: 60, atk: 8 + (playerWeapon ? (playerWeapon.atk_bonus || 0) : 0), wpn: playerWeapon ? (playerWeapon.atk_bonus || 0) : 0, crit: 10, buff: 0, dodge: 0 },
-            { key: 'merc', name: merc.name, name_en: merc.name_en, icon: merc.icon || '🛡️', hp: merc.max, max: merc.max, atk: merc.atk + (mercWeapon ? (mercWeapon.atk_bonus || 0) : 0), wpn: mercWeapon ? (mercWeapon.atk_bonus || 0) : 0, crit: merc.id === 'lovec' ? 25 : 10, buff: 0, dodge: 0, ability: merc.ability, ability_en: merc.ability_en, archId: merc.id },
+            { key: 'player', name: companion || 'Ty', name_en: companion || 'You', icon: '🧑', hp: 60, max: 60, atk: 8 + (playerWeapon ? (playerWeapon.atk_bonus || 0) : 0), wpn: playerWeapon ? (playerWeapon.atk_bonus || 0) : 0, stun: playerWeapon ? (playerWeapon.stun_bonus || 0) : 0, crit: 10, buff: 0, dodge: 0 },
+            { key: 'merc', name: merc.name, name_en: merc.name_en, icon: merc.icon || '🛡️', hp: merc.max, max: merc.max, atk: merc.atk + (mercWeapon ? (mercWeapon.atk_bonus || 0) : 0), wpn: mercWeapon ? (mercWeapon.atk_bonus || 0) : 0, stun: mercWeapon ? (mercWeapon.stun_bonus || 0) : 0, crit: merc.id === 'lovec' ? 25 : 10, buff: 0, dodge: 0, ability: merc.ability, ability_en: merc.ability_en, archId: merc.id },
         ];
         const keys = Math.random() < 0.5 ? ['kapo', 'mazak'] : ['kapo', 'mazak', 'speh'];
         this._enemies = keys.map((k, i) => ({ ...this.ENEMY_TYPES[k], id: i, type: k, max: this.ENEMY_TYPES[k].hp, hp: this.ENEMY_TYPES[k].hp }));
@@ -297,7 +297,7 @@ const MercenaryBattle = {
             this._log(crit ? 'crit' : 'hit', crit ? '✹' : '⚔', lang === 'en'
                 ? `${crit ? 'Critical hit' : 'Hit'}: ${nm} deals ${dmg} damage to ${e.name_en || e.name}.`
                 : `${crit ? 'Kritický zásah' : 'Zásah'}: ${nm} udělá ${e.name} ${dmg} poškození.`);
-            if (kind === 'omraceni' && Math.random() < 0.35) anyStun = true;
+            if (kind === 'omraceni' && Math.random() < 0.35 + (p.stun || 0)) anyStun = true;
         });
         this.render();
         setTimeout(() => {

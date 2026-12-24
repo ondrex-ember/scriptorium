@@ -527,7 +527,9 @@ const ConversiManager = {
             if (taskId === 'zvonarna') Game.removeItem('bronz', 5);
             k.awayTask = taskId;
             k.awayUntil = Date.now() + cfg.durationMs;
-            UI.notifyPanel('🚶 ' + (lang === 'en' ? k.name + ' left for ' + taskId + '.' : k.name + ' odešel na úkol: ' + taskId + '.'), 'system');
+            this._takePouch(k);
+            UI.notifyPanel('🚶 ' + (lang === 'en' ? k.name + ' left for ' + taskId + '.' : k.name + ' odešel na úkol: ' + taskId + '.')
+                + (k.pouch ? (lang === 'en' ? ' He took a pouch of water.' : ' Vzal si měšec s vodou.') : ''), 'system');
         } else if (this.conversiDayBlock() !== 'work') {
             UI.notify(lang === 'en' ? 'Assigned — he\'ll begin work at the next work block.' : 'Přiřazeno — konvrš se pustí do práce až v dalším pracovním bloku.', false);
         } else {
@@ -535,6 +537,16 @@ const ConversiManager = {
         }
         Game.save();
         if (typeof SaeculumSystem !== 'undefined') SaeculumSystem.refreshStaffViews();
+    },
+
+    // Water pouch: each man away needs his own; it holds one water. [hypothesis]
+    POUCH_FATIGUE_MULT: 0.6,
+    _takePouch: function (k) {
+        const inv = GameState.inventory;
+        const out = GameState.conversi.filter(x => x !== k && x.pouch).length;
+        const drink = ['water', 'spring_water'].find(id => (inv[id] || 0) > 0);
+        k.pouch = (inv['water_pouch'] || 0) > out && !!drink;
+        if (k.pouch) Game.removeItem(drink, 1);
     },
 
     // Vyřeší návraty z Scavenge/Dolů — riziko, výnos, hláška. Volat z periodického ticku.
@@ -555,6 +567,8 @@ const ConversiManager = {
             k.awayUntil = null;
             k.awayTask = null;
             k.task = null; // po návratu čeká na nové přiřazení
+            // The way tires him less when he had a water pouch with him.
+            const tired = n => Math.min(100, k.fatigue + Math.round(n * (k.pouch ? this.POUCH_FATIGUE_MULT : 1)));
 
             const rec = (k.rosterId && typeof ConversiRosterDB !== 'undefined') ? ConversiRosterDB[k.rosterId] : null;
             const roll = Math.random() * 100;
@@ -564,13 +578,13 @@ const ConversiManager = {
             if (taskId === 'doly') {
                 if (risky) {
                     k.injuredUntil = now + 24 * 60 * 60 * 1000;
-                    k.fatigue = Math.min(100, k.fatigue + 20);
+                    k.fatigue = tired(20);
                     UI.notifyPanel('⚠️ ' + (lang === 'en' ? k.name + ' was hurt in the mine. Resting 24h.' : k.name + ' se zranil v dole. Odpočívá 24h.'), 'warning');
                     Game.addKronikaEntry('minor', '⚠️ ' + k.name + ' se zranil v dole.', '⚠️ ' + k.name + ' was hurt in the mine.', '⚠️ ' + k.name + ' in fodina vulneratus est.');
                 } else {
                     const qty = 2 + Math.floor(Math.random() * 3);
                     Game.addItem('iron_ore', qty);
-                    k.fatigue = Math.min(100, k.fatigue + 15);
+                    k.fatigue = tired(15);
                     yieldTxt = qty + '× iron_ore';
                     // Fix 3B (athanor-integrity-audit.md §3) — vzácný byproduct z hlubších štol
                     // Vlna 2 (media-materia-konsolidace.md §3) — sal_petrae/arsenicum doplněny do poolu
@@ -605,7 +619,7 @@ const ConversiManager = {
                     }
                     const qty = 1 + Math.floor(Math.random() * 3);
                     Game.addItem(itemId, qty);
-                    k.fatigue = Math.min(100, k.fatigue + 10);
+                    k.fatigue = tired(10);
                     yieldTxt = qty + '× ' + itemId;
                     UI.notifyPanel('🌾 ' + (lang === 'en' ? k.name + ' returned from scavenging with ' + yieldTxt + '.' : k.name + ' se vrátil ze scavenge s ' + yieldTxt + '.'), 'success');
                     Game.addKronikaEntry('minor', '🌾 ' + k.name + ' přinesl ze scavenge ' + yieldTxt + '.', '🌾 ' + k.name + ' brought ' + yieldTxt + ' from scavenging.', '🌾 ' + k.name + ' rediit.', { k: 'scavenge_ok', who: k.name });
@@ -617,18 +631,19 @@ const ConversiManager = {
                 // zvonky), ne náhodný loot pool jako u doly/scavenge.
                 if (risky) {
                     k.injuredUntil = now + 24 * 60 * 60 * 1000;
-                    k.fatigue = Math.min(100, k.fatigue + 20);
+                    k.fatigue = tired(20);
                     UI.notifyPanel('⚠️ ' + (lang === 'en' ? k.name + ' was burned casting the bell — the mould cracked. Resting 24h.' : k.name + ' se popálil při odlévání zvonu — forma praskla. Odpočívá 24h.'), 'warning');
                     Game.addKronikaEntry('minor', '⚠️ ' + k.name + ' se popálil při odlévání zvonu — forma praskla.', '⚠️ ' + k.name + ' was burned casting the bell — the mould cracked.', '⚠️ ' + k.name + ' in fusione campanae vulneratus est.');
                 } else {
                     const qty = 3;
                     Game.addItem('small_bell', qty);
-                    k.fatigue = Math.min(100, k.fatigue + 20);
+                    k.fatigue = tired(20);
                     yieldTxt = qty + '× small_bell';
                     UI.notifyPanel('🔔 ' + (lang === 'en' ? k.name + ' returned from the bell-casting hearth with ' + yieldTxt + '.' : k.name + ' se vrátil ze zvonařské výhrně s ' + yieldTxt + '.'), 'success');
                     Game.addKronikaEntry('minor', '🔔 ' + k.name + ' odlil ' + yieldTxt + '.', '🔔 ' + k.name + ' cast ' + yieldTxt + '.', '🔔 ' + k.name + ' campanas fudit.');
                 }
             }
+            k.pouch = false;
         });
         Game.save();
     },
@@ -1764,8 +1779,7 @@ const ConversiManager = {
 
                     // Zalít, pokud suché a je voda na skladě
                     if (!plot.water) {
-                        if ((GameState.inventory['water'] || 0) > 0) {
-                            Game.removeItem('water', 1);
+                        if (GardenManager.takeBedWater(false)) {
                             plot.water = true;
                             didWork = true;
                         }

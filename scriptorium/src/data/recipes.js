@@ -679,7 +679,7 @@ const RecipesDB = [
   // Měchy — dual use: oheň + varhany + Athanor upgrade
   {
     id: "bellows", output: "bellows", qty: 1, req: { wild_leather: 4, stick: 3, rope: 2 }, cat: "craft", locked: true,
-    desc: "Kožené měchy. Rozdmýchají oheň i varhanní píšťaly.", desc_en: "Leather bellows. Fan the fire and the organ pipes alike."
+    desc: "Kožené měchy k tavení železné rudy.", desc_en: "Leather bellows for smelting iron ore."
   },
 
   // Vazba knih — základ pro luxury/vellum codex
@@ -758,7 +758,7 @@ const RecipesDB = [
   // Kožený měšec na vodu
   {
     id: "water_pouch", output: "water_pouch", qty: 1, req: { leather: 1, rope: 1 }, cat: "craft", locked: true,
-    desc: "Kožený měšec. Mniši nosili pití při práci v skriptoriu.", desc_en: "Leather pouch. Monks carried drink during work in the scriptorium."
+    desc: "Měšec na vodu pro konvrše na výpravě.", desc_en: "A water pouch for a lay brother on an expedition."
   },
 
   // Váček na inkoust/pigmenty
@@ -840,8 +840,8 @@ const RecipesDB = [
     desc: "Dřevěné vědro na vodu.", desc_en: "Wooden bucket for water."
   },
   {
-    id: "watering_can", output: "watering_can", qty: 1, req: { wicker: 2, rope: 2, wild_leather: 1 }, cat: "craft", locked: true,
-    desc: "Konev na zalévání zahrady. Pletená z proutí, ne z fošen.", desc_en: "Watering can for the garden. Woven from wicker, not planks."
+    id: "watering_can", output: "watering_can", qty: 1, req: { clay: 3, water: 1 }, cat: "craft", locked: true,
+    desc: "Hliněná konev na zalévání záhonů, s dírkami ve dně.", desc_en: "A clay pot for watering garden beds, with holes in the bottom."
   },
   {
     id: "barrel_tool", output: "barrel_tool", qty: 1, req: { plank: 6, rope: 3, smola: 2 }, cat: "craft", locked: true,
@@ -890,7 +890,7 @@ const RecipesDB = [
   },
   {
     id: "iron_flail", output: "iron_flail", qty: 1, req: { iron_ingot: 1, stick: 3, rope: 2, wild_leather: 1 }, cat: "iron", locked: true, maxStack: 1,
-    desc: "Železné závaží, 3dílná rukojeť, provazový kloub.", desc_en: "Iron weight, 3-piece handle, rope joint."
+    desc: "Zbraň do Družiny. Železné kování, 3dílná rukojeť, provazový kloub.", desc_en: "A weapon for the Retinue. Iron fittings, 3-piece handle, rope joint."
   },
   {
     id: "iron_shovel", output: "iron_shovel", qty: 1, req: { iron_ingot: 1, plank: 2, rope: 1 }, cat: "iron", locked: true, maxStack: 1,
@@ -899,6 +899,10 @@ const RecipesDB = [
   {
     id: "iron_saw", output: "iron_saw", qty: 1, req: { iron_ingot: 2, plank: 1, wild_leather: 1 }, cat: "iron", locked: true, maxStack: 1,
     desc: "Pilový list s mnoha zuby. 2 ingoty, dřevěný rám.", desc_en: "Saw blade with many teeth. 2 ingots, wooden frame."
+  },
+  {
+    id: "iron_bucket", output: "iron_bucket", qty: 1, req: { bucket: 1, iron_ingot: 1, hrebiky: 2 }, cat: "iron", locked: true, maxStack: 1,
+    desc: "Obruče a držadlo na dřevěné vědro.", desc_en: "Hoops and a handle for a wooden bucket."
   },
   {
     id: "iron_pickaxe", output: "iron_pickaxe", qty: 1, req: { iron_ingot: 2, stick: 2, rope: 1, wild_leather: 1 }, cat: "iron", locked: true, maxStack: 1,
@@ -928,6 +932,7 @@ const RecipesDB = [
   { id: "repair_iron_flail", output: "iron_flail", qty: 1, req: { worn_iron_flail: 1 }, toolReq: [{ item: "iron_tongs" }], cat: "iron", locked: true, desc: "Utažení závaží, nové spojení.", desc_en: "Tighten the weight, new joint." },
   { id: "repair_iron_shovel", output: "iron_shovel", qty: 1, req: { worn_iron_shovel: 1 }, toolReq: [{ item: "iron_tongs" }], cat: "iron", locked: true, desc: "Narovnání čepele lopaty.", desc_en: "Straighten the shovel blade." },
   { id: "repair_iron_saw", output: "iron_saw", qty: 1, req: { worn_iron_saw: 1 }, toolReq: [{ item: "iron_tongs" }], cat: "iron", locked: true, desc: "Přebroušení zubů pily.", desc_en: "Re-sharpen the saw teeth." },
+  { id: "repair_iron_bucket", output: "iron_bucket", qty: 1, req: { worn_iron_bucket: 1 }, toolReq: [{ item: "iron_tongs" }], cat: "iron", locked: true, desc: "Stažení obručí.", desc_en: "Tighten the hoops." },
   { id: "repair_iron_pickaxe", output: "iron_pickaxe", qty: 1, req: { worn_iron_pickaxe: 1 }, toolReq: [{ item: "iron_tongs" }], cat: "iron", locked: true, desc: "Překování hrotu krumpáče.", desc_en: "Reforge the pickaxe head." },
 
   // Whetstone — craft + alternativní oprava železných nástrojů (nespotřebovává iron_tongs, vlastní pool 3 použití)

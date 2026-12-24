@@ -39,6 +39,23 @@ const GardenManager = {
         UI.notify(lang === 'en' ? '🌱 Fertilized mid-growth — yield boosted.' : '🌱 Přihnojeno v průběhu růstu — výnos posílen.');
     },
 
+    // Water for one garden bed: the single place that takes it. With the clay watering pot one water does for two
+    // beds; the half left in it is remembered in GameState.wateringPotHalf. Returns what was used, or false.
+    takeBedWater: function (allowSpring) {
+        const inv = GameState.inventory;
+        const pot = (inv['watering_can'] || 0) > 0;
+        let used = 'watering_can';
+        if (!(pot && GameState.wateringPotHalf)) {
+            used = ['water', 'spring_water'].find(id => (inv[id] || 0) > 0 && (allowSpring || id === 'water'));
+            if (!used) return false;
+            Game.removeItem(used, 1);
+        }
+        GameState.wateringPotHalf = pot && used !== 'watering_can';
+        if (pot) InventoryManager.useToolCharge('watering_can');
+        if (!(inv['watering_can'] > 0)) GameState.wateringPotHalf = false;
+        return used;
+    },
+
     // hortulanus-physic-garden-mrd (O-H1…O-H3, 17.12.2026): one pass of the Hortulanus lay brother over the HERB beds
     // (cropType 'herb', shared with the player and the Záhony konvrš). Per bed, in this order: harvest a ripe watered
     // plant, sow an empty bed, water a dry planted bed. An empty bed (state 0) is prepared with the hoe WITHOUT
@@ -100,8 +117,7 @@ const GardenManager = {
             }
 
             // 3) water a dry planted bed
-            if (plot.state === 2 && !plot.water && (GameState.inventory['water'] || 0) > 0) {
-                Game.removeItem('water', 1);
+            if (plot.state === 2 && !plot.water && this.takeBedWater(false)) {
                 plot.water = true;
                 res.watered++;
                 res.worked = true;
@@ -180,13 +196,10 @@ const GardenManager = {
 
             plot.plantedAt = Date.now();
         } else if (plot.state === 2 && !plot.water) {
-            const haveWater = GameState.inventory['water'] || 0;
-            const haveSpring = GameState.inventory['spring_water'] || 0;
-            if (haveWater <= 0 && haveSpring <= 0) { UI.notify(t('game.needWater'), true); return; }
-            const usedSpring = haveWater <= 0;
-            if (usedSpring) Game.removeItem('spring_water', 1); else Game.removeItem('water', 1);
+            const used = this.takeBedWater(true);
+            if (!used) { UI.notify(t('game.needWater'), true); return; }
             plot.water = true;
-            UI.notify(t(usedSpring ? 'game.wateredSpring' : 'game.watered'));
+            UI.notify(t(used === 'spring_water' ? 'game.wateredSpring' : used === 'watering_can' ? 'game.wateredCan' : 'game.watered'));
         } else if (plot.state === 2 && plot.water) {
             // Calculate growth time with tech bonuses (per-plodina, GARDEN_PLANTS_DB.growHours)
             let growthSpeed = CONFIG.GROWTH_SPEED;

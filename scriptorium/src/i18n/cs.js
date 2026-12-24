@@ -245,6 +245,7 @@ const STRINGS_cs = {
         needSeeds: 'Nedostatek osiva: pro tento záhon nemáš žádná semínka (potřeba 1).',
         needWater: 'Vodu!',
         watered: '💧 Záhon zalit.',
+        wateredCan: 'Zalito zbytkem vody v konvi.',
         wateredSpring: '💧 Záhon zalit pramenitou vodou.',
         growing: 'Roste...',
         needWell: '❌ Nejprve musíš postavit studnu v Řemeslo!',
