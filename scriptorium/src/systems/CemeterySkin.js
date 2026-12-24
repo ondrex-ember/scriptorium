@@ -1,6 +1,6 @@
-// Scriptorium — Coemeterium / Sepulcrum 1.4: surface-anchored votive offerings. Presentation only.
-// Coemeterium v1.4 — calibrated candles, grave offerings and reflected light.
-// Based on deployed CemeterySkin blob ed2e61c8e34f92035f2094c1d3ff300b2cc320a7.
+// Scriptorium — Coemeterium / Sepulcrum 1.5: living votive candles. Presentation only.
+// Coemeterium v1.5 — candle lifecycle, rain, sheltered wooden lanterns.
+// Based on deployed CemeterySkin blob e9928a5712089ea055e48c8edc94348393fe6127.
 // Replace the deployed CemeterySkin.js; shared atmosphere is provided by GarthSkin.js.
 // Append once after the existing CemeterySystem declaration. No save changes.
 (() => {
@@ -45,33 +45,134 @@
         const h=detail?(variant==='wreath'?17:16):(variant==='wreath'?8:7.5);
         return `<g class="cv1-grave-offering" data-offering="${variant}" pointer-events="none"><ellipse cx="${rr(x)}" cy="${rr(y+h*.19)}" rx="${rr(w*.44)}" ry="${rr(h*.34)}" fill="#12110b" opacity=".29"/>${pic('graves/offerings/'+variant,rr(x-w/2),rr(y-h/2),w,h)}</g>`;
     }
-    // A masked, warmly graded copy of the exact existing sprite group: the
-    // reflection illuminates the stone and soil rather than painting a yellow
-    // disc over empty ground. No duplicate touch target or data model entity.
-    function candleReflection(artId,prefix,point,lit,detail=false) {
-        const [x,y]=point, rad=detail?43:23, cy=y-(detail?11:6);
-        const id=artId+'-illum';
-        return `<defs><radialGradient id="${id}-falloff" gradientUnits="userSpaceOnUse" cx="${rr(x)}" cy="${rr(cy)}" r="${rad}"><stop stop-color="#fff" stop-opacity=".88"/><stop offset=".45" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="${id}" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="${rr(x-rad)}" y="${rr(cy-rad)}" width="${rad*2}" height="${rad*2}" style="mask-type:alpha"><rect x="${rr(x-rad)}" y="${rr(cy-rad)}" width="${rad*2}" height="${rad*2}" fill="url(#${id}-falloff)"/></mask></defs><g class="cv1-candle-reflection" mask="url(#${id})" opacity="${lit?.9:.34}" pointer-events="none"><use href="#${artId}" filter="url(#${prefix}-reflection)"/></g>`;
+    // Purely visual votive cycle. The same stable grave ID and local weather
+    // are used by both panorama and detail. No gameplay or save mutations.
+    const wetCode=code=>[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code);
+    const wetKind=kind=>['drizzle','rain','storm'].includes(kind);
+    // Forecast hourly history is already in the shared WeatherSystem cache.
+    // Only slots BEFORE the current observation are considered; no future rain.
+    function previousWetHours(cache) {
+        const stamp=cache?.current?.time, hours=cache?.hourly;
+        if(typeof stamp!=='string'||!Array.isArray(hours?.time)||!Array.isArray(hours?.weather_code)) return null;
+        const m=stamp.match(/^(\d{4}-\d{2}-\d{2}T\d{2}):(\d{2})/);
+        if(!m)return null;
+        const current=hours.time.lastIndexOf(m[1]+':00');
+        if(current<1)return null;
+        let count=0;
+        for(let i=current-1;i>=0&&count<3&&wetCode(hours.weather_code[i]);i--)count++;
+        return {count,minute:+m[2]};
     }
-    function candleArt(point,prefix,lit,detail=false,index=0,support='grave') {
-        const [x,y]=point,s=detail?1.12:.64;
+    // Fallback for an older/offline weather cache, or a new shower between
+    // two hourly forecast samples. Tracks observation only in this page.
+    let observedWetSince=null,observedDrySince=null,wasWet=false;
+    function weatherProfile(env,now=Date.now(),cache=typeof WeatherSystem!=='undefined'?WeatherSystem.cache:null) {
+        const wet=wetKind(env.kind)&&!env.isSnow, history=previousWetHours(cache);
+        let wetMinutes=0, dryMinutes=Infinity;
+        if(wet){
+            if(!wasWet||observedWetSince===null||now<observedWetSince)observedWetSince=now;
+            observedDrySince=null;
+            // Do not infer more duration from the current hourly slot alone.
+            const hourly=history?.count?history.count*60+history.minute:0;
+            wetMinutes=Math.max(0,(now-observedWetSince)/60000,hourly);
+        } else {
+            if(wasWet)observedDrySince=now;
+            observedWetSince=null;
+            if(env.isSnow)observedDrySince=null;
+            if(!env.isSnow){
+                if(observedDrySince!==null&&now>=observedDrySince)dryMinutes=(now-observedDrySince)/60000;
+                else if(history?.count)dryMinutes=history.minute;
+            }
+        }
+        wasWet=wet;
+        // Buckets are used both for flame states and for efficient visual refresh.
+        const rainStep=wet?Math.min(8,Math.floor(wetMinutes/15)):0;
+        const dryStep=wet||env.isSnow?4:Math.min(4,Math.floor(dryMinutes/15));
+        return {wet,rainStep,dryStep};
+    }
+    // Stable distribution, deliberately independent of the slot index or render order.
+    function graveRandom(ts,salt){
+        let n=((Math.trunc(Number(ts))>>>0)^salt)>>>0;
+        n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);
+        return ((n^(n>>>16))>>>0)/4294967296;
+    }
+    function votiveState(ts,neglected,env,weather) {
+        const dark=env.isNight||env.lights>.45;
+        // Most attended graves have an offering. A neglected grave retains an
+        // occasional spent stub, never an automatically tended flame.
+        const present=!neglected||graveRandom(ts,0x9101)<.25;
+        const sheltered=!neglected&&graveRandom(ts,0x4ab7)<.24;
+        const progress=clamp(dark?(env.moonProgress||0):(env.solarProgress||0),0,1);
+        const chance=dark?(sheltered?.98:.89)-(.26*progress):(sheltered?.64:.42)-(.08*progress);
+        const scheduled=!neglected&&graveRandom(ts,0x132d)<chance;
+        let burning=present&&scheduled;
+        if(!sheltered){
+            if(weather.wet){
+                const start=env.kind==='storm'?.4:env.kind==='drizzle'?.86:.68;
+                const survival=start*(1-weather.rainStep/8);
+                // After 120 min of continuous liquid precipitation, all
+                // exposed flames are out, even at night. Snow never does this.
+                burning=burning&&weather.rainStep<8&&graveRandom(ts,0x9b21)<survival;
+            }else if(!env.isSnow&&weather.dryStep<4){
+                // After rain, the monks gradually renew the candles over an hour.
+                burning=burning&&graveRandom(ts,0xc0ad)<weather.dryStep/4;
+            }
+        }
+        const variation=graveRandom(ts,0x681b);
+        // Long nighttime wax shortens toward dawn; daytime candles are short
+        // remainders or occasional freshly lit small votives. Rain does not
+        // consume wax. Spent stubs still have a visibly dark wick.
+        const height=rr(neglected?1.8+variation*1.6:
+            dark?Math.max(2.6,8.5-5*progress+variation*2.7):
+                Math.max(2.0,2.4+variation*3.1+(1-progress)*.9));
+        return {present,sheltered,burning,height,dark,wet:weather.wet};
+    }
+    const sceneSignature=(atmo,env,weather)=>atmo.signature(env,env.isSnow?'snow':'plain')+':votive:'+weather.rainStep+':'+weather.dryStep;
+    // The wooden shrine is an ordinary transparent sprite, placed on the
+    // exact candle support. Its floor and opening are measured from the art.
+    function lanternLayout(point,detail=false,support='grave'){
+        const [x,y]=point;
+        const w=detail?(support==='slab'?15:22):(support==='slab'?9:12.5);
+        const h=w*LANTERN_RATIO;
+        return {x:rr(x-w*LANTERN_FOOT_X),y:rr(y-h*LANTERN_FOOT_Y),w:rr(w),h:rr(h),
+            point:[rr(x+w*(LANTERN_CANDLE_X-LANTERN_FOOT_X)),rr(y+h*(LANTERN_CANDLE_Y-LANTERN_FOOT_Y))],
+            scale:rr(Math.min(w*LANTERN_OPEN_W/9,h*LANTERN_OPEN_H/20))};
+    }
+    // These normalized coordinates refer to the final, tightly trimmed sprite.
+    const LANTERN_RATIO=253/220, LANTERN_FOOT_X=.5,LANTERN_FOOT_Y=.98,
+        LANTERN_CANDLE_X=.487,LANTERN_CANDLE_Y=.832,LANTERN_OPEN_W=.50,LANTERN_OPEN_H=.43;
+    function lanternArt(l){
+        return `<g class="cv1-candle-shelter" data-shelter="wood" pointer-events="none"><ellipse cx="${rr(l.x+l.w*.5)}" cy="${rr(l.y+l.h*.97)}" rx="${rr(l.w*.45)}" ry="${rr(l.w*.12)}" fill="#14110d" opacity=".6"/>${pic('graves/offerings/wooden-candle-shelter',l.x,l.y,l.w,l.h)}</g>`;
+    }
+    // Reflection paints the actual stone, greenery and shelter under the
+    // candle, not an unanchored orange disk.
+    function candleReflection(artId,prefix,point,state,detail=false) {
+        if(!state.burning)return '';
+        const [x,y]=point, rad=state.sheltered?(detail?36:20):(detail?43:23), cy=y-(detail?9:5);
+        const id=artId+'-illum', amount=state.dark?(state.sheltered?.94:.92):(state.sheltered?.32:.19);
+        return `<defs><radialGradient id="${id}-falloff" gradientUnits="userSpaceOnUse" cx="${rr(x)}" cy="${rr(cy)}" r="${rad}"><stop stop-color="#fff" stop-opacity=".88"/><stop offset=".45" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="${id}" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="${rr(x-rad)}" y="${rr(cy-rad)}" width="${rad*2}" height="${rad*2}" style="mask-type:alpha"><rect x="${rr(x-rad)}" y="${rr(cy-rad)}" width="${rad*2}" height="${rad*2}" fill="url(#${id}-falloff)"/></mask></defs><g class="cv1-candle-reflection" mask="url(#${id})" opacity="${amount}" pointer-events="none"><use href="#${artId}" filter="url(#${prefix}-reflection)"/></g>`;
+    }
+    function candleArt(point,prefix,state,detail=false,index=0,support='grave',shelter=null) {
+        if(!state.present)return '';
+        const [x,y]=shelter?shelter.point:point,s=shelter?shelter.scale:detail?1.12:.64;
         const cls=detail?'sepulcrum-v1':'cv1';
-        // Low clay dish, short beeswax taper, a dark wick and a tiny lively flame.
-        return `<g class="${detail?'sepulcrum-candle':'cv1-grave-candle'}" data-support="${support}" data-contact-x="${rr(x)}" data-contact-y="${rr(y)}" transform="translate(${rr(x)} ${rr(y)}) scale(${s})" opacity="${lit?1:.73}" pointer-events="none">
-          <ellipse cx="0" cy="-1" rx="8.5" ry="3.1" fill="url(#${prefix}-glow)" opacity=".37"/>
-          <circle class="${cls}-glow" cx="0" cy="-11.7" r="15" fill="url(#${prefix}-glow)" opacity=".62" style="animation-delay:-${index*.17}s"/>
-          <ellipse cy=".2" rx="4.3" ry="1.55" fill="#110d08" opacity=".6"/>
-          <path d="M-4.1 -.7 Q-3.7 1.1 0 1.2 Q3.7 1.1 4.1 -.7Z" fill="#67503b" stroke="#392c23" stroke-width=".28"/>
-          <ellipse cy="-.7" rx="4.1" ry="1.25" fill="#a5865a" stroke="#5b452d" stroke-width=".3"/>
-          <rect x="-1.7" y="-8.2" width="3.4" height="7.5" rx=".55" fill="url(#${prefix}-wax)" stroke="#83613c" stroke-width=".22"/>
-          <path d="M-1.6 -7.5 Q-.6 -6.8 -.6 -5.3 M1.1 -7.4V-5.8" fill="none" stroke="#e8c996" stroke-width=".48" stroke-linecap="round"/>
-          <ellipse cy="-8.1" rx="1.6" ry=".53" fill="#f3d9a8"/><path d="M0 -8.1L.12 -9.5" stroke="#412b1a" stroke-width=".5"/>
-          <path class="${cls}-flame" d="M.25 -16 Q-2.8 -11.6 -1.6 -9.6 Q0 -8.2 1.5 -9.8 Q2.5 -12 .25 -16Z" fill="#ffb856" style="animation-delay:-${index*.11}s"/>
-          <path d="M.15 -13 Q-1 -11.1 -.5 -9.8 Q.8 -9.2 1 -10.6Z" fill="#fff0bd"/>
+        const height=state.height, top=rr(-.7-height), wickTop=rr(top-1.6), glowY=rr(top-2.8);
+        const bodyColor=state.burning?'#e4c28a':state.dark?'#82765e':'#d0b38b';
+        const flameColor=state.dark?'#ffbf63':'#ffc878', glow=state.dark?.72:.24;
+        const glowRadius=shelter?14:13.8;
+        const flame=state.burning?`<g opacity="${state.dark?1:.38}"><circle class="${cls}-glow" cx="0" cy="${glowY}" r="${glowRadius}" fill="url(#${prefix}-glow)" opacity="${glow}" style="animation-delay:-${index*.17}s"/></g><g transform="translate(0 ${wickTop})"><path class="${cls}-flame" d="M.25 -6.5 Q-2.8 -2.2 -1.6 -.35 Q0 .9 1.5 -.55 Q2.5 -2.8 .25 -6.5Z" fill="${flameColor}" style="animation-delay:-${index*.11}s"/><path d="M.15 -3.8 Q-1 -1.8 -.5 -.15 Q.8 .35 1 -1.3Z" fill="#fff0bd"/></g>`:'';
+        return `<g class="${detail?'sepulcrum-candle':'cv1-grave-candle'}" data-support="${support}" data-candle-state="${state.burning?'lit':'unlit'}" data-candle-protected="${state.sheltered?'true':'false'}" data-wax-height="${height}" data-contact-x="${rr(point[0])}" data-contact-y="${rr(point[1])}" transform="translate(${rr(x)} ${rr(y)}) scale(${s})" pointer-events="none">
+          ${flame}
+          ${shelter?'':`          <ellipse cy=".2" rx="4.3" ry="1.55" fill="#110d08" opacity=".6"/>
+          <path d="M-4.1 -.7 Q-3.7 1.1 0 1.2 Q3.7 1.1 4.1 -.7Z" fill="${state.dark?'#453728':'#67503b'}" stroke="#392c23" stroke-width=".28"/>
+          <ellipse cy="-.7" rx="4.1" ry="1.25" fill="${state.dark?'#726044':'#a5865a'}" stroke="#5b452d" stroke-width=".3"/>`}
+          <rect x="-1.7" y="${top}" width="3.4" height="${height}" rx=".45" fill="${state.burning?'url(#'+prefix+'-wax)':bodyColor}" stroke="#83613c" stroke-width=".22"/>
+          <path d="M-1.5 ${rr(top+.55)} Q-.55 ${rr(top+.85)} -.55 ${rr(top+Math.min(height-.4,2.4))}" fill="none" stroke="${state.dark&&!state.burning?'#a69877':'#e8c996'}" stroke-width=".45" stroke-linecap="round"/>
+          <ellipse cy="${top}" rx="1.6" ry=".5" fill="${state.burning?'#f3d9a8':bodyColor}"/><path d="M0 ${top}L.12 ${wickTop}" stroke="#2c2118" stroke-width=".58" stroke-linecap="round"/>
+          ${!state.burning?'<ellipse cx=".06" cy="'+wickTop+'" rx=".34" ry=".25" fill="#1d1915"/>':''}
         </g>`;
     }
     const waxGradient=prefix=>`<linearGradient id="${prefix}-wax"><stop stop-color="#987342"/><stop offset=".37" stop-color="#e4c28a"/><stop offset=".7" stop-color="#d5aa6e"/><stop offset="1" stop-color="#9a713e"/></linearGradient>`;
-    C._cv1Offerings=Object.freeze({points:tributePoints,variant:tributeVariant,art:tributeArt,reflection:candleReflection,candle:candleArt,pedestalPoint,waxGradient});
+    C._cv1Offerings=Object.freeze({points:tributePoints,variant:tributeVariant,art:tributeArt,reflection:candleReflection,candle:candleArt,pedestalPoint,waxGradient,weatherProfile,votiveState,lanternLayout,lanternArt,sceneSignature});
     const css = `<style>
       .coem-v1-scroll {width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; background:#141719; scrollbar-color:var(--accent-gold) var(--leather-dark);}
       .coem-v1-scene {display:block; width:100%; height:auto; border:3px double var(--accent-gold); box-sizing:border-box; border-radius:8px 8px 0 0; isolation:isolate;}
@@ -106,6 +207,7 @@
         const atmo=C._illuminatedAtmo; if(!atmo) return originalMarkup;
         const env=atmo.compute(this._getCemeteryEnv()), graves=(cem && cem.graves)||[], now=Date.now();
         const cond=cem && cem.condition != null ? cem.condition :100;
+        const candleWeather=weatherProfile(env,now);
         const night=env.isNight, snow=env.isSnow, rain=['drizzle','rain','storm'].includes(env.kind), fog=env.kind==='fog';
         const cloudy=env.kind==='cloudy', partly=env.kind==='partly', clear=env.kind==='clear';
         const morning=env.timeSlot==='morning', evening=env.timeSlot==='evening', lit=env.lights>.45;
@@ -164,7 +266,6 @@
           const ts=Number(g.ts);if(!Number.isFinite(ts))continue;
           const baseIdx=Math.abs(ts)%6, markerIdx=Math.abs(Math.floor(ts/7))%6;
           const neglected=cond<40||i%3===1||(cond<75&&i%2===0);
-          const recent=(now-ts)<this.CEMETERY_RECENT_DAYS*86400000;
           const marker=g.nahrobek?(markerIdx<2?'stone-arch':markerIdx<4?'stone-gable':'stone-pedestal'):(markerIdx===4?'cross-carved':markerIdx===2?'cross-twine':'cross-simple');
           const pedestal=marker==='stone-pedestal';
           const w=g.nahrobek?(pedestal?26:19):17, mh=pedestal?14:g.nahrobek?25:29;
@@ -183,8 +284,9 @@
               : basePoint(points.candle);
           const tribute=tributeArt(basePoint(points.flowers),tributeVariant(i,neglected,env),false,protectedLid);
           const artId='cv1-grave-art-'+ts;
-          // Votive candles on tended graves light at dusk, independent of timestamp parity.
-          const candle=!neglected&&(recent||lit);
+          const candle=votiveState(ts,neglected,env,candleWeather);
+          const support=pedestal?'pedestal':protectedLid?'slab':'grave';
+          const shelter=candle.present&&candle.sheltered?lanternLayout(contact,false,support):null;
           const title=esc(g.surname|| (lang==='en'?'Grave':'Hrob'));
           graveArt+=`<g class="cv1-grave" role="button" tabindex="0" aria-label="${title}" onclick="${esc(group.getAttribute('onclick'))}" onkeydown="${esc(group.getAttribute('onkeydown') || "if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click',{bubbles:true}));}")}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(3)})">
             <title>${title}</title><rect x="-26" y="-39" width="52" height="47" fill="transparent"/>
@@ -194,9 +296,9 @@
               <g class="cv1-base" data-base="${bases[baseIdx]}">${pic('graves/bases/'+bases[baseIdx]+(snow?'-snow':''),-25,-18,50,24)}</g>
               ${neglected&&baseIdx!==4&&!protectedLid?`<g opacity=".44">${pic('graves/bases/sunken'+(snow?'-snow':''),-26,-19,52,25)}</g>`:''}
               ${protectedLid?'':`<g class="cv1-marker" transform="rotate(${tilt*.5} 0 -12)">${pic('graves/markers/'+marker,-w/2,-mh-10,w,mh)}</g>`}
-              ${tribute}
+              ${tribute}${shelter?lanternArt(shelter):''}
             </g>
-            ${candle?candleReflection(artId,'cv1',contact,lit)+candleArt(contact,'cv1',lit,false,i,pedestal?'pedestal':protectedLid?'slab':'grave'):''}
+            ${candleReflection(artId,'cv1',shelter?shelter.point:contact,candle)+candleArt(contact,'cv1',candle,false,i,support,shelter)}
             <rect class="cv1-focus" x="-26" y="-39" width="52" height="47" rx="4" fill="none" stroke="#c6a674" opacity="0" pointer-events="none"/>
           </g>`;
         }
@@ -207,7 +309,7 @@
         const chapelLit=env.lights>0||rain;
         const window=chapelLit?`<g pointer-events="none" opacity="${Math.max(env.lights,rain?.5:0)}"><ellipse cx="341" cy="44" rx="18" ry="17" fill="url(#cv1-candle-glow)" opacity=".7"/><circle cx="341" cy="44" r="4.2" fill="#dca75f" opacity=".75"/><circle cx="341" cy="44" r="2" fill="#ffdeb0" opacity=".67"/><path d="M341 40V48 M337 44H345" stroke="#47372c" stroke-width=".8"/>${[316,366].map((x,i)=>`<g transform="translate(${x} 85)"><ellipse cy="15" rx="22" ry="25" fill="url(#cv1-candle-glow)" opacity=".38"/><circle class="cv1-glow" r="18" fill="url(#cv1-candle-glow)" style="animation-delay:-${i*.8}s"/><path d="M0 -8V-5 M-3 -4L0 -6 3 -4 3 3 0 5 -3 3Z" fill="#3c3026" stroke="#1b1917" stroke-width=".65"/><path d="M-2 -3H2V2.5L0 3.8 -2 2.5Z" fill="url(#cv1-candle-cup)"/><path class="cv1-flame" d="M0 -2.6Q-1.8 0 -.5 2.3Q1.5 2.2 0 -2.6Z" fill="#fff3c4"/></g>`).join('')}</g>`:'';
         const label=lang==='en'?'Parish cemetery':'Farní hřbitov';
-        return `${css}<div class="coem-v1-scroll" data-expanded="${!!isExpanded}" ${isExpanded?'tabindex="0"':''} aria-label="${label}"><svg class="coem-v1-scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 ${h}" role="group" aria-label="${label}" data-cv1-map-atmo="${atmo.signature(env,snow?'snow':'plain')}" data-cv1-lang="${lang==='en'?'en':'cs'}" style="display:block;width:100%;height:auto;overflow:hidden">
+        return `${css}<div class="coem-v1-scroll" data-expanded="${!!isExpanded}" ${isExpanded?'tabindex="0"':''} aria-label="${label}"><svg class="coem-v1-scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 ${h}" role="group" aria-label="${label}" data-cv1-map-atmo="${sceneSignature(atmo,env,candleWeather)}" data-cv1-lang="${lang==='en'?'en':'cs'}" style="display:block;width:100%;height:auto;overflow:hidden">
         <defs data-cv1-layer="defs">
           ${atmo.colorFilter('cv1-base-grade',baseGrade)}${atmo.colorFilter('cv1-object',graveGrade)}${atmo.colorFilter('cv1-object-neglected',amplify(graveGrade,.88))}${atmo.colorFilter('cv1-reflection',{sat:1,r:2.35,g:1.5,b:.74})}${waxGradient('cv1')}
           <radialGradient id="cv1-glow"><stop stop-color="#ffdc9b" stop-opacity=".83"/><stop offset=".3" stop-color="#eeab5c" stop-opacity=".3"/><stop offset="1" stop-color="#d18a37" stop-opacity="0"/></radialGradient>
@@ -229,7 +331,7 @@
     };
 })();
 
-// Sepulcrum v1.4 — presentation-only extension to CemeterySystem.
+// Sepulcrum v1.5 — presentation-only extension to CemeterySystem.
 // Install after the CemeterySystem declaration; independent of map skin.
 (() => {
     'use strict';
@@ -327,9 +429,9 @@
             const baseIdx=Math.abs(ts)%6, markerIdx=Math.abs(Math.floor(ts/7))%6;
             const marker=grave.nahrobek?(markerIdx<2?'stone-arch':markerIdx<4?'stone-gable':'stone-pedestal'):(markerIdx===4?'cross-carved':markerIdx===2?'cross-twine':'cross-simple');
             const neglected=cond<40||index%3===1||(cond<75&&index%2===0);
-            const recent=Date.now()-ts<this.CEMETERY_RECENT_DAYS*86400000;
-            // Match the map: old tended graves deserve candlelight too.
-            const candle=!neglected&&(recent||lit);
+            const offerings=C._cv1Offerings;
+            const candleWeather=offerings.weatherProfile(env);
+            const candle=offerings.votiveState(ts,neglected,env,candleWeather);
             const p=atmo.palette(env), grade=p.base, objectGrade={...p.object,r:p.object.r*(neglected?.88:1),g:p.object.g*(neglected?.88:1),b:p.object.b*(neglected?.88:1)};
             const baseName=bases[baseIdx], layout=baseLayout(baseName);
             const policy=basePolicies[baseName];
@@ -339,11 +441,13 @@
             const anchor=protectedLid?[layout.rear[0],layout.rear[1]+3]:layout.back;
             const mark=markerLayout(marker,anchor);
             const markerArt=`<g class="sepulcrum-marker" data-marker="${marker}" data-anchor-x="${anchor[0]}" data-anchor-y="${anchor[1]}">${pic('graves/markers/'+marker,mark.x,mark.y,mark.w,mark.h)}</g>`;
-            const offerings=C._cv1Offerings, points=offerings.points[baseName];
+            const points=offerings.points[baseName];
             const front=baseName==='wood-frame';
             const contact=marker==='stone-pedestal'
                 ? offerings.pedestalPoint(mark.x,mark.y,mark.w,mark.h)
                 : layout.project(front?points.frontCandle:points.candle);
+            const support=marker==='stone-pedestal'?'pedestal':protectedLid?'slab':'grave';
+            const shelter=candle.present&&candle.sheltered?offerings.lanternLayout(contact,true,support):null;
             const tribute=offerings.art(layout.project(front?points.frontFlowers:points.flowers),offerings.variant(index,neglected,env),true,protectedLid);
             const artId='sepulcrum-grave-art-'+ts;
             const growth=neglected&&baseIdx!==4&&!protectedLid?baseArt('sunken',snow,baseLayout('sunken',145,78),'opacity=".30"'):'';
@@ -351,12 +455,12 @@
             if(snow){for(let i=0;i<30;i++){const x=rnd(i+5)*320,y=rnd(i+25)*180;effects+=`<circle class="sepulcrum-v1-snow" cx="${x}" cy="${y}" r="${.6+rnd(i+10)*1.1}" fill="#e6e9e9" opacity=".65" style="animation-delay:-${rnd(i+40)*5}s"/>`;}}
             else if(rain){for(let i=0;i<(env.kind==='storm'?65:env.kind==='drizzle'?20:40);i++){const x=rnd(i+5)*350-15,y=rnd(i+25)*180;effects+=`<line class="sepulcrum-v1-rain" x1="${x}" y1="${y}" x2="${x-4}" y2="${y+13}" stroke="#bdcbd5" opacity=".38" stroke-width=".65" style="animation-delay:-${rnd(i+40)*.9}s"/>`;}}
             else if(fog){effects=`<ellipse class="sepulcrum-v1-fog" cx="95" cy="101" rx="115" ry="26" fill="url(#sep-v1-fog)"/><ellipse class="sepulcrum-v1-fog" cx="240" cy="121" rx="120" ry="28" fill="url(#sep-v1-fog)" style="animation-delay:-6s"/>`;}
-            const scene=`<div class="sepulcrum-v1-scene" aria-hidden="true"><svg viewBox="0 0 320 183" xmlns="http://www.w3.org/2000/svg" focusable="false" data-cv1-detail-atmo="${atmo.signature(env,snow?'snow':'plain')}" data-cv1-lang="${lang==='en'?'en':'cs'}">
+            const scene=`<div class="sepulcrum-v1-scene" aria-hidden="true"><svg viewBox="0 0 320 183" xmlns="http://www.w3.org/2000/svg" focusable="false" data-cv1-detail-atmo="${offerings.sceneSignature(atmo,env,candleWeather)}" data-cv1-lang="${lang==='en'?'en':'cs'}">
               <defs>${atmo.colorFilter('sep-v1-base',grade)}${atmo.colorFilter('sep-v1-object',objectGrade)}${atmo.colorFilter('sep-v1-reflection',{sat:1,r:2.35,g:1.5,b:.74})}${offerings.waxGradient('sep-v1')}<linearGradient id="sep-v1-cup"><stop stop-color="#6f4528"/><stop offset=".5" stop-color="#e5b46d"/><stop offset="1" stop-color="#98572e"/></linearGradient><radialGradient id="sep-v1-glow"><stop stop-color="#ffdc9b" stop-opacity=".83"/><stop offset=".3" stop-color="#eeab5c" stop-opacity=".3"/><stop offset="1" stop-color="#d18a37" stop-opacity="0"/></radialGradient><radialGradient id="sep-v1-vig"><stop offset=".40" stop-color="#10100f" stop-opacity="0"/><stop offset="1" stop-color="#10100f" stop-opacity=".56"/></radialGradient><radialGradient id="sep-v1-fog"><stop stop-color="#aeb7bb" stop-opacity=".7"/><stop offset="1" stop-color="#aeb7bb" stop-opacity="0"/></radialGradient></defs>
               <g filter="url(#sep-v1-base)">${pic('detail/closeup'+(snow?'-snow':''),0,0,320,183)}</g><rect width="320" height="183" fill="${p.tint}" opacity="${p.alpha}" pointer-events="none"/>
               <ellipse cx="160" cy="157" rx="87" ry="20" fill="#11100c" opacity=".45"/>
-              <g id="${artId}" filter="url(#sep-v1-object)" data-marker-policy="${policy}">${protectedLid?markerArt:''}<g class="sepulcrum-base" data-base="${baseName}" data-anchor-x="${anchor[0]}" data-anchor-y="${anchor[1]}">${baseArt(baseName,snow,layout)}${growth}</g>${protectedLid?'':markerArt}${tribute}</g>
-              ${candle?offerings.reflection(artId,'sep-v1',contact,lit,true)+offerings.candle(contact,'sep-v1',lit,true,index,marker==='stone-pedestal'?'pedestal':protectedLid?'slab':'grave'):''}
+              <g id="${artId}" filter="url(#sep-v1-object)" data-marker-policy="${policy}">${protectedLid?markerArt:''}<g class="sepulcrum-base" data-base="${baseName}" data-anchor-x="${anchor[0]}" data-anchor-y="${anchor[1]}">${baseArt(baseName,snow,layout)}${growth}</g>${protectedLid?'':markerArt}${tribute}${shelter?offerings.lanternArt(shelter):''}</g>
+              ${offerings.reflection(artId,'sep-v1',shelter?shelter.point:contact,candle,true)+offerings.candle(contact,'sep-v1',candle,true,index,support,shelter)}
               <rect width="320" height="183" fill="url(#sep-v1-vig)"/>${effects}
               <g fill="none" stroke="#b79b63" opacity=".78" stroke-width=".8"><path d="M4 23V5H24 M296 5H316V23 M4 160V178H24 M296 178H316V160"/><path d="M7 16Q12 7 20 7 M300 7Q308 7 313 16 M7 167Q12 176 20 176 M300 176Q308 176 313 167"/></g>
               </svg></div>`;
@@ -386,7 +490,7 @@
         if(!maps.length&&!details.length) return;
         const atmo=C._illuminatedAtmo;
         if(!atmo||!GameState.cemetery) return;
-        const env=atmo.compute(C._getCemeteryEnv()),sig=atmo.signature(env,env.isSnow?'snow':'plain');
+        const env=atmo.compute(C._getCemeteryEnv()), offerings=C._cv1Offerings, sig=offerings.sceneSignature(atmo,env,offerings.weatherProfile(env));
         for(const svg of maps) {
             if(svg.getAttribute('data-cv1-map-atmo')===sig) continue;
             const lang=svg.getAttribute('data-cv1-lang'),exp=svg.parentElement.getAttribute('data-expanded')==='true';

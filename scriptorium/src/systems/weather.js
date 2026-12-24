@@ -27,7 +27,7 @@ const WeatherSystem = {
     fetchWeather: async function (forceRefresh = false) {
         // Check cache
         const now = Date.now();
-        if (!forceRefresh && this.cache && (now - this.cacheTime) < this.cacheDuration) {
+        if (!forceRefresh && this.cache && Array.isArray(this.cache.hourly?.weather_code) && (now - this.cacheTime) < this.cacheDuration) {
             this.updateDisplay(this.cache);
             return;
         }
@@ -39,7 +39,9 @@ const WeatherSystem = {
         tomorrowEl.innerHTML = '⏳';
 
         try {
-            const url = `https://api.open-meteo.com/v1/forecast?latitude=${this.lat}&longitude=${this.lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum,wind_speed_10m_max,sunrise,sunset&timezone=auto&past_days=7&forecast_days=7`;
+            // Hourly WMO history is also used by the cemetery skin to estimate
+            // continuous rain (same request, cache and update interval).
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${this.lat}&longitude=${this.lon}&current=temperature_2m,weather_code,wind_speed_10m&hourly=weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum,wind_speed_10m_max,sunrise,sunset&timezone=auto&past_days=7&forecast_days=7`;
 
             const response = await fetch(url);
             if (!response.ok) throw new Error('Weather API error');
