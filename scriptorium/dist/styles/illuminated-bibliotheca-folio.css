@@ -1,0 +1,352 @@
+/* Scriptorium — Bibliotheca Illuminata, v1.1.
+   The complete library folio: real screen heading, all 10 actual subtabs,
+   real resource tracker and 6 root-navigation buttons. Presentation only.
+   Loaded after Rubrica et Lumen, before short-landscape geometry. */
+
+body.design-iluminovana #screen-library {
+    --folio-header-art: url('/ui/illuminated/library/codices/manuscript-header.webp');
+    --folio-margin-art: url('/ui/illuminated/library/codices/manuscript-margin.webp');
+    --folio-vine-art: url('/ui/illuminated/library/codices/manuscript-rail.webp');
+    --folio-paper: #eddbb3;
+    --folio-rubric: #74281c;
+    --folio-gutter: 14px;
+    --folio-illustration: 0px;
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    box-sizing: border-box;
+    border: 2px solid #aa7b34;
+    outline: 1px solid #d5b06a;
+    outline-offset: -5px;
+    box-shadow: inset 0 0 0 1px #e8c997, 0 2px 6px #3a241c24;
+    background:
+        linear-gradient(90deg, #91602317, #fff4d40a 6%, #fff8df18 92%, #91602317),
+        url('/rooms/parchment-texture.webp') center top / 540px auto repeat,
+        var(--folio-paper);
+    padding: 5px !important;
+}
+body:is(.theme-dark,.theme-night).design-iluminovana #screen-library {
+    --folio-paper: var(--bg-parchment);
+    background: linear-gradient(90deg,#0d090634,transparent 7%,transparent 93%,#0d090646),
+      var(--bg-parchment);
+}
+/* Prevent the old faded screen overlays and the photographic books vignette
+   from obscuring or duplicating the new illuminated title. */
+body.design-iluminovana main#main-content > #screen-library.active::before,
+body.design-iluminovana main#main-content > #screen-library.active::after,
+body.design-iluminovana #screen-library > .screen-header-row::before,
+body.design-iluminovana #screen-library > .screen-header-row::after,
+body.design-iluminovana #screen-library #library-books-content::before,
+body.design-iluminovana #screen-library #library-books-content::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Real heading, not a second title injected into the books renderer.
+   Nine-slice art leaves the figures undistorted at arbitrary room widths. */
+body.design-iluminovana #screen-library > .screen-header-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    min-height: 0 !important;
+    margin: 0 0 5px !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
+body.design-iluminovana #main-content > #screen-library > .screen-header-row > h2 {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 105px;
+    padding: 8px clamp(67px,15%,125px) !important;
+    margin: 0 !important;
+    border: 3px solid #aa7a35 !important;
+    border-image: var(--folio-header-art) 3% 29% fill / 3px 94px / 0 stretch !important;
+    background-color: #e6c995 !important;
+    font: 700 clamp(2rem,4vw,3rem)/1.04 'IM Fell English','Crimson Text',Georgia,serif !important;
+    letter-spacing: .01em !important;
+    text-align: center;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    color: var(--folio-rubric) !important;
+    text-shadow: 0 1px 0 #f5e1b8 !important;
+    box-shadow: 0 1px 5px #5c371e33;
+}
+body.design-iluminovana #main-content > #screen-library > .screen-header-row > h2::first-letter {
+    font: inherit !important;
+    color: inherit !important;
+    background: none !important;
+    padding: 0;
+    margin: 0;
+    border: 0 !important;
+    box-shadow: none;
+    text-shadow: inherit !important;
+}
+body.design-iluminovana #screen-library > .screen-header-row > h2::after { content: none !important; display: none !important; }
+/* Native tracker retains its scroll area and own expand/collapse handlers.
+   It occupies its own row, so no pills ever sit over the title. */
+body.design-iluminovana #screen-library > .screen-header-row > .resource-tracker-bar:not(:empty) {
+    position: relative !important;
+    inset: auto !important;
+    order: 0 !important;
+    flex: 0 1 auto !important;
+    align-self: stretch !important;
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+}
+body.design-iluminovana #screen-library .resource-tracker-bar.is-collapsed:not(:empty) {
+    align-self: flex-end !important;
+    margin: 0 0 0 auto !important;
+}
+
+/* Shared folio for every existing library subtab. The right illustration
+   is housed in a genuinely reserved gutter, never above clickable panels. */
+body.design-iluminovana #screen-library > #library-content-wrapper {
+    position: relative;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 4px calc(var(--folio-gutter) + var(--folio-illustration)) 8px var(--folio-gutter);
+}
+body.design-iluminovana #screen-library > #library-content-wrapper::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--folio-gutter) - 4px);
+    background: var(--folio-vine-art) left top / 100px 300px repeat-y;
+    border-right: 1px solid #bd9559;
+    z-index: 0;
+}
+body.design-iluminovana #screen-library > #library-content-wrapper::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: calc(var(--folio-gutter) - 4px);
+    background: var(--folio-vine-art) right top / 100px 300px repeat-y;
+    border-left: 1px solid #bd9559;
+    z-index: 0;
+}
+body.design-iluminovana #screen-library > #library-content-wrapper > div { position: relative; z-index: 1; min-width: 0; }
+body.design-iluminovana #screen-library > #library-content-wrapper > .illum-major-tabs {
+    display: flex;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    margin: 3px 0 10px !important;
+    padding: 5px 0 !important;
+    border-bottom: 1px solid #ba8f4e !important;
+    box-shadow: 0 3px 0 -2px #e6c58e !important;
+    justify-content: stretch !important;
+}
+body.design-iluminovana #screen-library > #library-content-wrapper > .illum-major-tabs > .filter-btn {
+    flex: 1 1 151px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 43px !important;
+    padding: 7px 8px !important;
+    border: 1px solid #b18b52 !important;
+    border-radius: 3px !important;
+    outline: 1px solid #a87a3d32;
+    outline-offset: -4px;
+    background: linear-gradient(#f7ead0,#ebd6ae) !important;
+    color: #38281b !important;
+    box-shadow: inset 0 0 9px #8f5f2220, 0 1px 2px #66492129 !important;
+    font: 600 clamp(.92rem,1.3vw,1.08rem)/1.15 'Crimson Text','IM Fell English',Georgia,serif !important;
+    text-transform: none !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    text-shadow: none !important;
+}
+body.design-iluminovana #screen-library > #library-content-wrapper > .illum-major-tabs > .filter-btn.active {
+    border: 2px solid #9a5d27 !important;
+    outline: 1px solid #d9b36b;
+    outline-offset: -5px;
+    color: #74281c !important;
+    background: linear-gradient(#f5dbad,#e8bf7b) !important;
+    box-shadow: 0 1px 4px #76421f55,inset 0 0 10px #a95f2223 !important;
+}
+body.design-iluminovana #screen-library > #library-content-wrapper > .illum-major-tabs > .filter-btn::after { display:none !important; }
+body.design-iluminovana #screen-library > #library-content-wrapper > .illum-major-tabs > .filter-btn:focus-visible {
+    outline: 2px solid #7d3321;
+    outline-offset: 2px;
+}
+body.design-iluminovana #screen-library #library-books-content { margin-top: 9px !important; }
+
+/* Rich painted rail, applied to this library only so previously approved
+   rooms are not reskinned without approval. Rail/dock geometry is inherited. */
+body.design-iluminovana #game-container:has(#screen-library.active) > nav.main-nav {
+    background: #211710 !important;
+    border: 2px solid #ae843e !important;
+    border-image: url('/ui/illuminated/library/codices/manuscript-rail.webp') 10% 12% fill / 32px 13px / 0 stretch !important;
+    box-shadow: inset 0 0 12px #100905, 2px 1px 8px #2b1d1755 !important;
+}
+body.design-iluminovana #game-container:has(#screen-library.active) > nav.main-nav > .nav-btn {
+    color: #f1e0bc !important;
+    border: 1px solid #b0863e9c !important;
+    background: #211710bd !important;
+    box-shadow: inset 0 0 0 1px #50351b !important;
+    text-shadow: 0 1px 2px #100905 !important;
+}
+body.design-iluminovana #game-container:has(#screen-library.active) > nav.main-nav > .nav-btn.active {
+    background: linear-gradient(#f6e5bb,#dab474) !important;
+    color: #47291a !important;
+    border-color: #d3a250 !important;
+    outline: 1px solid #a77a31;
+    outline-offset: -3px;
+    box-shadow: inset 0 0 7px #99612266 !important;
+    text-shadow: none !important;
+}
+body.design-iluminovana #game-container:has(#screen-library.active) > nav.main-nav > .nav-btn .nav-label { color: inherit !important; }
+body.design-iluminovana #game-container:has(#screen-library.active) > nav.main-nav > .nav-btn .nav-art { border-color: #b98e42 !important; }
+
+/* Large-screen right folio. Gutter scales with the viewport, and the
+   actual illustrated strip in the image is centered (white outside it
+   cropped by cover). Its figures remain in their natural proportions. */
+@media (min-width: 1200px) and (min-height: 501px) {
+    body.design-iluminovana #screen-library {
+        --folio-gutter: 26px;
+        --folio-illustration: clamp(110px, 11vw, 170px);
+    }
+    body.design-iluminovana #screen-library > #library-content-wrapper::before {
+        background-size: 218px 654px;
+    }
+    body.design-iluminovana #screen-library > #library-content-wrapper::after {
+        width: var(--folio-illustration);
+        height: auto;
+        bottom: auto;
+        aspect-ratio: 245 / 1350;
+        background: var(--folio-margin-art) center top / auto 100% no-repeat;
+        border: 1px solid #a87e40;
+        outline: 1px solid #d5b87f;
+        outline-offset: -4px;
+    }
+    body.design-iluminovana #screen-library > #library-content-wrapper {
+        min-height: calc(var(--folio-illustration) * 5.51);
+        background: linear-gradient(#ad8344,#ad8344) right var(--folio-illustration) top / 1px 100% no-repeat;
+    }
+    body.design-iluminovana #main-content > #screen-library > .screen-header-row > h2 {
+        min-height: 116px;
+        border-image-width: 3px 104px !important;
+        padding-inline: 118px !important;
+    }
+    body.design-iluminovana #screen-library > #library-content-wrapper > .illum-major-tabs > .filter-btn {
+        flex-basis: calc(20% - 6px) !important;
+    }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+    body.design-iluminovana #screen-library { --folio-gutter: 9px; padding: 3px !important; }
+    body.design-iluminovana #screen-library > #library-content-wrapper { padding-top: 2px; padding-bottom: 6px; }
+    body.design-iluminovana #screen-library > #library-content-wrapper::before,
+    body.design-iluminovana #screen-library > #library-content-wrapper::after { background-size: 58px 174px; }
+    body.design-iluminovana #main-content > #screen-library > .screen-header-row > h2 {
+        min-height: 82px;
+        padding: 5px 69px !important;
+        border-image-width: 3px 67px !important;
+        font-size: clamp(1.42rem,6.8vw,2.1rem) !important;
+    }
+    body.design-iluminovana #screen-library > #library-content-wrapper > .illum-major-tabs { gap: 4px !important; }
+    body.design-iluminovana #screen-library > #library-content-wrapper > .illum-major-tabs > .filter-btn {
+        flex: 1 1 calc(50% - 4px) !important;
+        min-height: 42px !important;
+        font-size: .99rem !important;
+    }
+    body.design-iluminovana #game-container:has(#screen-library.active) > nav.main-nav {
+        border-image: none !important;
+        border: 0 !important;
+        border-top: 3px double #c49a4e !important;
+        background: linear-gradient(0deg,#20150e,#362419) !important;
+    }
+}
+@media (max-width: 350px) and (orientation: portrait) {
+    body.design-iluminovana #main-content > #screen-library > .screen-header-row > h2 {
+        padding-inline: 55px !important;
+        border-image-width: 3px 53px !important;
+        min-height: 68px;
+        font-size: 1.42rem !important;
+    }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    body.design-iluminovana #main-content > #screen-library > .screen-header-row > h2 {
+        min-height: 65px;
+        border-image-width: 3px 58px !important;
+        font-size: 1.75rem !important;
+    }
+}
+
+/* Zprávy: original three children (sender/date, summary, open action).
+   Same UI.openTiding handler, unread dot, dates, modal and read status. */
+body.design-iluminovana #screen-library #library-news-content {
+    margin-top: 9px !important;
+}
+body.design-iluminovana #screen-library #library-news-content > .tiding-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.65fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 11px 12px !important;
+    margin: 0 0 8px !important;
+    background: linear-gradient(105deg,#ffefd528,#a97c2610),var(--bg-card) !important;
+    border: 1px solid #bc9a64 !important;
+    border-radius: 3px !important;
+    box-shadow: inset 0 0 0 3px #f4e3bd24, 0 1px 3px #4c331220 !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+body.design-iluminovana #screen-library #library-news-content > .tiding-card > div:first-child {
+    font: 600 1rem/1.35 'Crimson Text',Georgia,serif !important;
+    opacity: 1 !important;
+    margin: 0 !important;
+    color: var(--ink-primary);
+    overflow-wrap: anywhere;
+}
+body.design-iluminovana #screen-library #library-news-content > .tiding-card > div:nth-child(2) {
+    font: italic 1rem/1.38 'Crimson Text',Georgia,serif !important;
+    overflow-wrap: anywhere;
+    color: var(--ink-primary);
+}
+body.design-iluminovana #screen-library #library-news-content > .tiding-card > .craft-btn {
+    margin: 0 !important;
+    min-height: 38px;
+    padding: 5px 8px !important;
+    background: var(--bg-parchment) !important;
+    color: var(--ink-primary) !important;
+    border: 1px solid #b68b49 !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    text-transform: none !important;
+    font: 600 .87rem/1.15 'Crimson Text',Georgia,serif !important;
+}
+body.design-iluminovana #screen-library #library-news-content > .tiding-card > .craft-btn:focus-visible {
+    outline: 2px solid #9b7234;
+    outline-offset: 2px;
+}
+body.design-iluminovana #screen-library #library-news-content > .tiding-read > div { opacity: .8 !important; }
+@media (max-width: 900px) and (orientation: portrait), (max-width: 730px) {
+    body.design-iluminovana #screen-library #library-news-content > .tiding-card {
+        grid-template-columns: minmax(0,1fr) auto;
+        gap: 5px 9px;
+        padding: 9px !important;
+    }
+    body.design-iluminovana #screen-library #library-news-content > .tiding-card > div:nth-child(2) {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+    body.design-iluminovana #screen-library #library-news-content > .tiding-card > .craft-btn {
+        grid-column: 2;
+        grid-row: 1;
+        min-height: 44px;
+        max-width: 110px;
+        white-space: normal;
+    }
+}
