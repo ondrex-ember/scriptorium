@@ -1245,6 +1245,9 @@ const FireplaceSystem = {
             ScriptoriumCat.renderFoculusVisit();
         }
 
+        // Read-only, universal room skin; no new state, timers for gameplay, or resources.
+        FoculusScene.render();
+
         const btnStick = document.getElementById('btn-fuel-stick');
         const btnLog = document.getElementById('btn-fuel-log');
         const bar = document.getElementById('fireplace-fuel-bar');
@@ -1365,5 +1368,179 @@ const FireplaceSystem = {
             const incenseEl = document.getElementById('incense-panel');
             if (incenseEl) incenseEl.style.display = 'none';
         }
+    }
+};
+// ── FoculusScene v1.0 ──────────────────────────────────────────────────────
+// Presentation-only: native hearth sprite, existing cat actor and existing
+// GameState/DecaySystem/WeatherSystem. No state writes, saves or new actions.
+// Timer polls only while the scene is visible and stops on departure.
+const FoculusScene = {
+    _timer: null,
+
+    _clamp: function(n, lo, hi) { return Math.min(hi, Math.max(lo, Number(n) || 0)); },
+    _en: function() { return GameState.settings?.language === 'en'; },
+    _text: function(cs, en) { return this._en() ? en : cs; },
+    _el: function(id) { return document.getElementById(id); },
+
+    _phase: function(hour) {
+        // Match TimeSys cosmetic day periods (local time, not mechanical gameHour).
+        return hour >= 5 && hour < 7 ? 'dawn' : hour >= 7 && hour < 18 ? 'day'
+            : hour >= 18 && hour < 22 ? 'evening' : 'night';
+    },
+    _weather: function(code) {
+        if (code === null || code === undefined || !Number.isFinite(Number(code))) return 'clear';
+        code = Number(code);
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+        if (code >= 51) return 'rain';
+        if (code >= 2) return 'cloud';
+        return 'clear';
+    },
+
+    // Mirror ScavengeManager's displayed condition, not a second burn engine.
+    // TimeSys controls whether a light is actually extinguished.
+    _light: function(now) {
+        const flags = GameState.flags || {};
+        const kind = flags.candleLit ? 'candle' : flags.torchLit ? 'torch' : null;
+        if (!kind) return null;
+        const id = kind === 'candle' ? (GameState.candleItemId || 'candle') : (GameState.torchItemId || 'primitive_torch');
+        const item = typeof ItemsDB !== 'undefined' ? ItemsDB[id] : null;
+        const fallback = kind === 'candle' ? ((typeof CONFIG !== 'undefined' && CONFIG.CANDLE_DURATION) || 86400000) : 3600000;
+        const duration = kind === 'candle' && !GameState.candleItemId ? fallback
+            : item && item.lightHours > 0 ? item.lightHours * 3600000 : fallback;
+        const start = kind === 'candle' ? GameState.candleStart : GameState.torchStart;
+        const pct = 1 - this._clamp((now - (Number(start) || 0)) / duration, 0, 1);
+        const tier = pct > .66 ? 'fresh' : pct > .25 ? 'steady' : 'low';
+        const key = kind === 'candle' ? 'light.candleDescs.' + tier : 'light.torchDescs.' + id + '.' + tier;
+        const translated = typeof t === 'function' ? t(key) : '';
+        const name = item ? (this._en() ? item.name_en || item.name : item.name)
+            : this._text(kind === 'candle' ? 'Svíčka' : 'Louč', kind === 'candle' ? 'Candle' : 'Torch');
+        const desc = item ? (this._en() ? item.desc_en || item.desc : item.desc) : '';
+        const tierLabel = tier === 'fresh' ? this._text('Čerstvě zapálená', 'Freshly lit')
+            : tier === 'steady' ? this._text('Stálý plamen', 'Steady flame') : this._text('Dohořívá', 'Burning low');
+        return { kind, id, name, desc, duration, pct, tier, tierLabel,
+            detail: translated && translated !== key ? translated : tierLabel };
+    },
+    _snapshot: function(now) {
+        const date = new Date(now);
+        const hour = date.getHours() + date.getMinutes() / 60;
+        const phase = this._phase(hour);
+        const code = typeof WeatherSystem !== 'undefined' ? WeatherSystem.cache?.current?.weather_code : null;
+        const weather = this._weather(code);
+        const fire = GameState.fire || {};
+        const fuel = fire.active ? this._clamp(fire.fuelMs / FireplaceSystem.MAX_FUEL_MS, 0, 1) : 0;
+        const count = this._clamp(GameState.mice?.count, 0, 100000);
+        // Existing fuzzy bands, representative rather than literal headcount.
+        let mice = count <= 1 ? 0 : count <= 6 ? 1 : count <= 15 ? 2 : 4;
+        if (phase === 'day' || phase === 'dawn') mice = Math.max(0, mice - 1);
+        const flyMult = typeof DecaySystem !== 'undefined' && DecaySystem.fliesMult ? DecaySystem.fliesMult() : 1;
+        let flies = flyMult <= 1.05 ? 0 : flyMult <= 1.4 ? 1 : flyMult <= 1.7 ? 2 : 4;
+        if (phase === 'night') flies = Math.max(0, flies - 1);
+        return { phase, weather, code, fuel, mice, flies, light: this._light(now) };
+    },
+    _visible: function(stage) {
+        return !!stage && stage.isConnected && stage.offsetParent !== null && !document.hidden;
+    },
+    _setText: function(el, value) {
+        if (el && el.textContent !== value) el.textContent = value;
+    },
+    _showCount: function(id, count) {
+        const host = this._el(id);
+        if (host) Array.from(host.children).forEach((el, i) => { el.hidden = i >= count; });
+    },
+    _pestCaption: function(el, show, label, detail) {
+        if (!el) return;
+        el.hidden = !show;
+        this._setText(el, label);
+        el.title = detail || label;
+        el.setAttribute('aria-label', label + (detail ? ': ' + detail : ''));
+    },
+    _paint: function(stage, model) {
+        stage.dataset.phase = model.phase;
+        stage.dataset.weather = model.weather;
+        const v = (key, value) => stage.style.setProperty(key, String(value));
+        v('--fire-glow', model.fuel ? (.075 + model.fuel * .40).toFixed(3) : 0);
+        const light = model.light;
+        const lamp = this._el('foculus-lamp');
+        const cap = this._el('foculus-light-caption');
+        if (lamp) {
+            lamp.hidden = !light;
+            if (light) {
+                lamp.dataset.kind = light.kind;
+                lamp.title = light.name + ' · ' + light.tierLabel;
+                lamp.setAttribute('aria-label', light.name + ', ' + light.tierLabel + ', ' + this._text('zobrazit vlastnosti', 'inspect'));
+            }
+        }
+        if (cap) {
+            cap.hidden = !light;
+            if (light) this._setText(cap, (light.kind === 'candle' ? '🕯 ' : '🔥 ') + light.name + ' · ' + Math.round(light.pct * 100) + '%');
+        }
+        const strength = light ? (.18 + .82 * light.pct) : 0;
+        // Never extinguish a still-lit source with display code. At nominal 0%
+        // it remains a tiny live ember until TimeSys actually clears its flag.
+        v('--light-life', light ? (.18 + .82 * light.pct).toFixed(3) : 1);
+        v('--flame-power', light ? (.40 + .60 * light.pct).toFixed(3) : 1);
+        v('--flame-speed', light && light.pct < .25 ? '.68s' : '.46s');
+        v('--torch-glow', light?.kind === 'torch' ? (strength * .40).toFixed(3) : 0);
+        v('--candle-glow', light?.kind === 'candle' ? (strength * .27).toFixed(3) : 0);
+        this._showCount('foculus-mice', model.mice);
+        this._showCount('foculus-flies', model.flies);
+        const hasMice = Number(GameState.mice?.count) > 1;
+        let miceDetail = '';
+        let flyDetail = '';
+        if (typeof DecaySystem !== 'undefined') {
+            if (DecaySystem.miceFuzzyShort) miceDetail = DecaySystem.miceFuzzyShort();
+            if (DecaySystem.fliesFuzzyShort) flyDetail = DecaySystem.fliesFuzzyShort();
+        }
+        this._pestCaption(this._el('foculus-mice-caption'), hasMice, this._text('🐭 Myši','🐭 Mice'), miceDetail);
+        this._pestCaption(this._el('foculus-flies-caption'), model.flies > 0, this._text('🪰 Mouchy','🪰 Flies'), flyDetail);
+        let phaseText = typeof TimeSys !== 'undefined' && TimeSys.getPhase ? TimeSys.getPhase()
+            : this._text('Foculus','Foculus');
+        if (model.code != null && typeof WeatherSystem !== 'undefined' && WeatherSystem.getWeatherEmoji) phaseText += ' · ' + WeatherSystem.getWeatherEmoji(model.code);
+        this._setText(this._el('foculus-time-caption'), phaseText);
+    },
+    _stop: function() {
+        if (this._timer !== null) clearInterval(this._timer);
+        this._timer = null;
+    },
+    render: function() {
+        const stage = this._el('foculus-stage');
+        // When the page is merely backgrounded, no effect updates run.
+        if (!this._visible(stage)) { this._stop(); return; }
+        this._paint(stage, this._snapshot(Date.now()));
+        if (this._timer === null) {
+            this._timer = setInterval(() => {
+                const current = this._el('foculus-stage');
+                if (!this._visible(current)) { this._stop(); return; }
+                this._paint(current, this._snapshot(Date.now()));
+            }, 2000);
+        }
+    },
+    inspectLight: function() {
+        const light = this._light(Date.now());
+        if (!light || typeof NotificationSystem === 'undefined') return;
+        const pct = Math.round(light.pct * 100);
+        const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        NotificationSystem.modal({
+            icon: light.kind === 'candle' ? '🕯️' : '🔥',
+            title: esc(light.name),
+            text: '<em>' + esc(light.detail) + '</em><br><br>'
+                + this._text('Stav plamene','Flame condition') + ': <strong>' + esc(light.tierLabel) + '</strong><br>'
+                + this._text('Kondice svítidla (odhad)','Light condition (estimate)') + ': <strong>' + pct + '%</strong>'
+                + '<div style="height:8px;margin:6px 0 10px;border:1px solid var(--ink-secondary,#8e7554);border-radius:4px;overflow:hidden;background:#5c514b30"><div style="height:100%;width:' + pct + '%;background:' + (pct > 66 ? '#c29d4b' : pct > 25 ? '#b77b35' : '#a44633') + '"></div></div>'
+                + this._text('Jmenovitá doba svitu','Nominal burn duration') + ': <strong>' + (light.duration / 3600000) + ' h</strong><br><br>'
+                + esc(light.desc),
+            choices: [{ label: this._text('Zavřít','Close'), type:'default', effect:function(){} }]
+        });
+    },
+    inspectPests: function(kind) {
+        if (typeof NotificationSystem === 'undefined' || typeof DecaySystem === 'undefined') return;
+        const mice = kind === 'mice';
+        const detail = mice ? DecaySystem.miceFuzzyShort() : DecaySystem.fliesFuzzyShort();
+        const safe = String(detail || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        NotificationSystem.modal({
+            icon: mice ? '🐭' : '🪰', title: mice ? this._text('Myši','Mice') : this._text('Mouchy','Flies'),
+            text: safe,
+            choices: [{label:this._text('Zavřít','Close'),type:'default',effect:function(){}}]
+        });
     }
 };
