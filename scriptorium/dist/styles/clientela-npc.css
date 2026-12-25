@@ -1,4 +1,4 @@
-/* Clientela / NPC cards v0.2 — all designs, all palettes.
+/* Clientela / NPC cards v0.2.1 — all designs, all palettes.
    Scope layout to Clientela; reusable npc-* blocks require no theme-specific portraits. */
 .clientela-root {
   --npc-rule:color-mix(in srgb,var(--accent-gold,#c5a059) 58%,var(--border-color,#86745b));
@@ -13,19 +13,55 @@
   overflow-wrap:anywhere;
 }
 .clientela-root *, .clientela-root *::before, .clientela-root *::after {box-sizing:border-box;}
+/* A painted room banner, isolated from the sticky global game header.
+   No ancestor viewport controls, no overlay; the whole panel scrolls normally. */
 .clientela-root .clientela-heading {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
-  gap:8px 18px; padding:10px 12px 12px; margin-bottom:12px;
-  border-bottom:3px double var(--npc-rule);
-  background:linear-gradient(100deg,var(--npc-panel),transparent);
+  position:relative;inset:auto;z-index:auto;display:grid;
+  grid-template-columns:minmax(0,36%) minmax(0,1fr);
+  align-items:stretch;gap:0;min-width:0;min-height:120px;
+  padding:0;margin:0 0 12px;overflow:hidden;
+  border:1px solid var(--npc-rule);border-top:3px double var(--accent-gold);
+  border-radius:3px;background:linear-gradient(112deg,var(--npc-panel),var(--npc-paper) 92%);
+  box-shadow:var(--npc-shadow);
+}
+.clientela-root .clientela-heading-art {
+  position:relative;min-width:0;min-height:0;overflow:hidden;
+  background:#927655;border-right:1px solid var(--npc-rule);
+}
+.clientela-root .clientela-heading-art img {
+  display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;
+  object-fit:cover;object-position:50% 49%;
+}
+.clientela-root .clientela-heading-art::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 15px #271a1260,inset 0 0 0 1px #e8c67a4d;
+}
+.clientela-root .clientela-heading-copy {
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  min-width:0;gap:5px;padding:13px clamp(12px,2.4cqw,26px);
 }
 .clientela-root .clientela-heading h3 {
-  font:700 clamp(1.25rem,2.4cqw,1.65rem)/1.15 'Cinzel',Georgia,serif;
-  margin:0 0 4px; color:inherit; letter-spacing:.03em;
+  font:700 clamp(1.35rem,3cqw,1.85rem)/1.13 'Cinzel',Georgia,serif;
+  margin:0;color:var(--ink-primary);letter-spacing:.035em;
 }
-.clientela-root .clientela-heading p {margin:0;color:var(--npc-muted);font-size:.86rem;line-height:1.35;}
-.clientela-root .npc-discovered {display:flex;align-items:center;gap:8px;color:var(--npc-muted);font-size:.8rem;}
-.clientela-root .npc-discovered b {font-size:.95rem;color:var(--ink-primary);}
+.clientela-root .clientela-heading h3::after {
+  content:"";display:block;width:60px;height:3px;margin-top:5px;
+  border-top:1px solid var(--accent-gold);border-bottom:1px solid var(--accent-gold);
+}
+.clientela-root .clientela-heading p {
+  margin:0;color:var(--npc-muted);font-size:.87rem;line-height:1.28;
+}
+.clientela-root .npc-discovered {
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;
+  color:var(--npc-muted);font-size:.78rem;line-height:1.2;
+  margin-top:3px;max-width:100%;
+}
+.clientela-root .npc-discovered b {font-size:.86rem;color:var(--ink-primary);font-variant-numeric:tabular-nums;}
+.clientela-root .npc-discovery-track {
+  flex:0 1 66px;min-width:32px;height:5px;border-radius:4px;overflow:hidden;
+  background:color-mix(in srgb,var(--npc-rule) 35%,transparent);
+}
+.clientela-root .npc-discovery-track i {display:block;height:100%;background:#a6874d;}
 .clientela-root .clientela-layout,.clientela-root .npc-directory,.clientela-root .npc-detail-wrap {min-width:0;}
 .clientela-root .clientela-layout {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;}
 .clientela-root .npc-roster {
@@ -87,7 +123,27 @@ body:is(.theme-dark,.theme-night) .clientela-root .npc-presence.is-away {color:#
   border:1px solid var(--npc-rule);border-radius:3px;padding:8px 10px;font:700 .88rem/1.2 'Crimson Text',Georgia,serif;
   min-height:44px;white-space:normal;text-align:center;cursor:pointer;min-width:0;
 }
-.clientela-root .npc-back {width:100%;margin-bottom:8px;text-align:left;scroll-margin-top:100px;}
+/* An unmistakable return action even with the catalogue visible on wide screens. */
+.clientela-root .npc-back {
+  display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;
+  margin:0 0 9px;padding:7px 12px;min-height:48px;
+  background:linear-gradient(180deg,#925039,#713020 57%,#55241b);
+  color:#fff1d2;border:1px solid #b68b49;border-radius:3px;
+  box-shadow:inset 0 0 0 1px #f0c77e3b,0 2px 6px #24140e25;
+  text-shadow:0 1px 2px #32180f;letter-spacing:.025em;
+  font:700 1rem/1.2 'Crimson Text',Georgia,serif;
+  text-align:left;scroll-margin-top:100px;
+}
+.clientela-root .npc-back-arrow {
+  display:grid;place-items:center;flex:none;width:31px;height:31px;
+  background:linear-gradient(145deg,#f3db9d,#c6a463);color:#542d1c;
+  border:1px solid #9a6f36;border-radius:2px;
+  text-shadow:none;font:700 1.26rem/1 Georgia,serif;
+}
+.clientela-root .npc-back:hover {background:linear-gradient(180deg,#aa6145,#843a27 57%,#652b20);}
+.clientela-root .npc-back:active {background:#55241b;}
+.clientela-root .npc-back:focus-visible {outline:2px solid var(--accent-gold);outline-offset:3px;}
+
 .clientela-root .npc-profile {
   container: npc-profile / inline-size;
   min-width:0;border:1px solid var(--npc-rule);border-top:3px double var(--accent-gold);
@@ -142,13 +198,12 @@ body:is(.theme-dark,.theme-night) .clientela-root .npc-presence.is-away {color:#
 .clientela-root .npc-service-block > div {max-width:100%;min-width:0;}
 /* Pokorná uses flat ink borders; others retain the same proportions and artwork. */
 body.design-pokorna .clientela-root {--npc-rule:color-mix(in srgb,var(--ink-secondary) 55%,var(--border-color));--npc-panel:var(--bg-card,var(--npc-paper));--npc-shadow:none;}
-body.design-pokorna .clientela-root .clientela-heading {border-bottom:1px solid var(--npc-rule);background:none;}
+body.design-pokorna .clientela-root .clientela-heading {border:1px solid var(--npc-rule);background:var(--npc-paper);}
 body.design-pokorna .clientela-root .npc-profile {border-top:1px solid var(--npc-rule);}
 body.design-iluminovana .clientela-root .npc-card,body.design-marniva .clientela-root .npc-card {box-shadow:inset 0 0 0 1px #b58b4120,var(--npc-shadow);}
 @container clientela (min-width:761px) {
   .clientela-root.has-contact .clientela-layout {grid-template-columns:minmax(205px,.84fr) minmax(0,2fr);}
   .clientela-root.has-contact .npc-roster {grid-template-columns:minmax(0,1fr);max-height:730px;overflow-y:auto;overscroll-behavior:contain;}
-  .clientela-root.has-contact .npc-back {display:none;}
 }
 @container clientela (max-width:760px) {
   .clientela-root.has-contact .npc-directory {display:none;}
@@ -156,6 +211,21 @@ body.design-iluminovana .clientela-root .npc-card,body.design-marniva .clientela
   .clientela-root .npc-card-copy {padding:6px 7px;gap:4px;}
   .clientela-root .npc-name {font-size:.95rem;}
   .clientela-root .npc-roster {grid-template-columns:repeat(auto-fill,minmax(min(100%,131px),1fr));gap:7px;padding:5px;}
+}
+/* Scale by actual available space, not device type; no fixed banner height. */
+@container clientela (max-width:540px) {
+  .clientela-root .clientela-heading {grid-template-columns:minmax(0,32%) minmax(0,1fr);min-height:108px;}
+  .clientela-root .clientela-heading-art img {object-position:28% 50%;}
+  .clientela-root .clientela-heading-copy {padding:9px 10px;gap:5px;}
+  .clientela-root .clientela-heading h3 {font-size:1.29rem;}
+  .clientela-root .clientela-heading p {font-size:.78rem;line-height:1.22;}
+  .clientela-root .npc-discovered {font-size:.72rem;gap:3px 5px;}
+  .clientela-root .npc-discovery-track {flex-basis:45px;}
+}
+@container clientela (max-width:300px) {
+  .clientela-root .clientela-heading {grid-template-columns:minmax(0,29%) minmax(0,1fr);}
+  .clientela-root .clientela-heading-copy {padding:8px;}
+  .clientela-root .clientela-heading h3 {font-size:1.1rem;}
 }
 @container clientela (max-width:380px) {
   .clientela-root .npc-card {grid-template-columns:48px minmax(0,1fr);min-height:74px;}
