@@ -1,0 +1,199 @@
+/* Clientela / NPC cards v0.2 — all designs, all palettes.
+   Scope layout to Clientela; reusable npc-* blocks require no theme-specific portraits. */
+.clientela-root {
+  --npc-rule:color-mix(in srgb,var(--accent-gold,#c5a059) 58%,var(--border-color,#86745b));
+  --npc-paper:var(--bg-parchment,#fcf5e5);
+  --npc-panel:color-mix(in srgb,var(--npc-paper) 86%,var(--accent-gold,#c5a059));
+  --npc-muted:var(--ink-secondary,#665641);
+  --npc-shadow:0 2px 6px #30201022;
+  container: clientela / inline-size;
+  color:var(--ink-primary,#2c241b);
+  min-width:0;
+  margin:12px 0 16px;
+  overflow-wrap:anywhere;
+}
+.clientela-root *, .clientela-root *::before, .clientela-root *::after {box-sizing:border-box;}
+.clientela-root .clientela-heading {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:8px 18px; padding:10px 12px 12px; margin-bottom:12px;
+  border-bottom:3px double var(--npc-rule);
+  background:linear-gradient(100deg,var(--npc-panel),transparent);
+}
+.clientela-root .clientela-heading h3 {
+  font:700 clamp(1.25rem,2.4cqw,1.65rem)/1.15 'Cinzel',Georgia,serif;
+  margin:0 0 4px; color:inherit; letter-spacing:.03em;
+}
+.clientela-root .clientela-heading p {margin:0;color:var(--npc-muted);font-size:.86rem;line-height:1.35;}
+.clientela-root .npc-discovered {display:flex;align-items:center;gap:8px;color:var(--npc-muted);font-size:.8rem;}
+.clientela-root .npc-discovered b {font-size:.95rem;color:var(--ink-primary);}
+.clientela-root .clientela-layout,.clientela-root .npc-directory,.clientela-root .npc-detail-wrap {min-width:0;}
+.clientela-root .clientela-layout {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;}
+.clientela-root .npc-roster {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));
+  align-content:start;gap:7px;min-width:0;padding:7px;
+  border:1px solid var(--npc-rule);border-radius:3px;
+  background:var(--bg-card,var(--npc-paper));scrollbar-color:var(--npc-rule) var(--npc-paper);
+}
+.clientela-root .npc-card {
+  appearance:none;display:grid;grid-template-columns:62px minmax(0,1fr);
+  align-items:stretch;min-height:94px;min-width:0;gap:0;position:relative;
+  border:1px solid var(--npc-rule);border-radius:3px;padding:0;overflow:hidden;
+  color:var(--ink-primary);background:var(--npc-paper);box-shadow:var(--npc-shadow);
+  font-family:'Crimson Text',Georgia,serif;text-align:left;cursor:pointer;
+  line-height:1.2;white-space:normal;text-transform:none;
+}
+.clientela-root .npc-card:hover {border-color:var(--accent-gold);box-shadow:0 2px 8px #0003;}
+.clientela-root .npc-card.is-active {
+  border-color:var(--accent-wax);outline:2px solid var(--accent-wax);outline-offset:-2px;
+  background:var(--npc-panel);
+}
+.clientela-root .npc-card.is-active::after {
+  content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;transform:rotate(45deg);
+  background:var(--accent-wax);border:1px solid var(--accent-gold);
+}
+.clientela-root .npc-card-copy {display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px 10px;min-width:0;}
+.clientela-root .npc-name {font-weight:700;font-size:1rem;line-height:1.15;padding-right:3px;}
+.clientela-root .npc-rel-label {
+  display:flex;gap:4px;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  color:var(--npc-muted);font-size:.76rem;line-height:1.2;
+}
+.clientela-root .npc-rel-label b {color:var(--ink-primary);font-size:.82rem;font-variant-numeric:tabular-nums;}
+.clientela-root .npc-relation {display:block;height:5px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--npc-rule) 35%,transparent);}
+.clientela-root .npc-relation i {display:block;height:100%;background:#94815f;}
+.clientela-root .npc-relation i.high {background:#72905e;}
+.clientela-root .npc-relation i.mid {background:#b18c49;}
+.clientela-root .npc-presence {font-size:.7rem;line-height:1.25;font-weight:600;}
+.clientela-root .npc-presence.is-present {color:var(--ink-success,#51783f);}
+.clientela-root .npc-presence.is-away {color:var(--ink-danger,#a64031);}
+body:is(.theme-dark,.theme-night) .clientela-root .npc-presence.is-present {color:#b4d79a;}
+body:is(.theme-dark,.theme-night) .clientela-root .npc-presence.is-away {color:#ebb09c;}
+/* 2:3 cells retain the complete face, costume and craft context; atlas = 4 x 2. */
+.clientela-root .npc-portrait {
+  display:block;width:100%;aspect-ratio:2/3;height:auto;align-self:start;flex:none;
+  background-color:#cdb190;background-image:var(--npc-art,none);background-size:400% 200%;
+  background-position:var(--npc-x,0%) var(--npc-y,0%);background-repeat:no-repeat;
+}
+.clientela-root .npc-card .npc-portrait {border-right:1px solid var(--npc-rule);margin:auto 0;}
+.clientela-root .npc-card.is-locked {border-style:dashed;box-shadow:none;background:var(--bg-card,var(--npc-paper));}
+.clientela-root .npc-portrait-locked,.clientela-root .npc-portrait-fallback {
+  display:grid;place-items:center;align-self:stretch;background:radial-gradient(ellipse,var(--npc-panel),var(--npc-paper));color:var(--npc-muted);font-size:1.55rem;
+}
+.clientela-root .npc-card.is-locked .npc-name {color:var(--npc-muted);}
+.clientela-root .npc-card:focus-visible,.clientela-root button:focus-visible {
+  outline:2px solid var(--accent-wax);outline-offset:2px;
+}
+.clientela-root .npc-back,.clientela-root .npc-trade-tabs button {
+  appearance:none;color:var(--ink-primary);background:var(--npc-paper);
+  border:1px solid var(--npc-rule);border-radius:3px;padding:8px 10px;font:700 .88rem/1.2 'Crimson Text',Georgia,serif;
+  min-height:44px;white-space:normal;text-align:center;cursor:pointer;min-width:0;
+}
+.clientela-root .npc-back {width:100%;margin-bottom:8px;text-align:left;scroll-margin-top:100px;}
+.clientela-root .npc-profile {
+  container: npc-profile / inline-size;
+  min-width:0;border:1px solid var(--npc-rule);border-top:3px double var(--accent-gold);
+  border-radius:3px;background:var(--npc-paper);overflow:hidden;box-shadow:var(--npc-shadow);
+}
+.clientela-root .npc-profile-heading {
+  display:grid;grid-template-columns:clamp(94px,21%,152px) minmax(0,1fr);gap:14px;align-items:start;
+  padding:12px;border-bottom:1px solid var(--npc-rule);
+  background:linear-gradient(115deg,var(--npc-panel),var(--npc-paper) 85%);
+}
+.clientela-root .npc-profile-heading .npc-portrait {border:1px solid var(--npc-rule);border-radius:2px;box-shadow:var(--npc-shadow);}
+.clientela-root .npc-profile-copy {min-width:0;align-self:center;}
+.clientela-root .npc-profile-copy h4 {margin:0 0 5px;color:inherit;font:700 clamp(1.25rem,3cqw,1.8rem)/1.13 'Crimson Text',Georgia,serif;}
+.clientela-root .npc-profile-copy p {margin:0 0 8px;font-size:.95rem;font-style:italic;line-height:1.35;color:var(--npc-muted);}
+.clientela-root .npc-axis {font-size:.76rem;color:var(--npc-muted);line-height:1.3;}
+.clientela-root .npc-profile-relation {margin-top:8px;display:grid;gap:4px;max-width:300px;}
+.clientela-root .npc-profile-relation .npc-relation {height:7px;}
+.clientela-root .npc-profile-body {padding:10px;min-width:0;}
+.clientela-root .npc-trade-tabs {display:none;margin:0 0 9px;gap:5px;}
+.clientela-root .npc-trade-tabs button {flex:1;background:var(--npc-panel);}
+.clientela-root .npc-trade-tabs button[aria-pressed=true] {
+  background:var(--accent-wax,#8a3324);color:#fff;border-color:var(--accent-wax);
+}
+.clientela-root .npc-trade-grid {
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;
+  gap:10px!important;align-items:start;min-width:0;
+}
+.clientela-root .npc-trade-section,.clientela-root .npc-service-section {min-width:0;}
+.clientela-root .npc-trade-section {
+  background:var(--bg-card,var(--npc-paper));border:1px solid var(--npc-rule);
+  padding:8px;border-radius:3px;
+}
+.clientela-root .npc-section-title {
+  color:var(--ink-primary)!important;background:var(--npc-panel);
+  border-bottom:1px solid var(--npc-rule)!important;font-size:.88rem!important;
+  letter-spacing:.04em!important;line-height:1.25;padding:8px!important;margin:-8px -8px 4px!important;
+}
+.clientela-root .npc-section-title span {font-size:.74rem;letter-spacing:normal;color:var(--npc-muted);opacity:1!important;}
+.clientela-root .npc-trade-row {
+  min-width:0;flex-wrap:wrap;padding:6px 0!important;gap:5px!important;
+  margin:0!important;border-bottom:1px solid color-mix(in srgb,var(--npc-rule) 45%,transparent);
+  min-height:54px;font-size:.85rem!important;line-height:1.25;
+}
+.clientela-root .npc-trade-row:last-child {border-bottom:0;}
+.clientela-root .npc-trade-row > span {min-width:0;flex:1 1 98px!important;overflow-wrap:anywhere;}
+.clientela-root .npc-trade-row > .craft-btn {margin-left:0!important;}
+.clientela-root .npc-profile .craft-btn {min-width:44px;min-height:40px;padding:5px 9px!important;max-width:100%;font-size:.79rem!important;white-space:normal;}
+.clientela-root .npc-service-section {margin-top:10px;}
+.clientela-root .npc-service-block {
+  border:1px solid var(--npc-rule);padding:8px;border-radius:3px;background:var(--bg-card,var(--npc-paper));min-width:0;
+}
+.clientela-root .npc-service-block > div {max-width:100%;min-width:0;}
+/* Pokorná uses flat ink borders; others retain the same proportions and artwork. */
+body.design-pokorna .clientela-root {--npc-rule:color-mix(in srgb,var(--ink-secondary) 55%,var(--border-color));--npc-panel:var(--bg-card,var(--npc-paper));--npc-shadow:none;}
+body.design-pokorna .clientela-root .clientela-heading {border-bottom:1px solid var(--npc-rule);background:none;}
+body.design-pokorna .clientela-root .npc-profile {border-top:1px solid var(--npc-rule);}
+body.design-iluminovana .clientela-root .npc-card,body.design-marniva .clientela-root .npc-card {box-shadow:inset 0 0 0 1px #b58b4120,var(--npc-shadow);}
+@container clientela (min-width:761px) {
+  .clientela-root.has-contact .clientela-layout {grid-template-columns:minmax(205px,.84fr) minmax(0,2fr);}
+  .clientela-root.has-contact .npc-roster {grid-template-columns:minmax(0,1fr);max-height:730px;overflow-y:auto;overscroll-behavior:contain;}
+  .clientela-root.has-contact .npc-back {display:none;}
+}
+@container clientela (max-width:760px) {
+  .clientela-root.has-contact .npc-directory {display:none;}
+  .clientela-root .npc-card {grid-template-columns:54px minmax(0,1fr);min-height:82px;}
+  .clientela-root .npc-card-copy {padding:6px 7px;gap:4px;}
+  .clientela-root .npc-name {font-size:.95rem;}
+  .clientela-root .npc-roster {grid-template-columns:repeat(auto-fill,minmax(min(100%,131px),1fr));gap:7px;padding:5px;}
+}
+@container clientela (max-width:380px) {
+  .clientela-root .npc-card {grid-template-columns:48px minmax(0,1fr);min-height:74px;}
+  .clientela-root .npc-name {font-size:.88rem;}
+  .clientela-root .npc-rel-label {font-size:.7rem;}
+  .clientela-root .npc-profile-heading {grid-template-columns:82px minmax(0,1fr);gap:10px;padding:9px;}
+  .clientela-root .npc-profile-copy p {font-size:.83rem;}
+  .clientela-root .npc-profile-body {padding:7px;}
+}
+@container npc-profile (max-width:579px) {
+  .clientela-root .npc-trade-tabs {display:flex;}
+  .clientela-root .npc-trade-grid {grid-template-columns:minmax(0,1fr)!important;}
+  .clientela-root .npc-profile .npc-trade-section,
+  .clientela-root .npc-profile .npc-service-section {display:none;}
+  .clientela-root .npc-profile[data-trade-view="offer"] [data-trade-section="offer"],
+  .clientela-root .npc-profile[data-trade-view="buyback"] [data-trade-section="buyback"],
+  .clientela-root .npc-profile[data-trade-view="service"] [data-trade-section="service"] {display:block;}
+  .clientela-root .npc-profile[data-trade-view="service"] .npc-trade-grid {display:none!important;}
+  .clientela-root .npc-profile .craft-btn {min-height:44px;}
+}
+.clientela-root [data-npc-art="chirurgus"] { --npc-art:url("/ui/npc/clientela/clientela-trades-a.webp"); --npc-x:0.00000%; --npc-y:0%; }
+.clientela-root [data-npc-art="syrar"] { --npc-art:url("/ui/npc/clientela/clientela-trades-a.webp"); --npc-x:33.33333%; --npc-y:0%; }
+.clientela-root [data-npc-art="mlynar"] { --npc-art:url("/ui/npc/clientela/clientela-trades-a.webp"); --npc-x:66.66667%; --npc-y:0%; }
+.clientela-root [data-npc-art="vinar"] { --npc-art:url("/ui/npc/clientela/clientela-trades-a.webp"); --npc-x:100.00000%; --npc-y:0%; }
+.clientela-root [data-npc-art="innkeeper"] { --npc-art:url("/ui/npc/clientela/clientela-trades-a.webp"); --npc-x:0.00000%; --npc-y:100%; }
+.clientela-root [data-npc-art="kovar"] { --npc-art:url("/ui/npc/clientela/clientela-trades-a.webp"); --npc-x:33.33333%; --npc-y:100%; }
+.clientela-root [data-npc-art="zvonar"] { --npc-art:url("/ui/npc/clientela/clientela-trades-a.webp"); --npc-x:66.66667%; --npc-y:100%; }
+.clientela-root [data-npc-art="tkadlec"] { --npc-art:url("/ui/npc/clientela/clientela-trades-a.webp"); --npc-x:100.00000%; --npc-y:100%; }
+.clientela-root [data-npc-art="voskar"] { --npc-art:url("/ui/npc/clientela/clientela-trades-b.webp"); --npc-x:0.00000%; --npc-y:0%; }
+.clientela-root [data-npc-art="lovec"] { --npc-art:url("/ui/npc/clientela/clientela-trades-b.webp"); --npc-x:33.33333%; --npc-y:0%; }
+.clientela-root [data-npc-art="sklar"] { --npc-art:url("/ui/npc/clientela/clientela-trades-b.webp"); --npc-x:66.66667%; --npc-y:0%; }
+.clientela-root [data-npc-art="kamenik"] { --npc-art:url("/ui/npc/clientela/clientela-trades-b.webp"); --npc-x:100.00000%; --npc-y:0%; }
+.clientela-root [data-npc-art="klenotnik"] { --npc-art:url("/ui/npc/clientela/clientela-trades-b.webp"); --npc-x:0.00000%; --npc-y:100%; }
+.clientela-root [data-npc-art="giacomo"] { --npc-art:url("/ui/npc/clientela/clientela-trades-b.webp"); --npc-x:33.33333%; --npc-y:100%; }
+.clientela-root [data-npc-art="rybar"] { --npc-art:url("/ui/npc/clientela/clientela-trades-b.webp"); --npc-x:66.66667%; --npc-y:100%; }
+.clientela-root [data-npc-art="truhlar"] { --npc-art:url("/ui/npc/clientela/clientela-trades-b.webp"); --npc-x:100.00000%; --npc-y:100%; }
+.clientela-root .npc-actions {
+  display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;flex-wrap:wrap;
+  gap:4px;max-width:100%;margin-left:auto;
+}
+.clientela-root .npc-actions .craft-btn {margin-left:0!important;}
