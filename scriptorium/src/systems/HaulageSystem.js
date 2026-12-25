@@ -511,7 +511,7 @@ const HaulageSystem = {
         MercenaryBattle.open(outcome => {
             const end = { victory: 'won', escape: 'halved', defeat: 'lost' }[outcome.result];
             if (end) this._resolveRaid(raid, end);
-        }, raid.driverName);
+        }, raid.driverName, { id: 'wagon' });
     },
 
     // end: ransom | fled | caught | won | halved | lost

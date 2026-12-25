@@ -29,19 +29,37 @@
 //  Použití (test tlačítko v Persona/Družina, později i road eventy):
 //    MercenaryBattle.open((outcome) => { ... });
 //    MercenaryBattle.open(cb, null, { id: 'wolves', keys: ['alpha', 'wolf', 'wolf'] });
-//  An encounter names the enemies and its block of texts (mercBattle.<id> in cs.js/en.js).
-//  Without one the bandit camp is fought as before.
+//  An encounter is a row of ENCOUNTERS and a block of texts (mercBattle.<id> in cs.js/en.js).
+//  Without one the bandit camp is fought as before. `keys` replaces the row's enemies.
 // ═══════════════════════════════════════════════════════════════════════════════
 
 const MercenaryBattle = {
     ENEMY_TYPES: {
-        kapo:  { name: 'Kápo',  name_en: 'The Boss',   role: 'velitel lapků',    role_en: 'bandit chief',       icon: '👑', hp: 78, atk: 13 },
+        kapo:  { name: 'Kápo',  name_en: 'The Boss',   role: 'velitel lapků',    role_en: 'bandit chief',       icon: '👑', hp: 78, atk: 13, rally: true },
         mazak: { name: 'Mazák', name_en: 'The Brute',  role: 'tvrdý rváč',       role_en: 'hardened brawler',   icon: '🛡️', hp: 62, atk: 15 },
-        speh:  { name: 'Špeh',  name_en: 'The Shadow', role: 'stín mezi stromy', role_en: 'shadow among trees', icon: '🥷', hp: 44, atk: 11 },
+        speh:  { name: 'Špeh',  name_en: 'The Shadow', role: 'stín mezi stromy', role_en: 'shadow among trees', icon: '🥷', hp: 44, atk: 11, crit: 0.32 },
         // Wolf hunt (WolfSystem) [hypothesis]
-        alpha: { name: 'Vůdce smečky', name_en: 'The Pack Leader', role: 'vytím žene ostatní', role_en: 'drives the rest with its howl', icon: '🐺', hp: 62, atk: 14 },
+        alpha: { name: 'Vůdce smečky', name_en: 'The Pack Leader', role: 'vytím žene ostatní', role_en: 'drives the rest with its howl', icon: '🐺', hp: 62, atk: 14, rally: true },
         wolf:  { name: 'Vlk', name_en: 'Wolf', role: 'ze smečky', role_en: 'of the pack', icon: '🐺', hp: 40, atk: 12 },
+        // Mercenary company (combat-encounters-mrd, chapter 2) [hypothesis]
+        hejtman:  { name: 'Hejtman', name_en: 'The Captain', role: 'velitel roty', role_en: 'commands the company', icon: '🚩', hp: 90, atk: 15, rally: true },
+        paveznik: { name: 'Pavézník', name_en: 'The Pavise Bearer', role: 'kryje střelce', role_en: 'covers the crossbowman', icon: '🛡️', hp: 80, atk: 10 },
+        strelec:  { name: 'Střelec', name_en: 'The Crossbowman', role: 'míří zpoza pavézy', role_en: 'aims from behind the pavise', icon: '🏹', hp: 44, atk: 12, crit: 0.32, guard: 'paveznik' },
     },
+    // crit: chance of a critical hit; rally: may raise the attack of the others;
+    // guard: cannot be attacked while an enemy of that type stands.
+    // Pictures (optional): `img` of a type, `scene` of an encounter = path in public/. Without them the icon is shown.
+
+    // packs: possible groups of enemies; grose: reward range; items: half a chance of one of them
+    ENCOUNTERS: {
+        bandits: { packs: [['kapo', 'mazak'], ['kapo', 'mazak', 'speh']], grose: [20, 40], items: ['wild_leather', 'kovani'] },
+        wagon:   { packs: [['kapo', 'mazak'], ['kapo', 'mazak', 'speh']], grose: [20, 40], items: ['wild_leather', 'kovani'] },
+        road:    { packs: [['kapo', 'mazak'], ['kapo', 'mazak', 'speh']], grose: [20, 40], items: ['wild_leather', 'kovani'] },
+        company: { packs: [['hejtman', 'paveznik', 'strelec']], grose: [60, 80], items: [] },
+        // The pelt is only shown here; WolfSystem hands it over together with the peace.
+        wolves:  { shown: ['wolf_pelt'], noSurrender: true },
+    },
+    PATROL_FATIGUE: 15,
     ITEM_DEFS: {
         lektvar: { name: 'Tonikum síly', name_en: 'Stamina Tonic', icon: '⚡' },
         ostri:   { name: 'Ostří z poutnické dílny', name_en: "Pilgrim's Edge", icon: '🗡️' },
@@ -85,7 +103,8 @@ const MercenaryBattle = {
             { key: 'merc', name: merc.name, name_en: merc.name_en, icon: merc.icon || '🛡️', hp: merc.max, max: merc.max, atk: merc.atk + (mercWeapon ? (mercWeapon.atk_bonus || 0) : 0), wpn: mercWeapon ? (mercWeapon.atk_bonus || 0) : 0, stun: mercWeapon ? (mercWeapon.stun_bonus || 0) : 0, crit: merc.id === 'lovec' ? 25 : 10, buff: 0, dodge: 0, ability: merc.ability, ability_en: merc.ability_en, archId: merc.id },
         ];
         this._encounter = encounter ? encounter.id : 'bandits';
-        const keys = encounter ? encounter.keys : Math.random() < 0.5 ? ['kapo', 'mazak'] : ['kapo', 'mazak', 'speh'];
+        const packs = this.ENCOUNTERS[this._encounter].packs;
+        const keys = (encounter && encounter.keys) || packs[Math.floor(Math.random() * packs.length)];
         this._enemies = keys.map((k, i) => ({ ...this.ENEMY_TYPES[k], id: i, type: k, max: this.ENEMY_TYPES[k].hp, hp: this.ENEMY_TYPES[k].hp }));
         this._round = 1; this._target = 0; this._logs = []; this._busy = false; this._loot = null; this._resultKind = null;
         // svitidla-mrd navazuje (13.9.2026) — lektvar teď čte reálný
@@ -97,6 +116,31 @@ const MercenaryBattle = {
         this._items = { lektvar: lektvarQty, ostri: 1, dym: 1 };
         this._screen = 'prep';
         this._mount();
+    },
+
+    // The bandit patrol from Persona → Retinue. Leaving before the first blow costs nothing.
+    openPatrol: function () {
+        if (!VigorSystem.canHeavy()) { UI.notify(t('mercBattle.ui.patrolTired').replace('{n}', VigorSystem.VIGOR_THRESHOLD_HEAVY), true); return; }
+        this.open(outcome => {
+            if (!['victory', 'escape', 'defeat'].includes(outcome.result)) return;
+            VigorSystem.addFatigue(this.PATROL_FATIGUE);
+            Game.save();
+            PersonaSystem.render();
+        });
+    },
+
+    // Every living enemy picks its man for the coming round, so the player can see it.
+    _planTurn: function () {
+        const living = this._party.filter(p => p.hp > 0);
+        this._enemies.filter(e => e.hp > 0).forEach(e => { e.aim = living[Math.floor(Math.random() * living.length)]; });
+    },
+
+    _roundBonus: function () {
+        return this._round >= 5 ? Math.floor((this._round - 4) * 1.5) : 0;
+    },
+
+    _guarded: function (e) {
+        return !!e.guard && this._enemies.some(x => x.type === e.guard && x.hp > 0);
     },
 
     _mount: function () {
@@ -150,6 +194,11 @@ const MercenaryBattle = {
             .mb-mini{font-size:1.6rem;}
             .mb-combatant h4{font:600 15px 'Cinzel',serif;margin:0;color:#f2e5c9;}
             .mb-role{font-size:11px;color:#bcae94;}
+            .mb-portrait{flex:none;width:72px;aspect-ratio:5/6;object-fit:cover;border-radius:4px;}
+            .mb-battlefield.scene{background-size:cover;background-position:center;border-radius:6px;padding:10px;}
+            .mb-intent{margin-top:7px;font-size:12px;line-height:1.35;color:#eda08d;}
+            .mb-intent b{white-space:nowrap;}
+            .mb-guard{margin-top:4px;font-size:12px;color:#c9c0ae;}
             .mb-hp{height:9px;background:#120e0c;border:1px solid #5f4a31;margin-top:9px;border-radius:8px;overflow:hidden;}
             .mb-hp-fill{height:100%;background:linear-gradient(90deg,#4d9a62,#8dc879);transition:width .5s;}
             .mb-hp-fill.mid{background:linear-gradient(90deg,#b68734,#e0bf5b);}
@@ -178,7 +227,8 @@ const MercenaryBattle = {
             .mb-result.defeat h1{color:#cd7b70;} .mb-result.escape h1{color:#9db4aa;}
             .mb-loot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0;}
             .mb-loot-card{background:linear-gradient(145deg,#392b1c,#211812);border:1px solid #9f7d46;padding:12px 16px;border-radius:4px;font-size:13px;}
-            @media(max-width:620px){.mb-battlefield{grid-template-columns:1fr 24px 1fr;gap:6px;}.mb-versus{font-size:14px;padding-top:20px;}.mb-controls{grid-template-columns:1fr;}}
+            @media(max-width:620px){.mb-battlefield{grid-template-columns:1fr 24px 1fr;gap:6px;}.mb-versus{font-size:14px;padding-top:20px;}.mb-controls{grid-template-columns:1fr;}.mb-portrait{width:44px;}.mb-target-mark{top:-8px;background:#241b16;padding:0 4px;}}
+            @media(max-width:360px){.mb-chead{flex-direction:column;align-items:flex-start;gap:2px;}}
         `;
         document.head.appendChild(style);
     },
@@ -201,12 +251,15 @@ const MercenaryBattle = {
         const nm = lang === 'en' ? (e.name_en || e.name) : e.name;
         const role = lang === 'en' ? (e.role_en || e.role) : e.role;
         const targeted = enemy && this._target === e.id && e.hp > 0;
+        const low = e.atk + this._roundBonus();
+        const intent = enemy && e.hp > 0 && e.aim ? `<div class="mb-intent">🗡️ → ${lang === 'en' ? e.aim.name_en : e.aim.name} <b>${low}–${low + 5}</b></div>` : '';
         return `<div class="mb-combatant ${enemy ? 'enemy' : ''} ${e.hp <= 0 ? 'dead' : ''} ${targeted ? 'targeted' : ''}"
             ${enemy && e.hp > 0 ? `onclick="MercenaryBattle.targetEnemy(${e.id})"` : ''}>
-            <div class="mb-chead"><span class="mb-mini">${e.icon}</span><div><h4>${nm}</h4>${role ? `<div class="mb-role">${role}</div>` : ''}</div></div>
+            <div class="mb-chead">${e.img ? `<img class="mb-portrait" src="${e.img}" alt="">` : `<span class="mb-mini">${e.icon}</span>`}<div><h4>${nm}</h4>${role ? `<div class="mb-role">${role}</div>` : ''}</div></div>
             ${targeted ? `<span class="mb-target-mark">◈ ${lang === 'en' ? 'TARGET' : 'CÍL'}</span>` : ''}
             <div class="mb-hp"><div class="mb-hp-fill ${this._hpClass(e)}" style="width:${p}%;"></div></div>
             <div class="mb-hptext"><span>${e.hp} / ${e.max} HP</span><span>${e.hp <= 0 ? (lang === 'en' ? 'fallen' : 'padl') : ''}</span></div>
+            ${intent}${enemy && e.hp > 0 && this._guarded(e) ? `<div class="mb-guard">🛡️ ${t('mercBattle.ui.guarded')}</div>` : ''}
         </div>`;
     },
 
@@ -230,11 +283,13 @@ const MercenaryBattle = {
     beginBattle: function () {
         this._log('special', '✦', this._text('begin'));
         this._screen = 'battle';
+        this._planTurn();
         this.render();
     },
 
     targetEnemy: function (id) {
         if (this._busy || !this._enemies[id] || this._enemies[id].hp <= 0) return;
+        if (this._guarded(this._enemies[id])) { this._log('danger', '🛡️', t('mercBattle.ui.guardedLog')); this.render(); return; }
         this._target = id;
         this.render();
     },
@@ -243,17 +298,18 @@ const MercenaryBattle = {
         const lang = this._lang();
         const merc = this._party[1];
         const mercAlive = merc.hp > 0;
+        const scene = this.ENCOUNTERS[this._encounter].scene;
         return `<div class="mb-panel" id="mb-battle">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
                 <h2 class="mb-h" style="font-size:22px;margin:0;">${this._text('battleTitle')}</h2>
                 <div class="mb-eyebrow">${lang === 'en' ? 'Round' : 'Kolo'} ${this._round}</div>
             </div>
-            <div class="mb-battlefield">
+            <div class="mb-battlefield ${scene ? 'scene' : ''}" ${scene ? `style="background-image:url('${scene}')"` : ''}>
                 <div class="mb-side">${this._party.map(p => this._fighter(p, false)).join('')}</div>
                 <div class="mb-versus">⚔</div>
                 <div class="mb-side">${this._enemies.map(e => this._fighter(e, true)).join('')}</div>
             </div>
-            <div class="mb-turn">${this._busy ? this._text('moving') : (lang === 'en' ? 'Your turn · pick a target (marked gold) and an attack.' : 'Tvůj tah · vyber cíl (zlatě označený) a způsob útoku.')}</div>
+            <div class="mb-turn">${this._busy ? this._text('moving') : t('mercBattle.ui.yourTurn')}</div>
             <div class="mb-controls">
                 <div>
                     <div class="mb-ctitle">${t('mercBattle.ui.attacks')}</div>
@@ -276,7 +332,7 @@ const MercenaryBattle = {
                     <div class="mb-actions" style="margin-top:0;">
                         <button class="mb-btn ghost" ${this._busy || !mercAlive ? 'disabled' : ''} onclick="MercenaryBattle.ability()">✦ ${(lang === 'en' ? (merc.ability_en || '').split(':')[0] : (merc.ability || '').split(':')[0]) || (lang === 'en' ? 'Ability' : 'Schopnost')}</button>
                         <button class="mb-btn danger" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.escapeBattle()">${lang === 'en' ? 'Retreat' : 'Ustoupit'}</button>
-                        ${this._encounter === 'wolves' ? '' : `<button class="mb-btn danger" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.surrender()">${lang === 'en' ? 'Surrender' : 'Vzdát se'}</button>`}
+                        ${this.ENCOUNTERS[this._encounter].noSurrender ? '' : `<button class="mb-btn danger" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.surrender()">${lang === 'en' ? 'Surrender' : 'Vzdát se'}</button>`}
                     </div>
                     <div class="mb-log">${this._logs.slice(0, 14).map(l => `<p class="${l.type}">${l.icon} ${l.text}</p>`).join('')}</div>
                 </div>
@@ -354,7 +410,7 @@ const MercenaryBattle = {
         setTimeout(() => {
             if (this._screen !== 'battle') return;
             if (!stun) { this._enemyTurn(); }
-            else { this._log('special', '✦', this._text('stunned')); this._round++; this._busy = false; this.render(); }
+            else { this._log('special', '✦', this._text('stunned')); this._round++; this._busy = false; this._planTurn(); this.render(); }
         }, 700);
     },
 
@@ -363,23 +419,29 @@ const MercenaryBattle = {
         this._enemies.filter(e => e.hp > 0).forEach(e => {
             const targets = this._party.filter(p => p.hp > 0);
             if (!targets.length) return;
-            const tgt = targets[Math.floor(Math.random() * targets.length)];
+            // The man it aimed at may have fallen this very round.
+            const tgt = e.aim && e.aim.hp > 0 ? e.aim : targets[Math.floor(Math.random() * targets.length)];
             const chance = .78 + Math.max(0, this._round - 5) * .04;
             const tnm = lang === 'en' ? tgt.name_en : tgt.name;
             if (Math.random() > chance || Math.random() < tgt.dodge) { this._log('miss', '↝', lang === 'en' ? `${e.name_en || e.name} misses.` : `${e.name} mine.`); return; }
-            let dmg = e.atk + Math.floor(Math.random() * 6) + (this._round >= 5 ? Math.floor((this._round - 4) * 1.5) : 0);
-            const crit = e.type === 'speh' && Math.random() < 0.32;
+            let dmg = e.atk + Math.floor(Math.random() * 6) + this._roundBonus();
+            const crit = !!e.crit && Math.random() < e.crit;
             if (crit) dmg = Math.floor(dmg * 1.6);
             tgt.hp = Math.max(0, tgt.hp - dmg);
             this._log(crit ? 'crit' : 'danger', crit ? '✹' : '☠', lang === 'en'
                 ? `${e.name_en || e.name} strikes ${tnm} for ${dmg}${crit ? ' (critical)' : ''}.`
                 : `${e.name} zasáhne ${tnm} za ${dmg}${crit ? ' kriticky' : ''}.`);
-            if ((e.type === 'kapo' || e.type === 'alpha') && Math.random() < 0.22) this._enemies.filter(x => x.hp > 0 && x !== e).forEach(x => x.atk += 2);
+            if (e.rally && Math.random() < 0.22) {
+                const others = this._enemies.filter(x => x.hp > 0 && x !== e);
+                others.forEach(x => x.atk += 2);
+                if (others.length) this._log('danger', '▲', t('mercBattle.ui.rally').replace('{name}', (lang === 'en' && e.name_en) || e.name));
+            }
         });
         this._party.forEach(p => p.dodge = 0);
         this._round++;
         this._busy = false;
         if (this._party.every(p => p.hp <= 0)) { this.lose(); return; }
+        this._planTurn();
         this.render();
     },
 
@@ -407,16 +469,16 @@ const MercenaryBattle = {
 
     win: function () {
         this._busy = false;
-        // The pelt is only shown here; WolfSystem hands it over together with the peace.
-        if (this._encounter === 'wolves') { this._loot = { grose: 0, items: ['wolf_pelt'] }; this._result('victory'); return; }
-        const grose = 20 + Math.floor(Math.random() * 21);
+        const def = this.ENCOUNTERS[this._encounter];
+        if (def.shown) { this._loot = { grose: 0, items: def.shown }; this._result('victory'); return; }
+        const [min, max] = def.grose;
+        const grose = min + Math.floor(Math.random() * (max - min + 1));
         if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
-            CellariumSystem.addGrose(grose, { title: this._lang() === 'en' ? 'Lapkové Watch reward' : 'Odměna z Lapkové patroly', source: 'Porta' });
+            CellariumSystem.addGrose(grose, { title: this._text('ledger'), source: 'Porta' });
         }
-        const bonusPool = ['wild_leather', 'kovani'];
-        const bonusId = bonusPool[Math.floor(Math.random() * bonusPool.length)];
+        const bonusId = def.items[Math.floor(Math.random() * def.items.length)];
         const items = [];
-        if (Math.random() < 0.5 && typeof Game !== 'undefined' && Game.addItem) {
+        if (bonusId && Math.random() < 0.5 && typeof Game !== 'undefined' && Game.addItem) {
             Game.addItem(bonusId, 1);
             items.push(bonusId);
         }
@@ -456,7 +518,7 @@ const MercenaryBattle = {
         }[k];
         let lootHtml = '';
         if (this._loot) {
-            const parts = this._encounter === 'wolves' ? [] : [`<div class="mb-loot-card">🪙 <b>${this._loot.grose}</b> ${lang === 'en' ? 'groats' : 'grošů'}</div>`];
+            const parts = !this._loot.grose ? [] : [`<div class="mb-loot-card">🪙 <b>${this._loot.grose}</b> ${lang === 'en' ? 'groats' : 'grošů'}</div>`];
             this._loot.items.forEach(id => {
                 const item = (typeof ItemsDB !== 'undefined') ? ItemsDB[id] : null;
                 const nm = (typeof iName === 'function') ? iName(id) : id;

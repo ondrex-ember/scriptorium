@@ -1275,8 +1275,8 @@ const EventsSystem = {
                         MercenaryBattle.open((outcome) => {
                             let msg, msgEn, msgCs;
                             if (outcome.result === 'victory') {
-                                msgEn = 'Your mercenary leads the charge — the camp falls silent.';
-                                msgCs = 'Tvůj žoldnéř vede útok — tábor utichne.';
+                                msgEn = tIn('mercBattle.road.chronicle', 'en');
+                                msgCs = tIn('mercBattle.road.chronicle', 'cs');
                                 msg = en ? msgEn : msgCs;
                             } else if (outcome.result === 'escape') {
                                 msgEn = 'You and your mercenary slip away into the dark.';
@@ -1296,7 +1296,7 @@ const EventsSystem = {
                                     choices: [{ label: t('events.ui.close'), type: 'primary', effect: () => { if (typeof UI !== 'undefined' && UI.renderAll) UI.renderAll(); } }]
                                 });
                             }
-                        });
+                        }, null, { id: 'road' });
                         return '';
                     }
                 },
@@ -1430,7 +1430,7 @@ const EventsSystem = {
                                     choices: [{ label: t('events.ui.close'), type: 'primary', effect: () => { if (typeof UI !== 'undefined' && UI.renderAll) UI.renderAll(); } }]
                                 });
                             }
-                        });
+                        }, null, { id: 'company' });
                         return '';
                     }
                 },
