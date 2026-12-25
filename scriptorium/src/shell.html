@@ -157,7 +157,7 @@
         .help-question-btn {
             cursor: pointer;
             margin-right: 8px;
-            background: rgba(197, 160, 89, 0.18);
+            background: rgba(30, 24, 18, 0.72);
             border: 1px solid var(--accent-gold, #c5a059);
             border-radius: 50%;
             width: 30px;
@@ -176,6 +176,47 @@
         .help-question-btn:hover {
             background: rgba(197, 160, 89, 0.4);
             transform: scale(1.18);
+        }
+
+        /* Dark disc under the header icons, so they stand out from the painting */
+        #sound-toggle-btn,
+        #settings-btn {
+            width: 30px;
+            height: 30px;
+            flex: 0 0 30px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 1rem;
+            cursor: pointer;
+            background: rgba(30, 24, 18, 0.72);
+            border-radius: 50%;
+        }
+
+        @media (max-width: 430px) {
+            .help-question-btn,
+            #sound-toggle-btn,
+            #settings-btn {
+                width: 26px;
+                height: 26px;
+                flex: 0 0 26px;
+                line-height: 26px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .logo-container > span:not(#sound-toggle-btn):not(#settings-btn) {
+                font-size: 1rem !important;
+                letter-spacing: 0.5px !important;
+            }
+
+            #card-light-source .craft-btn {
+                font-size: 0.65rem;
+                padding: 6px 8px;
+            }
+
+            #fireplace-desc-overlay {
+                display: none;
+            }
         }
 
         .tutorial-guide-bar {
@@ -333,6 +374,29 @@
             scrollbar-width: thin;
             scrollbar-color: var(--accent-gold, #c5a059) rgba(0, 0, 0, 0.05);
             color: var(--ink-primary, #2c241b);
+        }
+
+        /* Fading right edge = "scroll for more"; gone at the end and when everything fits.
+           Browsers without scroll-driven animations simply show no hint. */
+        @property --scroll-fade {
+            syntax: '<length>';
+            inherits: false;
+            initial-value: 0px;
+        }
+
+        @keyframes scroll-hint {
+            0%, 85% { --scroll-fade: 36px; }
+            100% { --scroll-fade: 0px; }
+        }
+
+        @supports (animation-timeline: scroll()) {
+            .resource-tracker-bar,
+            .time-selector {
+                -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade)), transparent);
+                mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade)), transparent);
+                animation: scroll-hint linear both;
+                animation-timeline: scroll(self inline);
+            }
         }
 
         .resource-tracker-bar::-webkit-scrollbar {
@@ -1209,6 +1273,7 @@
             width: 340px;
             max-width: calc(100vw - 32px);
             z-index: 500;
+            background: var(--bg-parchment) !important;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
         }
 
@@ -1216,17 +1281,28 @@
             min-width: 0;
         }
 
-        @media (max-width: 750px) {
-            #card-fireplace-overlay {
-                top: 100px;
-                width: calc(100vw - 16px);
-                max-width: 360px;
-            }
+        /* The first windows must never be taller than the screen, or their buttons cannot be reached */
+        #welcome-modal>div,
+        #fireout-modal>div {
+            max-height: calc(100dvh - 16px);
+            overflow-y: auto;
         }
 
-        @media (max-width: 750px) and (min-width: 401px) {
+        /* Phones, both orientations: at the bottom under the thumb; --hearth-dock comes from
+           ScavengeManager._dockHearthCard */
+        @media (max-width: 750px), (orientation: landscape) and (max-height: 500px) {
             #card-fireplace-overlay {
-                top: 105px;
+                top: auto;
+                bottom: var(--hearth-dock, 82px);
+                width: calc(100vw - 16px);
+                max-width: 420px;
+                margin-bottom: 0;
+            }
+
+            #btn-ignite-overlay {
+                min-height: 52px;
+                padding: 12px 16px;
+                font-size: 0.95rem;
             }
         }
 
@@ -2364,7 +2440,7 @@
         .nav-btn {
             background: none;
             border: none;
-            color: #a89f91;
+            color: #cfc4b0;
             font-family: 'Cinzel Decorative';
             font-size: 0.7rem;
             text-transform: uppercase;
@@ -2411,14 +2487,18 @@
         }
 
         .toast {
-            display: inline-block;
+            display: block;
+            width: fit-content;
+            max-width: min(560px, calc(100vw - 24px));
             background: var(--ink-primary);
             color: var(--bg-parchment);
             padding: 8px 16px;
             border-radius: 4px;
-            margin-top: 5px;
+            margin: 5px auto 0;
             border: 1px solid var(--accent-gold);
-            font-family: 'Cinzel Decorative';
+            font-family: 'Crimson Text', serif;
+            font-size: 1rem;
+            line-height: 1.35;
             animation: fadeOut 2.5s forwards;
         }
 
@@ -2463,15 +2543,18 @@
            z-index: header=100, panel-tab=500, modal=1000, panel=900, toast-area=10001
            ═══════════════════════════════════════════════════════════════ */
         .ns-toast {
-            display: inline-block;
+            display: block;
+            width: fit-content;
+            max-width: min(560px, calc(100vw - 24px));
             background: var(--ink-primary);
             color: var(--bg-parchment);
             padding: 8px 16px;
             border-radius: 4px;
-            margin-top: 5px;
+            margin: 5px auto 0;
             border: 1px solid var(--accent-gold);
-            font-family: 'Cinzel Decorative';
-            font-size: 0.85rem;
+            font-family: 'Crimson Text', serif;
+            font-size: 1rem;
+            line-height: 1.35;
             pointer-events: auto;
             transition: opacity 0.4s;
         }
@@ -3814,7 +3897,7 @@
             position: relative;
             padding: 4px 6px;
             transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
-            color: #a89f91;
+            color: #cfc4b0;
         }
 
         .nav-btn:hover:not(:disabled) {
@@ -4460,6 +4543,7 @@
                     </div>
                     <div class="hpill" id="pill-notif" onclick="NotificationSystem.togglePanel()">
                         <span>🔔</span>
+                        <span class="ns-tab-badge ns-tab-badge--pending" id="pill-notif-pending"></span>
                         <span class="hpill-val" id="pill-notif-count"></span>
                     </div>
                 </div>
@@ -4546,7 +4630,7 @@
                              na úzkém displeji se obě tlačítka (mají-li obě fuel) naskládají
                              pod sebe místo přetečení do textu (.card je flex nowrap, sdíleno
                              globálně, tady neupravováno). -->
-                        <div style="display:flex; flex-direction:column; gap:4px; margin-left:auto;">
+                        <div style="display:flex; flex-direction:column; gap:4px; margin-left:auto; flex:0 0 auto;">
                             <button id="btn-light-torch" class="craft-btn" onclick="Game.lightSource('torch')" disabled
                                 style="display:none;">ZAPÁLIT LOUČ</button>
                             <button id="btn-light-candle" class="craft-btn" onclick="Game.lightSource('candle')"
@@ -5667,11 +5751,7 @@
                 if (rVal) rVal.textContent = (typeof GameState !== 'undefined') ? (GameState.inventory && GameState.inventory['research'] || 0) : '0';
 
                 // Notifikace
-                var nCount = document.getElementById('pill-notif-count');
-                if (nCount && typeof GameState !== 'undefined' && GameState.notifications) {
-                    var unread = GameState.notifications.filter(function (n) { return !n.read; }).length;
-                    nCount.textContent = unread > 0 ? unread : '';
-                }
+                if (typeof NotificationSystem !== 'undefined') NotificationSystem.syncHeaderBell();
 
                 // Cat pill
                 if (typeof ScriptoriumCat !== 'undefined' && ScriptoriumCat.syncCatPill) {

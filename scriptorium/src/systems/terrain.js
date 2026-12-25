@@ -120,7 +120,7 @@ const TerrainSystem = {
         }
 
         return `<div id="terrain-indicator" style="
-            padding:8px 10px; margin-bottom:10px;
+            grid-column:1 / -1; padding:8px 10px; margin-bottom:10px;
             background:rgba(0,0,0,0.12); border-radius:6px;
             border-left:3px solid ${color}; font-size:0.82rem;">
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
@@ -229,7 +229,7 @@ const CuriaSystem = {
         }
 
         return `<div id="curia-indicator" style="
-            padding:8px 10px; margin-bottom:10px;
+            grid-column:1 / -1; padding:8px 10px; margin-bottom:10px;
             background:rgba(0,0,0,0.12); border-radius:6px;
             border-left:3px solid ${color}; font-size:0.82rem;">
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">

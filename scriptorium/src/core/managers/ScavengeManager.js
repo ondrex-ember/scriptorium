@@ -1145,6 +1145,19 @@ const ScavengeManager = {
             Game.save(); UI.renderActions();
         }
     },
+    // The floating hearth card on phones sits under the thumb: just above whatever is docked at the
+    // bottom (navigation, consent bar, tutorial box). In landscape there is no bottom navigation.
+    _dockHearthCard: function (card) {
+        const tops = ['nav', '#sc-bar.sc-on', '#tutorial-overlay > div:last-of-type']
+            .map(q => document.querySelector(q))
+            .filter(Boolean)
+            .map(el => el.getBoundingClientRect())
+            .filter(r => r.height > 0 && r.top > window.innerHeight / 3)
+            .map(r => r.top);
+        const dock = tops.length ? window.innerHeight - Math.min(...tops) : 0;
+        card.style.setProperty('--hearth-dock', Math.round(dock + 10) + 'px');
+    },
+
     checkEnvironment: function () {
         if (typeof FireplaceSystem !== 'undefined') FireplaceSystem.render();
         const container = document.getElementById('game-container');
@@ -1153,6 +1166,7 @@ const ScavengeManager = {
         const navHome = document.getElementById('nav-home');
         const btnIgnite = document.getElementById('btn-ignite');
         const btnIgniteOverlay = document.getElementById('btn-ignite-overlay');
+        const isDark = GameState.flags.forceDark || (!TimeSys.isDaytime() && !GameState.flags.fireplaceLit && !GameState.flags.candleLit && !GameState.flags.torchLit);
         if (GameState.flags.fireplaceLit) {
             if (fpCard) fpCard.classList.add('fireplace-active');
             if (navHome) navHome.classList.add('nav-fire-active');
@@ -1176,9 +1190,19 @@ const ScavengeManager = {
             // Hint pro nové hráče: krb nebyl nikdy rozžéhnut
             const neverLit = !(GameState.achievements?.stats?.fireplaceCount);
             if (btnIgnite) btnIgnite.classList.toggle('btn-ignite--hint', neverLit);
+            // Undo what the burning state set on the card; by day it is the only place to kindle.
+            if (btnIgnite) btnIgnite.style.display = '';
+            if (fpCard) fpCard.classList.remove('fireplace-active');
+            if (navHome) navHome.classList.remove('nav-fire-active');
+            const fpTitleDead = document.getElementById('fireplace-title');
+            if (fpTitleDead) fpTitleDead.innerText = t('fireplace.cold');
+            const fpDescDead = document.getElementById('fireplace-desc');
+            if (fpDescDead) fpDescDead.innerText = t('fireplace.coldDesc');
             const fpVisualDead = document.getElementById('fireplace-visual');
             if (fpVisualDead) fpVisualDead.src = '/img/hearth_base_dead.png';
-            // Overlay: zrcadlí primární kartu, viditelný jen na Pracovna/main tabu
+            // Overlay mirrors the card and is shown on every screen while the hearth is out, so the player
+            // can always kindle it. Not needed in the Workshop by day (the card itself is readable there)
+            // and not shown behind the language picker.
             if (fpCardOverlay) {
                 const titleMain = document.getElementById('fireplace-title');
                 const titleOv = document.getElementById('fireplace-title-overlay');
@@ -1192,10 +1216,11 @@ const ScavengeManager = {
                 const mainTab = document.getElementById('home-tab-main');
                 const onHomeMain = (UI.currentScreen === 'home') &&
                     (!mainTab || mainTab.classList.contains('active'));
-                fpCardOverlay.style.display = onHomeMain ? 'flex' : 'none';
+                const showOverlay = GameState.settings.langChosen && (isDark || !onHomeMain);
+                if (showOverlay) ScavengeManager._dockHearthCard(fpCardOverlay);
+                fpCardOverlay.style.display = showOverlay ? 'flex' : 'none';
             }
         }
-        const isDark = GameState.flags.forceDark || (!TimeSys.isDaytime() && !GameState.flags.fireplaceLit && !GameState.flags.candleLit && !GameState.flags.torchLit);
         if (container) {
             if (isDark) container.classList.add('mode-frozen');
             else container.classList.remove('mode-frozen');

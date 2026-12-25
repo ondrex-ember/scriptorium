@@ -39,6 +39,8 @@ const PersonaSystem = {
 
     reportRegistrumIfNewDay: function() {
         if (!GameState.persona) return;
+        // Visitors who have not begun to play would only dilute the community average.
+        if (!(GameState.researchedTechs || []).length) return;
         const today = new Date().toISOString().slice(0, 10);
         if (GameState.persona.registrumLastSent === today) return;
         GameState.persona.registrumLastSent = today; // nastavit hned — zabrání dalším pokusům tento den i při chybě sítě

@@ -812,6 +812,7 @@ const CalendarSystem = {
     checkCalendarEvents: function () {
         const today = new Date().toISOString().slice(0, 10);
         if (!GameState.flags) GameState.flags = {};
+        if (GameState.flags.forceDark) return;   // kindling the hearth comes first; igniteFireplace calls this then
         if (GameState.flags.calEventChecked === today) return;
         GameState.flags.calEventChecked = today;
 

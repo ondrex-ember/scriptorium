@@ -688,6 +688,7 @@ const InventoryManager = {
     },
 
     checkDailyReward: function () {
+        if (GameState.flags.forceDark) return;   // kindling the hearth comes first; igniteFireplace calls this then
         const now = Date.now();
         const today = new Date(now).setHours(0, 0, 0, 0);
         const lastLoginDay = new Date(GameState.dailyRewards.lastLogin).setHours(0, 0, 0, 0);

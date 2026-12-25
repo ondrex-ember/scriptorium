@@ -413,7 +413,7 @@ const STRINGS_en = {
         btnEn: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 English'
     },
     welcome: {
-        text: 'Thou hast found an abandoned workshop.<br><br>Upon the desk: a cold tinderbox, a shard of flint, a few sheets of parchment thick with dust. Through the shutter comes a steady knocking — someone in the next street works a new machine. They call it a <em>printing press</em>.<br><br>That is outside. In here there is only dark and cold.<br><br><strong style="font-size:1.1em;">❄️ Thy fingers grow stiff with cold and yet work awaits.<br>The hearth must be kindled.</strong><br><br><span style="font-size:0.9em; opacity:0.8;">👉 Click <strong>Kindle</strong> in the Workshop to begin.</span>',
+        text: 'Thou hast found an abandoned workshop.<br><br>Upon the desk: a cold tinderbox, a shard of flint, a few sheets of parchment thick with dust. Through the shutter comes a steady knocking, from somewhere in the next street. No one hath told thee who worketh there, nor at what.<br><br>That is outside. In here there is only dark and cold.<br><br><strong style="font-size:1.1em;">❄️ Thy fingers grow stiff with cold and yet work awaits.<br>The hearth must be kindled.</strong><br><br><span style="font-size:0.9em; opacity:0.8;">👉 Click <strong>Kindle</strong> in the Workshop to begin.</span>',
         btn: 'Enter →',
         aboutLink: 'About & Credits →'
     },
@@ -1650,6 +1650,9 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
     notifications: {
         panel_title: "Tidings from the Monastery",
         panel_empty: "No tidings.",
+        abbotLetter: "A letter hath come to the monastery. Read it in full under the bell.",
+        badgePending: "Awaiteth thy decision",
+        badgeUnread: "Unread tidings",
         panel_clear: "Mark all as read",
         just_now: "just now",
         minutes_ago: "{n} min ago",
@@ -1946,7 +1949,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
         stationarius_name_short: 'Stationarius',
         stationarius_desc: 'Head of the workshop. Thou dost take commissions. Thou decidest what shall be copied. And what printed.',
         stationarius_lore: 'Vespasiano da Bisticci (Florence) refused to shift from manuscripts to print — and in the year 1480 went bankrupt. The flexible survived.',
-        stationarius_toast: 'Stationarius — thou hast a workshop. Beyond the wall, a printing press knocketh. It needeth thee not yet.',
+        stationarius_toast: 'Stationarius — thou hast a workshop. Beyond the wall that knocking is heard again. It needeth thee not yet.',
         stationarius_requirement: 'bishop_seal + 40 research',
 
         // ===== MONASTIC B1: CANDIDATUS =====
@@ -3955,6 +3958,14 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
     },
     // Texts of a battle by encounter (MercenaryBattle)
     mercBattle: {
+        ui: {
+            prep: 'Preparation · scouting',
+            attacks: 'Attacks · risk / reward',
+            sure: '90% · 14–18 dmg',
+            fierce: '70% · 24–32 dmg',
+            stunning: '55% · 20 dmg · stun',
+            items: 'Items',
+        },
         bandits: {
             prepTitle: 'A camp around the bend',
             prepText: 'Scouting revealed a group of <b>{n} Lapkové</b>. The Kápo holds the middle, the rest wait in the shadows.',

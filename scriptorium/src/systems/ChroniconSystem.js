@@ -3,7 +3,8 @@
 //  Fetchuje chronicon_snapshot.json z GitHubu.
 //  Injectuje chronicle záznamy do NotificationSystem
 //  jako kategorii 'chronicon'.
-//  Read-only — nikdy nepíše do GameState.
+//  Applying a snapshot also writes to GameState (cemetery, kronika, flags,
+//  letters, advisory) and may save the game.
 // ============================================
 
 const ChroniconSystem = {
@@ -408,6 +409,13 @@ const ChroniconSystem = {
 
     // ─── Apply snapshot ─────────────────────────────────────────────────────
 
+    // The abbot's letter and decision modals wait until the player has lit the hearth once.
+    // Nothing is lost: what is not marked as shown comes up at the next load.
+    _playerSettled: function() {
+        // forceDark is true only until the first lighting (LootModalManager.igniteFireplace)
+        return !(GameState.flags && GameState.flags.forceDark) || (GameState.researchedTechs || []).length > 0;
+    },
+
     _apply: function(snap) {
         if (!snap || !snap.chronicle) return;
 
@@ -450,8 +458,8 @@ const ChroniconSystem = {
             }
         }
 
-        // Abbot message → toast + kanál zpráv + Kronika (jen při nové/změněné zprávě)
-        if (snap.abbot && snap.abbot.message) {
+        // Abbot message → short toast + full text in kanál zpráv + Kronika (jen při nové/změněné zprávě)
+        if (snap.abbot && snap.abbot.message && ChroniconSystem._playerSettled()) {
             const msgId   = snap.abbot.message_id || snap.abbot.message;
             const lastKey = 'scriptorium_chronicon_abbot_last';
             const lastMsg = localStorage.getItem(lastKey);
@@ -459,7 +467,7 @@ const ChroniconSystem = {
                 const lang     = (typeof GameState !== 'undefined' && GameState.settings && GameState.settings.language) || 'cs';
                 const msgShown = (lang === 'en' && snap.abbot.message_en) ? snap.abbot.message_en : snap.abbot.message;
                 if (typeof NotificationSystem !== 'undefined') {
-                    NotificationSystem.toast('✝️ ' + msgShown, 'warn');
+                    NotificationSystem.toast('✝️ ' + t('notifications.abbotLetter'), 'warn');
                     NotificationSystem.panel('✝️ ' + msgShown, 'chronicon');
                 }
                 if (typeof GameState !== 'undefined') {
@@ -549,7 +557,7 @@ const ChroniconSystem = {
         const ZAKAZKY_KINDS = ['sepultura', 'material', 'farni'];
         const feastCandidate = ChroniconSystem._buildFeastCandidate(snap);
         const hasAdvisorySource = (snap.advisory_events && snap.advisory_events.length) || feastCandidate;
-        if (hasAdvisorySource && typeof GameState !== 'undefined') {
+        if (hasAdvisorySource && typeof GameState !== 'undefined' && ChroniconSystem._playerSettled()) {
             if (!GameState.chroniconAdvisory) GameState.chroniconAdvisory = { activeId: null, pending: null, resolvedIds: {} };
             const adv = GameState.chroniconAdvisory;
             if (!adv.activeId) {
@@ -567,7 +575,8 @@ const ChroniconSystem = {
         // Jednorázový toast pro nové Zakázky-kind položky (sepultura/material/
         // farni) — nejdou modalem, ale hráč má vědět, že přibyla nová zakázka.
         // Dedup přes GameState.zakazkyNotified (mirror _loadSeen vzoru u kroniky).
-        if (Array.isArray(snap.advisory_events) && typeof GameState !== 'undefined') {
+        // Only once the Commitments tab is visible (same condition as in UI.renderAll).
+        if (Array.isArray(snap.advisory_events) && typeof GameState !== 'undefined' && GameState.flags && GameState.flags.porta_active) {
             if (!GameState.zakazkyNotified) GameState.zakazkyNotified = {};
             const lang = (GameState.settings && GameState.settings.language) || 'cs';
             snap.advisory_events.forEach(e => {
@@ -1404,7 +1413,7 @@ const ChroniconSystem = {
     _reportLibraryFondIfNewDay: function() {
         const today = new Date().toISOString().slice(0, 10);
         if (GameState.libraryFondReportSent === today) return;
-        if (!GameState.library || !GameState.library.unlockedBooks) return;
+        if (!GameState.library || !GameState.library.unlockedBooks || !GameState.library.unlockedBooks.length) return;
         GameState.libraryFondReportSent = today;
 
         try {

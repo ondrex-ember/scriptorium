@@ -155,9 +155,33 @@ const NotificationSystem = {
     },
 
     // ─── Badge (záložka) ────────────────────────────────────────────────────
+    // Two numbers on purpose, the same in both bells:
+    //   pending = events waiting for the player's decision (a click opens them; gone only once resolved)
+    //   unread  = messages not read yet (zero after the panel is opened)
+    _badgeCounts: function() {
+        return {
+            pending: (GameState.pendingDecisionEvents || []).length,
+            unread: (GameState.notifications || []).filter(n => !n.read).length,
+        };
+    },
+
+    syncHeaderBell: function() {
+        const c = this._badgeCounts();
+        const put = (id, n, title) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = n > 0 ? n : '';
+            el.title = title;
+            el.style.display = n > 0 ? '' : 'none';
+        };
+        put('pill-notif-pending', c.pending, t('notifications.badgePending'));
+        put('pill-notif-count', c.unread, t('notifications.badgeUnread'));
+    },
+
     _renderPanelBadge: function() {
-        const pendingCount = (GameState.pendingDecisionEvents || []).length;
-        const total = (GameState.notifications || []).length + pendingCount;
+        this.syncHeaderBell();
+        const { pending, unread } = this._badgeCounts();
+        const total = (GameState.notifications || []).length + pending;
 
         // Skrýt záložku pokud nejsou žádné zprávy ani nevyřízené eventy
         if (total === 0) {
@@ -177,11 +201,10 @@ const NotificationSystem = {
         }
 
         tab.style.display = '';
-        const unread = (GameState.notifications || []).filter(n => !n.read).length;
         tab.innerHTML = `
             <span class="ns-tab-icon">🔔</span>
-            ${pendingCount > 0 ? `<span class="ns-tab-badge ns-tab-badge--pending" title="Nevyřízené eventy">${pendingCount}</span>` : ''}
-            ${unread > 0 ? `<span class="ns-tab-badge">${unread}</span>` : ''}
+            ${pending > 0 ? `<span class="ns-tab-badge ns-tab-badge--pending" title="${t('notifications.badgePending')}">${pending}</span>` : ''}
+            ${unread > 0 ? `<span class="ns-tab-badge" title="${t('notifications.badgeUnread')}">${unread}</span>` : ''}
         `;
     },
 
@@ -435,14 +458,18 @@ const NotificationSystem = {
 
 /* ── Toast — shodný styl s originálním .toast ── */
 .ns-toast {
-    display: inline-block;
+    display: block;
+    width: fit-content;
+    max-width: min(560px, calc(100vw - 24px));
     background: var(--ink-primary, #2c1810);
     color: var(--bg-parchment, #f5f0e4);
     padding: 8px 16px;
     border-radius: 4px;
-    margin-top: 5px;
+    margin: 5px auto 0;
     border: 1px solid var(--accent-gold, #c8a96e);
-    font-family: 'Cinzel Decorative', 'Cinzel', serif;
+    font-family: 'Crimson Text', serif;
+    font-size: 1rem;
+    line-height: 1.35;
     animation: fadeOut 2.5s forwards;
     pointer-events: none;
 }
@@ -506,6 +533,8 @@ const NotificationSystem = {
     border: 1.5px solid var(--ink-primary, #2c1810);
     color: var(--ink-primary, #2c1810);
 }
+/* On the dark pill in the top bar the outline takes the colour of the pill's text */
+#pill-notif-pending { border-color: currentColor; color: inherit; }
 
 /* ── Panel ── */
 .ns-panel {
@@ -748,7 +777,7 @@ const NotificationSystem = {
 /* ── Mobile ── */
 @media (max-width: 600px) {
     .ns-panel { width: 100%; max-width: 100%; }
-    .ns-panel-tab { top: auto; bottom: 80px; transform: none; }
+    .ns-panel-tab { display: none; } /* the bell in the top bar is enough; this one covered buttons */
 }
 
 @keyframes nsFadeIn {

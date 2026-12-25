@@ -10,10 +10,11 @@ const LootModalManager = {
         if (!GameState.inventory['tinderbox']) { UI.notify(t('game.noTinderbox'), true); return; }
         Game.removeItem('tinderbox', 1);
         const isFirstTime = !GameState.achievements?.stats?.fireplaceCount;
+        const wasForcedDark = GameState.flags.forceDark;
         GameState.flags.fireplaceLit = true;
         if (typeof NotificationSystem !== 'undefined' && NotificationSystem.resolvePendingEvent) NotificationSystem.resolvePendingEvent('fireout');
         GameState.flags.forceDark = false;
-        if (GameState.achievements) GameState.achievements.stats.fireplaceCount++;
+        if (GameState.achievements) GameState.achievements.stats.fireplaceCount = (GameState.achievements.stats.fireplaceCount || 0) + 1;
         if (typeof FireplaceSystem !== 'undefined') {
             if (!GameState.fire) GameState.fire = { active: false, fuelMs: 0, lastUpdate: Date.now() };
             GameState.fire.active = true;
@@ -25,6 +26,14 @@ const LootModalManager = {
         if (audioSys) audioSys.startFireLoop(false);
         Analytics.fireplaceIgnited(isFirstTime);
         Game.save(); Game.checkEnvironment();
+        // The very first lighting opens the game: what waited for it comes now
+        // (before the welcome window is closed, closeWelcomeModal calls the reward itself).
+        if (wasForcedDark && !GameState.flags.firstVisit) {
+            setTimeout(() => {
+                Game.checkDailyReward();
+                CalendarSystem.checkCalendarEvents();
+            }, 600);
+        }
     },
     // ⚠️ nevoláno nikde v repu (ověřeno gtřepem 19.8.2026, audit před extrakcí D2) — ponecháno, ne mažeme neschváleně
     lightSource: function (type) {

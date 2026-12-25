@@ -432,7 +432,7 @@ const STRINGS_cs = {
         btnEn: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 English'
     },
     welcome: {
-        text: 'Nalezl jsi opuštěnou pracovnu.<br><br>Na stole leží vyhaslý troud, kousek křemene a pár listů pergamenu pokrytých prachem. Za oknem je slyšet rytmické klepání – někdo v sousední ulici provozuje nový stroj. Říkají mu <em>tiskařský lis</em>.<br><br>Ale to je venku. Tady uvnitř je tma a zima.<br><br><strong style="font-size:1.1em;">❄️ Mrznou ti prsty na rukou a máš se pustit do práce.<br>Bude třeba zatopit v krbu.</strong><br><br><span style="font-size:0.9em; opacity:0.8;">👉 Klikni na <strong>Rozežehnout</strong> v pracovně a začni.</span>',
+        text: 'Nalezl jsi opuštěnou pracovnu.<br><br>Na stole leží vyhaslý troud, kousek křemene a pár listů pergamenu pokrytých prachem. Za oknem je slyšet rytmické klepání. Nese se odkudsi ze sousední ulice a nikdo ti neřekl, kdo tam co tluče.<br><br>Ale to je venku. Tady uvnitř je tma a zima.<br><br><strong style="font-size:1.1em;">❄️ Mrznou ti prsty na rukou a máš se pustit do práce.<br>Bude třeba zatopit v krbu.</strong><br><br><span style="font-size:0.9em; opacity:0.8;">👉 Klikni na <strong>Rozežehnout</strong> v pracovně a začni.</span>',
         btn: 'Vstoupit →',
         aboutLink: 'O hře & Credits →'
     },
@@ -830,6 +830,9 @@ const STRINGS_cs = {
     notifications: {
         panel_title: "Zprávy kláštera",
         panel_empty: "Žádné zprávy.",
+        abbotLetter: "Do kláštera dorazil list. Celé znění najdeš pod zvonečkem.",
+        badgePending: "Čeká na tvé rozhodnutí",
+        badgeUnread: "Nepřečtené zprávy",
         panel_clear: "Označit vše jako přečtené",
         just_now: "právě teď",
         minutes_ago: "před {n} min",
@@ -1126,7 +1129,7 @@ const STRINGS_cs = {
         stationarius_name_short: 'Stationarius',
         stationarius_desc: 'Vedoucí dílny. Přijímáš zakázky. Rozhoduješ, co se bude opisovat. A co tisknout.',
         stationarius_lore: 'Vespasiano da Bisticci (Florencie) odmítl přejít od rukopisů k tisku – a v roce 1480 zkrachoval. Flexibilní přežili.',
-        stationarius_toast: 'Stationarius – máš dílnu. Za zdí klepe tiskařský lis. Zatím tě nepotřebuje.',
+        stationarius_toast: 'Stationarius – máš dílnu. Za zdí se zase ozývá to klepání. Zatím tě nepotřebuje.',
         stationarius_requirement: 'bishop_seal + 40 research',
 
         // ===== MONASTIC B1: CANDIDATUS =====
@@ -2971,9 +2974,17 @@ const STRINGS_cs = {
     },
     // Texts of a battle by encounter (MercenaryBattle)
     mercBattle: {
+        ui: {
+            prep: 'Příprava · obhlídka',
+            attacks: 'Útoky · riziko a zisk',
+            sure: '90 % · zranění 14\u2060–\u206018',
+            fierce: '70 % · zranění 24\u2060–\u206032',
+            stunning: '55 % · zranění 20 · omráčení',
+            items: 'Výbava',
+        },
         bandits: {
             prepTitle: 'Tábor za zatáčkou',
-            prepText: 'Scouting odhalil skupinu <b>{n} Lapků</b>. Kápo drží střed, ostatní čekají ve stínech.',
+            prepText: 'Obhlídka odhalila skupinu <b>{n} Lapků</b>. Kápo drží střed, ostatní čekají ve stínech.',
             charge: 'Vpadnout do tábora →',
             begin: 'Vstupujete do tábora. Lapkové tasí zbraně.',
             battleTitle: 'Tábor lapků',

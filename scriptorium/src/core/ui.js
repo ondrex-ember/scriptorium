@@ -1078,7 +1078,7 @@ const UI = {
             }
         });
 
-        const groupTitleStyle = 'font-size:0.72rem;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;opacity:0.55;margin:14px 0 8px 0;';
+        const groupTitleStyle = 'grid-column:1 / -1;font-size:0.72rem;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;opacity:0.55;margin:14px 0 8px 0;';
         let newHTML = '';
         if (terrainCards) {
             newHTML += `<div style="${groupTitleStyle}">🌲 ${lang === 'en' ? 'Terrain' : 'Krajina'}</div>`;
@@ -3937,8 +3937,9 @@ const UI = {
         const modal = document.getElementById('welcome-modal');
         if (modal) modal.style.display = 'none';
         Analytics.welcomeModalClosed();
-        setTimeout(() => UI.showFireoutModal(0, true), 400);
-        setTimeout(() => Game.checkDailyReward(), 600);
+        // The player may have kindled the hearth before answering the consent bar
+        if (!GameState.flags.fireplaceLit) setTimeout(() => UI.showFireoutModal(0, true), 400);
+        setTimeout(() => { Game.checkDailyReward(); CalendarSystem.checkCalendarEvents(); }, 600);
     },
 
     // eventy-audit-mrd (05.09.2026) — sjednocený modal (varianta A z diskuze):

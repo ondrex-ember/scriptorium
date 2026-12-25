@@ -34,6 +34,11 @@ const SaveManager = {
     // beforeunload emergency save (Game.save) and any timer cannot write the old in-memory state
     // back over the just-deleted save.
     _resetting: false,
+    // idb-backup-guard (25.12.2026): true while localStorage is empty and the IndexedDB copy has not
+    // been read yet. That copy may be the only save left, so save() writes nothing until it is known;
+    // before, _seedHistoricalGraves saved a fresh state over it first.
+    _backupPending: false,
+    RESTORE_KEY: 'scriptorium_idb_restored',
 
     // save-coalesce (7.12.2026): per-second tick code used to call Game.save() directly
     // (a full stringify + localStorage + IDB write every second). It now calls markDirty();
@@ -184,6 +189,7 @@ const SaveManager = {
     // where overwriting the stored progress is the player's explicit intent.
     save: function (force) {
         if (SaveManager._resetting) return false;   // reset-save-fix: a reset is in progress
+        if (SaveManager._backupPending) return false;   // idb-backup-guard: the backup is still unread
         // data-save-safety-mrd (25.8.2026) — pojistka proti přepsání reálnýho
         // postupu čerstvým/resetnutým stavem (viz _loadedProgressBaseline výš).
         // researchedTechs.length je monotónní — v normální hře nikdy neklesá,
@@ -306,6 +312,7 @@ const SaveManager = {
         } catch (e) {
             console.error('❌ Load error (localStorage):', e);
         }
+        SaveManager._backupPending = (lsTs === 0);
         SaveManager._seedHistoricalGraves();
 
         // data-save-safety-mrd (25.8.2026) — gate zavíráme až TEĎ, ne hned.
@@ -317,20 +324,42 @@ const SaveManager = {
         const _closeGateOnce = () => {
             if (_gateClosed) return;
             _gateClosed = true;
+            if (SaveManager._backupPending) {
+                SaveManager._backupPending = false;
+                SaveManager.save();
+            }
             SaveManager._hideLoadingGate();
         };
+        let _restoring = false;
         const _gateTimeout = setTimeout(_closeGateOnce, 4000);
 
         // STEP 2 — async IDB check: if IDB has newer save, patch GameState + re-render
         SaveManager._idbLoad().then(idbRecord => {
             if (!idbRecord) return;
-            const idbTs = idbRecord.ts || 0;
+            let idbState;
+            try {
+                idbState = typeof idbRecord.data === 'string' ? JSON.parse(idbRecord.data) : idbRecord.data;
+            } catch (e) {
+                console.error('❌ IDB parse error:', e);
+                return;
+            }
+            // Compare lastSeen with lastSeen: both copies of one save carry the same value. The record's
+            // own ts is stamped a moment later, so an equal copy used to look newer and rolled back
+            // everything saved during startup.
+            const idbTs = idbState.lastSeen || idbRecord.ts || 0;
             if (idbTs > lsTs) {
                 try {
-                    const idbState = typeof idbRecord.data === 'string' ? JSON.parse(idbRecord.data) : idbRecord.data;
                     deepMerge(GameState, idbState);
                     // Sync IDB back to localStorage for next load
                     localStorage.setItem('scriptorium_save_v6_4', typeof idbRecord.data === 'string' ? idbRecord.data : JSON.stringify(idbRecord.data));
+                    if (SaveManager._backupPending && !sessionStorage.getItem(SaveManager.RESTORE_KEY)) {
+                        // The game has already started as a new one; start it again from the restored save.
+                        sessionStorage.setItem(SaveManager.RESTORE_KEY, '1');
+                        _restoring = true;
+                        console.log('✅ Save restored from IndexedDB, reloading');
+                        location.reload();
+                        return;
+                    }
                     SaveManager.syncTechUnlocks();
                     SaveManager.migratePortaTidingsFeed();
                     SaveManager._seedHistoricalGraves();
@@ -348,7 +377,7 @@ const SaveManager = {
                 }
             }
         }).catch(e => console.warn('IDB load skipped:', e))
-          .finally(() => { clearTimeout(_gateTimeout); _closeGateOnce(); });
+          .finally(() => { clearTimeout(_gateTimeout); if (!_restoring) _closeGateOnce(); });
     },
 
 

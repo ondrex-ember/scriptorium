@@ -147,6 +147,7 @@ const GameState = {
             itemsCrafted: 0,
             itemsDiscovered: 0,
             harvests: 0,
+            fireplaceCount: 0,
             daysWithFire: 0,
             daysWithoutHunger: 0,
             researchCount: 0,

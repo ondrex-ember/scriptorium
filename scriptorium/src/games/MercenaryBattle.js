@@ -214,7 +214,7 @@ const MercenaryBattle = {
         const lang = this._lang();
         const merc = this._party[1];
         return `<div class="mb-panel">
-            <div class="mb-eyebrow">${lang === 'en' ? 'Preparation · scouting' : 'Příprava · scouting'}</div>
+            <div class="mb-eyebrow">${t('mercBattle.ui.prep')}</div>
             <h2 class="mb-h" style="font-size:24px;">${this._text('prepTitle')}</h2>
             <p class="mb-muted">${this._text('prepText').replace('{n}', this._enemies.length)}</p>
             <div class="mb-statline"><span>${lang === 'en' ? 'Your mercenary' : 'Tvůj žoldnéř'}</span><b>${lang === 'en' ? merc.name_en : merc.name}</b></div>
@@ -256,13 +256,13 @@ const MercenaryBattle = {
             <div class="mb-turn">${this._busy ? this._text('moving') : (lang === 'en' ? 'Your turn · pick a target (marked gold) and an attack.' : 'Tvůj tah · vyber cíl (zlatě označený) a způsob útoku.')}</div>
             <div class="mb-controls">
                 <div>
-                    <div class="mb-ctitle">${lang === 'en' ? 'Attacks · risk / reward' : 'Útoky · risk / reward'}</div>
+                    <div class="mb-ctitle">${t('mercBattle.ui.attacks')}</div>
                     <div class="mb-attack-grid">
-                        <button class="mb-attack" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.attack('jisty')"><strong>${lang === 'en' ? 'Sure strike' : 'Jistý sek'}</strong><small>90% · 14–18 dmg</small></button>
-                        <button class="mb-attack" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.attack('prudky')"><strong>${lang === 'en' ? 'Fierce lunge' : 'Prudký výpad'}</strong><small>70% · 24–32 dmg</small></button>
-                        <button class="mb-attack" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.attack('omraceni')"><strong>${lang === 'en' ? 'Stunning blow' : 'Omračující rána'}</strong><small>55% · 20 dmg · stun</small></button>
+                        <button class="mb-attack" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.attack('jisty')"><strong>${lang === 'en' ? 'Sure strike' : 'Jistý sek'}</strong><small>${t('mercBattle.ui.sure')}</small></button>
+                        <button class="mb-attack" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.attack('prudky')"><strong>${lang === 'en' ? 'Fierce lunge' : 'Prudký výpad'}</strong><small>${t('mercBattle.ui.fierce')}</small></button>
+                        <button class="mb-attack" ${this._busy ? 'disabled' : ''} onclick="MercenaryBattle.attack('omraceni')"><strong>${lang === 'en' ? 'Stunning blow' : 'Omračující rána'}</strong><small>${t('mercBattle.ui.stunning')}</small></button>
                     </div>
-                    <div class="mb-ctitle" style="margin-top:14px;">${lang === 'en' ? 'Items' : 'Itemy'}</div>
+                    <div class="mb-ctitle" style="margin-top:14px;">${t('mercBattle.ui.items')}</div>
                     <div class="mb-item-grid">
                         ${Object.keys(this.ITEM_DEFS).map(id => {
                             const def = this.ITEM_DEFS[id]; const have = this._items[id] || 0;
