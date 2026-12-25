@@ -693,65 +693,73 @@ const UI = {
         bars.forEach(el => { el.innerHTML = html; });
     },
 
-    showItemModal: function (id) {
+    // Items with a window of their own; true = shown.
+    _showSpecialItem: function (id) {
         // Speciální rare items — vlastní modal
         if (id === 'netolicky_legacy') {
             if (typeof Game !== 'undefined' && Game.showNetolickyModal) Game.showNetolickyModal();
-            return;
+            return true;
         }
         if (id === 'titivillus_spis') {
             if (typeof Game !== 'undefined' && Game.showTitivillusSpisModal) Game.showTitivillusSpisModal();
-            return;
+            return true;
         }
         if (id === 'acedia_spis') {
             if (typeof Game !== 'undefined' && Game.showAcediaSpisModal) Game.showAcediaSpisModal();
-            return;
+            return true;
         }
         if (id === 'belzebub_spis') {
             if (typeof Game !== 'undefined' && Game.showBelzebubSpisModal) Game.showBelzebubSpisModal();
-            return;
+            return true;
         }
         // dymka-modal-fix (7.8.2026): klik na dýmku v Zásobách/Truhle otevře
         // stejné akce (napěchovat/vykouřit) jako karta v Ohništi, ne jen popis.
         if (id === 'pipe_large' || id === 'pipe_small') {
             if (typeof FireplaceSystem !== 'undefined' && FireplaceSystem.showPipeModal) FireplaceSystem.showPipeModal();
-            return;
+            return true;
         }
         const _coinValues = { old_coin_1: 6, old_coin_2: 8, old_coin_3: 12 };
         if (_coinValues[id] !== undefined) {
             if (typeof Game !== 'undefined' && Game.showCoinModal) Game.showCoinModal(id, _coinValues[id]);
-            return;
+            return true;
         }
         if (id === 'torn_page') {
             if (typeof Game !== 'undefined' && Game.showTornPageModal) Game.showTornPageModal();
-            return;
+            return true;
         }
         if (id === 'wax_seal') {
             if (typeof Game !== 'undefined' && Game.showWaxSealModal) Game.showWaxSealModal();
-            return;
+            return true;
         }
         if (['lost_key_1', 'lost_key_2', 'lost_key_3', 'lost_key_4', 'lost_key_5', 'key_large_1', 'key_large_2', 'key_large_3', 'lost_scroll_1', 'lost_scroll_2'].includes(id)) {
             if (typeof Game !== 'undefined' && Game.showLostKeyModal) Game.showLostKeyModal(id);
-            return;
+            return true;
         }
         if (id === 'dried_herbs_bundle') {
             if (typeof Game !== 'undefined' && Game.showDriedHerbsModal) Game.showDriedHerbsModal();
-            return;
+            return true;
         }
         if (id === 'hemp_pouch') {
             if (typeof Game !== 'undefined' && Game.showHempPouchModal) Game.showHempPouchModal();
-            return;
+            return true;
         }
         if (id === 'mysterious_bulb') {
             if (typeof Game !== 'undefined' && Game.showMysteriousBulbModal) Game.showMysteriousBulbModal();
-            return;
+            return true;
         }
         // coquina-kotlik-mrd (9.8.2026): klik na Zrezlý kotlík v Zásobách/Truhle
         // otevře modal s přímou nabídkou vyčištění, mirror pipe_large/dýmka vzoru.
         if (id === 'zrezly_kotlik') {
             if (typeof Game !== 'undefined' && Game.showRustyPotModal) Game.showRustyPotModal();
-            return;
+            return true;
         }
+        return false;
+    },
+
+    // need = the window was opened from a recipe chip (0 for a tool): always the plain window, never a special one.
+    showItemModal: function (id, need) {
+        const asked = need !== undefined;
+        if (!asked && this._showSpecialItem(id)) return;
         const item = ItemsDB[id];
         if (!item) return;
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
@@ -851,7 +859,8 @@ const UI = {
             setTimeout(() => {
                 const body = document.querySelector('.ns-modal-body');
                 if (body) {
-                    const extra = decayHtml + durabilityHtml + propsHtml + usedIn;
+                    const extra = ItemGuide.html(id, asked) + decayHtml + durabilityHtml + propsHtml + usedIn;
+                    body.parentElement.classList.add('item-window');
                     if (extra) body.insertAdjacentHTML('afterend', `<div style="padding:0 28px 8px;">${extra}</div>`);
                 }
             }, 20);
@@ -1308,6 +1317,7 @@ const UI = {
     },
     filterCrafting: function (cat, btn) {
         this.currentFilter = cat;
+        RecipeView.clear();
         if (btn) { document.querySelectorAll('#screen-craft .filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
         this.renderCrafting();
         this.renderResourceTracker();
@@ -1496,7 +1506,9 @@ const UI = {
         // vyroba-stavby-mrd (5.9.2026): + WORKSHOPS_REGISTRY unlock signály
         // (mill tier, kovarna/furnus/vapenice built, susarna tech), aby se
         // "Stavby" karty přerenderovaly, jakmile hráč dílnu postaví/odemkne.
-        const _hCraft = JSON.stringify(GameState.unlockedRecipes) + JSON.stringify(GameState.inventory) + JSON.stringify(['cerna_kuchyne', 'udirna', 'velky_hmozdir', 'rozen', 'kovarna', 'furnus', 'vapenice', 'bedna_dilna'].map(b => GameState.storage && GameState.storage[b] && GameState.storage[b].built)) + ((GameState.storage && GameState.storage.mill && GameState.storage.mill.tier) || 0) + ((GameState.researchedTechs && GameState.researchedTechs.includes('tech_susarna_industria')) ? 1 : 0) + (this.currentFilter || 'all');
+        const _hCraft = JSON.stringify(GameState.unlockedRecipes) + JSON.stringify(GameState.inventory) + JSON.stringify(['cerna_kuchyne', 'udirna', 'velky_hmozdir', 'rozen', 'kovarna', 'furnus', 'vapenice', 'bedna_dilna'].map(b => GameState.storage && GameState.storage[b] && GameState.storage[b].built)) + ((GameState.storage && GameState.storage.mill && GameState.storage.mill.tier) || 0) + ((GameState.researchedTechs && GameState.researchedTechs.includes('tech_susarna_industria')) ? 1 : 0) + (this.currentFilter || 'all')
+            + JSON.stringify([RecipeView.query, RecipeView.onlyCan, GameState.settings.language, (GameState.researchedTechs || []).length, RecipeView._built('fornax_ferraria'), GameState.researchHour && GameState.researchHour.count]
+                .concat(['kovarna', 'furnus'].map(b => { const st = GameState.storage && GameState.storage[b]; return st && [st.tier, !!(st.furnace && st.furnace.fuelMs > 0), st.furnace && st.furnace.lastFuelType]; })));
         if (_hCraft === this._hashCraft) return;
         this._hashCraft = _hCraft;
         const el = document.getElementById('crafting-list'); el.innerHTML = "";
@@ -1506,68 +1518,17 @@ const UI = {
 
         // "🏗️ Stavby" filtr — místo receptů (mrtvá kategorie, viz recipes.js
         // cleanup 5.9.2026) ukazuje karty dílen z Pracovny.
-        if (this.currentFilter === 'building') {
+        const q = RecipeView.norm(RecipeView.query);
+        if (this.currentFilter === 'building' && !q) {
             el.innerHTML = UI.renderWorkshopCards(lang);
+            RecipeView.syncBar(null);
             return;
         }
 
-        // coquina-vyroba-mrd (9.8.2026): needsBuild — recepty vázané na budovu
-        // (Černá kuchyně, Udírna, Velký hmoždíř, Rožeň), mirror COOK_TYPES
-        // ve CookingSystem.js. Jméno budov jen pro zobrazení — zdroj pravdy
-        // (cost, req_tech) zůstává v CellariumSystem.js, nic se neduplikuje.
-        const buildNames = {
-            cerna_kuchyne: { cs: 'Černá kuchyně', en: 'Black Kitchen' },
-            udirna: { cs: 'Udírna', en: 'Smokehouse' },
-            velky_hmozdir: { cs: 'Velký hmoždíř', en: 'Great Mortar' },
-            rozen: { cs: 'Rožeň', en: 'Spit' },
-        };
-        const buildName = (id) => (buildNames[id] && buildNames[id][lang]) || id;
-        const hasBuild = (id) => !!(GameState.storage && GameState.storage[id] && GameState.storage[id].built);
-
-        const renderRecipe = (r) => {
-            const prod = ItemsDB[r.output]; let reqStr = ""; let can = true;
-            for (let [id, amt] of Object.entries(r.req)) {
-                const has = InventoryManager.reqHave(id); if ((amt > 0 && has < amt) || (amt === 0 && !has)) can = false;
-                reqStr += `<span class="${(amt > 0 && has < amt) || (amt === 0 && !has) ? 'text-danger' : ''}">${amt === 0 ? t('game.required') : amt + 'x'} ${iName(id)}</span>, `;
-            }
-            if (r.needsBuild) {
-                const built = hasBuild(r.needsBuild);
-                if (!built) can = false;
-                reqStr += `<span class="${built ? '' : 'text-danger'}">+ 🏛️ ${buildName(r.needsBuild)}</span>, `;
-            }
-            const blindIcon = r.blind ? " 🌑" : "";
-            const blindClass = r.blind ? " blind-recipe" : "";
-            const owned = GameState.inventory[r.output] || 0;
-            const ownedStr = owned > 0 ? ` <span style="opacity:0.6; font-size:0.85em;">(${lang === 'en' ? 'have' : 'máš'}: ${owned})</span>` : '';
-
-            // Research efficiency indicator
-            let researchBadge = '';
-            if (r.output === 'research') {
-                const rh = GameState.researchHour || { count: 0 };
-                const cnt = rh.count || 0;
-                let effPct, effColor, effLabel;
-                if (cnt <= 10) {
-                    effPct = 100; effColor = '#4caf50';
-                    effLabel = lang === 'en' ? 'Efficiency: 100%' : 'Efektivita: 100%';
-                } else if (cnt <= 20) {
-                    effPct = 50; effColor = '#ff9800';
-                    effLabel = lang === 'en' ? 'Efficiency: 50% (tired mind)' : 'Efektivita: 50% (unavená mysl)';
-                } else {
-                    effPct = 25; effColor = '#f44336';
-                    effLabel = lang === 'en' ? 'Efficiency: 25% (exhausted)' : 'Efektivita: 25% (vyčerpán)';
-                }
-                // Vigor warning
-                const vigorOk = typeof VigorSystem === 'undefined' || VigorSystem.canResearch();
-                const vigorBadge = !vigorOk
-                    ? `<div style="color:#f44336; font-size:0.75rem; margin-top:3px;">⚠️ ${lang === 'en' ? 'Vigor too low to write' : 'Vigor příliš nízký na psaní'}</div>`
-                    : '';
-                researchBadge = `<div style="margin-top:4px; font-size:0.75rem; color:${effColor};">✍️ ${effLabel} (${cnt}/hod)</div>${vigorBadge}`;
-            }
-
-            const btnLabel = r.id.startsWith('repair_') ? t('craft.repair') : (r.cat === 'food' ? t('craft.cook') : t('craft.btn'));
-            const iconAttr = hasBench ? ` style="cursor:pointer;" onclick="UI.loadOntoBench('${r.id}')" title="${lang === 'en' ? 'Load onto workbench' : 'Naložit na ponk'}"` : '';
-            return `<div class="card${blindClass}" data-recipe-id="${r.id}" style="opacity:${can ? 1 : 0.6}; position:relative;"><div class="item-icon"${iconAttr}>${prod.icon}</div><div style="flex:1"><strong>${iName(r.output)}${blindIcon}${ownedStr}</strong><div class="text-sm">${reqStr.slice(0, -2)}</div>${researchBadge}</div><button class="craft-btn" onclick="Game.craft('${r.id}')" ${can ? '' : 'disabled'}>${btnLabel}</button></div>`;
-        };
+        // One recipe is asked several times (count, split by the bench, card) — evaluate it once.
+        const _states = new Map();
+        const stateOf = r => { if (!_states.has(r)) _states.set(r, RecipeView.state(r)); return _states.get(r); };
+        const canFamily = fam => fam.some(r => stateOf(r).can);
 
         // Seskupení receptů se stejným výstupem (a stejnou kategorií) do jedné
         // "rodiny" — např. Šrot z různých obilovin. RecipesDB se nemění,
@@ -1589,54 +1550,45 @@ const UI = {
             return Array.from(map.values());
         };
 
+        // A family = ways to the same product; the button takes the first one that can be made.
         const renderRecipeFamily = (fam) => {
-            if (fam.length === 1) return renderRecipe(fam[0]);
-            const prod = ItemsDB[fam[0].output];
-            const owned = GameState.inventory[fam[0].output] || 0;
+            const single = fam.length === 1;
+            const anyCan = canFamily(fam);
+            const r = fam.find(x => stateOf(x).can) || fam[0];
+            const prod = ItemsDB[r.output];
+            const owned = GameState.inventory[r.output] || 0;
             const ownedStr = owned > 0 ? ` <span style="opacity:0.6; font-size:0.85em;">(${lang === 'en' ? 'have' : 'máš'}: ${owned})</span>` : '';
-            const orLabel = lang === 'en' ? 'OR' : 'NEBO';
+            const blind = single && r.blind;
 
-            let bestId = null;
-            let bestR = null;
-            const parts = fam.map(r => {
-                let can = true; let reqStr = '';
-                for (let [id, amt] of Object.entries(r.req)) {
-                    const has = InventoryManager.reqHave(id);
-                    const missing = (amt > 0 && has < amt) || (amt === 0 && !has);
-                    if (missing) can = false;
-                    reqStr += `<span class="${missing ? 'text-danger' : ''}">${amt === 0 ? t('game.required') : amt + 'x'} ${iName(id)}</span>, `;
+            // Research efficiency indicator
+            let researchBadge = '';
+            if (single && r.output === 'research') {
+                const cnt = (GameState.researchHour || { count: 0 }).count || 0;
+                let effColor, effLabel;
+                if (cnt <= 10) {
+                    effColor = '#4caf50';
+                    effLabel = lang === 'en' ? 'Efficiency: 100%' : 'Efektivita: 100%';
+                } else if (cnt <= 20) {
+                    effColor = '#ff9800';
+                    effLabel = lang === 'en' ? 'Efficiency: 50% (tired mind)' : 'Efektivita: 50% (unavená mysl)';
+                } else {
+                    effColor = '#f44336';
+                    effLabel = lang === 'en' ? 'Efficiency: 25% (exhausted)' : 'Efektivita: 25% (vyčerpán)';
                 }
-                reqStr = reqStr.slice(0, -2);
-                if (r.toolReq) {
-                    const hasTool = r.toolReq.some(tr => (GameState.inventory[tr.item] > 0) || (GameState.inventory['worn_' + tr.item] > 0));
-                    if (!hasTool) can = false;
-                    const toolNames = r.toolReq.map(tr => iName(tr.item)).join('/');
-                    reqStr += ` <span class="${hasTool ? '' : 'text-danger'}">+ 🔧 ${toolNames}</span>`;
-                }
-                if (r.needsBuild) {
-                    const built = hasBuild(r.needsBuild);
-                    if (!built) can = false;
-                    reqStr += ` <span class="${built ? '' : 'text-danger'}">+ 🏛️ ${buildName(r.needsBuild)}</span>`;
-                }
-                if (r.qty && r.qty !== 1) reqStr += ` <span style="opacity:0.55;">→ ${r.qty}×</span>`;
-                if (can && bestId === null) { bestId = r.id; bestR = r; }
-                return `<span style="${can ? '' : 'opacity:0.6;'}">${reqStr}</span>`;
-            });
-            const anyCan = bestId !== null;
-            if (!anyCan) { bestId = fam[0].id; bestR = fam[0]; } // cíl pro disabled tlačítko
+                // Vigor warning
+                const vigorOk = typeof VigorSystem === 'undefined' || VigorSystem.canResearch();
+                const vigorBadge = !vigorOk
+                    ? `<div style="color:#f44336; font-size:0.75rem; margin-top:3px;">⚠️ ${lang === 'en' ? 'Vigor too low to write' : 'Vigor příliš nízký na psaní'}</div>`
+                    : '';
+                researchBadge = `<div style="margin-top:4px; font-size:0.75rem; color:${effColor};">✍️ ${effLabel} (${cnt}/hod)</div>${vigorBadge}`;
+            }
 
-            const reqBlock = `<div class="text-sm">${parts.join(` <span style="opacity:0.5;">${orLabel}</span> `)}</div>`;
-            const btnLabel = bestR && bestR.id.startsWith('repair_') ? t('craft.repair') : (fam[0].cat === 'food' ? t('craft.cook') : t('craft.btn'));
-            const iconAttr = hasBench ? ` style="cursor:pointer;" onclick="UI.loadOntoBench('${bestId}')" title="${lang === 'en' ? 'Load onto workbench' : 'Naložit na ponk'}"` : '';
-            return `<div class="card" data-recipe-id="${bestId}" style="opacity:${anyCan ? 1 : 0.6}; position:relative;"><div class="item-icon"${iconAttr}>${prod.icon}</div><div style="flex:1"><strong>${iName(fam[0].output)}${ownedStr}</strong>${reqBlock}</div><button class="craft-btn" onclick="Game.craft('${bestId}')" ${anyCan ? '' : 'disabled'}>${btnLabel}</button></div>`;
+            const reqs = fam.map(x => stateOf(x).html + (!single && x.qty && x.qty !== 1 ? `<span class="req-or">→ ${x.qty}×</span>` : ''))
+                .join(`<span class="req-or">${t('recipeView.or')}</span>`);
+            const btnLabel = r.id.startsWith('repair_') ? t('craft.repair') : (r.cat === 'food' ? t('craft.cook') : t('craft.btn'));
+            const iconAttr = hasBench ? ` style="cursor:pointer;" onclick="UI.loadOntoBench('${r.id}')" title="${lang === 'en' ? 'Load onto workbench' : 'Naložit na ponk'}"` : '';
+            return `<div class="card${blind ? ' blind-recipe' : ''}" data-recipe-id="${r.id}"${r.id.startsWith('repair_') ? '' : ` data-product="${r.output}"`} style="position:relative;"><div class="item-icon"${iconAttr}>${prod.icon}</div><div style="flex:1; min-width:0;"><strong>${iName(r.output)}${blind ? ' 🌑' : ''}${ownedStr}</strong>${RecipeView.wrap(reqs)}${researchBadge}</div><button class="craft-btn" onclick="Game.craft('${r.id}')" ${anyCan ? '' : 'disabled'}>${btnLabel}</button></div>`;
         };
-
-        const visible = RecipesDB.filter(r => {
-            if (r.cat === 'alchemy_ing') return false;
-            if (r.locked && !GameState.unlockedRecipes.includes(r.id)) return false;
-            if (this.currentFilter !== 'all' && r.cat !== this.currentFilter) return false;
-            return true;
-        });
 
         const catOrder = ['stone', 'iron', 'craft', 'building', 'fire', 'parchment', 'codex', 'food', 'alchemy', 'lore', 'mat'];
         const catLabels = {
@@ -1652,19 +1604,24 @@ const UI = {
             lore: lang === 'en' ? '🎲 Knowledge' : '🎲 Vědění & Hry',
             mat: lang === 'en' ? '📦 Materials' : '📦 Materiály',
         };
+        // A search looks through all categories.
+        const flat = !q && this.currentFilter !== 'all';
+        const visible = RecipesDB.filter(r => catOrder.includes(r.cat)
+            && (!r.locked || GameState.unlockedRecipes.includes(r.id))
+            && (q ? RecipeView.matches(r, q) : !flat || r.cat === this.currentFilter));
         // keyPrefix odlišuje collapse-state klíče/ID mezi "Lze vyrobit" a "Chybí
         // suroviny" sekcemi (bench mód) — bez prefixu (nebench) beze změny ID,
         // takže stávající uiPrefs.craftCollapsed hodnoty zůstávají platné.
         const buildListHTML = (families, keyPrefix) => {
             let h = '';
-            if (this.currentFilter !== 'all') {
+            if (flat) {
                 families.forEach(fam => { h += renderRecipeFamily(fam); });
             } else {
                 catOrder.forEach(cat => {
                     const catFamilies = families.filter(fam => fam[0].cat === cat);
                     if (catFamilies.length === 0) return;
                     const key = keyPrefix + cat;
-                    const collapsed = !!(GameState.uiPrefs && GameState.uiPrefs.craftCollapsed && GameState.uiPrefs.craftCollapsed[key]);
+                    const collapsed = !q && !!(GameState.uiPrefs && GameState.uiPrefs.craftCollapsed && GameState.uiPrefs.craftCollapsed[key]);
                     h += `<div style="grid-column:1/-1; margin:12px 0 6px; padding:4px 0; border-bottom:1px solid rgba(197,160,89,0.35); cursor:pointer; display:flex; align-items:center; gap:6px;" onclick="UI.toggleCraftCategory('${key}')">
                         <span id="craft-cat-chevron-${key}" style="font-size:0.65rem; display:inline-block; transition:transform 0.15s; transform:rotate(${collapsed ? 0 : 90}deg);">▶</span>
                         <span style="font-size:0.72rem; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-gold); opacity:0.85;">${catLabels[cat]}</span>
@@ -1677,45 +1634,24 @@ const UI = {
             return h;
         };
 
+        const canFamilies = [], lockedFamilies = [];
+        const allFamilies = groupByOutput(visible);
+        allFamilies.forEach(fam => (canFamily(fam) ? canFamilies : lockedFamilies).push(fam));
+        RecipeView.syncBar(canFamilies.length);
+        const shown = RecipeView.onlyCan ? canFamilies : allFamilies;
+
         let _html = '';
-        if (!hasBench) {
-            // Beze změny — přesně dnešní chování, žádnej split.
-            _html = buildListHTML(groupByOutput(visible), '');
+        if (!shown.length) {
+            _html = `<div style="grid-column:1/-1; text-align:center; padding:1.5rem 1rem; opacity:0.75;">${RecipeView.emptyText(q)}</div>`;
+        } else if (!hasBench) {
+            _html = buildListHTML(shown, '');
         } else {
-            // Ponk aktivní: split na Lze vyrobit / Chybí suroviny. Recept se
-            // nikdy nehádá — canFamily mirror přesně logiku, co už renderRecipe/
-            // renderRecipeFamily počítají pro disabled stav tlačítka.
-            const canFamily = (fam) => {
-                if (fam.length === 1) {
-                    const r = fam[0];
-                    for (let [id, amt] of Object.entries(r.req)) {
-                        const has = InventoryManager.reqHave(id);
-                        if ((amt > 0 && has < amt) || (amt === 0 && !has)) return false;
-                    }
-                    if (r.needsBuild && !hasBuild(r.needsBuild)) return false;
-                    return true;
-                }
-                return fam.some(r => {
-                    for (let [id, amt] of Object.entries(r.req)) {
-                        const has = InventoryManager.reqHave(id);
-                        if ((amt > 0 && has < amt) || (amt === 0 && !has)) return false;
-                    }
-                    if (r.toolReq) {
-                        const hasTool = r.toolReq.some(tr => (GameState.inventory[tr.item] > 0) || (GameState.inventory['worn_' + tr.item] > 0));
-                        if (!hasTool) return false;
-                    }
-                    if (r.needsBuild && !hasBuild(r.needsBuild)) return false;
-                    return true;
-                });
-            };
-            const allFamilies = groupByOutput(visible);
-            const canFamilies = allFamilies.filter(canFamily);
-            const lockedFamilies = allFamilies.filter(fam => !canFamily(fam));
+            // Ponk aktivní: split na Lze vyrobit / Chybí suroviny.
             if (canFamilies.length) {
                 _html += `<div style="grid-column:1/-1; font-size:0.8rem; font-weight:bold; color:#5a9a5a; margin:4px 0 8px;">✅ ${lang === 'en' ? 'Ready to craft' : 'Lze vyrobit'}</div>`;
                 _html += buildListHTML(canFamilies, 'can_');
             }
-            if (lockedFamilies.length) {
+            if (lockedFamilies.length && !RecipeView.onlyCan) {
                 _html += `<div style="grid-column:1/-1; font-size:0.8rem; font-weight:bold; opacity:0.5; margin:16px 0 8px;">🔒 ${lang === 'en' ? 'Missing materials' : 'Chybí suroviny'}</div>`;
                 _html += buildListHTML(lockedFamilies, 'locked_');
             }

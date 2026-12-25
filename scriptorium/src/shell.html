@@ -994,6 +994,40 @@
             color: var(--accent-wax);
         }
 
+        /* Recipes: "have/need" chips and the search row (RecipeView.js) */
+        .req-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin-top: 4px; }
+        .req-chip {
+            display: inline-block; max-width: 100%; margin: 0; padding: 3px 8px; box-sizing: border-box;
+            border: 1px solid rgba(90, 130, 80, 0.45); border-radius: 11px; background: rgba(90, 130, 80, 0.12);
+            color: inherit; font: 0.88rem/1.25 'Crimson Text', serif; text-align: left; text-transform: none; letter-spacing: 0;
+        }
+        button.req-chip { cursor: pointer; }
+        .req-chip.missing { border-color: currentColor; background: rgba(192, 57, 43, 0.09); color: var(--accent-wax); font-weight: 600; }
+        button.req-chip.missing { text-decoration: underline dotted; text-underline-offset: 3px; }
+        .req-or { font-size: 0.8rem; opacity: 0.65; }
+        /* "Where to get it" in the item window (ItemGuide.js) */
+        .item-window { overflow-y: auto; }
+        .item-window .ns-modal-body { flex: none; overflow: visible; }
+        .item-window .ns-modal-icon { font-size: 40px; }
+        .item-window .ns-modal-footer { position: sticky; bottom: -24px; margin: 4px -28px -24px; padding: 10px 28px 14px; background: var(--bg-parchment, #fcf5e5); }
+        .item-sources { margin: 10px -20px; text-align: left; }
+        .src-title { margin-bottom: 4px; font-size: 0.85rem; font-weight: bold; }
+        .src-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(197, 160, 89, 0.35); }
+        .src-text { flex: 1; min-width: 0; font-size: 0.92rem; }
+        .src-text small { opacity: 0.75; }
+        .src-row .craft-btn { flex-shrink: 0; min-height: 36px; margin: 0; padding: 4px 12px; font-size: 0.8rem; }
+        @keyframes src-flash { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 15%, 70% { box-shadow: 0 0 0 4px var(--accent-gold, #c5a059); } }
+        .src-flash { animation: src-flash 2s ease-out; }
+        #craft-tools { display: flex; gap: 8px; margin: 0 0 14px; }
+        #craft-tools > * {
+            min-height: 42px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--accent-gold, #c5a059);
+            border-radius: 5px; background: var(--bg-card, #fffdf5); color: var(--ink-primary, #2c1810); font: 1rem 'Crimson Text', serif;
+        }
+        #craft-search { flex: 1 1 0; min-width: 0; max-width: 340px; }
+        #craft-only-can { white-space: nowrap; cursor: pointer; }
+        #craft-only-can[hidden] { display: none; }
+        #craft-only-can[aria-pressed="true"] { background: var(--ink-primary, #2c1810); color: var(--bg-parchment, #fcf5e5); }
+
         /* --- NOVÁ HLAVIČKA --- */
         header {
             background-color: #1a1410;
@@ -5104,6 +5138,10 @@
                         data-i18n="craftFilter.alchemy">⚗️ Alchymie</button>
                     <button id="craft-filter-lore" class="filter-btn" data-illum-filter="lore" onclick="UI.filterCrafting('lore', this)"
                         data-i18n="craftFilter.lore">🎲 Vědění</button>
+                </div>
+                <div id="craft-tools">
+                    <input type="search" id="craft-search" autocomplete="off" oninput="RecipeView.search(this.value)">
+                    <button type="button" id="craft-only-can" aria-pressed="false" onclick="RecipeView.toggleOnlyCan()"></button>
                 </div>
                 <div id="crafting-list"></div>
             </div>

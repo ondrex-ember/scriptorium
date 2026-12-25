@@ -156,23 +156,15 @@ const CervisiariaSystem = {
         brewRecipes.forEach(r => {
             const prod = (typeof ItemsDB !== 'undefined') ? ItemsDB[r.output] : null;
             if (!prod) return;
-            let can = true; let reqStr = '';
-            Object.entries(r.req).forEach(([id, amt]) => {
-                const has = InventoryManager.reqHave(id);
-                const missing = (amt > 0 && has < amt) || (amt === 0 && !has);
-                if (missing) can = false;
-                const nm = (typeof iName === 'function') ? iName(id) : id;
-                reqStr += `${amt === 0 ? t('brewery.reqLabel') : amt + 'x'} ${nm}, `;
-            });
-            reqStr = reqStr.slice(0, -2);
+            const st = RecipeView.state(r);
             const outName = (typeof iName === 'function') ? iName(r.output) : r.output;
             h += `<div style="background:rgba(255,255,255,0.4); padding:10px; border-radius:8px; border:1px solid rgba(197,160,89,0.3);">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                      <div>
+                      <div style="min-width:0;">
                         <div style="font-size:0.82rem; font-weight:bold;">${prod.icon} ${outName}</div>
-                        <div style="font-size:0.7rem; opacity:0.65;">${reqStr}</div>
+                        ${RecipeView.wrap(st.html)}
                       </div>
-                      <button class="craft-btn" onclick="Game.craft('${r.id}')" ${can ? '' : 'disabled'} style="font-size:0.75rem; white-space:nowrap;">🍺 ${t('brewery.brew')}</button>
+                      <button class="craft-btn" onclick="Game.craft('${r.id}')" ${st.can ? '' : 'disabled'} style="font-size:0.75rem; white-space:nowrap;">🍺 ${t('brewery.brew')}</button>
                     </div>
                   </div>`;
         });

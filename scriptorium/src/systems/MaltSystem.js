@@ -70,17 +70,9 @@ const MaltSystem = {
         h += `<h4 style="margin:0 0 10px 0; color:var(--ink-primary);">🌱 ${t('brewery.maltHouse')}</h4>`;
 
         if (r) {
-            let can = true; let reqStr = '';
-            Object.entries(r.req).forEach(([id, amt]) => {
-                const has = InventoryManager.reqHave(id);
-                const missing = (amt > 0 && has < amt) || (amt === 0 && !has);
-                if (missing) can = false;
-                const nm = (typeof iName === 'function') ? iName(id) : id;
-                reqStr += `${amt === 0 ? t('brewery.reqLabel') : amt + 'x'} ${nm}, `;
-            });
-            reqStr = reqStr.slice(0, -2);
-            h += `<div style="font-size:0.78rem; opacity:0.65; margin-bottom:8px;">${reqStr}</div>`;
-            h += `<button class="craft-btn" onclick="Game.craft('${r.id}')" ${can ? '' : 'disabled'} style="width:100%; font-size:0.82rem; margin-bottom:10px;">🌱 ${t('brewery.steepAndMalt')}</button>`;
+            const st = RecipeView.state(r);
+            h += `<div style="margin-bottom:8px;">${RecipeView.wrap(st.html)}</div>`;
+            h += `<button class="craft-btn" onclick="Game.craft('${r.id}')" ${st.can ? '' : 'disabled'} style="width:100%; font-size:0.82rem; margin-bottom:10px;">🌱 ${t('brewery.steepAndMalt')}</button>`;
         }
 
         const now = Date.now();

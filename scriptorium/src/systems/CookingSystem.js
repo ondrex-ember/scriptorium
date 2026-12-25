@@ -655,32 +655,13 @@ const CookingSystem = {
 
         const buildRecipeCard = (key, def) => {
             const outName = (typeof iName === 'function') ? iName(def.output) : def.output;
-            const inName = [def.input].concat(InventoryManager.REQ_ALTERNATIVES[def.input] || []).map(id => (typeof iName === 'function') ? iName(id) : id).join('/');
-            const have = InventoryManager.reqHave(def.input);
-            const hasBuild = !def.needsBuild || (GameState.storage && GameState.storage[def.needsBuild] && GameState.storage[def.needsBuild].built);
-            const missingTool = def.needsTool ? def.needsTool.find(t => (GameState.inventory[t] || 0) < 1) : null;
-            const hasTool = !missingTool;
-            const hasSalt = !def.saltQty || (GameState.inventory['salt'] || 0) >= def.saltQty;
-            const hasWood = def.needsItem !== 'log' || (GameState.inventory['log'] || 0) >= (def.needsItemQty || 1);
-            const hasExtraInputs = !def.extraInputs || Object.entries(def.extraInputs).every(([id, qty]) => this._reqHaveFor(def, id) >= qty);
-            const can = have >= def.inputQty && hasBuild && hasTool && hasSalt && hasWood && hasExtraInputs;
+            const { can, html } = RecipeView.cooking(key);
             const effH = this._effectiveDuration(def);
-            let reqStr = `${def.inputQty}× ${inName}`;
-            if (def.saltQty) reqStr += `, ${def.saltQty}× ${(typeof iName === 'function') ? iName('salt') : 'sůl'}`;
-            if (def.needsItem === 'log') reqStr += `, ${def.needsItemQty}× ${(typeof iName === 'function') ? iName('log') : 'dřevo'}`;
-            if (def.extraInputs) {
-                Object.entries(def.extraInputs).forEach(([id, qty]) => {
-                    const nm = (def.extraLabels && def.extraLabels[id]) ? def.extraLabels[id][isCs ? 'cs' : 'en'] : ((typeof iName === 'function') ? iName(id) : id);
-                    reqStr += `, ${qty}× ${nm}`;
-                });
-            }
             return `<div style="background:rgba(255,255,255,0.09); padding:9px; border-radius:7px; border:1px solid rgba(197,160,89,0.45); margin-bottom:5px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                      <div>
-                        <div style="font-size:0.8rem; font-weight:bold;">${outName}</div>
-                        <div style="font-size:0.68rem; opacity:0.65;">${reqStr} — ${this._formatDuration(effH, lang)}</div>
-                        ${!hasBuild ? `<div style="font-size:0.65rem; color:#e07a5f;">🔒 ${isCs ? 'Potřeba' : 'Needs'}: ${this._buildName(def.needsBuild, lang)}</div>` : ''}
-                        ${missingTool ? `<div style="font-size:0.65rem; color:#e07a5f;">🔒 ${isCs ? 'Potřeba' : 'Needs'}: ${(typeof iName === 'function') ? iName(missingTool) : missingTool}</div>` : ''}
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <div style="min-width:0;">
+                        <div style="font-size:0.8rem; font-weight:bold;">${outName} <span style="font-weight:normal; opacity:0.65;">— ${this._formatDuration(effH, lang)}</span></div>
+                        ${RecipeView.wrap(html)}
                       </div>
                       <div style="display:flex; flex-direction:column; gap:4px;">
                         <button class="craft-btn" onclick="CookingSystem.startCooking('${key}')" ${can ? '' : 'disabled'} style="font-size:0.72rem;">🍲 ${isCs ? 'Vařit' : 'Start'}</button>

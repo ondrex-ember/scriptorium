@@ -69,6 +69,9 @@ const JS_MAIN = [
     'src/systems/notebook.js',      // NotebookSystem
     'src/systems/audio.js',
     'src/systems/VigorSystem.js',
+    'src/data/itemSources.js',       // readable-recipes-mrd-2026-12-25 — where goods come from
+    'src/systems/ItemGuide.js',      // readable-recipes-mrd-2026-12-25 — "Where to get it" in the item window
+    'src/systems/RecipeView.js',     // readable-recipes-mrd-2026-12-25 — have/need chips, search, only what can be made
     'src/systems/ScribeKit.js',      // scribe-tools-mrd-2026-12-24 — quill, cases, belt and cushion at copying and lending
     'src/systems/HealthSystem.js',  // Valetudo — neduhy, napojeno na VigorSystem._tick()
     'src/systems/CellariumSystem.js',
