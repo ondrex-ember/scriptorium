@@ -1534,3 +1534,30 @@ body:is(.theme-dark,.theme-night) :is(#foculus-unlocked,#foculus-locked) {
 @media (prefers-reduced-motion:reduce) {
   #foculus-unlocked,#foculus-unlocked #foculus-stage { transition:none!important; }
 }
+
+/* ─── Foculus v1.6.1 — desktop: one perspective, no doubled vault/columns ───
+   In the intermediate desktop layout the live chamber already occupies the
+   entire first row. It must not be inset into a second painting of a hall:
+   that creates doubled springings, column bases and an impossible vault.
+   The portrait crop/toggle and true three-bay layout are intentionally untouched. */
+@media (hover:hover) and (pointer:fine) {
+  @container foculus (min-width:520.01px) and (max-width:999.98px) {
+    #foculus-unlocked .foculus-hall {
+      padding-top:0;
+    }
+    #foculus-unlocked .foculus-center {
+      margin-inline:0;
+    }
+    #foculus-unlocked .foculus-room {
+      /* Match the outer painting's full width without changing the lower
+         accordion row, its padding, or the actor coordinate system. */
+      margin-inline:calc(-1 * clamp(12px,4cqw,44px));
+    }
+    #foculus-unlocked #foculus-stage {
+      /* The single complete chamber has its own structural side columns.
+         No blending into the different architecture behind the figure. */
+      -webkit-mask-image:none;
+      mask-image:none;
+    }
+  }
+}
