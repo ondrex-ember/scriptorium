@@ -1771,7 +1771,7 @@ const FoculusScene = {
         const flyMult = typeof DecaySystem !== 'undefined' && DecaySystem.fliesMult ? DecaySystem.fliesMult() : 1;
         let flies = flyMult <= 1.05 ? 0 : flyMult <= 1.4 ? 1 : flyMult <= 1.7 ? 2 : 4;
         if (phase === 'night') flies = Math.max(0, flies - 1);
-        return { phase, weather, code, window:this._windowState(now,weather,current), fuel, mice, flies, light: this._light(now), mantel:this._mantelCandle(now), candleStock:this._availableCandles().reduce((sum,c)=>sum+c.qty,0) };
+        return { phase, weather, code, window:this._windowState(now,weather,current), fuel, mice, cat:this._catInRoom(), flies, light: this._light(now), mantel:this._mantelCandle(now), candleStock:this._availableCandles().reduce((sum,c)=>sum+c.qty,0) };
     },
     _visible: function(stage) {
         return !!stage && stage.isConnected && stage.offsetParent !== null && !document.hidden;
@@ -1782,6 +1782,57 @@ const FoculusScene = {
     _showCount: function(id, count) {
         const host = this._el(id);
         if (host) Array.from(host.children).forEach((el, i) => { el.hidden = i >= count; });
+    },
+    // The hearth cat as the player sees her, including the walk out of the room.
+    _catInRoom: function() {
+        const cat = this._el('cat-by-fire');
+        return !!cat && cat.style.display !== 'none';
+    },
+    // View only: GameState.mice is never touched. Mice run off when the cat arrives;
+    // when she is already in the room as the tab opens, they are simply not there.
+    _catSeen: null,
+    _paintMice: function(model) {
+        const arrived = model.cat && this._catSeen === false;
+        this._catSeen = model.cat;
+        if (!model.cat) this._showCount('foculus-mice', model.mice);
+        else if (arrived) this._scatterMice();
+        else if (!this._scattering) this._showCount('foculus-mice', 0);
+    },
+    _scattering: false,
+    _scatterMice: function() {
+        const host = this._el('foculus-mice');
+        const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const runs = calm || !host.animate ? [] : Array.from(host.children).filter(el => !el.hidden).map(el => {
+            const now = getComputedStyle(el);
+            const opacity = Number(now.opacity);
+            if (opacity < .1) return null;
+            const width = host.parentElement.clientWidth;
+            const from = parseFloat(now.left) / width * 100;
+            const left = from < 50;
+            // The sprite faces right; .right mice are mirrored in their ::before.
+            const turn = 'scaleX(' + (left === el.classList.contains('right') ? 1 : -1) + ')';
+            return el.animate([
+                { left: from + '%', opacity: opacity, transform: turn },
+                { left: (left ? -8 : 104) + '%', opacity: 1, transform: turn }
+            ], { duration: 350 + Math.abs(from - (left ? 0 : 100)) * 22, easing: 'ease-in', fill: 'forwards' });
+        }).filter(Boolean);
+        this._scattering = true;
+        Promise.all(runs.map(run => run.finished)).catch(() => {}).then(() => {
+            this._scattering = false;
+            if (this._catSeen !== false) this._showCount('foculus-mice', 0);
+            runs.forEach(run => run.cancel());
+        });
+    },
+    // Portrait scene only (CSS): the view starts at the window, the arrow lifts it to the vault.
+    toggleVault: function(show) {
+        const hall = this._el('foculus-unlocked');
+        const btn = this._el('foculus-vault-toggle');
+        if (!hall || !btn) return;
+        const up = typeof show === 'boolean' ? show : hall.dataset.view !== 'vault';
+        hall.dataset.view = up ? 'vault' : 'hearth';
+        btn.setAttribute('aria-expanded', String(up));
+        btn.title = t(up ? 'fireplace.vaultHide' : 'fireplace.vaultShow');
+        btn.setAttribute('aria-label', btn.title);
     },
     _pestCaption: function(el, show, label, detail) {
         if (!el) return;
@@ -1848,7 +1899,7 @@ const FoculusScene = {
         v('--mantel-glow', mantel ? ((.09 + .24 * mantel.pct) * quality).toFixed(3) : 0);
         v('--mantel-flame-power', mantel ? ((.45 + .55 * mantel.pct) * quality).toFixed(3) : 0);
         v('--mantel-flame-speed', mantel && mantel.pct < .25 ? '.72s' : mantel?.id === 'candle' ? '.34s' : '.49s');
-        this._showCount('foculus-mice', model.mice);
+        this._paintMice(model);
         this._showCount('foculus-flies', model.flies);
         const hasMice = Number(GameState.mice?.count) > 1;
         let miceDetail = '';
@@ -1857,6 +1908,7 @@ const FoculusScene = {
             if (DecaySystem.miceFuzzyShort) miceDetail = DecaySystem.miceFuzzyShort();
             if (DecaySystem.fliesFuzzyShort) flyDetail = DecaySystem.fliesFuzzyShort();
         }
+        if (model.cat) miceDetail = t('fireplace.miceHiding') + (miceDetail ? ' · ' + miceDetail : '');
         this._pestCaption(this._el('foculus-mice-caption'), hasMice, this._text('🐭 Myši','🐭 Mice'), miceDetail);
         this._pestCaption(this._el('foculus-flies-caption'), model.flies > 0, this._text('🪰 Mouchy','🪰 Flies'), flyDetail);
         let phaseText = typeof TimeSys !== 'undefined' && TimeSys.getPhase ? TimeSys.getPhase()
@@ -1867,11 +1919,13 @@ const FoculusScene = {
     _stop: function() {
         if (this._timer !== null) clearInterval(this._timer);
         this._timer = null;
+        this._catSeen = null;
     },
     render: function() {
         const stage = this._el('foculus-stage');
         // When the page is merely backgrounded, no effect updates run.
         if (!this._visible(stage)) { this._stop(); return; }
+        if (this._timer === null) this.toggleVault(false);
         this._paint(stage, this._snapshot(Date.now()));
         if (this._timer === null) {
             this._timer = setInterval(() => {
@@ -1901,7 +1955,8 @@ const FoculusScene = {
     inspectPests: function(kind) {
         if (typeof NotificationSystem === 'undefined' || typeof DecaySystem === 'undefined') return;
         const mice = kind === 'mice';
-        const detail = mice ? DecaySystem.miceFuzzyShort() : DecaySystem.fliesFuzzyShort();
+        let detail = mice ? DecaySystem.miceFuzzyShort() : DecaySystem.fliesFuzzyShort();
+        if (mice && this._catInRoom()) detail = t('fireplace.miceHiding') + (detail ? ' · ' + detail : '');
         const safe = String(detail || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
         NotificationSystem.modal({
             icon: mice ? '🐭' : '🪰', title: mice ? this._text('Myši','Mice') : this._text('Mouchy','Flies'),

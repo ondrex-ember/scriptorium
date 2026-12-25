@@ -472,6 +472,7 @@ const NotificationSystem = {
     right: 0;
     top: 50%;
     transform: translateY(-50%);
+    height: fit-content; /* theme rules may add a bottom offset; never stretch between both */
     background: var(--bg-card, #f5f0e8);
     border: 1px solid var(--accent-gold, #c8a96e);
     border-right: none;

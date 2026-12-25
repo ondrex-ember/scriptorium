@@ -3911,7 +3911,7 @@
 	<link rel="stylesheet" href="/styles/illuminated-titles-and-lumen.css">
     <link rel="stylesheet" href="/styles/illuminated-bibliotheca-folio.css?v=1.1">
     <link rel="stylesheet" href="/styles/illuminated-forum-pecuarium.css?v=1.1">
-    <link rel="stylesheet" href="/styles/foculus-room.css?v=1.5">
+    <link rel="stylesheet" href="/styles/foculus-room.css?v=1.6">
     <!-- Phone landscape layout (all designs): rail full height + 56px header. Loaded last. -->
     <link rel="stylesheet" href="/styles/landscape-compact.css">
 </head>
@@ -4710,6 +4710,7 @@
                             </button>
                             <div class="foculus-center">
                                 <figure class="foculus-room">
+                                <div class="foculus-view">
                                 <div id="foculus-stage" data-phase="evening" data-weather="clear">
                                     <div class="foculus-backdrop" aria-hidden="true"></div>
                                     <div class="foculus-window" aria-hidden="true">
@@ -4748,13 +4749,19 @@
                                         <span class="foculus-mantel-flame" aria-hidden="true" hidden></span>
                                     </button>
                                 </div>
+                                </div>
+                                <button type="button" class="foculus-vault-toggle" id="foculus-vault-toggle" aria-expanded="false" onclick="FoculusScene.toggleVault()"></button>
                                 <figcaption class="foculus-caption">
-                                    <span id="foculus-time-caption"></span>
+                                    <details class="foculus-controls">
+                                    <summary><span id="foculus-time-caption"></span><span class="foculus-controls-label" data-i18n="fireplace.roomControls">Ovládání</span></summary>
+                                    <div class="foculus-controls-list">
                                     <button type="button" id="foculus-window-caption" onclick="FoculusScene.inspectWindow()">Okno</button>
                                     <button type="button" id="foculus-light-caption" hidden onclick="FoculusScene.inspectLight()"></button>
                                     <button type="button" id="foculus-mantel-caption" onclick="FoculusScene.inspectMantel()">🕯 Svícen</button>
                                     <button type="button" id="foculus-mice-caption" hidden onclick="FoculusScene.inspectPests('mice')"></button>
                                     <button type="button" id="foculus-flies-caption" hidden onclick="FoculusScene.inspectPests('flies')"></button>
+                                    </div>
+                                    </details>
                                 </figcaption>
                             </figure>
                                 <div id="foculus-gossip" style="display:none; flex:1; min-width:260px;"></div>

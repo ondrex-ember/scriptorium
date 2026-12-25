@@ -22,6 +22,7 @@ const STRINGS_en = {
         dashStav: 'Status', dashTime: 'Time & Calendar', dashForecast: 'Forecast',
         dashNotes: 'Notes', dashCoins: 'Coins', dashRank: 'Rank', dashTech: 'Techs', dashKronika: 'Latest chronicle',
         gossipHeader: 'Whispers by the fire…', gossipHint: 'tap — next rumour', gossipMore: '▾ more', gossipLess: '▴ less',
+        roomControls: 'Controls', vaultShow: 'Look up at the vault', vaultHide: 'Back to the hearth', miceHiding: 'The mice are hiding from the cat',
         dashTimeLabel: 'Time', dashDate: 'Date', dashMoon: 'Moon', dashHora: 'Hour',
         teaTitle: 'Tea', teaBrew: 'Brew tea', teaDrink: 'DRINK TEA', teaBrewing: 'Brewing… {s} s',
         teaNeedKettle: 'You need a Kettle (craft it)', teaNeedFire: 'Light the fire', teaNeedHerb: 'No herb (chamomile, thyme, linden)', teaNeedWater: 'No water',
