@@ -148,6 +148,7 @@ const DecaySystem = {
         leather_cords: { rate: 0.03 },
         fiber: { rate: 0.03 },
         rope: { rate: 0.03 },
+        strong_rope: { rate: 0.03 },
         dreveky: { rate: 0.03 },
         kozene_boty: { rate: 0.03 },
         // dried_herb_spice (0.02)

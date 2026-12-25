@@ -59,6 +59,9 @@ const RecipeView = {
             const found = r.toolReq.find(tr => own(tr.item) > 0);
             s.item((found || r.toolReq[0]).item, 0, found ? 1 : 0, found ? iName(found.item) : r.toolReq.map(tr => iName(tr.item)).join(' / '));
         }
+        if (r.id === 'whetstone' && inv.whetstone_rock > 0 && InventoryManager.whetstonesLeft() < r.qty) {
+            s.html += this.note(t('recipeView.startedRock').replace('{n}', InventoryManager.whetstonesLeft()), true);
+        }
         if (r.needsBuild) s.gate(this._built(r.needsBuild), '🏛️ ' + this.buildName(r.needsBuild), true);
         this._workshopGates(r, s);
         const out = ItemsDB[r.output];
@@ -79,7 +82,7 @@ const RecipeView = {
         if (r.id === 'iron_ingot') s.gate(this._built('fornax_ferraria'), '🏛️ Fornax Ferraria');
         if (r.id === 'repair_sada_podkov') s.gate(this._built('kovarna'), '🏛️ ' + t('recipeView.smithy'));
         if (need) s.gate(tier >= need, '🏛️ ' + t('recipeView.smithyTier').replace('{n}', need));
-        if (r.cat === 'iron' && this._built('kovarna')) {
+        if (r.cat === 'iron' && !r.noFire && this._built('kovarna')) {
             const f = st.kovarna.furnace;
             s.gate(f && f.fuelMs > 0, '🔥 ' + t('recipeView.smithyFire'));
             if (r.id === 'sada_podkov_premium') s.gate(f && f.lastFuelType === 'charcoal', '🔥 ' + t('recipeView.charcoalFire'));

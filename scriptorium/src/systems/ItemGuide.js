@@ -120,6 +120,8 @@ const ItemGuide = {
         Object.values(ChroniconSystem.QUEST_TYPES).forEach(q => {
             if (q.giveItem === id) add(this._tabShown('lib-tab-kraj'), '🤝', tab('neighbours'), { go: ['library', 'kraj'] });
         });
+        const alts = InventoryManager.REQ_ALTERNATIVES[id];
+        if (alts) add(true, '↔️', tab('alsoServes'), { chips: alts.map(own).join('') });
         return out;
     },
 

@@ -1120,7 +1120,7 @@ const CommitmentsSystem = {
         const requiredItems = item.requiredItems || [];
         if (requiredItems.length) {
             const parts = requiredItems.map(req => {
-                let have = GameState.inventory[req.id] || 0;
+                let have = InventoryManager.reqHave(req.id);
                 if (req.id === 'wine' && have < req.qty && GameState.inventory.vinum) have = GameState.inventory.vinum;
                 const ok = have >= req.qty;
                 if (!ok) enough = false;
@@ -1436,13 +1436,13 @@ const CommitmentsSystem = {
 
         if (choiceId === 'accept') {
             for (const req of item.requiredItems) {
-                const have = GameState.inventory[req.id] || 0;
+                const have = InventoryManager.reqHave(req.id);
                 if (have < req.qty) {
                     if (typeof UI !== 'undefined') UI.notify(lang==='en' ? '⚠️ Not enough in stock.' : '⚠️ Nemáš dost na skladě.', true);
                     return;
                 }
             }
-            item.requiredItems.forEach(req => Game.removeItem(req.id, req.qty));
+            item.requiredItems.forEach(req => InventoryManager.removeReq(req.id, req.qty));
 
             if (item.rewardGrose && typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
                 const rewardMult = (typeof ChroniconSystem !== 'undefined' && ChroniconSystem.getBuffs)

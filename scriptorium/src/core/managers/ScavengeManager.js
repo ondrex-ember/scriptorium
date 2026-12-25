@@ -814,6 +814,7 @@ const ScavengeManager = {
                     if (Math.random() < 0.15) Game.addItem('cut_stone', 1);
                     if (Math.random() < 0.05) Game.addItem('clay', 1);
                     if (_hasPalice && Math.random() < 0.05) Game.addItem('vapenec', 1);
+                    if (Math.random() < 0.05) Game.addItem('whetstone_rock', 1);
                 } else if (type === 'mine_iron_ore') {
                     const range = MINE_YIELD.mine_iron_ore[_tier] || MINE_YIELD.mine_iron_ore[5];
                     const qty = range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1));
@@ -821,6 +822,7 @@ const ScavengeManager = {
                     if (Math.random() < 0.20) Game.addItem('charcoal', 1);
                     if (Math.random() < 0.05) Game.addItem('rock', 2);
                     if (_hasPalice && Math.random() < 0.08) Game.addItem('vapenec', 1);
+                    if (Math.random() < 0.10) Game.addItem('whetstone_rock', 1);
                 } else if (type === 'quarry_limestone') {
                     const range = MINE_YIELD.quarry_limestone[_tier] || MINE_YIELD.quarry_limestone[5];
                     const qty = range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1));

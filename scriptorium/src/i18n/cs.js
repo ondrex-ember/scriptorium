@@ -1600,6 +1600,7 @@ const STRINGS_cs = {
     },
     // "Where to get it" in the item window (ItemGuide)
     itemGuide: {
+        alsoServes: 'Poslouží i',
         fromBed: 'ze sklizně nebo z odkvetlé rostliny: {plant}',
         layBrothers: 'Konvrši v dole',
         neighbours: 'Kraj — výměna se sousedy',
@@ -1624,6 +1625,7 @@ const STRINGS_cs = {
     },
     // Recipes on the Craft screen and in the workshops (RecipeView)
     recipeView: {
+        startedRock: 'Načatý kámen: {n}× brousek',
         search: 'Hledat…',
         searchHint: 'Hledat výrobek nebo surovinu',
         onlyCan: 'Jen co můžu',

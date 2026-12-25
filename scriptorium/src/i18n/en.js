@@ -2413,6 +2413,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
     },
     // "Where to get it" in the item window (ItemGuide)
     itemGuide: {
+        alsoServes: 'These serve as well',
         fromBed: 'from the harvest or the faded plant: {plant}',
         layBrothers: 'Lay brothers in the mine',
         neighbours: 'The Region — trade with the neighbours',
@@ -2437,6 +2438,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
     },
     // Recipes on the Craft screen and in the workshops (RecipeView)
     recipeView: {
+        startedRock: 'Started rock: {n}× whetstone',
         search: 'Search…',
         searchHint: 'Search a product or material',
         onlyCan: 'Only what I can make',

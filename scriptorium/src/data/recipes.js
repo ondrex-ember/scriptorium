@@ -7,9 +7,11 @@ const RecipesDB = [
   { id: "fiber_from_nettle", output: "fiber", qty: 3, req: { "nettle": 1 }, cat: "craft" },
   { id: "fiber_from_grass", output: "fiber", qty: 1, req: { "grass": 5 }, cat: "craft" },
   { id: "fiber_from_cannabis", output: "fiber", qty: 5, req: { "cannabis": 1 }, cat: "craft" },
-  // Alternativní cesta k provazu z konopného vlákna (tech_susarna řetězec
-  // beze změny) — kvalitnější surovina, méně kusů na výsledek.
-  { id: "rope_hemp", output: "rope", qty: 1, req: { "hemp_fiber": 1 }, cat: "craft" },
+  // hemp-whetstone-flour-mrd-2026-12-25: hemp -> fibre -> a stronger rope, a grade above
+  // the plain one. Untwisted it gives two plain ropes, so it never gets stuck in the stores.
+  { id: "hemp_fiber", output: "hemp_fiber", qty: 3, req: { "cannabis": 1, "water": 1 }, cat: "craft" },
+  { id: "strong_rope", output: "strong_rope", qty: 1, req: { "hemp_fiber": 3 }, cat: "craft" },
+  { id: "rope_from_strong_rope", output: "rope", qty: 2, req: { "strong_rope": 1 }, cat: "craft" },
   // hunting-ladder-catalog-mrd v0.3 (L2, 16.10.2026): own-made snare, unlocked by
   // tech_laquei. Cost ~3.5 g vs 5 g at the Hunter (ratio ~0.7, [hypotéza], tuned in L5a).
   { id: "snare", output: "snare", qty: 1, req: { "rope": 1, "stick": 1 }, cat: "craft", locked: true, desc: "Smyčka z provazu na ohnuté větvi.", desc_en: "A rope noose on a bent branch." },
@@ -937,15 +939,15 @@ const RecipesDB = [
 
   // Whetstone — craft + alternativní oprava železných nástrojů (nespotřebovává iron_tongs, vlastní pool 3 použití)
   { id: "whetstone", output: "whetstone", qty: 4, req: { whetstone_rock: 1 }, cat: "stone", desc: "Z brusného kamene vybroušeny čtyři brousky.", desc_en: "Four whetstones honed from the rock." },
-  { id: "repair_iron_axe_whetstone", output: "iron_axe", qty: 1, req: { worn_iron_axe: 1 }, toolReq: [{ item: "whetstone" }], cat: "iron", locked: true, desc: "Nabroušení sekerky obtahovacím kamenem.", desc_en: "Hone the axe with a whetstone." },
-  { id: "repair_iron_knife_whetstone", output: "iron_knife", qty: 1, req: { worn_iron_knife: 1 }, toolReq: [{ item: "whetstone" }], cat: "iron", locked: true, desc: "Nabroušení nože obtahovacím kamenem.", desc_en: "Hone the knife with a whetstone." },
-  { id: "repair_iron_spade_whetstone", output: "iron_spade", qty: 1, req: { worn_iron_spade: 1 }, toolReq: [{ item: "whetstone" }], cat: "iron", locked: true, desc: "Nabroušení rýče obtahovacím kamenem.", desc_en: "Hone the spade with a whetstone." },
-  { id: "repair_iron_scythe_whetstone", output: "iron_scythe", qty: 1, req: { worn_iron_scythe: 1 }, toolReq: [{ item: "whetstone" }], cat: "iron", locked: true, desc: "Nabroušení kosy obtahovacím kamenem.", desc_en: "Hone the scythe with a whetstone." },
-  { id: "repair_iron_sickle_whetstone", output: "iron_sickle", qty: 1, req: { worn_iron_sickle: 1 }, toolReq: [{ item: "whetstone" }], cat: "iron", locked: true, desc: "Nabroušení srpu obtahovacím kamenem.", desc_en: "Hone the sickle with a whetstone." },
-  { id: "repair_iron_flail_whetstone", output: "iron_flail", qty: 1, req: { worn_iron_flail: 1 }, toolReq: [{ item: "whetstone" }], cat: "iron", locked: true, desc: "Nabroušení cepu obtahovacím kamenem.", desc_en: "Hone the flail with a whetstone." },
-  { id: "repair_iron_shovel_whetstone", output: "iron_shovel", qty: 1, req: { worn_iron_shovel: 1 }, toolReq: [{ item: "whetstone" }], cat: "iron", locked: true, desc: "Nabroušení lopaty obtahovacím kamenem.", desc_en: "Hone the shovel with a whetstone." },
-  { id: "repair_iron_saw_whetstone", output: "iron_saw", qty: 1, req: { worn_iron_saw: 1 }, toolReq: [{ item: "whetstone" }], cat: "iron", locked: true, desc: "Nabroušení zubů pily obtahovacím kamenem.", desc_en: "Hone the saw teeth with a whetstone." },
-  { id: "repair_iron_pickaxe_whetstone", output: "iron_pickaxe", qty: 1, req: { worn_iron_pickaxe: 1 }, toolReq: [{ item: "whetstone" }], cat: "iron", locked: true, desc: "Nabroušení hrotu krumpáče obtahovacím kamenem.", desc_en: "Hone the pickaxe head with a whetstone." },
+  { id: "repair_iron_axe_whetstone", output: "iron_axe", qty: 1, req: { worn_iron_axe: 1 }, toolReq: [{ item: "whetstone" }, { item: "whetstone_rock" }], noFire: true, cat: "iron", locked: true, desc: "Nabroušení sekerky obtahovacím kamenem.", desc_en: "Hone the axe with a whetstone." },
+  { id: "repair_iron_knife_whetstone", output: "iron_knife", qty: 1, req: { worn_iron_knife: 1 }, toolReq: [{ item: "whetstone" }, { item: "whetstone_rock" }], noFire: true, cat: "iron", locked: true, desc: "Nabroušení nože obtahovacím kamenem.", desc_en: "Hone the knife with a whetstone." },
+  { id: "repair_iron_spade_whetstone", output: "iron_spade", qty: 1, req: { worn_iron_spade: 1 }, toolReq: [{ item: "whetstone" }, { item: "whetstone_rock" }], noFire: true, cat: "iron", locked: true, desc: "Nabroušení rýče obtahovacím kamenem.", desc_en: "Hone the spade with a whetstone." },
+  { id: "repair_iron_scythe_whetstone", output: "iron_scythe", qty: 1, req: { worn_iron_scythe: 1 }, toolReq: [{ item: "whetstone" }, { item: "whetstone_rock" }], noFire: true, cat: "iron", locked: true, desc: "Nabroušení kosy obtahovacím kamenem.", desc_en: "Hone the scythe with a whetstone." },
+  { id: "repair_iron_sickle_whetstone", output: "iron_sickle", qty: 1, req: { worn_iron_sickle: 1 }, toolReq: [{ item: "whetstone" }, { item: "whetstone_rock" }], noFire: true, cat: "iron", locked: true, desc: "Nabroušení srpu obtahovacím kamenem.", desc_en: "Hone the sickle with a whetstone." },
+  { id: "repair_iron_flail_whetstone", output: "iron_flail", qty: 1, req: { worn_iron_flail: 1 }, toolReq: [{ item: "whetstone" }, { item: "whetstone_rock" }], noFire: true, cat: "iron", locked: true, desc: "Nabroušení cepu obtahovacím kamenem.", desc_en: "Hone the flail with a whetstone." },
+  { id: "repair_iron_shovel_whetstone", output: "iron_shovel", qty: 1, req: { worn_iron_shovel: 1 }, toolReq: [{ item: "whetstone" }, { item: "whetstone_rock" }], noFire: true, cat: "iron", locked: true, desc: "Nabroušení lopaty obtahovacím kamenem.", desc_en: "Hone the shovel with a whetstone." },
+  { id: "repair_iron_saw_whetstone", output: "iron_saw", qty: 1, req: { worn_iron_saw: 1 }, toolReq: [{ item: "whetstone" }, { item: "whetstone_rock" }], noFire: true, cat: "iron", locked: true, desc: "Nabroušení zubů pily obtahovacím kamenem.", desc_en: "Hone the saw teeth with a whetstone." },
+  { id: "repair_iron_pickaxe_whetstone", output: "iron_pickaxe", qty: 1, req: { worn_iron_pickaxe: 1 }, toolReq: [{ item: "whetstone" }, { item: "whetstone_rock" }], noFire: true, cat: "iron", locked: true, desc: "Nabroušení hrotu krumpáče obtahovacím kamenem.", desc_en: "Hone the pickaxe head with a whetstone." },
 
   // ── KOVÁRNA — podkovy (kovarna-dilna-mrd.md v0.5, 30.8.2026) ────────────
   // Gate na storage.kovarna.tier žije v InventoryManager.craft(), ne tady

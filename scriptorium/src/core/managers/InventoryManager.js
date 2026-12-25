@@ -64,9 +64,10 @@ const InventoryManager = {
     },
     // O51 (winter small fixes MRD, approved 29 Nov 2026) and C1 (approved 30 Nov 2026): a recipe that asks for an item also
     // accepts the items listed here, taken after the item itself and in this order. A clean well yields only `spring_water`,
-    // so `water` accepts it; pond fish are fish, so `fish` accepts them (market carp first, pike last).
+    // so `water` accepts it; pond fish are fish, so `fish` accepts them (market carp first, pike last);
+    // the mill grinds flour of two grades, so `flour` accepts them, the lesser grade first.
     // These two helpers are the single place for the rule. Every other item is untouched.
-    REQ_ALTERNATIVES: { water: ['spring_water'], fish: ['carp', 'pstruh', 'uhor', 'stika'] },
+    REQ_ALTERNATIVES: { water: ['spring_water'], fish: ['carp', 'pstruh', 'uhor', 'stika'], flour: ['flour_2', 'flour_1'] },
     reqHave: function (id) {
         const inv = GameState.inventory;
         return (InventoryManager.REQ_ALTERNATIVES[id] || []).reduce((n, alt) => n + (inv[alt] || 0), inv[id] || 0);
@@ -187,7 +188,8 @@ const InventoryManager = {
         // 30.8.2026). Před postavením Kovárny beze změny (Fabrica/tech_kovarina
         // jede jako dřív, žádnej fire-gate).
         let _usedKovarnaFire = false;
-        if (r.cat === 'iron' && GameState.storage && GameState.storage.kovarna && GameState.storage.kovarna.built) {
+        // noFire: sharpening on a stone needs neither the smithy nor its fire.
+        if (r.cat === 'iron' && !r.noFire && GameState.storage && GameState.storage.kovarna && GameState.storage.kovarna.built) {
             if (typeof CellariumSystem !== 'undefined') CellariumSystem._ensureKovarnaFurnace();
             const _furnace = GameState.storage.kovarna.furnace;
             const _gl = (GameState.settings && GameState.settings.language) || 'cs';
@@ -285,11 +287,14 @@ const InventoryManager = {
         if ((r.output === 'candle' || r.output === 'torch_tallow' || r.output === 'candle_tallow') && typeof ChroniconSystem !== 'undefined' && ChroniconSystem.getBuffs) {
             _tallowDiscount = ChroniconSystem.getBuffs().tallowCostDiscount || 0;
         }
+        // A started whetstone rock gives fewer whetstones, one less for each sharpening done with it.
+        const _fromRock = r.id === 'whetstone' ? InventoryManager.whetstonesLeft() : 0;
         for (let [item, amt] of Object.entries(r.req)) {
             if (amt <= 0) continue;
             if (_tallowDiscount > 0 && (item === 'fat' || item === 'tallow') && Math.random() < _tallowDiscount) continue; // vrácena zdarma
             InventoryManager.removeReq(item, amt);
         }
+        if (_fromRock && GameState.toolUses) delete GameState.toolUses.whetstone_rock;
         if (_foundTool && r.toolWear !== 0) InventoryManager.useToolCharge(_foundTool.item);   // toolWear 0: the tool only has to be at hand
 
         // Voda na kalení — minimální spotřeba, jen když se kovalo u hořící
@@ -312,7 +317,7 @@ const InventoryManager = {
         }
 
         // ========== NEW: Apply canonical hours crafting buff ==========
-        let craftQty = r.qty;
+        let craftQty = _fromRock || r.qty;
         if (typeof CanonicalHours !== 'undefined') {
             const mult = CanonicalHours.getCraftingSpeedMultiplier();
             if (mult > 1.0) {
@@ -956,6 +961,12 @@ const InventoryManager = {
             }
         });
         Game.save();
+    },
+
+    // Whetstones in the rock at hand (the started piece comes first)
+    whetstonesLeft: function () {
+        const left = GameState.toolUses && GameState.toolUses.whetstone_rock;
+        return left === undefined ? ItemsDB.whetstone_rock.maxUses : left;
     },
 
     // ─── TOOL USES SYSTÉM ──────────────────────────────────────────────────────

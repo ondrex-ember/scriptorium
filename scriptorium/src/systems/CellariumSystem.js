@@ -222,6 +222,8 @@ const CellariumSystem = {
     book_binding: 25,
     // Varhany — Heinrich Traxdorf (fixed price, prodej jen přes NPC modal)
     organ: 600,
+    // Below the Stonemason's 12 g even with every selling bonus, so buying from him to resell never pays.
+    whetstone: 8,
     // kocarnictvi-mrd (19.9.2026) — Kolárna Tier 3+, cena mirror
     // CommitmentsSystem.js zakázky 'kocar_pro_vrchnost' (900g).
     carriage: 900,

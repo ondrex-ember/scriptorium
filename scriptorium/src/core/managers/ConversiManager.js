@@ -594,6 +594,10 @@ const ConversiManager = {
                         Game.addItem(bonusId, 1);
                         yieldTxt += ' + 1× ' + bonusId;
                     }
+                    if (Math.random() < 0.10) {
+                        Game.addItem('whetstone_rock', 1);
+                        yieldTxt += ' + 1× ' + iName('whetstone_rock');
+                    }
                     // Vlna 1 (media-materia-konsolidace.md §3) — základní kovy častější
                     // než vzácné minerály nahoře, samostatný roll.
                     if (Math.random() < 0.4) {

@@ -32,13 +32,13 @@ const ItemSources = {
         resin_harvest: ['resin', 'bark', 'linden_blossom', 'viticis_baco', 'hop_rhizome_wild', 'resin_spruce', 'resin_pine'],
         wild_beekeeping: ['honey', 'beeswax', 'bee_bread'],
         yard_cleanup: ['scraps', 'feather_hen', 'wool', 'egg', 'pollen', 'bone', 'rags', 'zrezly_kotlik'],
-        well_water: ['water'],
+        well_water: ['water', 'spring_water'],
     },
 
     // ScavengeManager.scavenge, expeditions of the Mine tab
     mines: {
-        quarry_stone: ['rock', 'cut_stone', 'clay', 'vapenec'],
-        mine_iron_ore: ['iron_ore', 'charcoal', 'rock', 'vapenec'],
+        quarry_stone: ['rock', 'cut_stone', 'clay', 'vapenec', 'whetstone_rock'],
+        mine_iron_ore: ['iron_ore', 'charcoal', 'rock', 'vapenec', 'whetstone_rock'],
         quarry_limestone: ['vapenec'],
         mine_antimony_ore: ['antimony'],
         mine_cinnabar: ['cinnabar'],
@@ -71,8 +71,8 @@ const ItemSources = {
         { tab: 'piscina', label: 'garden.tabPiscina', tech: 'tech_piscina', items: ['fish', 'carp'] },
     ],
 
-    // ConversiManager, a lay brother sent to the mine: what no one else brings
-    layBrothersMine: ['vitriol', 'malachite', 'sal_petrae', 'arsenicum'],
+    // ConversiManager, a lay brother sent to the mine: his rare finds
+    layBrothersMine: ['whetstone_rock', 'vitriol', 'malachite', 'sal_petrae', 'arsenicum'],
 
     // ScavengeManager._dressDrops: caught small game
     smallGame: ['meat', 'fat', 'scraps', 'bone', 'squirrel_pelt'],
