@@ -1488,13 +1488,18 @@ const SaeculumSystem = {
   // GUI: panel místo modalu (schváleno) — klik na dlaždici otevře obchodní panel uvnitř tabu
   openContact: function (id) {
     if (!GameState.ui) GameState.ui = {};
+    this._clientelaRememberScroll(document.querySelector('.clientela-root .npc-roster'));
     GameState.ui.clientelaContact = (GameState.ui.clientelaContact === id) ? null : id;
+    this._clientelaTradeView = 'offer';
     this.switchEntity('clientela');
+    this._clientelaAfterRender(GameState.ui.clientelaContact ? '.npc-back' : '.npc-card');
   },
 
   closeContact: function () {
     if (GameState.ui) GameState.ui.clientelaContact = null;
+    this._clientelaTradeView = 'offer';
     this.switchEntity('clientela');
+    this._clientelaAfterRender('.npc-card');
   },
 
   // M2: nákup od kontaktu — denní stock, vztah +1/nákupní akce
@@ -1651,60 +1656,114 @@ const SaeculumSystem = {
     this.switchEntity('clientela');
   },
 
+  // Clientela v0.2 — NPC directory. Identical unlock conditions as the original chips.
+  _clientelaUnlocked: function (id) {
+    const c = ContactsDB[id];
+    if (!c || id === 'stationarius') return false;
+    const researched = GameState.researchedTechs || [];
+    return (!c.unlockTech || researched.includes(c.unlockTech))
+      && (!c.unlockBook || (GameState.library && GameState.library.readBooks && GameState.library.readBooks.includes(c.unlockBook)))
+      && (!c.unlockContact || ((GameState.contactRelation || {})[c.unlockContact.id] || 0) >= c.unlockContact.minRelation);
+  },
+
+  // Reusable presentation primitive; unknown/future NPCs retain their original icon.
+  _npcPortrait: function (id, icon) {
+    const ids = ['chirurgus','syrar','mlynar','vinar','innkeeper','kovar','zvonar','tkadlec',
+      'voskar','lovec','sklar','kamenik','klenotnik','giacomo','rybar','truhlar'];
+    return ids.includes(id)
+      ? `<span class="npc-portrait" data-npc-art="${id}" aria-hidden="true"></span>`
+      : `<span class="npc-portrait npc-portrait-fallback" aria-hidden="true">${icon || '👤'}</span>`;
+  },
+
+  // UI-only state: no changes to saves, economy, NPC identity or progression.
+  _clientelaTradeView: 'offer',
+  _clientelaScroll: 0,
+
+  selectClientelaTradeView: function (view) {
+    if (!['offer','buyback','service'].includes(view)) return;
+    const panel = document.querySelector('.clientela-root .npc-profile');
+    if (!panel || !panel.querySelector('[data-trade-tab="' + view + '"]')) return;
+    this._clientelaTradeView = view;
+    panel.dataset.tradeView = view;
+    panel.querySelectorAll('[data-trade-tab]').forEach(btn =>
+      btn.setAttribute('aria-pressed', String(btn.dataset.tradeTab === view)));
+  },
+
+  _clientelaRememberScroll: function (el) {
+    if (el) this._clientelaScroll = el.scrollTop;
+  },
+
+  _clientelaAfterRender: function (focusTarget) {
+    const root = document.querySelector('.clientela-root');
+    if (!root) return;
+    const roster = root.querySelector('.npc-roster');
+    if (roster && roster.scrollHeight > roster.clientHeight) roster.scrollTop = this._clientelaScroll || 0;
+    if (focusTarget && root.clientWidth <= 760) {
+      const target = root.querySelector(focusTarget);
+      if (target) {
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'start',behavior:'auto'});
+      }
+    }
+  },
+
   renderClientela: function () {
     const lang = (GameState.settings && GameState.settings.language) || 'cs';
-    const activeContact = GameState.ui && GameState.ui.clientelaContact;
+    const candidate = GameState.ui && GameState.ui.clientelaContact;
+    // Stationarius has a separate route in LibrarySystem. Never show a stale or locked contact here.
+    const activeContact = candidate && this._clientelaUnlocked(candidate) ? candidate : null;
     const rel = GameState.contactRelation || {};
-    const researched = GameState.researchedTechs || [];
+    const ids = Object.keys(ContactsDB).filter(id => id !== 'stationarius');
+    const known = ids.filter(id => this._clientelaUnlocked(id)).length;
 
-    let h = `<div style="margin-bottom:16px; background:rgba(0,0,0,0.03); border-radius:8px; border-left:3px solid var(--accent-gold); padding:12px 14px;">`;
-    h += `<div style="font-weight:bold; font-size:0.92rem; margin-bottom:4px;">🤝 ${lang === 'en' ? 'Clientela — contacts beyond the walls' : 'Clientela — kontakty za zdmi kláštera'}</div>`;
-    h += `<div style="font-size:0.72rem; opacity:0.65; margin-bottom:12px;">${lang === 'en'
-      ? 'Craftsmen and traders of the region. Good relations open better prices than the market.'
-      : 'Řemeslníci a obchodníci kraje. Dobré vztahy otevřou lepší ceny než trh.'}</div>`;
-
-    h += `<div style="display:flex; flex-wrap:wrap; gap:6px;">`;
-    Object.keys(ContactsDB).forEach(id => {
-      if (id === 'stationarius') return; // vlastní vstup v Knihovně, ne tady
+    let h = `<section class="clientela-root${activeContact ? ' has-contact' : ''}">
+      <header class="clientela-heading">
+        <div><h3>Clientela</h3><p>${lang === 'en'
+          ? 'Craftsmen and traders of the region. Good relations open better prices than the market.'
+          : 'Řemeslníci a obchodníci kraje. Dobré vztahy otevřou lepší ceny než trh.'}</p></div>
+        <span class="npc-discovered">${lang === 'en' ? 'Known contacts' : 'Známé kontakty'} <b>${known}/${ids.length}</b></span>
+      </header>
+      <div class="clientela-layout"><div class="npc-directory">
+        <div class="npc-roster" role="group" aria-label="${lang === 'en' ? 'Contacts' : 'Kontakty'}" onscroll="SaeculumSystem._clientelaRememberScroll(this)">`;
+    ids.forEach(id => {
       const c = ContactsDB[id];
-      const unlocked = (!c.unlockTech || researched.includes(c.unlockTech))
-        && (!c.unlockBook || (GameState.library && GameState.library.readBooks && GameState.library.readBooks.includes(c.unlockBook)))
-        && (!c.unlockContact || ((GameState.contactRelation || {})[c.unlockContact.id] || 0) >= c.unlockContact.minRelation);
-      const r = Math.min(100, Math.round(rel[id] || 0));
-      if (unlocked) {
+      if (this._clientelaUnlocked(id)) {
+        const r = Math.max(0, Math.min(100, Math.round(rel[id] || 0)));
         const isActive = id === activeContact;
-        // giacomo-prezence-audit (7.8.2026): badge přímo na chipu — stejný
-        // princip jako zelená/červená tečka u tavern/shop/market (isEntityOpen).
         let presenceBadge = '';
         if (id === 'giacomo' && typeof CellariumSystem !== 'undefined') {
           const p = CellariumSystem.giacomoDaysLeft();
-          presenceBadge = p.present
-            ? ` <span style="color:#5a9a5a; font-size:0.6rem;" title="${lang === 'en' ? 'In port' : 'V přístavu'}">⚓${p.days}d</span>`
-            : ` <span style="color:#c55; font-size:0.6rem;" title="${lang === 'en' ? 'At sea' : 'Na moři'}">🌊${p.days}d</span>`;
+          presenceBadge = `<span class="npc-presence ${p.present ? 'is-present' : 'is-away'}">${p.present ? '⚓' : '🌊'} ${p.present ? (lang === 'en' ? 'In port' : 'V přístavu') : (lang === 'en' ? 'At sea' : 'Na moři')} · ${p.days} d</span>`;
         }
-        h += `<div onclick="SaeculumSystem.openContact('${id}')" style="display:flex; align-items:center; gap:6px; padding:6px 10px; background:${isActive ? 'rgba(197,160,89,0.22)' : 'rgba(255,255,255,0.4)'}; border:${isActive ? '2px solid var(--accent-wax)' : '1px solid rgba(197,160,89,0.4)'}; border-radius:8px; cursor:pointer;">
-                <span style="font-size:1rem;">${c.icon}</span>
-                <span style="font-size:0.72rem; font-weight:bold;">${lang === 'en' ? c.name_en : c.name}</span>
-                <span style="font-size:0.62rem; opacity:0.6;">${r}%</span>${presenceBadge}
-              </div>`;
+        h += `<button type="button" class="npc-card${isActive ? ' is-active' : ''}" aria-pressed="${isActive}" onclick="SaeculumSystem.openContact('${id}')">
+          ${this._npcPortrait(id,c.icon)}
+          <span class="npc-card-copy">
+            <span class="npc-name">${lang === 'en' ? c.name_en : c.name}</span>
+            <span class="npc-rel-label"><span>${lang === 'en' ? 'Relation' : 'Vztah'}</span><b>${r}%</b></span>
+            <span class="npc-relation" role="meter" aria-label="${lang === 'en' ? 'Relation' : 'Vztah'}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r}"><i class="${r >= 75 ? 'high' : r >= 40 ? 'mid' : ''}" style="width:${r}%"></i></span>
+            ${presenceBadge}
+          </span>
+        </button>`;
       } else {
-        h += `<div style="display:flex; align-items:center; gap:6px; padding:6px 10px; background:rgba(0,0,0,0.04); border:1px dashed rgba(197,160,89,0.35); border-radius:8px; opacity:0.55;">
-                <span style="font-size:1rem; filter:grayscale(1);">🔒</span>
-                <span style="font-size:0.72rem;">???</span>
-                <span onclick="event.stopPropagation(); SaeculumSystem.showContactLockHint('${id}')" title="?" style="font-size:0.6rem; cursor:pointer; opacity:0.85; border:1px solid rgba(197,160,89,0.5); border-radius:50%; width:14px; height:14px; display:inline-flex; align-items:center; justify-content:center; line-height:1;">❓</span>
-              </div>`;
+        h += `<button type="button" class="npc-card is-locked" onclick="SaeculumSystem.showContactLockHint('${id}')" aria-label="${lang === 'en' ? 'Unknown contact — unlock requirements' : 'Neznámý kontakt — podmínky odemčení'}">
+          <span class="npc-portrait npc-portrait-locked" aria-hidden="true">🔒</span>
+          <span class="npc-card-copy"><span class="npc-name">???</span>
+          <span class="npc-rel-label">${lang === 'en' ? 'Unlock requirements' : 'Jak odemknout'} · ?</span></span>
+        </button>`;
       }
     });
-    h += `</div></div>`;
-
-    if (activeContact && typeof ContactsDB !== 'undefined' && ContactsDB[activeContact]) {
-      h += this.renderContactPanel(activeContact);
+    h += '</div></div>';
+    if (activeContact) {
+      h += `<div class="npc-detail-wrap">
+        <button type="button" class="npc-back" onclick="SaeculumSystem.closeContact()">← ${lang === 'en' ? 'All contacts' : 'Všechny kontakty'}</button>
+        ${this.renderContactPanel(activeContact, true)}
+      </div>`;
     }
-    return h;
+    return h + '</div></section>';
   },
 
   // Obchodní panel kontaktu: hlavička + Nabídka | Výkup (+ Mola blok u Mlynáře od tier 3)
-  renderContactPanel: function (id) {
+  renderContactPanel: function (id, clientelaView = false) {
     const lang = (GameState.settings && GameState.settings.language) || 'cs';
     const c = ContactsDB[id];
     const r = Math.min(100, Math.round((GameState.contactRelation || {})[id] || 0));
@@ -1713,7 +1772,24 @@ const SaeculumSystem = {
       : a === 'church' ? (lang === 'en' ? 'Ecclesia (church)' : 'Ecclesia (církev)')
         : (lang === 'en' ? 'Schola (scholars)' : 'Schola (učenci)');
 
-    let h = `<div style="margin-bottom:16px; background:rgba(0,0,0,0.03); border-radius:8px; border-left:3px solid var(--accent-gold); padding:12px 14px;">`;
+    const hasService = id === 'chirurgus' || id === 'mlynar' || !!(c.glassOrders && Object.keys(c.glassOrders).length);
+    const tradeView = this._clientelaTradeView === 'service' && !hasService ? 'offer' : this._clientelaTradeView || 'offer';
+    let h;
+    if (clientelaView) {
+      h = `<div class="npc-profile" data-trade-view="${tradeView}">
+        <div class="npc-profile-heading">
+          ${this._npcPortrait(id,c.icon)}
+          <div class="npc-profile-copy">
+            <h4>${lang === 'en' ? c.name_en : c.name}</h4>
+            <p>${lang === 'en' ? c.desc_en : c.desc}</p>
+            <div class="npc-axis">🏛️ ${axisName(c.primaryAxis)}${c.secondaryAxis ? ` · ↳ ${lang === 'en' ? 'echo' : 'ozvěna'}: ${axisName(c.secondaryAxis.axis)}` : ''}</div>
+            <div class="npc-profile-relation"><span class="npc-rel-label"><span>🤝 ${lang === 'en' ? 'Relation' : 'Vztah'}</span><b>${r}/100</b></span>
+              <span class="npc-relation" role="meter" aria-label="${lang === 'en' ? 'Relation' : 'Vztah'}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r}"><i class="${r >= 75 ? 'high' : r >= 40 ? 'mid' : ''}" style="width:${r}%"></i></span>
+            </div>
+          </div>
+        </div><div class="npc-profile-body">`;
+    } else {
+    h = `<div style="margin-bottom:16px; background:rgba(0,0,0,0.03); border-radius:8px; border-left:3px solid var(--accent-gold); padding:12px 14px;">`;
     // Hlavička
     h += `<div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:10px;">
             <div style="font-size:2.2rem;">${c.icon}</div>
@@ -1731,6 +1807,8 @@ const SaeculumSystem = {
               </div>
             </div>
           </div>`;
+
+    }
 
     // giacomo-prezence-audit (7.8.2026): banner o přítomnosti — dřív se
     // zjišťovala jen při pokusu o nákup (chybová notify), teď vidět rovnou.
@@ -1752,25 +1830,21 @@ const SaeculumSystem = {
       }
     }
 
-    // 🩹 Chirurgus — hybrid hire, jedinej kontakt s touhle mechanikou
-    if (id === 'chirurgus') {
-      const hired = GameState.chirurgus && GameState.chirurgus.hired;
-      h += `<div style="margin-bottom:12px; padding:10px; background:rgba(197,160,89,0.08); border-radius:6px;">`;
-      if (hired) {
-        h += `<div style="font-size:0.8rem;">🩹 ${lang === 'en' ? 'In service of the monastery — 3 g/week.' : 'Slouží klášteru — 3 g/týden.'}</div>`;
-      } else if (r >= 30) {
-        h += `<button class="craft-btn" onclick="Game.hireChirurgus()">🩹 ${lang === 'en' ? 'Hire (3 g/week)' : 'Najmout (3 g/týden)'}</button>`;
-      } else {
-        h += `<div style="font-size:0.78rem; opacity:0.6; font-style:italic;">${lang === 'en' ? 'Needs relation 30+ to hire.' : 'Pro najmutí potřeba vztah 30+.'}</div>`;
-      }
-      h += `</div>`;
-    }
+    if (!clientelaView && id === "chirurgus") h += this._renderClientelaHire(lang,r);
 
+    if (clientelaView) {
+      const tabs = [['offer',lang === 'en' ? 'Offer' : 'Nabídka'],
+        ['buyback',lang === 'en' ? 'Buying from you' : 'Výkup']];
+      if (hasService) tabs.push(['service',lang === 'en' ? 'Services' : 'Služby']);
+      h += `<div class="npc-trade-tabs" role="group" aria-label="${lang === 'en' ? 'Trade and services' : 'Obchod a služby'}">
+        ${tabs.map(([key,label]) => `<button type="button" data-trade-tab="${key}" aria-pressed="${tradeView === key}" onclick="SaeculumSystem.selectClientelaTradeView('${key}')">${label}</button>`).join('')}
+      </div>`;
+    }
     // Dva sloupce: Nabídka | Výkup
-    h += `<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; align-items:start;">`;
+    h += `<div class="npc-trade-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; align-items:start;">`;
 
     // 🛒 Nabídka (kontakt prodává hráči)
-    h += `<div><div style="font-size:0.7rem; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-gold); margin-bottom:8px; padding-bottom:4px; border-bottom:2px solid var(--accent-gold);">🛒 ${lang === 'en' ? 'HIS OFFER' : 'NABÍDKA'}</div>`;
+    h += `<div class="npc-trade-section" data-trade-section="offer"><div class="npc-section-title" style="font-size:0.7rem; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-gold); margin-bottom:8px; padding-bottom:4px; border-bottom:2px solid var(--accent-gold);">🛒 ${lang === 'en' ? 'HIS OFFER' : 'NABÍDKA'}</div>`;
     // giacomo-prezence-audit (7.8.2026): dřív zůstávala tlačítka aktivní i
     // když je na moři — klik skončil chybovou notify až po pokusu o nákup.
     // Teď rovnou jasná zpráva místo nefunkčního katalogu.
@@ -1786,13 +1860,13 @@ const SaeculumSystem = {
           const itemName = (typeof iName === 'function') ? iName(itemId) : itemId;
           // metallurgia-rara-mrd (21.9.2026) — tech zámek, mirror vztahového/reputačního níž.
           if (o.requiresTech && !(GameState.researchedTechs && GameState.researchedTechs.includes(o.requiresTech))) {
-            h += `<div style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:6px; opacity:0.5;">
+            h += `<div class="npc-trade-row" style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:6px; opacity:0.5;">
                   <span style="flex:1;">🔒 ${itemName} <span style="opacity:0.7; font-style:italic;">(${lang === 'en' ? 'requires knowledge' : 'vyžaduje poznání'})</span></span>
                 </div>`;
             return;
           }
           if (o.minRelation && r < o.minRelation) {
-            h += `<div style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:6px; opacity:0.5;">
+            h += `<div class="npc-trade-row" style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:6px; opacity:0.5;">
                   <span style="flex:1;">🔒 ${itemName} <span style="opacity:0.7; font-style:italic;">(${lang === 'en' ? 'from relation' : 'od vztahu'} ${o.minRelation})</span></span>
                 </div>`;
             return;
@@ -1803,7 +1877,7 @@ const SaeculumSystem = {
             const repVal = (GameState.persona && GameState.persona.reputation && GameState.persona.reputation[o.minReputation.axis]) || 0;
             if (repVal < o.minReputation.value) {
               const axisLabel = o.minReputation.axis === 'slechta' ? (lang === 'en' ? 'nobility' : 'šlechty') : o.minReputation.axis;
-              h += `<div style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:6px; opacity:0.5;">
+              h += `<div class="npc-trade-row" style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:6px; opacity:0.5;">
                     <span style="flex:1;">🔒 ${itemName} <span style="opacity:0.7; font-style:italic;">(${lang === 'en' ? 'from reputation with' : 'od pověsti u'} ${axisLabel} ${o.minReputation.value})</span></span>
                   </div>`;
               return;
@@ -1816,10 +1890,10 @@ const SaeculumSystem = {
           const priceLabel = discMult < 1
             ? `<span style="text-decoration:line-through; opacity:0.5;">${o.price}</span> ${unitPrice} g/${lang === 'en' ? 'pc' : 'ks'}`
             : `${unitPrice} g/${lang === 'en' ? 'pc' : 'ks'}`;
-          h += `<div style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:6px;">
+          h += `<div class="npc-trade-row" style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:6px;">
                 <span style="flex:1;">${itemName} <span style="opacity:0.6;">(${priceLabel} · ${lang === 'en' ? 'stock' : 'skladem'} ${left})</span></span>
-                <button class="craft-btn" style="padding:2px 8px; font-size:0.7rem;" ${left > 0 && grose >= unitPrice ? '' : 'disabled'} onclick="SaeculumSystem.buyFromContact('${id}','${itemId}',1)">×1</button>
-                <button class="craft-btn" style="padding:2px 8px; font-size:0.7rem;" ${left >= 5 && grose >= unitPrice * 5 ? '' : 'disabled'} onclick="SaeculumSystem.buyFromContact('${id}','${itemId}',5)">×5</button>
+                ${clientelaView ? '<span class="npc-actions">' : ''}<button class="craft-btn" style="padding:2px 8px; font-size:0.7rem;" ${left > 0 && grose >= unitPrice ? '' : 'disabled'} onclick="SaeculumSystem.buyFromContact('${id}','${itemId}',1)">×1</button>
+                <button class="craft-btn" style="padding:2px 8px; font-size:0.7rem;" ${left >= 5 && grose >= unitPrice * 5 ? '' : 'disabled'} onclick="SaeculumSystem.buyFromContact('${id}','${itemId}',5)">×5</button>${clientelaView ? '</span>' : ''}
               </div>`;
         });
       } else {
@@ -1829,7 +1903,7 @@ const SaeculumSystem = {
     }
 
     // 💰 Výkup (hráč prodává kontaktu)
-    h += `<div><div style="font-size:0.7rem; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-gold); margin-bottom:8px; padding-bottom:4px; border-bottom:2px solid var(--accent-gold);">💰 ${lang === 'en' ? 'BUYING FROM YOU' : 'VÝKUP'} <span style="opacity:0.6; font-weight:normal; text-transform:none;">(+${Math.round((this.contactPriceMult(id) - 1) * 100)} % ${lang === 'en' ? 'over market' : 'nad trh'})</span></div>`;
+    h += `<div class="npc-trade-section" data-trade-section="buyback"><div class="npc-section-title" style="font-size:0.7rem; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-gold); margin-bottom:8px; padding-bottom:4px; border-bottom:2px solid var(--accent-gold);">💰 ${lang === 'en' ? 'BUYING FROM YOU' : 'VÝKUP'} <span style="opacity:0.6; font-weight:normal; text-transform:none;">(+${Math.round((this.contactPriceMult(id) - 1) * 100)} % ${lang === 'en' ? 'over market' : 'nad trh'})</span></div>`;
     const sbItems = c.sellBonus && c.sellBonus.items;
     // giacomo-vino-mrd (18.10.2026): mimo okno přítomnosti rovnou jasná zpráva (mirror sloupce Nabídka)
     if (id === 'giacomo' && typeof CellariumSystem !== 'undefined' && !CellariumSystem.isGiacomoPresent()) {
@@ -1870,11 +1944,11 @@ const SaeculumSystem = {
             ? `<span style="display:block; font-size:0.66rem; color:#5a9a5a;">🏺 +30 % (Cellarium Vini)</span>`
             : `<span style="display:block; font-size:0.66rem; opacity:0.5;">🏺 ${lang === 'en' ? '+30 % once Cellarium Vini is built' : '+30 % po postavení Cellarium Vini'}</span>`;
         }
-        h += `<div style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:6px;">
+        h += `<div class="npc-trade-row" style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:6px;">
                 <span style="flex:1;">${itemName} <span style="opacity:0.6;">(${lang === 'en' ? 'have' : 'máš'} ${have} · ${price} g/${lang === 'en' ? 'pc' : 'ks'})</span>${capLabel}${bonusTag}</span>
-                <button class="craft-btn" style="padding:2px 8px; font-size:0.7rem;" ${left > 0 ? '' : 'disabled'} onclick="SaeculumSystem.sellToContact('${id}','${itemId}',1)">×1</button>
+                ${clientelaView ? '<span class="npc-actions">' : ''}<button class="craft-btn" style="padding:2px 8px; font-size:0.7rem;" ${left > 0 ? '' : 'disabled'} onclick="SaeculumSystem.sellToContact('${id}','${itemId}',1)">×1</button>
                 <button class="craft-btn" style="padding:2px 8px; font-size:0.7rem;" ${left >= 5 ? '' : 'disabled'} onclick="SaeculumSystem.sellToContact('${id}','${itemId}',5)">×5</button>
-                <button class="craft-btn" style="padding:2px 8px; font-size:0.7rem;" ${left > 0 ? '' : 'disabled'} onclick="SaeculumSystem.sellToContact('${id}','${itemId}','all')">${lang === 'en' ? 'all' : 'vše'}</button>
+                <button class="craft-btn" style="padding:2px 8px; font-size:0.7rem;" ${left > 0 ? '' : 'disabled'} onclick="SaeculumSystem.sellToContact('${id}','${itemId}','all')">${lang === 'en' ? 'all' : 'vše'}</button>${clientelaView ? '</span>' : ''}
               </div>`;
       });
       if (!anyStock) h += `<div style="font-size:0.74rem; opacity:0.55; font-style:italic;">${lang === 'en' ? 'You have nothing he would buy right now.' : 'Nemáš teď nic, co by vykoupil.'}</div>`;
@@ -1885,9 +1959,14 @@ const SaeculumSystem = {
 
     h += `</div>`; // konec sloupců
 
+    if (clientelaView && hasService) {
+      h += '<div class="npc-service-section" data-trade-section="service">';
+      if (id === "chirurgus") h += this._renderClientelaHire(lang,r);
+    }
+
     // 🔮 Zakázky (V4/S2) — jen kontakt s glassOrders
     if (c.glassOrders && Object.keys(c.glassOrders).length) {
-      h += `<div style="margin-top:14px;"><div style="font-size:0.7rem; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-gold); margin-bottom:8px; padding-bottom:4px; border-bottom:2px solid var(--accent-gold);">🔮 ${lang === 'en' ? 'COMMISSIONS' : 'ZAKÁZKY'} <span style="opacity:0.6; font-weight:normal; text-transform:none;">(${lang === 'en' ? '50 % deposit' : '50 % záloha'})</span></div>`;
+      h += `<div class="npc-service-block" style="margin-top:14px;"><div class="npc-section-title" style="font-size:0.7rem; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-gold); margin-bottom:8px; padding-bottom:4px; border-bottom:2px solid var(--accent-gold);">🔮 ${lang === 'en' ? 'COMMISSIONS' : 'ZAKÁZKY'} <span style="opacity:0.6; font-weight:normal; text-transform:none;">(${lang === 'en' ? '50 % deposit' : '50 % záloha'})</span></div>`;
       const o = GameState.craftOrders && GameState.craftOrders[id];
       if (o) {
         const remH = Math.max(0, Math.ceil((o.readyAt - Date.now()) / 3600000));
@@ -1912,9 +1991,9 @@ const SaeculumSystem = {
           }
           const deposit = Math.ceil(ord.price / 2);
           const durTxt = ord.days ? (ord.days + ' d') : '48 h';
-          h += `<div style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:5px;">
+          h += `<div class="npc-trade-row" style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-bottom:5px;">
                   <span style="flex:1;">${itemName} <span style="opacity:0.6;">(${ord.price} g · ${lang === 'en' ? 'deposit' : 'záloha'} ${deposit} g · ${durTxt})</span></span>
-                  <button class="craft-btn" style="padding:2px 8px; font-size:0.7rem;" ${CellariumSystem.getGrose() >= deposit ? '' : 'disabled'} onclick="SaeculumSystem.orderFromContact('${id}','${key}')">${lang === 'en' ? 'Order' : 'Objednat'}</button>
+                  ${clientelaView ? '<span class="npc-actions">' : ''}<button class="craft-btn" style="padding:2px 8px; font-size:0.7rem;" ${CellariumSystem.getGrose() >= deposit ? '' : 'disabled'} onclick="SaeculumSystem.orderFromContact('${id}','${key}')">${lang === 'en' ? 'Order' : 'Objednat'}</button>${clientelaView ? '</span>' : ''}
                 </div>`;
         });
       }
@@ -1923,12 +2002,29 @@ const SaeculumSystem = {
 
     // Mola blok — Mlynář od tier 3 (integrace, mechanika sendToMill/collectFromMill beze změny)
     if (id === 'mlynar') {
-      h += `<div style="margin-top:14px;"><div style="font-size:0.7rem; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-gold); margin-bottom:8px; padding-bottom:4px; border-bottom:2px solid var(--accent-gold);">⚙️ ${t('saeculum.mola')}</div>`;
+      h += `<div class="npc-service-block" style="margin-top:14px;"><div class="npc-section-title" style="font-size:0.7rem; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-gold); margin-bottom:8px; padding-bottom:4px; border-bottom:2px solid var(--accent-gold);">⚙️ ${t('saeculum.mola')}</div>`;
       h += this.renderMolaInner();
       h += `</div>`;
     }
 
+    if (clientelaView && hasService) h += "</div>";
+    if (clientelaView) h += "</div>"; // npc-profile-body
     h += `</div>`;
+    return h;
+  },
+
+  _renderClientelaHire: function (lang,r) {
+    let h = "";
+    const hired = GameState.chirurgus && GameState.chirurgus.hired;
+      h += `<div style="margin-bottom:12px; padding:10px; background:rgba(197,160,89,0.08); border-radius:6px;">`;
+      if (hired) {
+        h += `<div style="font-size:0.8rem;">🩹 ${lang === 'en' ? 'In service of the monastery — 3 g/week.' : 'Slouží klášteru — 3 g/týden.'}</div>`;
+      } else if (r >= 30) {
+        h += `<button class="craft-btn" onclick="Game.hireChirurgus()">🩹 ${lang === 'en' ? 'Hire (3 g/week)' : 'Najmout (3 g/týden)'}</button>`;
+      } else {
+        h += `<div style="font-size:0.78rem; opacity:0.6; font-style:italic;">${lang === 'en' ? 'Needs relation 30+ to hire.' : 'Pro najmutí potřeba vztah 30+.'}</div>`;
+      }
+      h += `</div>`;
     return h;
   },
 
@@ -2059,6 +2155,7 @@ const SaeculumSystem = {
     const el = document.getElementById('saeculum-content');
     if (el) el.outerHTML = this.renderSaeculumContent();
     else this.renderSaeculumTab();
+    if (entityId === 'clientela') this._clientelaAfterRender();
     ViewMemory.mark('entity', entityId);
   },
 
