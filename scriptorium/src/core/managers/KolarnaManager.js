@@ -261,6 +261,7 @@ const KolarnaManager = {
         <button class="craft-btn" style="font-size:0.78rem;" ${haveCarriage < 1 ? 'disabled' : ''} onclick="Game.giftCarriageToAbbot()">🎁 ${lang === 'en' ? 'Present to the Abbot' : 'Darovat opatovi'}</button>
       </div>
       <div style="font-size:0.7rem; opacity:0.6; margin-top:6px; font-style:italic;">${lang === 'en' ? 'To sell a carriage, use the Market (Cellarium → Trh) or wait for a nobility commission (Zakázky).' : 'Prodej kočáru přes Trh (Cellarium → Trh), nebo počkej na zakázku od vrchnosti (Zakázky).'}</div>
+      <div style="font-size:0.76rem; opacity:0.75; margin-top:6px;">${t(AbbotAmbush.hasCarriage() ? 'abbotAmbush.carriageGiven' : 'abbotAmbush.carriageUse')}</div>
     </div>`;
 
         return h;
@@ -308,7 +309,9 @@ const KolarnaManager = {
             UI.notify(lang === 'en' ? '❌ No finished carriage to present.' : '❌ Žádný hotový kočár k darování.', true);
             return;
         }
+        if (AbbotAmbush.isCaptive()) { UI.notify(t('abbotAmbush.carriageLater'), true); return; }
         Game.removeItem('carriage', 1);
+        GameState.abbotCarriage = true; // AbbotAmbush: he may outrun an ambush
         if (!GameState.secrets) GameState.secrets = {};
         GameState.secrets.abbotFavor = (GameState.secrets.abbotFavor || 0) + 10;
         if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('abbot', 10);

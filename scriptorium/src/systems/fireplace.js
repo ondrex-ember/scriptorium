@@ -328,6 +328,7 @@ const FireplaceSystem = {
     },
 
     // Východní křídlo — čte existující systémy (render-only).
+    // Returns [east wing, hearthside]: the calendar and the environment have their own host.
     _renderDashboard: function() {
         const ds = (typeof DecaySystem !== 'undefined') ? DecaySystem : null;
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
@@ -396,7 +397,7 @@ const FireplaceSystem = {
             cal += `<div style="${row}"><span>⛪ ${t('fireplace.dashHora')}</span><strong>${ch.icon || ''} ${ch.name || ''}${bonus}</strong></div>`;
         }
         cal += `</div>`;
-        h += this._foculusFold(cal, 'calendar', typeof TimeSys !== 'undefined' && TimeSys.getPhase ? TimeSys.getPhase() : '');
+        let side = this._foculusFold(cal, 'calendar', typeof TimeSys !== 'undefined' && TimeSys.getPhase ? TimeSys.getPhase() : '');
 
         // ── Sekce Prostředí (počasí + forecast + kočka + myši) ──
         let env = `<div class="foculus-card fc-environment" style="${card}"><h4 style="margin:0 0 10px 0;color:var(--ink-primary);">${t('fireplace.dashEnviron')}</h4>`;
@@ -451,11 +452,26 @@ const FireplaceSystem = {
         if (fliesTxt) env += `<div style="display:flex;justify-content:space-between;"><span>🪰</span><span style="opacity:0.85;">${fliesTxt}</span></div>`;
 
         env += `</div>`;
-        h += this._foculusFold(env, 'environment', wtxt);
+        side += this._foculusFold(env, 'environment', wtxt);
 
         // Fireside rumours are no longer part of the dashboard — see _renderGossip()
         // (own container, rendered outside the 1 s innerHTML rebuild).
-        return h;
+        return [h, side];
+    },
+
+    // Desktop (three bays, --fc-wide in foculus-room.css): under the hearth. Narrower: the east
+    // wing, below the status. The host itself moves, so open panels stay open.
+    _placeHearthside: function() {
+        const side = document.getElementById('foculus-hearthside');
+        const hall = side && side.closest('.foculus-hall');
+        if (!hall || !hall.offsetWidth) return;
+        if (!this._hallWatch) {
+            this._hallWatch = new ResizeObserver(() => this._placeHearthside());
+            this._hallWatch.observe(hall);
+        }
+        const wide = getComputedStyle(hall).getPropertyValue('--fc-wide').trim() === '1';
+        const home = hall.querySelector(wide ? '.foculus-center' : '.foculus-east');
+        if (side.parentElement !== home) home.appendChild(side);
     },
 
     // ═══ Fireside rumours (banderole) ═══════════════════════════════════════
@@ -556,7 +572,7 @@ const FireplaceSystem = {
     _setHtml: function(el, html) {
         if (el._lastHtml === html) return;
         el._lastHtml = html;
-        // Only these two Foculus containers use this renderer. Reconcile native
+        // Only these three Foculus containers use this renderer. Reconcile native
         // details by stable key instead of replacing their state on every tick.
         const template = document.createElement('template');
         template.innerHTML = html;
@@ -1405,14 +1421,18 @@ const FireplaceSystem = {
 
         const techNotice = document.getElementById('foculus-tech-locked');
         const dash = document.getElementById('foculus-dashboard');
+        const hearthside = document.getElementById('foculus-hearthside');
         const teaEl = document.getElementById('foculus-tea');
         const incenseFold = document.getElementById('foculus-incense-fold');
 
         if (hasTech) {
             if (techNotice) techNotice.style.display = 'none';
             if (dash) {
-                this._setHtml(dash, this._renderDashboard());
-                dash.style.display = ''; // presentation is scoped to the east wing
+                const [wing, side] = this._renderDashboard();
+                this._setHtml(dash, wing);
+                this._setHtml(hearthside, side);
+                dash.style.display = hearthside.style.display = ''; // presentation is scoped to the CSS
+                this._placeHearthside();
             }
             if (teaEl) {
                 this._ensureTeaState();
@@ -1440,7 +1460,7 @@ const FireplaceSystem = {
             this._renderGossip();
         } else {
             if (techNotice) techNotice.style.display = 'block';
-            if (dash) dash.style.display = 'none';
+            if (dash) dash.style.display = hearthside.style.display = 'none';
             if (teaEl) teaEl.style.display = 'none';
             const gossipHost = document.getElementById('foculus-gossip');
             if (gossipHost) gossipHost.style.display = 'none';

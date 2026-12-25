@@ -324,6 +324,7 @@ const NotificationSystem = {
         house_request:       ()   => `HouseChapter.openRequest()`,
         wolf_season:         ()   => `WolfSystem.openEvent()`,
         haulage_raid:        (id) => `HaulageSystem.openRaid('${id}')`,
+        abbot_ambush:        ()   => `AbbotAmbush.openDecision()`,
         calendar_walpurgis:  ()   => `CalendarSystem.reopenWalpurgis()`,
         calendar_midsummer:  ()   => `CalendarSystem.reopenMidsummer()`,
         calendar_imbolc:     ()   => `CalendarSystem.reopenImbolc()`,
@@ -739,6 +740,11 @@ const NotificationSystem = {
     overflow-y: auto;
     flex: 1;
     min-height: 0;
+}
+/* Low screens: the buttons alone would push the text out of sight, so the whole window scrolls. */
+@media (max-height: 680px) {
+    .ns-modal-content { overflow-y: auto; }
+    .ns-modal-body { flex: none; overflow: visible; }
 }
 .ns-modal-footer {
     display: flex;

@@ -149,8 +149,10 @@ const PortaSystem = {
         OutgoingLettersDB.forEach(function (contact) {
             h += `<div style="margin-bottom:10px; padding:8px 10px; background:rgba(0,0,0,0.03); border-radius:8px;">
                 <div style="font-size:0.82rem; font-weight:bold; margin-bottom:6px;">${contact.icon} ${lang === 'en' ? contact.name_en : contact.name_cs}</div>`;
+            const held = contact.id === 'opat' && AbbotAmbush.isCaptive();
+            if (held) h += `<div style="font-size:0.76rem; opacity:0.75; font-style:italic;">⛓️ ${t('abbotAmbush.porta')}</div>`;
             contact.topics.forEach(function (topic) {
-                if (topic.hideIf && topic.hideIf()) return;
+                if (held || (topic.hideIf && topic.hideIf())) return;
                 const label = lang === 'en' ? topic.label_en : topic.label_cs;
                 const cost = topic.cost || {};
                 const canAfford = pigeonsAvailable >= (cost.pigeon || 0) && paper >= (cost.paper || 0) && ink >= (cost.ink || 0);
@@ -509,6 +511,10 @@ const PortaSystem = {
             choice.effect();
         } else if (Array.isArray(choice.effects)) {
             this._applyEffects(choice.effects);
+        } else {
+            // Reply to the player's own letter: a saved game keeps no functions, so take the effect from the DB.
+            const topic = OutgoingLettersDB.flatMap(c => c.topics).find(tp => letter.id.startsWith('reply_' + tp.id + '_'));
+            if (topic && topic.reply.effect) topic.reply.effect();
         }
 
         GameState.letters.readIds[letter.id] = true;

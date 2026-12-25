@@ -163,12 +163,13 @@ const AbbotSystem = {
         present: { icon: '🏠', name_cs: 'V klášteře', name_en: 'At the Monastery' },
         traveling: { icon: '🚶', name_cs: 'Na cestách', name_en: 'Traveling' },
         abbey: { icon: '🏛️', name_cs: 'V Olomouckém opatství', name_en: 'At the Olomouc Abbey' },
+        captive: { icon: '⛓️', name_cs: 'V zajetí', name_en: 'In Captivity' }, // AbbotAmbush only, never picked by the tick
     },
     LOCATION_TICK_DAYS: 3,
 
     // Hours the abbot needs to reply to a petition, by where he is when it is sent.
-    // Vacant see: the chapter answers for him.
-    REPLY_HOURS: { present: 6, abbey: 24, traveling: 48, vacant: 24 },
+    // Vacant see: the chapter answers for him. Captive: counted from his return (PetitionManager.replyAt).
+    REPLY_HOURS: { present: 6, abbey: 24, traveling: 48, vacant: 24, captive: 6 },
 
     _replyPlace: function () {
         return this._isVacant() ? 'vacant' : (GameState.abbotLocation || 'present');
@@ -228,6 +229,7 @@ const AbbotSystem = {
 
     locationTick: function () {
         if (!GameState.abbotLocation) GameState.abbotLocation = 'present';
+        if (AbbotAmbush.tick()) return;
         const now = Date.now();
         const dayMs = 24 * 60 * 60 * 1000;
         if (!GameState.abbotLocationNextTick) {
@@ -241,6 +243,7 @@ const AbbotSystem = {
         if (newLoc === GameState.abbotLocation) return; // beze změny, žádná notifikace navíc
         const leaving = GameState.abbotLocation === 'present';
         GameState.abbotLocation = newLoc;
+        if (newLoc === 'traveling') AbbotAmbush.onDeparture();
         this.renderPill();
 
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
@@ -398,6 +401,7 @@ const AbbotSystem = {
 
         GameState.secrets = GameState.secrets || {};
         GameState.secrets.abbotFavor = this._successionFavorSeed();
+        AbbotAmbush.cancel(); // whoever was held, the new abbot is not
         GameState.abbotLocation = 'present';
         GameState.knownAbbotId = newAbbotId;
 
@@ -657,13 +661,13 @@ const AbbotSystem = {
         el.innerHTML = `
             <div style="background:rgba(197,160,89,0.07); border:2px double rgba(197,160,89,0.4); border-radius:10px; padding:16px 18px; margin-bottom:16px;">
                 <div style="font-size:0.72rem; opacity:0.6; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:10px; text-align:center;">${this.MONASTERY_NAME_LAT}</div>
-                ${this._isVacant() ? `<div style="font-size:0.85rem; text-align:center; padding:8px 12px; margin-bottom:12px; border-radius:6px; background:rgba(192,57,43,0.10);">🕯️ ${t(this._playerIsPrior() ? 'abbotTab.vacantPlayer' : 'abbotTab.vacantPrior').replace('{name}', c.deputyName)}</div>` : ''}
+                ${this._isVacant() ? `<div style="font-size:0.85rem; text-align:center; padding:8px 12px; margin-bottom:12px; border-radius:6px; background:rgba(192,57,43,0.10);">🕯️ ${t(this._playerIsPrior() ? 'abbotTab.vacantPlayer' : 'abbotTab.vacantPrior').replace('{name}', c.deputyName)}</div>` : AbbotAmbush.cardHtml()}
                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; align-items:flex-start;">
                     ${this._portraitFrame(c.portraitUrl)}
                     <div style="flex:1 1 220px;">
                         <div style="font-size:1.05rem; font-weight:bold;">${c.name}</div>
                         <div style="font-size:0.76rem; opacity:0.65; margin-bottom:4px;">${isCs ? 'nar.' : 'b.'} ${c.born} — ${isCs ? ordinal + '. opat, od' : ordinal + 'th abbot, since'} ${c.since}</div>
-                        ${this._isVacant() ? '' : `<div style="font-size:0.78rem; margin-bottom:4px;">${this.LOCATIONS[GameState.abbotLocation || 'present'].icon} ${isCs ? this.LOCATIONS[GameState.abbotLocation || 'present'].name_cs : this.LOCATIONS[GameState.abbotLocation || 'present'].name_en} <span style="opacity:0.65;">— ${t('abbotReply.card').replace('{h}', this.replyHours())}</span></div>`}
+                        ${this._isVacant() ? '' : `<div style="font-size:0.78rem; margin-bottom:4px;">${this.LOCATIONS[GameState.abbotLocation || 'present'].icon} ${isCs ? this.LOCATIONS[GameState.abbotLocation || 'present'].name_cs : this.LOCATIONS[GameState.abbotLocation || 'present'].name_en} <span style="opacity:0.65;">— ${t(AbbotAmbush.isCaptive() ? 'abbotReply.cardCaptive' : 'abbotReply.card').replace('{h}', this.replyHours())}</span></div>`}
                         <div style="font-size:0.78rem; font-style:italic; color:#a08040;">„${c.motto}“ <span style="opacity:0.6;">— ${c.motto_en_gloss}</span></div>
                         <div style="font-size:0.78rem; margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
                             ${this.getCurrentTraits().map(tr => `<span style="background:rgba(197,160,89,0.15); border-radius:4px; padding:2px 8px;" title="${isCs ? tr.desc_cs : tr.desc_en}">${isCs ? tr.name_cs : tr.name_en}</span>`).join('')}

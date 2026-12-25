@@ -45,12 +45,17 @@ const MercenaryBattle = {
         hejtman:  { name: 'Hejtman', name_en: 'The Captain', role: 'velitel roty', role_en: 'commands the company', icon: '🚩', hp: 90, atk: 15, rally: true },
         paveznik: { name: 'Pavézník', name_en: 'The Pavise Bearer', role: 'kryje střelce', role_en: 'covers the crossbowman', icon: '🛡️', hp: 80, atk: 10 },
         strelec:  { name: 'Střelec', name_en: 'The Crossbowman', role: 'míří zpoza pavézy', role_en: 'aims from behind the pavise', icon: '🏹', hp: 44, atk: 12, crit: 0.32, guard: 'paveznik' },
+        // The abbot's kidnappers (AbbotAmbush) [hypothesis]
+        zeman:    { name: 'Zchudlý zeman', name_en: 'The Ruined Squire', role: 'víc dluhů než polí', role_en: 'more debts than fields', icon: '🧔', hp: 70, atk: 14 },
+        kusnik:   { name: 'Střelec', name_en: 'The Crossbowman', role: 'pálí od koní', role_en: 'shoots from by the horses', icon: '🏹', hp: 40, atk: 12, crit: 0.32 },
+        pacholek: { name: 'Pacholek', name_en: 'The Groom', role: 'sedlá koně', role_en: 'saddling the horses', icon: '🐎', hp: 48, atk: 11 },
     },
     // crit: chance of a critical hit; rally: may raise the attack of the others;
     // guard: cannot be attacked while an enemy of that type stands.
     // Pictures (optional): `img` of a type, `scene` of an encounter = path in public/. Without them the icon is shown.
 
-    // packs: possible groups of enemies; grose: reward range; items: half a chance of one of them
+    // packs: possible groups of enemies; grose: reward range; items: half a chance of one of them;
+    // shown: no reward here, only the picture of what the caller hands over; rounds: then the enemies ride off ('gone')
     ENCOUNTERS: {
         bandits: { packs: [['kapo', 'mazak'], ['kapo', 'mazak', 'speh']], grose: [20, 40], items: ['wild_leather', 'kovani'] },
         wagon:   { packs: [['kapo', 'mazak'], ['kapo', 'mazak', 'speh']], grose: [20, 40], items: ['wild_leather', 'kovani'] },
@@ -58,6 +63,7 @@ const MercenaryBattle = {
         company: { packs: [['hejtman', 'paveznik', 'strelec']], grose: [60, 80], items: [] },
         // The pelt is only shown here; WolfSystem hands it over together with the peace.
         wolves:  { shown: ['wolf_pelt'], noSurrender: true },
+        kidnappers: { packs: [['zeman', 'kusnik', 'pacholek']], shown: [], rounds: 6 },
     },
     PATROL_FATIGUE: 15,
     ITEM_DEFS: {
@@ -224,7 +230,7 @@ const MercenaryBattle = {
             .mb-result{text-align:center;padding:20px 0;}
             .mb-result .seal{font-size:56px;}
             .mb-result h1{font:600 clamp(26px,5vw,42px) 'Cinzel',serif;margin:10px 0;color:#f1d395;}
-            .mb-result.defeat h1{color:#cd7b70;} .mb-result.escape h1{color:#9db4aa;}
+            .mb-result.defeat h1{color:#cd7b70;} .mb-result.escape h1,.mb-result.gone h1{color:#9db4aa;}
             .mb-loot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0;}
             .mb-loot-card{background:linear-gradient(145deg,#392b1c,#211812);border:1px solid #9f7d46;padding:12px 16px;border-radius:4px;font-size:13px;}
             @media(max-width:620px){.mb-battlefield{grid-template-columns:1fr 24px 1fr;gap:6px;}.mb-versus{font-size:14px;padding-top:20px;}.mb-controls{grid-template-columns:1fr;}.mb-portrait{width:44px;}.mb-target-mark{top:-8px;background:#241b16;padding:0 4px;}}
@@ -298,11 +304,11 @@ const MercenaryBattle = {
         const lang = this._lang();
         const merc = this._party[1];
         const mercAlive = merc.hp > 0;
-        const scene = this.ENCOUNTERS[this._encounter].scene;
+        const { scene, rounds } = this.ENCOUNTERS[this._encounter];
         return `<div class="mb-panel" id="mb-battle">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
                 <h2 class="mb-h" style="font-size:22px;margin:0;">${this._text('battleTitle')}</h2>
-                <div class="mb-eyebrow">${lang === 'en' ? 'Round' : 'Kolo'} ${this._round}</div>
+                <div class="mb-eyebrow">${lang === 'en' ? 'Round' : 'Kolo'} ${this._round}${rounds ? ' / ' + rounds : ''}</div>
             </div>
             <div class="mb-battlefield ${scene ? 'scene' : ''}" ${scene ? `style="background-image:url('${scene}')"` : ''}>
                 <div class="mb-side">${this._party.map(p => this._fighter(p, false)).join('')}</div>
@@ -410,7 +416,7 @@ const MercenaryBattle = {
         setTimeout(() => {
             if (this._screen !== 'battle') return;
             if (!stun) { this._enemyTurn(); }
-            else { this._log('special', '✦', this._text('stunned')); this._round++; this._busy = false; this._planTurn(); this.render(); }
+            else { this._log('special', '✦', this._text('stunned')); this._round++; this._busy = false; if (this._rodeOff()) return; this._planTurn(); this.render(); }
         }, 700);
     },
 
@@ -441,8 +447,17 @@ const MercenaryBattle = {
         this._round++;
         this._busy = false;
         if (this._party.every(p => p.hp <= 0)) { this.lose(); return; }
+        if (this._rodeOff()) return;
         this._planTurn();
         this.render();
+    },
+
+    _rodeOff: function () {
+        const { rounds } = this.ENCOUNTERS[this._encounter];
+        if (!rounds || this._round <= rounds) return false;
+        this._loot = null;
+        this._result('gone');
+        return true;
     },
 
     escapeBattle: function () {
@@ -511,11 +526,7 @@ const MercenaryBattle = {
     _resultScreen: function () {
         const lang = this._lang();
         const k = this._resultKind;
-        const data = {
-            victory: ['✦', this._text('victory'), this._text('victoryText')],
-            defeat: ['☠', this._text('defeat'), this._text('defeatText')],
-            escape: ['↪', this._text('escape'), this._text('escapeText')],
-        }[k];
+        const data = [{ victory: '✦', defeat: '☠', escape: '↪', gone: '🐎' }[k], this._text(k), this._text(k + 'Text')];
         let lootHtml = '';
         if (this._loot) {
             const parts = !this._loot.grose ? [] : [`<div class="mb-loot-card">🪙 <b>${this._loot.grose}</b> ${lang === 'en' ? 'groats' : 'grošů'}</div>`];

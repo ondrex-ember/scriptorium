@@ -108,6 +108,7 @@ const JS_MAIN = [
     'src/systems/PortaSystem.js',
     'src/systems/CommitmentsSystem.js',
     'src/systems/AbbotSystem.js', // abbot-lineage-mrd (9.8.2026)
+    'src/systems/AbbotAmbush.js', // combat-encounters-mrd-2026-12-24 (S-2)
     'src/systems/HouseBonds.js',  // living-community-mrd-2026-12-24 (L-1)
     'src/systems/HouseVoices.js', // living-community-mrd-2026-12-24 (L-2)
     'src/systems/HouseChapter.js', // living-community-mrd-2026-12-24 (L-4, L-5)

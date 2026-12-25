@@ -20,7 +20,16 @@ const PetitionManager = {
     },
 
     replyAt: function (pet) {
-        return pet.replyAt || pet.submittedAt + 86400000;
+        const at = pet.replyAt || pet.submittedAt + 86400000;
+        // 1 = the Prior is deciding it right now (decideAsPrior)
+        return at !== 1 && AbbotAmbush.isCaptive() ? Math.max(at, AbbotAmbush.replyAfter()) : at;
+    },
+
+    // The abbot is coming back from captivity: what waited for him gets its new time.
+    holdUntilReturn: function () {
+        [GameState.abbotPetition, GameState.ubytovnaPetition, GameState.guildPhase0, GameState.guildPetition].forEach(queue => {
+            Object.values(queue || {}).filter(p => p && p.status === 'pending').forEach(p => { p.replyAt = this.replyAt(p); });
+        });
     },
 
     replyHoursLeft: function (pet) {
