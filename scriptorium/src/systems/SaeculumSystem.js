@@ -1716,13 +1716,19 @@ const SaeculumSystem = {
     const ids = Object.keys(ContactsDB).filter(id => id !== 'stationarius');
     const known = ids.filter(id => this._clientelaUnlocked(id)).length;
 
-    let h = `<section class="clientela-root${activeContact ? ' has-contact' : ''}">
-      <header class="clientela-heading">
-        <div><h3>Clientela</h3><p>${lang === 'en'
+    // Not a <header>: the game's global header selectors are sticky/fixed and
+    // have viewport-specific padding, height and z-index. This is room content.
+    let h = `<section class="clientela-root${activeContact ? ' has-contact' : ''}" aria-labelledby="clientela-title">
+      <div class="clientela-heading">
+        <div class="clientela-heading-art" aria-hidden="true"><img src="/ui/npc/clientela/market-header.webp" alt="" decoding="async" width="1200" height="480"></div>
+        <div class="clientela-heading-copy">
+          <h3 id="clientela-title">Clientela</h3>
+          <p>${lang === 'en'
           ? 'Craftsmen and traders of the region. Good relations open better prices than the market.'
-          : 'Řemeslníci a obchodníci kraje. Dobré vztahy otevřou lepší ceny než trh.'}</p></div>
-        <span class="npc-discovered">${lang === 'en' ? 'Known contacts' : 'Známé kontakty'} <b>${known}/${ids.length}</b></span>
-      </header>
+          : 'Řemeslníci a obchodníci kraje. Dobré vztahy otevřou lepší ceny než trh.'}</p>
+          <div class="npc-discovered"><span>${lang === 'en' ? 'Known contacts' : 'Známé kontakty'}</span><b>${known}/${ids.length}</b><span class="npc-discovery-track" aria-hidden="true"><i style="width:${ids.length ? Math.round(100 * known / ids.length) : 0}%"></i></span></div>
+        </div>
+      </div>
       <div class="clientela-layout"><div class="npc-directory">
         <div class="npc-roster" role="group" aria-label="${lang === 'en' ? 'Contacts' : 'Kontakty'}" onscroll="SaeculumSystem._clientelaRememberScroll(this)">`;
     ids.forEach(id => {
@@ -1755,7 +1761,7 @@ const SaeculumSystem = {
     h += '</div></div>';
     if (activeContact) {
       h += `<div class="npc-detail-wrap">
-        <button type="button" class="npc-back" onclick="SaeculumSystem.closeContact()">← ${lang === 'en' ? 'All contacts' : 'Všechny kontakty'}</button>
+        <button type="button" class="npc-back" onclick="SaeculumSystem.closeContact()"><span class="npc-back-arrow" aria-hidden="true">←</span><span>${lang === 'en' ? 'All contacts' : 'Všechny kontakty'}</span></button>
         ${this.renderContactPanel(activeContact, true)}
       </div>`;
     }

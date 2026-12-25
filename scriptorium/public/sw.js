@@ -1,9 +1,9 @@
 // ═══════════════════════════════════════════════════════
-// SCRIPTORIUM – Service Worker v5.43
+// SCRIPTORIUM – Service Worker v5.44
 // ⚠️  DŮLEŽITÉ: Při každém deploymentu zvyš číslo verze!
 //     Jinak uživatelé dostanou starý obsah z cache.
 // ═══════════════════════════════════════════════════════
-const CACHE_NAME = 'scriptorium-v5.43';
+const CACHE_NAME = 'scriptorium-v5.44';
 
 // Soubory cachované při instalaci (precache)
 const PRECACHE_ASSETS = [
