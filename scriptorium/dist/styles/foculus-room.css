@@ -1573,31 +1573,3 @@ body:is(.theme-dark,.theme-night) :is(#foculus-unlocked,#foculus-locked) {
     }
   }
 }
-
-/* ─── Foculus: correct occlusion of the vault rib's stone corbel ──────────
-   The wide chamber already contains the carved corbel in the foreground.
-   The added biforium must pass BEHIND it. Clip only the window-frame image
-   along the original corbel silhouette (1536 x 1024 chamber coordinates).
-   This reveals the existing, correctly lit stone without a new graphic,
-   while leaving the glass, shutters, weather and window hit target intact.
-   The portrait chamber and enlarged window modal have no such overlap. */
-@media (min-width:520.01px) {
-  @container foculus (min-width:520.01px) {
-    #foculus-stage .foculus-window-frame {
-      clip-path:polygon(
-        0 0, 100% 0, 100% 5.56%,
-        79.09% 5.83%, 78.27% 6.90%, 78.68% 9.59%,
-        80.71% 10.39%, 80.71% 12.27%, 81.53% 13.88%,
-        83.97% 14.68%, 85.19% 16.02%, 85.60% 18.44%,
-        84.99% 19.24%, 84.99% 20.85%, 86.41% 21.66%,
-        86.41% 23.27%, 87.63% 24.34%, 88.04% 25.41%,
-        88.85% 26.22%, 90.07% 26.49%, 91.29% 25.95%,
-        91.70% 24.88%, 92.92% 24.07%, 94.14% 23.54%,
-        94.14% 22.19%, 95.77% 21.39%, 96.58% 20.59%,
-        96.58% 19.51%, 95.36% 18.44%, 95.36% 16.02%,
-        96.99% 15.22%, 98.21% 14.41%, 100% 13.61%,
-        100% 100%, 0 100%
-      );
-    }
-  }
-}
