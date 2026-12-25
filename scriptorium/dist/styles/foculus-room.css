@@ -750,6 +750,9 @@ body:is(.theme-dark,.theme-night) :is(#foculus-unlocked,#foculus-locked) {
   min-width:0;
 }
 #foculus-unlocked #foculus-dashboard { display:block; }
+/* Calendar + environment: in the wing they continue the column below the status. */
+#foculus-unlocked #foculus-hearthside { margin-top:0;min-width:0; }
+#foculus-unlocked #foculus-hearthside > .foculus-fold + .foculus-fold { margin-top:8px!important; }
 #foculus-unlocked #foculus-tea > .foculus-fold + .foculus-fold,
 #foculus-unlocked #foculus-dashboard > .foculus-fold + .foculus-fold { margin-top:8px!important; }
 #foculus-unlocked .foculus-fold {
@@ -914,7 +917,16 @@ body:is(.theme-dark,.theme-night) :is(#foculus-unlocked,#foculus-locked) {
     gap:clamp(12px,1.4cqw,25px);
     padding-top:clamp(88px,10.4cqw,195px);
     padding-bottom:clamp(18px,2.2cqw,42px);
+    --fc-wide:1; /* read by FireplaceSystem._placeHearthside */
   }
+  /* Under the hearth: two equal panels, flush with the paper of the rumour scroll. */
+  #foculus-unlocked .foculus-center > #foculus-hearthside {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;
+    gap:clamp(12px,1.4cqw,25px);
+    margin-top:clamp(12px,1.4cqw,25px);
+  }
+  #foculus-unlocked .foculus-center > #foculus-hearthside > .foculus-fold { margin-top:0!important; }
+  #foculus-unlocked .foculus-center > #foculus-hearthside > .fc-environment { order:-1; }
   #foculus-unlocked .foculus-wing { margin-top:clamp(15px,4cqw,64px); }
   #foculus-unlocked .foculus-center { margin-top:clamp(0px,1cqw,18px); }
 }
