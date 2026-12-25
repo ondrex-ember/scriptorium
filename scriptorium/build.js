@@ -134,6 +134,7 @@ const JS_MAIN = [
     'src/games/sokoban.js',
     'src/games/RiskStack.js', // eventy-audit-mrd Fáze 3 — minihra pro lapkové
     'src/games/MercenaryBattle.js', // vyroba-stavby-mrd navazuje — žoldnéřská Fáze C
+    'src/systems/SubterraneumBridge.js', // subterraneum-scriptorium-bridge-gaps-2026-12-25 — hidden test, localhost only, writes nothing to the save
 
     // i18n — MUSÍ být před Game a UI
     'src/i18n/cs.js',               // Čeština (master)

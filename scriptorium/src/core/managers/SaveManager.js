@@ -308,6 +308,7 @@ const SaveManager = {
                 console.log('✅ Save loaded from localStorage');
                 SaveManager.syncTechUnlocks();
                 SaveManager.migratePortaTidingsFeed();
+                CellariumSystem.nameMercenary();
             }
         } catch (e) {
             console.error('❌ Load error (localStorage):', e);
@@ -362,6 +363,7 @@ const SaveManager = {
                     }
                     SaveManager.syncTechUnlocks();
                     SaveManager.migratePortaTidingsFeed();
+                    CellariumSystem.nameMercenary();
                     SaveManager._seedHistoricalGraves();
                     if (typeof UI !== 'undefined' && UI.renderAll) UI.renderAll();
                     // fireplace-idb-refresh-fix (9.8.2026): renderAll() nevolá

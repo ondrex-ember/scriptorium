@@ -2446,7 +2446,7 @@ const CellariumSystem = {
   MERCENARY_ARCHETYPES: [
     {
       id: 'strazce', icon: '🛡️',
-      name: 'Strážce stezky', name_en: 'Trail Guardian',
+      name: 'Hanuš', name_en: 'Hanuš', title: 'Strážce stezky', title_en: 'Trail Guardian',
       role: 'Ocel a odhodlání', role_en: 'Steel and resolve',
       desc: 'Vysoké zdraví a jistý úder. Umí podržet linii, když se stezka sevře.',
       desc_en: 'High health and a steady blow. Holds the line when the trail closes in.',
@@ -2454,7 +2454,7 @@ const CellariumSystem = {
     },
     {
       id: 'lovec', icon: '🏹',
-      name: 'Lovec stop', name_en: 'Trail Hunter',
+      name: 'Mařík', name_en: 'Mařík', title: 'Lovec stop', title_en: 'Trail Hunter',
       role: 'Tichý a přesný', role_en: 'Silent and precise',
       desc: 'Rychlý střelec s vyšší šancí na kritický zásah.',
       desc_en: 'A swift archer with a higher chance to land a critical hit.',
@@ -2462,13 +2462,20 @@ const CellariumSystem = {
     },
     {
       id: 'vedma', icon: '🌿',
-      name: 'Lesní vědma', name_en: 'Forest Seer',
+      name: 'Kunka', name_en: 'Kunka', title: 'Lesní vědma', title_en: 'Forest Seer',
       role: 'Čte znamení', role_en: 'Reads the signs',
       desc: 'Křehká, ale dokáže zvrátit souboj léčivým rituálem.',
       desc_en: 'Frail, but can turn the tide with a healing ritual.',
       hp: 85, atk: 14, ability: 'Rituál mízy: obnoví 24 HP.', ability_en: 'Sap ritual: restores 24 HP.',
     },
   ],
+
+  // A mercenary hired before they had names of their own carries the old title as his name.
+  nameMercenary: function () {
+    const m = GameState.mercenary;
+    const arch = m && !m.title && this.MERCENARY_ARCHETYPES.find(a => a.id === m.id);
+    if (arch) Object.assign(m, { name: arch.name, name_en: arch.name_en, title: arch.title, title_en: arch.title_en });
+  },
 
   hireMercenary: function (archId) {
     const lang = (GameState.settings && GameState.settings.language) || 'cs';
@@ -2487,6 +2494,7 @@ const CellariumSystem = {
     GameState.mercenary = {
       id: arch.id, icon: arch.icon,
       name: arch.name, name_en: arch.name_en,
+      title: arch.title, title_en: arch.title_en,
       role: arch.role, role_en: arch.role_en,
       hp: arch.hp, max: arch.hp, atk: arch.atk,
       ability: arch.ability, ability_en: arch.ability_en,
@@ -2496,9 +2504,9 @@ const CellariumSystem = {
       equipment: { weapon: 'dagger' },
       hiredAt: Date.now(),
     };
-    UI.notifyPanel('🛡️ ' + (lang === 'en' ? (arch.name_en + ' has joined as your mercenary.') : (arch.name + ' se přidal jako tvůj žoldnéř.')), 'success');
+    UI.notifyPanel('🛡️ ' + t('mercenaries.hired').replace('{name}', arch.name).replace('{title}', lang === 'en' ? arch.title_en : arch.title), 'success');
     Game.addKronikaEntry('important',
-      'Najat žoldnéř: ' + arch.name + '.', 'Mercenary hired: ' + arch.name_en + '.', 'Mercenarius conductus est.'
+      ...['cs', 'en'].map(l => tIn('mercenaries.chronicle', l).replace('{name}', arch.name).replace('{title}', l === 'en' ? arch.title_en : arch.title)), 'Mercenarius conductus est.'
     );
     HouseVoices.deed('mercenary');
     Game.save();
@@ -2535,7 +2543,7 @@ const CellariumSystem = {
     if (GameState.mercenary) {
       const m = GameState.mercenary;
       h += `<div style="padding:12px; background:rgba(90,154,90,0.08); border:1px solid rgba(90,154,90,0.4); border-radius:8px; font-size:0.85rem;">
-        ✅ ${lang === 'en' ? `You have already hired ${m.name_en}.` : `Už máš najatého žoldnéře: ${m.name}.`} ${lang === 'en' ? 'See him in Persona — Retinue.' : 'Najdeš ho v Persona — Družina.'}
+        ✅ ${t('mercenaries.already').replace('{name}', m.name).replace('{title}', lang === 'en' ? m.title_en : m.title)}
       </div>`;
       return h;
     }
@@ -2545,6 +2553,7 @@ const CellariumSystem = {
       h += `<div style="padding:14px; background:rgba(0,0,0,0.03); border:1px solid rgba(197,160,89,0.3); border-radius:8px;">
         <div style="font-size:1.8rem; text-align:center;">${a.icon}</div>
         <div style="font-weight:bold; text-align:center; margin-top:4px;">${lang === 'en' ? a.name_en : a.name}</div>
+        <div style="font-size:0.78rem; text-align:center;">${lang === 'en' ? a.title_en : a.title}</div>
         <div style="font-size:0.72rem; opacity:0.6; text-align:center; font-style:italic;">${lang === 'en' ? a.role_en : a.role}</div>
         <div style="font-size:0.75rem; opacity:0.8; margin:8px 0;">${lang === 'en' ? a.desc_en : a.desc}</div>
         <div style="font-size:0.75rem; display:flex; justify-content:space-between; opacity:0.8; margin-bottom:6px;">
