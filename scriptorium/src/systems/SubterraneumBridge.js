@@ -1,13 +1,15 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// SUBTERRANEUM BRIDGE — hidden test of the link to the dungeon game.
+// SUBTERRANEUM BRIDGE — expeditions to the dungeon game.
 // subterraneum-scriptorium-bridge-gaps-2026-12-25.md
 //
-// Hidden: five quick taps on the player's picture in Persona → Retinue show the entrance,
-// five more hide it again. Opens the dungeon in a full-screen frame, gives it an
-// expedition ID, a map and the hired man, takes over the result and LISTS it.
-// Nothing here writes to GameState; the open expedition lives under its own key.
+// The entrance is still hidden: five quick taps on the player's picture in Persona → Retinue
+// show it, five more hide it again. Opens the dungeon in a full-screen frame, sends the hired
+// man and the supplies down, takes over the result and credits it exactly once.
+// Everything lives in GameState.subterraneum, so it is saved together with the stores:
+//   { lastDay, open: { id, seed, source, man, mercName, tools, supplies, metallurgia } | null, lastId, found: { itemId: true } }
 //
 //   -> <dungeon>?expedition=<id>&seed=<n>&mercenary=<hanus|marik>&tools=<pickaxes>&metallurgia=<0|1>
+//                 &torches=<n>&bread=<n>&found=<unique pieces already owned>
 //   <- { type: 'subterraneum:result', result: { schema, expeditionId, outcome, items, grose, injuryDays, ... } }
 //      the dungeon's docs/scriptorium-receiver.md describes the result
 //   -> { type: 'subterraneum:ack', expeditionId }
@@ -15,7 +17,6 @@
 
 const SubterraneumBridge = {
 
-    KEY: 'scriptorium_subterraneum_test',
     SHOWN_KEY: 'scriptorium_subterraneum_shown',
     TAPS: 5,
     TAP_MS: 700,                                // longest pause between two taps
@@ -25,9 +26,13 @@ const SubterraneumBridge = {
     },
     MEN: { strazce: 'hanus', lovec: 'marik' },  // archetype -> name known to the dungeon
     MAX_ANTIMONY: 2,
+    FATIGUE: 15,
+    SUPPLIES: { torch_resin: 3, bread: 2 },     // taken from the stores, at most this many
+    UNIQUE: ['pavise', 'mail_shirt', 'silvered_sword', 'silver_ring', 'scapular', 'worn_iron_pickaxe'],   // each once per game
     PICKAXES: ['iron_pickaxe', 'stone_pickaxe', 'worn_iron_pickaxe'],   // open the breach at once
 
     _frame: null,
+    _opened: null,                              // { id, origin } of the expedition in the frame
 
     _taps: 0,
     _lastTap: 0,
@@ -48,56 +53,96 @@ const SubterraneumBridge = {
         PersonaSystem.render();
     },
 
-    // { id, seed, source, man, mercName, tools, metallurgia, done }
-    _load: function () {
-        try { return JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { return null; }
+    _state: function () {
+        if (!GameState.subterraneum) GameState.subterraneum = { lastDay: null, open: null, lastId: null, found: {} };
+        return GameState.subterraneum;
     },
-    _store: function (x) {
-        localStorage.setItem(this.KEY, JSON.stringify(x));
+    isOpen: function () {
+        return !!(GameState.subterraneum && GameState.subterraneum.open);
+    },
+
+    // Why no expedition can start now, '' when it can
+    _blocked: function () {
+        const merc = GameState.mercenary, say = key => t('subterraneum.' + key).replace('{name}', merc.name);
+        if (!(GameState.researchedTechs || []).includes('tech_conventual_spaces') && !GameState.oldCellarsFound) return say('needsTech');
+        if (!this.MEN[merc.id]) return say('onlyMen');
+        if (CellariumSystem.mercenaryAway()) return CellariumSystem.mercenaryAwayText();
+        if (HaulageSystem._escortBusy()) return say('withWagon');
+        if (this._state().lastDay === TimeSys.gameDateKey()) return say('doneToday');
+        if (!VigorSystem.canHeavy()) return say('tired').replace('{n}', VigorSystem.VIGOR_THRESHOLD_HEAVY);
+        return '';
+    },
+
+    _supplies: function () {
+        const out = {};
+        Object.keys(this.SUPPLIES).forEach(id => { out[id] = Math.min(this.SUPPLIES[id], Math.floor(GameState.inventory[id] || 0)); });
+        return out;
+    },
+    _names: function (items) {
+        return Object.keys(items).filter(id => items[id] > 0).map(id => `${iName(id)} ×${items[id]}`);
     },
 
     // Block in Persona → Retinue, on the mercenary's card
     renderEntry: function () {
-        if (!this.isVisible()) return '';
-        const merc = GameState.mercenary, open = this._load();
+        const open = this.isOpen();
+        if (!this.isVisible() && !open) return '';
         const btn = (call, label) => `<button class="craft-btn" style="margin:6px 6px 0 0;" onclick="SubterraneumBridge.${call}">${t('subterraneum.' + label)}</button>`;
+        const why = open ? '' : this._blocked();
         let body;
-        if (open && !open.done) body = btn('open()', 'resume') + btn('abandon()', 'abandon');
-        else if (!this.MEN[merc.id]) body = `<div>${t('subterraneum.onlyMen').replace('{name}', merc.name)}</div>`;
-        else if (HaulageSystem._escortBusy()) body = `<div>${t('subterraneum.withWagon').replace('{name}', merc.name)}</div>`;
+        if (open) body = btn('open()', 'resume') + btn('abandon()', 'abandon');
+        else if (why) body = `<div style="margin-top:6px;">${why}</div>`;
         else {
+            const taken = this._names(this._supplies());
             // The dungeon started from the author's own computer is of use only there
             const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-            body = (local ? btn("start('local')", 'startLocal') : '') + btn("start('pages')", local ? 'startPages' : 'start');
+            body = `<div style="margin-top:6px;">${taken.length ? t('subterraneum.supplies').replace('{list}', taken.join(', ')) : t('subterraneum.noSupplies')}</div>`
+                + (local ? btn("start('local')", 'startLocal') : '') + btn("start('pages')", local ? 'startPages' : 'start');
         }
         return `<div style="margin-top:12px; padding:10px; border:1px dashed rgba(197,160,89,0.5); border-radius:6px; font-size:0.8rem; line-height:1.45;">
-            <b>🕯️ ${t('subterraneum.entryTitle')}</b><div style="opacity:0.75;">${t('subterraneum.entryNote')}</div>${body}
+            <b>🕯️ ${t('subterraneum.entryTitle')}</b><div style="opacity:0.75;">${t('subterraneum.entryNote').replace('{f}', this.FATIGUE)}</div>${body}
         </div>`;
     },
 
     start: function (source) {
-        this._store({
+        if (this.isOpen() || !GameState.mercenary) return;
+        const why = this._blocked();
+        if (why) { UI.notify(why, true); PersonaSystem.render(); return; }
+        const st = this._state(), supplies = this._supplies();
+        st.open = {
             id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
             seed: 1 + Math.floor(Math.random() * 2000000000),
             source: source,
             man: this.MEN[GameState.mercenary.id],
             mercName: GameState.mercenary.name,
             tools: this.PICKAXES.filter(id => GameState.inventory[id] > 0).slice(0, 1),
+            supplies: supplies,
             metallurgia: (GameState.researchedTechs || []).includes('tech_metallurgia_rara'),
-            done: false,
-        });
+        };
+        st.lastDay = TimeSys.gameDateKey();
+        Object.keys(supplies).forEach(id => { if (supplies[id]) Game.removeItem(id, supplies[id]); });
+        VigorSystem.addFatigue(this.FATIGUE);
+        Game.save();
+        UI.renderAll();
         this.open();
     },
 
     abandon: function () {
-        if (!confirm(t('subterraneum.abandonConfirm'))) return;
-        localStorage.removeItem(this.KEY);
-        PersonaSystem.render();
+        NotificationSystem.modal({
+            icon: '🕯️', title: t('subterraneum.abandon'), text: t('subterraneum.abandonText'),
+            choices: [
+                { label: t('subterraneum.abandon'), type: 'danger', effect: () => {
+                    this._state().open = null;
+                    Game.save();
+                    PersonaSystem.render();
+                } },
+                { label: t('subterraneum.abandonKeep'), type: 'default', effect: () => {} },
+            ],
+        });
     },
 
     open: function () {
-        const x = this._load();
-        if (!x || this._frame) return;
+        if (!this.isOpen() || this._frame) return;
+        const st = this._state(), x = st.open;
         const el = document.createElement('div');
         el.id = 'subterraneum-overlay';
         el.style.cssText = 'position:fixed; inset:0; z-index:20000; display:flex; flex-direction:column; background:#0c0906;';
@@ -112,10 +157,12 @@ const SubterraneumBridge = {
         frame.allow = 'autoplay';
         frame.style.cssText = 'flex:1; width:100%; border:0;';
         frame.onload = () => frame.focus();
-        frame.src = `${this.SOURCES[x.source]}?expedition=${x.id}&seed=${x.seed}&mercenary=${x.man}&tools=${x.tools.join(',')}&metallurgia=${x.metallurgia ? 1 : 0}`;
+        frame.src = `${this.SOURCES[x.source]}?expedition=${x.id}&seed=${x.seed}&mercenary=${x.man}&tools=${x.tools.join(',')}&metallurgia=${x.metallurgia ? 1 : 0}`
+            + `&torches=${x.supplies.torch_resin}&bread=${x.supplies.bread}&found=${Object.keys(st.found).join(',')}`;
         el.appendChild(frame);
         document.body.appendChild(el);
         this._frame = frame;
+        this._opened = { id: x.id, origin: new URL(this.SOURCES[x.source]).origin };
         if (audioSys) audioSys.audioContext.suspend();
         window.addEventListener('message', this._onMessage);
     },
@@ -128,17 +175,68 @@ const SubterraneumBridge = {
         PersonaSystem.render();
     },
 
-    // The dungeon repeats the result until it is confirmed. A second copy is confirmed too, but listed only once.
+    // The dungeon repeats the result until it is confirmed, and it is confirmed only after it was saved.
+    // A second copy is confirmed too, but credited only once.
     _onMessage: function (e) {
-        const self = SubterraneumBridge, x = self._load();
-        if (!x || !self._frame || e.source !== self._frame.contentWindow || e.origin !== new URL(self.SOURCES[x.source]).origin) return;
+        const self = SubterraneumBridge, now = self._opened;
+        if (!self._frame || e.source !== self._frame.contentWindow || e.origin !== now.origin) return;
         const r = e.data && e.data.type === 'subterraneum:result' && self._clean(e.data.result);
-        if (!r || r.expeditionId !== x.id) return;
-        e.source.postMessage({ type: 'subterraneum:ack', expeditionId: x.id }, e.origin);
-        if (x.done) return;
-        x.done = true;
-        self._store(x);
-        self._showReport(r, x.mercName);
+        if (!r || r.expeditionId !== now.id) return;
+        const st = self._state();
+        if (st.open && st.open.id === r.expeditionId) {
+            const x = st.open, report = self._settle(r, x);
+            self._showReport(r, x.mercName, report, Game.save());
+            UI.renderAll();
+        }
+        if (st.lastId === r.expeditionId && Game.save()) e.source.postMessage({ type: 'subterraneum:ack', expeditionId: r.expeditionId }, e.origin);
+    },
+
+    // Credits the result to GameState; the caller saves it. Returns what really happened, for the report.
+    _settle: function (r, x) {
+        const st = this._state(), inv = GameState.inventory, lost = r.outcome === 'defeat';
+        const report = { gained: {}, used: {}, owned: [], leftBelow: false, folio: null };
+        const add = {};
+        st.open = null;
+        st.lastId = r.expeditionId;
+
+        // Supplies: what was not used up comes back
+        Object.keys(x.supplies).forEach(id => {
+            const back = Math.max(0, x.supplies[id] + Math.min(0, r.items[id] || 0));
+            if (back) add[id] = back;
+            if (x.supplies[id] > back) report.used[id] = x.supplies[id] - back;
+        });
+        // The pickaxe stayed in the stores the whole time; one lost below is gone here too
+        x.tools.forEach(id => {
+            if (r.items[id] < 0 && inv[id] > 0) { Game.removeItem(id, 1); report.used[id] = 1; }
+        });
+        Object.keys(r.items).filter(id => r.items[id] > 0 && id !== 'forbidden_folio').forEach(id => {
+            const def = ItemsDB[id], unique = this.UNIQUE.includes(id);
+            if (!def) { report.leftBelow = true; return; }
+            const room = unique ? (st.found[id] ? 0 : 1) : def.maxStack ? Math.max(0, def.maxStack - (inv[id] || 0)) : Infinity;
+            const n = Math.min(r.items[id], room);
+            if (!n) { report.owned.push(id); return; }
+            if (unique) st.found[id] = true;
+            add[id] = (add[id] || 0) + n;
+            report.gained[id] = n;
+        });
+        ScavengeManager._scavenging = true;     // one report instead of a toast for every piece
+        try { Object.keys(add).forEach(id => Game.addItem(id, add[id])); } finally { ScavengeManager._scavenging = false; }
+        Game.checkAchievements();
+
+        if (r.grose) CellariumSystem.addGrose(r.grose, { title: t('subterraneum.reportTitle'), source: tIn('subterraneum.entryTitle', 'cs'), source_en: tIn('subterraneum.entryTitle', 'en') });
+        if (r.items.forbidden_folio) {
+            const folios = (GameState.scrinium && GameState.scrinium.folios) || {};
+            const next = ScriniumDB.folios.find(f => f.subtab === 'kroniky' && !(folios[f.id] && folios[f.id].found));
+            report.folio = next ? t(next.titleKey) : t('subterraneum.folioKnown');
+            if (next) SecretsSystem.unlockFolioById(next.id);
+        }
+        if (lost) {
+            GameState.satiety = 0;
+            VigorSystem.addFatigue(VigorSystem.MAX_FATIGUE);
+            GameState.mercenary.injuredUntil = Date.now() + r.injuryDays * 86400000;
+        }
+        Game.addKronikaEntry('important', ...['cs', 'en'].map(l => tIn('subterraneum.chronicle.' + r.outcome, l).replace('{name}', x.mercName)), 'Expeditio subterranea.');
+        return report;
     },
 
     // What comes from the frame is only data: known shape, whole numbers, sane limits. Null = not a result.
@@ -149,13 +247,13 @@ const SubterraneumBridge = {
         Object.keys(r.items).filter(id => /^[a-z_]{1,40}$/.test(id)).forEach(id => {
             let n = whole(r.items[id], 99);
             if (id === 'antimony') n = Math.min(n, this.MAX_ANTIMONY);
-            if (lost) n = Math.min(n, 0);
+            if (lost) n = Math.min(n, 0);           // a defeat loses everything found
             if (n) items[id] = n;
         });
         const grose = whole(r.grose, 500);
         return {
             expeditionId: r.expeditionId, outcome: r.outcome === 'returned' ? 'retreat' : r.outcome, items: items,
-            grose: lost ? Math.min(grose, 0) : grose,
+            grose: lost ? 0 : Math.max(0, grose),   // coins spent below were not from the treasury
             injuryDays: lost ? Math.max(1, Math.min(2, whole(r.injuryDays, 2))) : 0,
         };
     },
@@ -167,23 +265,21 @@ const SubterraneumBridge = {
         return t('mercenaries.injured').replace('{name}', name).replace('{days}', t('mercenaries.days' + days)) + ' ' + t('mercenaries.' + where);
     },
 
-    _showReport: function (r, mercName) {
-        const ids = Object.keys(r.items), known = ids.filter(id => ItemsDB[id]), unknown = ids.filter(id => !ItemsDB[id]);
-        const list = (label, rows) => `<div class="mb-statline"><span>${label}</span><b style="text-align:right;">${rows.join('<br>') || t('subterraneum.nothing')}</b></div>`;
-        const local = id => t('subterraneum.local.' + id) === 'subterraneum.local.' + id ? id : t('subterraneum.local.' + id);
-        const sign = n => (n > 0 ? '+' : '−') + Math.abs(n);
-        const lost = r.outcome === 'defeat';
+    _showReport: function (r, mercName, report, saved) {
+        const list = (label, rows) => `<div class="mb-statline"><span>${t('subterraneum.' + label)}</span><b style="text-align:right;">${rows.join('<br>') || t('subterraneum.nothing')}</b></div>`;
         const el = document.createElement('div');
         el.style.cssText = 'position:absolute; inset:0; overflow-y:auto; padding:16px; background:#0d0906e6; font-family:Georgia,serif; color:#f2e5c9;';
         el.innerHTML = `<div class="mb-panel" data-testid="subterraneum-report" role="dialog" aria-label="${t('subterraneum.reportTitle')}" style="max-width:520px; margin:6vh auto 0;">
             <h3 class="mb-h">${t('subterraneum.reportTitle')}</h3>
-            <div class="mb-muted">${t('subterraneum.reportNote')}</div>
             <p>${t('subterraneum.outcome.' + r.outcome)}</p>
-            ${list(t('subterraneum.found'), known.filter(id => r.items[id] > 0).map(id => `${iName(id)} ×${r.items[id]}`))}
-            ${list(t('subterraneum.used'), known.filter(id => r.items[id] < 0).map(id => `${iName(id)} ×${-r.items[id]}`))}
-            ${list(t('subterraneum.groats'), r.grose ? [sign(r.grose)] : [])}
-            ${unknown.length ? list(t('subterraneum.unknown'), unknown.map(id => `${local(id)} ${sign(r.items[id])}`)) : ''}
-            ${lost ? `<p>😵 ${t('subterraneum.exhausted')}</p><p>🩹 ${this.injuryNotice(mercName, r.injuryDays)}</p>` : ''}
+            ${saved ? '' : `<p>⚠️ ${t('subterraneum.saveFailed')}</p>`}
+            ${list('found', this._names(report.gained))}
+            ${list('used', this._names(report.used))}
+            ${list('groats', r.grose ? ['+' + r.grose] : [])}
+            ${report.folio ? list('folio', [report.folio]) : ''}
+            ${report.owned.length ? list('owned', report.owned.map(id => iName(id))) : ''}
+            ${report.leftBelow ? `<div class="mb-muted">${t('subterraneum.leftBelow')}</div>` : ''}
+            ${r.outcome === 'defeat' ? `<p>😵 ${t('subterraneum.exhausted')}</p><p>🩹 ${this.injuryNotice(mercName, r.injuryDays)}</p>` : ''}
             <div class="mb-actions"><button class="mb-btn" onclick="SubterraneumBridge.close()">${t('subterraneum.close')}</button></div>
         </div>`;
         MercenaryBattle._injectStyles();

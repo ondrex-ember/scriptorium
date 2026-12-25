@@ -154,8 +154,8 @@ const AbbotAmbush = {
         });
         const choices = [], closed = [];
         if (c.fought) closed.push(t('abbotAmbush.fought'));
-        else if (GameState.mercenary) choices.push(option('fight', 'fight', 'primary'));
-        else closed.push(t('abbotAmbush.noMercenary'));
+        else if (CellariumSystem.mercenaryReady()) choices.push(option('fight', 'fight', 'primary'));
+        else closed.push(CellariumSystem.mercenaryAwayText() || t('abbotAmbush.noMercenary'));
         if (grose >= this.RANSOM) choices.push(option('ransom', 'payRansom'));
         else closed.push(this._fill('noMoney', { n: this.RANSOM - grose }));
         if (!letter.length) choices.push(option('bishop', 'writeBishop'));
@@ -202,7 +202,7 @@ const AbbotAmbush = {
 
     // One attempt. Leaving before the first blow gives no result, so nothing is spent.
     fight: function () {
-        if (!this._undecided() || this._state().captive.fought || !GameState.mercenary) { this.openDecision(); return; }
+        if (!this._undecided() || this._state().captive.fought || !CellariumSystem.mercenaryReady()) { this.openDecision(); return; }
         this._fighting = true;
         MercenaryBattle.open(outcome => {
             this._fighting = false;

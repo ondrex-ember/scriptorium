@@ -294,7 +294,7 @@ const VigorSystem = {
             // Noční spánek → plný reset únavy, minimální hlad
             GameState.fatigue = 0;
             const nightDrain = hoursElapsed * this.SATIETY_DRAIN_NIGHT;
-            GameState.satiety = Math.max(0, (GameState.satiety || 80) - nightDrain);
+            GameState.satiety = Math.max(0, (GameState.satiety ?? 80) - nightDrain);
         } else {
             // Normální offline delta
             // Satiety drain — dle denní doby (aproximace středem intervalu)
@@ -303,7 +303,7 @@ const VigorSystem = {
                 ? this.SATIETY_DRAIN_NIGHT
                 : this.SATIETY_DRAIN_PER_HOUR;
             const satDrain = hoursElapsed * drain;
-            GameState.satiety = Math.max(0, (GameState.satiety || 80) - satDrain);
+            GameState.satiety = Math.max(0, (GameState.satiety ?? 80) - satDrain);
 
             // Fatigue recovery — průměr dne/noci pro offline
             // offline-regenmult-fix (20.8.2026): stejný _regenMult() jako
@@ -333,7 +333,7 @@ const VigorSystem = {
         const isNight = this._isNightHour(hour);
         const drainRate = isNight ? this.SATIETY_DRAIN_NIGHT : this.SATIETY_DRAIN_PER_HOUR;
         const satDrain = elapsed * drainRate;
-        GameState.satiety = Math.max(0, (GameState.satiety || 80) - satDrain);
+        GameState.satiety = Math.max(0, (GameState.satiety ?? 80) - satDrain);
 
         // Fatigue recovery dle denní doby
         let recovery = isNight ? this.FATIGUE_RECOVERY_NIGHT : this.FATIGUE_RECOVERY_DAY;

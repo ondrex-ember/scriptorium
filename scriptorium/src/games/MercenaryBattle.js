@@ -126,6 +126,7 @@ const MercenaryBattle = {
 
     // The bandit patrol from Persona → Retinue. Leaving before the first blow costs nothing.
     openPatrol: function () {
+        if (CellariumSystem.mercenaryAway()) { UI.notify(CellariumSystem.mercenaryAwayText(), true); return; }
         if (!VigorSystem.canHeavy()) { UI.notify(t('mercBattle.ui.patrolTired').replace('{n}', VigorSystem.VIGOR_THRESHOLD_HEAVY), true); return; }
         this.open(outcome => {
             if (!['victory', 'escape', 'defeat'].includes(outcome.result)) return;

@@ -1315,6 +1315,7 @@ const PersonaSystem = {
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     ${slot('⚔️', lang==='en'?'Weapon':'Zbraň', mercWeaponItem, lang==='en'?'Starting gear':'Počáteční výbava')}
                 </div>
+                ${CellariumSystem.mercenaryAway() ? `<div style="margin-top:10px; font-size:0.85rem;">${CellariumSystem.mercenaryAway() === 'injured' ? '🩹' : '🕯️'} ${CellariumSystem.mercenaryAwayText()}</div>` : ''}
                 <button class="craft-btn" style="margin-top:10px;" onclick="MercenaryBattle.openPatrol()">🗺️ ${t('mercBattle.ui.patrol')}</button>
                 <div style="font-size:0.75rem; opacity:0.75; margin-top:6px; line-height:1.45;">${t('mercBattle.ui.patrolNote').replace('{f}', MercenaryBattle.PATROL_FATIGUE).replace('{n}', VigorSystem.VIGOR_THRESHOLD_HEAVY)}</div>
                 ${SubterraneumBridge.renderEntry()}

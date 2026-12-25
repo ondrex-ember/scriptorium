@@ -600,7 +600,7 @@ const InventoryManager = {
                 : Math.min(tech.cost * 0.7, 30);
             const satietyCost = tech.cost * 0.4;
             VigorSystem.addFatigue(fatigueCost);
-            GameState.satiety = Math.max(0, (GameState.satiety || 80) - satietyCost);
+            GameState.satiety = Math.max(0, (GameState.satiety ?? 80) - satietyCost);
             VigorSystem.renderPill();
         }
 

@@ -311,7 +311,7 @@ const HaulageSystem = {
         const st = this._state();
         const departAt = brno ? Date.now() : this.nextDeparture();
         const returnAt = departAt + this._journey(d.vehicle, d.dest).hours * this.HOUR;
-        const escort = !!(d.escort && GameState.mercenary && !this._escortBusy());
+        const escort = !!(d.escort && CellariumSystem.mercenaryReady() && !this._escortBusy());
         const marketKey = TimeSys.gameDateKey(departAt);
         if (!brno && st.sold.market !== marketKey) st.sold = { market: marketKey, items: {} };
 
@@ -689,6 +689,7 @@ const HaulageSystem = {
         const merc = GameState.mercenary;
         if (!merc) h += `<span style="opacity:0.75;">${t('haulage.escortNone')}</span>`;
         else if (this._escortBusy()) h += `<span style="opacity:0.75;">${t('haulage.escortBusy')}</span>`;
+        else if (CellariumSystem.mercenaryAway()) h += `<span style="opacity:0.75;">${CellariumSystem.mercenaryAwayText()}</span>`;
         else h += `<label style="cursor:pointer;"><input type="checkbox" ${d.escort ? 'checked' : ''} onchange="HaulageSystem.toggleEscort()"> ${merc.icon} ${this._fill(t('haulage.escortTake'), { name: this._lang() === 'en' ? merc.name_en : merc.name })}</label>`;
         h += `</div>`;
 

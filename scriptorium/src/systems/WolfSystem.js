@@ -143,7 +143,7 @@ const WolfSystem = {
             icon: '🐺',
             title: t('wolves.title' + w.phase),
             text: `<em>${t('wolves.text' + w.phase)}</em><br><br><strong>${this.statusLine()}</strong><br>`
-                + (w.phase < 3 ? t('wolves.advice') : t('wolves.advice3') + (GameState.mercenary ? '' : ' ' + t('wolves.noMercenary'))),
+                + (w.phase < 3 ? t('wolves.advice') : t('wolves.advice3') + (CellariumSystem.mercenaryReady() ? '' : ' ' + (CellariumSystem.mercenaryAwayText() || t('wolves.noMercenary')))),
             choices: choices,
         });
     },
@@ -151,7 +151,7 @@ const WolfSystem = {
     // What the player can do now; `off` = shown as a disabled button with the reason.
     _actions: function () {
         const w = GameState.wolf, list = [];
-        if (w.phase === 3 && GameState.mercenary) list.push({ call: 'startHunt', label: t('wolves.hunt').replace('{n}', this.HUNT_FATIGUE) });
+        if (w.phase === 3 && CellariumSystem.mercenaryReady()) list.push({ call: 'startHunt', label: t('wolves.hunt').replace('{n}', this.HUNT_FATIGUE) });
         if (w.phase > 0) {
             [['watch', 'nightWatch', this.WATCH.fatigue, this.WATCH.pressure], ['fires', 'lightFires', this.FIRES.logs, this.FIRES.pressure]].forEach(([kind, call, n, p]) => {
                 const off = w.used[kind] >= w.phase;
@@ -196,6 +196,7 @@ const WolfSystem = {
     // Leader and two wolves; three after an unanswered attack this winter. Leaving before the first
     // blow gives no result, so the decision stays open. Tiredness never bars the hunt.
     startHunt: function () {
+        if (CellariumSystem.mercenaryAway()) { UI.notify(CellariumSystem.mercenaryAwayText(), true); return; }
         const keys = ['alpha', 'wolf', 'wolf'].concat(GameState.wolf.hungry ? ['wolf'] : []);
         this._hunting = true;
         MercenaryBattle.open(outcome => {
@@ -300,7 +301,7 @@ const WolfSystem = {
         if (!this.isVisible()) return h;
         const w = GameState.wolf;
         h += `<div style="font-size:0.8rem; ${w.phase >= 2 ? 'color:#c0392b;' : ''}">🐺 ${this.statusLine()}</div>`;
-        if (w.phase === 3 && !GameState.mercenary) h += `<div style="font-size:0.76rem; opacity:0.8;">${t('wolves.noMercenary')}</div>`;
+        if (w.phase === 3 && !CellariumSystem.mercenaryReady()) h += `<div style="font-size:0.76rem; opacity:0.8;">${CellariumSystem.mercenaryAwayText() || t('wolves.noMercenary')}</div>`;
         const buttons = this._actions().map(a => `<button class="craft-btn" onclick="WolfSystem.${a.call}()" ${a.off ? 'disabled' : ''} style="font-size:0.75rem; margin:0;">${a.label}</button>`);
         if (buttons.length) h += `<div style="display:flex; flex-wrap:wrap; gap:6px;">${buttons.join('')}</div>`;
         return h;

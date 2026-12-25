@@ -1260,16 +1260,16 @@ const EventsSystem = {
                 {
                     label: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
-                        return GameState.mercenary ? (en ? 'Fight (mercenary)' : 'Boj (se žoldnéřem)') : (en ? 'Fight (need a mercenary)' : 'Boj (chybí žoldnéř)');
+                        return CellariumSystem.mercenaryReady() ? (en ? 'Fight (mercenary)' : 'Boj (se žoldnéřem)') : (en ? 'Fight (need a mercenary)' : 'Boj (chybí žoldnéř)');
                     },
                     desc: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
-                        return GameState.mercenary ? (en ? 'Your retinue leads the charge.' : 'Tvoje družina vede útok.') : (en ? 'Hire one in Persona → Retinue first.' : 'Nejdřív najmi v Persona → Družina.');
+                        return CellariumSystem.mercenaryReady() ? (en ? 'Your retinue leads the charge.' : 'Tvoje družina vede útok.') : CellariumSystem.mercenaryAwayText() || (en ? 'Hire one in Persona → Retinue first.' : 'Nejdřív najmi v Persona → Družina.');
                     },
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
-                        if (!GameState.mercenary) {
-                            return en ? 'You have no one to fight at your side — yet.' : 'Nemáš po boku nikoho, s kým bojovat — zatím.';
+                        if (!CellariumSystem.mercenaryReady()) {
+                            return CellariumSystem.mercenaryAwayText() || (en ? 'You have no one to fight at your side — yet.' : 'Nemáš po boku nikoho, s kým bojovat — zatím.');
                         }
                         if (typeof MercenaryBattle === 'undefined') return en ? 'Your mercenary is not at hand.' : 'Žoldnéř není po ruce.';
                         MercenaryBattle.open((outcome) => {
@@ -1389,16 +1389,16 @@ const EventsSystem = {
                 {
                     label: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
-                        return GameState.mercenary ? (en ? 'Fight (mercenary)' : 'Boj (se žoldnéřem)') : (en ? 'Fight (need a mercenary)' : 'Boj (chybí žoldnéř)');
+                        return CellariumSystem.mercenaryReady() ? (en ? 'Fight (mercenary)' : 'Boj (se žoldnéřem)') : (en ? 'Fight (need a mercenary)' : 'Boj (chybí žoldnéř)');
                     },
                     desc: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
-                        return GameState.mercenary ? (en ? 'Higher stakes than road bandits — but you are not alone.' : 'Vyšší sázky než u obyčejných lapků — ale nejsi sám.') : (en ? 'Hire one in Persona → Retinue first.' : 'Nejdřív najmi v Persona → Družina.');
+                        return CellariumSystem.mercenaryReady() ? (en ? 'Higher stakes than road bandits — but you are not alone.' : 'Vyšší sázky než u obyčejných lapků — ale nejsi sám.') : CellariumSystem.mercenaryAwayText() || (en ? 'Hire one in Persona → Retinue first.' : 'Nejdřív najmi v Persona → Družina.');
                     },
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
-                        if (!GameState.mercenary) {
-                            return en ? 'You have no one to fight at your side — yet.' : 'Nemáš po boku nikoho, s kým bojovat — zatím.';
+                        if (!CellariumSystem.mercenaryReady()) {
+                            return CellariumSystem.mercenaryAwayText() || (en ? 'You have no one to fight at your side — yet.' : 'Nemáš po boku nikoho, s kým bojovat — zatím.');
                         }
                         if (typeof MercenaryBattle === 'undefined') return en ? 'Your mercenary is not at hand.' : 'Žoldnéř není po ruce.';
                         MercenaryBattle.open((outcome) => {

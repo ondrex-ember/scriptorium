@@ -2477,6 +2477,44 @@ const CellariumSystem = {
     if (arch) Object.assign(m, { name: arch.name, name_en: arch.name_en, title: arch.title, title_en: arch.title_en });
   },
 
+  // Why the mercenary cannot be used now: 'injured' | 'below' | null
+  mercenaryAway: function () {
+    const m = GameState.mercenary;
+    if (!m) return null;
+    if ((m.injuredUntil || 0) > Date.now()) return 'injured';
+    return SubterraneumBridge.isOpen() ? 'below' : null;
+  },
+  mercenaryReady: function () {
+    return !!GameState.mercenary && !this.mercenaryAway();
+  },
+  // The same reason for the player, '' when there is none
+  mercenaryAwayText: function () {
+    const why = this.mercenaryAway();
+    if (!why) return '';
+    const h = Math.ceil((GameState.mercenary.injuredUntil - Date.now()) / 3600000);
+    const time = (h >= 24 ? Math.floor(h / 24) + ' d ' : '') + (h % 24 ? h % 24 + ' h' : '');
+    return t('mercenaries.away_' + why).replace('{name}', GameState.mercenary.name).replace('{time}', time.trim());
+  },
+
+  dismissMercenary: function () {
+    const m = GameState.mercenary;
+    if (!m) return;
+    const reason = this.mercenaryAwayText() || (HaulageSystem._escortBusy() ? t('subterraneum.withWagon').replace('{name}', m.name) : '');
+    if (reason) { UI.notify('⚠️ ' + reason + ' ' + t('mercenaries.dismissLater'), true); return; }
+    NotificationSystem.modal({
+      icon: '🛡️', title: t('mercenaries.dismissTitle').replace('{name}', m.name), text: t('mercenaries.dismissText'),
+      choices: [
+        { label: t('mercenaries.dismiss'), type: 'danger', effect: () => {
+          GameState.mercenary = null;
+          Game.addKronikaEntry('important', ...['cs', 'en'].map(l => tIn('mercenaries.dismissed', l).replace('{name}', m.name)), 'Mercenarius dimissus est.');
+          Game.save();
+          this.switchEntity('tavern');
+        } },
+        { label: t('mercenaries.keep'), type: 'default', effect: () => {} },
+      ],
+    });
+  },
+
   hireMercenary: function (archId) {
     const lang = (GameState.settings && GameState.settings.language) || 'cs';
     if (!(GameState.abbotPetition && GameState.abbotPetition.mercenaries && GameState.abbotPetition.mercenaries.status === 'approved')) {
@@ -2544,6 +2582,8 @@ const CellariumSystem = {
       const m = GameState.mercenary;
       h += `<div style="padding:12px; background:rgba(90,154,90,0.08); border:1px solid rgba(90,154,90,0.4); border-radius:8px; font-size:0.85rem;">
         ✅ ${t('mercenaries.already').replace('{name}', m.name).replace('{title}', lang === 'en' ? m.title_en : m.title)}
+        ${this.mercenaryAwayText()}
+        <div><button class="craft-btn" style="margin-top:8px;" onclick="CellariumSystem.dismissMercenary()">${t('mercenaries.dismiss')}</button></div>
       </div>`;
       return h;
     }
