@@ -2,7 +2,8 @@
 // SUBTERRANEUM BRIDGE — hidden test of the link to the dungeon game.
 // subterraneum-scriptorium-bridge-gaps-2026-12-25.md
 //
-// Shown on localhost only. Opens the dungeon in a full-screen frame, gives it an
+// Hidden: five quick taps on the player's picture in Persona → Retinue show the entrance,
+// five more hide it again. Opens the dungeon in a full-screen frame, gives it an
 // expedition ID, a map and the hired man, takes over the result and LISTS it.
 // Nothing here writes to GameState; the open expedition lives under its own key.
 //
@@ -15,6 +16,9 @@
 const SubterraneumBridge = {
 
     KEY: 'scriptorium_subterraneum_test',
+    SHOWN_KEY: 'scriptorium_subterraneum_shown',
+    TAPS: 5,
+    TAP_MS: 700,                                // longest pause between two taps
     SOURCES: {
         local: 'http://127.0.0.1:8080/',        // START_SUBTERRANEUM.bat
         pages: 'https://ondrex-ember.github.io/Subterraneum-v0.1/',
@@ -25,8 +29,23 @@ const SubterraneumBridge = {
 
     _frame: null,
 
+    _taps: 0,
+    _lastTap: 0,
+
     isVisible: function () {
-        return ['localhost', '127.0.0.1'].includes(location.hostname);
+        try { return localStorage.getItem(this.SHOWN_KEY) === '1'; } catch (e) { return false; }
+    },
+
+    tap: function () {
+        const now = Date.now();
+        this._taps = now - this._lastTap <= this.TAP_MS ? this._taps + 1 : 1;
+        this._lastTap = now;
+        if (this._taps < this.TAPS) return;
+        this._taps = 0;
+        const show = !this.isVisible();
+        localStorage.setItem(this.SHOWN_KEY, show ? '1' : '0');
+        UI.notify(t(show ? 'subterraneum.shown' : 'subterraneum.hidden') + (show && !GameState.mercenary ? ' ' + t('subterraneum.needsMan') : ''));
+        PersonaSystem.render();
     },
 
     // { id, seed, source, man, mercName, tools, metallurgia, done }
@@ -46,7 +65,11 @@ const SubterraneumBridge = {
         if (open && !open.done) body = btn('open()', 'resume') + btn('abandon()', 'abandon');
         else if (!this.MEN[merc.id]) body = `<div>${t('subterraneum.onlyMen').replace('{name}', merc.name)}</div>`;
         else if (HaulageSystem._escortBusy()) body = `<div>${t('subterraneum.withWagon').replace('{name}', merc.name)}</div>`;
-        else body = btn("start('local')", 'startLocal') + btn("start('pages')", 'startPages');
+        else {
+            // The dungeon started from the author's own computer is of use only there
+            const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+            body = (local ? btn("start('local')", 'startLocal') : '') + btn("start('pages')", local ? 'startPages' : 'start');
+        }
         return `<div style="margin-top:12px; padding:10px; border:1px dashed rgba(197,160,89,0.5); border-radius:6px; font-size:0.8rem; line-height:1.45;">
             <b>🕯️ ${t('subterraneum.entryTitle')}</b><div style="opacity:0.75;">${t('subterraneum.entryNote')}</div>${body}
         </div>`;

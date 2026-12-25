@@ -3302,10 +3302,14 @@ const STRINGS_cs = {
         noBed: 'V Infirmariu není volné lůžko, ošetřují ho jinde v klášteře. Na době to nic nemění.',
         noInfirmary: 'Infirmarium ještě nestojí, ošetřují ho jinde v klášteře. Na době to nic nemění.',
     },
-    // Hidden test, visible on localhost only
+    // Hidden test: five quick taps on the player's picture in Persona → Retinue
     subterraneum: {
         entryTitle: 'Podzemí · skrytý test',
-        entryNote: 'Vidíš to jen na localhostu. Výsledek výpravy se jen vypíše, do uložené hry se nic nezapíše.',
+        entryNote: 'Výsledek výpravy se jen vypíše, do uložené hry se nic nezapíše. Pět ťuknutí na tvůj obrázek vchod zase schová.',
+        shown: 'Pod klášterem se něco pohnulo. Vchod do podzemí najdeš u svého žoldnéře.',
+        hidden: 'Vchod do podzemí je zase skrytý.',
+        needsMan: 'Nejdřív si ale nějakého najmi v Hospodě.',
+        start: 'Sestoupit do podzemí',
         startLocal: 'Sestoupit (dungeon z počítače)',
         startPages: 'Sestoupit (dungeon z GitHub Pages)',
         resume: 'Pokračovat ve výpravě',

@@ -4286,10 +4286,14 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
         noBed: 'The infirmary has no free bed, so he is tended elsewhere in the monastery. It takes just as long.',
         noInfirmary: 'There is no infirmary yet, so he is tended elsewhere in the monastery. It takes just as long.',
     },
-    // Hidden test, visible on localhost only
+    // Hidden test: five quick taps on the player's picture in Persona → Retinue
     subterraneum: {
         entryTitle: 'The vaults · hidden test',
-        entryNote: 'Only visible on localhost. The result of an expedition is just listed, nothing is written to your save.',
+        entryNote: 'The result of an expedition is just listed, nothing is written to your save. Five taps on your picture hide the entrance again.',
+        shown: 'Something stirred beneath the monastery. The way down is on your mercenary\'s card.',
+        hidden: 'The way down is hidden again.',
+        needsMan: 'But first hire one in the Tavern.',
+        start: 'Descend into the vaults',
         startLocal: 'Descend (dungeon on this computer)',
         startPages: 'Descend (dungeon on GitHub Pages)',
         resume: 'Continue the expedition',

@@ -1276,7 +1276,7 @@ const PersonaSystem = {
         // Hráčova karta
         h += `<div style="padding:14px; background:rgba(197,160,89,0.06); border-radius:8px; border-left:3px solid var(--accent-gold); margin-bottom:14px;">
             <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
-                ${p.portrait ? `<img src="${p.portrait}" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:2px solid var(--accent-gold);">` : `<div style="font-size:2rem;">🧑</div>`}
+                <span onclick="SubterraneumBridge.tap()" style="touch-action:manipulation; user-select:none; -webkit-user-select:none;">${p.portrait ? `<img src="${p.portrait}" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:2px solid var(--accent-gold);">` : `<div style="font-size:2rem;">🧑</div>`}</span>
                 <div>
                     <div style="font-weight:bold; font-size:0.95rem;">${p.name || (lang==='en'?'You':'Ty')}</div>
                     <div style="font-size:0.75rem; opacity:0.65; font-style:italic;">${lang==='en'?'Your own gear for the road':'Tvoje vlastní výbava na cestu'}</div>
