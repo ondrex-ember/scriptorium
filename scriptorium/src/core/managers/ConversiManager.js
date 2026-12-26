@@ -1779,7 +1779,7 @@ const ConversiManager = {
 
                 GameState.garden.forEach(plot => {
                     if (plot.locked || plot.state !== 2) return;
-                    const growHoursForPlot = (typeof GardenSystem !== 'undefined') ? GardenSystem.getGrowHours(plot.crop) : 24;
+                    const growHoursForPlot = (typeof GardenSystem !== 'undefined') ? GardenSystem.bedGrowHours(plot) : 24;
                     const needed = (growHoursForPlot * 3600000) / growthSpeed;
 
                     // Zalít, pokud suché a je voda na skladě

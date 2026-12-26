@@ -61,7 +61,7 @@ const GardenManager = {
     // plant, sow an empty bed, water a dry planted bed. An empty bed (state 0) is prepared with the hoe WITHOUT
     // fertilizer (yield ×0.6, nothing from the compost stock); a bed the player already prepared (state 1) keeps its
     // fertilizer. Sowing takes one seed per bed in the order sage, chamomile, then any other herb seed in stock.
-    // No season rule (the garden has none yet — winter is a later step). The caller (ConversiManager) books fatigue
+    // Herbs sown outdoors in winter grow slower (GardenSystem.markSown). The caller (ConversiManager) books fatigue
     // and the work report; kEff is the worker's conversiEfficiency.
     HORTULANUS_SEED_ORDER: ['seeds_sage', 'seeds_yellow'],
 
@@ -83,7 +83,7 @@ const GardenManager = {
 
             // 1) harvest (same yield formula as the Záhony tick, without a brother multiplier)
             if (plot.state === 2 && plot.water) {
-                const needed = (GardenSystem.getGrowHours(plot.crop) * 3600000) / growthSpeed;
+                const needed = (GardenSystem.bedGrowHours(plot) * 3600000) / growthSpeed;
                 if (Date.now() > plot.plantedAt + needed) {
                     const crop = plot.crop;
                     let fertMult = 0.6;
@@ -110,7 +110,7 @@ const GardenManager = {
                 if (seed) {
                     const plant = herbPlants.find(p => p.seed === seed);
                     Game.removeItem(seed, 1);
-                    plot.state = 2; plot.crop = plant.item; plot.plantedAt = Date.now(); plot.water = false;
+                    plot.state = 2; plot.crop = plant.item; GardenSystem.markSown(plot); plot.plantedAt = Date.now(); plot.water = false;
                     res.sown[plant.item] = (res.sown[plant.item] || 0) + 1;
                     res.worked = true;
                 }
@@ -194,6 +194,7 @@ const GardenManager = {
                 plot.crop = seedCropMap[seedsNeeded] || 'herb_red';
             }
 
+            GardenSystem.markSown(plot);
             plot.plantedAt = Date.now();
         } else if (plot.state === 2 && !plot.water) {
             const used = this.takeBedWater(true);
@@ -206,7 +207,7 @@ const GardenManager = {
             if (GameState.researchedTechs.includes('tech_advanced_farming')) {
                 growthSpeed *= 2.0; // +100% faster growth
             }
-            const growHoursForPlot = (typeof GardenSystem !== 'undefined') ? GardenSystem.getGrowHours(plot.crop) : 24;
+            const growHoursForPlot = (typeof GardenSystem !== 'undefined') ? GardenSystem.bedGrowHours(plot) : 24;
             const needed = (growHoursForPlot * 3600000) / growthSpeed;
 
             if (Date.now() > plot.plantedAt + needed) {

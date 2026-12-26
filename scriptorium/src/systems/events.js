@@ -741,7 +741,7 @@ const EventsSystem = {
             choices: [],
             effect: () => {
                 if (GameState.garden) {
-                    GameState.garden.forEach(plot => { if (plot.state === 2) plot.state = 1; });
+                    GameState.garden.forEach(plot => { if (plot.state === 2 && !plot.indoor) plot.state = 1; });
                 }
                 if (GameState.orchard) {
                     const mature = GameState.orchard.filter(s => s.state === 'mature');

@@ -3750,6 +3750,14 @@ const CellariumSystem = {
         req_tech: hasRust, req_build: true, req_label: null,
       },
       {
+        id: 'herbularius_ii', icon: '🪟',
+        name: 'Herbularius II — Zimní zahrada', name_en: 'Herbularius II — Winter Garden',
+        desc: 'Chodba od kuchyně k refektáři s pěti vysokými okny na jih, pod každým dubový truhlík. Pět bylinných záhonů, kterým mráz nevadí. Terčíky do oken udělá Sklář (Clientela).',
+        desc_en: 'The corridor from the kitchen to the refectory, five tall south windows with an oak trough under each. Five herb beds the frost cannot reach. The Glassmaker makes the panes (Clientela).',
+        cost: { plank: 10, clay: 4, hrebiky: 6, window_roundel: 5 },
+        req_tech: (GameState.researchedTechs || []).includes('tech_herbularius_ii'), req_build: true, req_label: null,
+      },
+      {
         id: 'humno', icon: '🏚️',
         name: 'Humno — Area', name_en: 'Humno — Threshing Floor',
         desc: 'Mlátecí plocha z udusané hlíny. Víc slámy ze sklizně a snopy, ze kterých cepem vymlátíš zrno navíc.',

@@ -1192,6 +1192,25 @@ const GardenSystem = {
         el.innerHTML = html;
     },
 
+    // Herbularius II (winter-garden-mrd-2026-12-26.md): five herb beds under the windows of the kitchen corridor.
+    // Ordinary beds of GameState.garden behind the outdoor ones, so everything that tends the garden tends them too.
+    // The same troughs are shown in Subterra (SubterraneumBridge.gardenReply).
+    INDOOR_FROM: 16,
+    INDOOR_BEDS: 5,
+    indoorBuilt: function() {
+        return !!(GameState.storage && GameState.storage.herbularius_ii && GameState.storage.herbularius_ii.built);
+    },
+
+    // Herbs sown outdoors in winter take twice as long. Decided at sowing, so a bed never grows backwards when the season turns.
+    WINTER_HERB_MULT: 2,
+    _sownInCold: function(plot) {
+        return plot.cropType === 'herb' && !plot.indoor && Game._getApiarySeason() === 'winter';
+    },
+    markSown: function(plot) { plot.cold = this._sownInCold(plot); },
+    bedGrowHours: function(plot) {
+        return this.getGrowHours(plot.crop) * (plot.cold ? this.WINTER_HERB_MULT : 1);
+    },
+
     _syncGardenLocks: function() {
         const techs = GameState.researchedTechs || [];
         let unlocked = 2;
@@ -1211,16 +1230,22 @@ const GardenSystem = {
             GameState.garden.push(defaults[GameState.garden.length - 14] || { state: 0, water: false, crop: null, plantedAt: 0, cropType: 'herb', locked: true, fertStage: 0, fertQuality: 0, midGrowFertilized: false });
         }
 
+        while (GameState.garden.length < this.INDOOR_FROM + this.INDOOR_BEDS) {
+            GameState.garden.push({ state: 0, water: false, crop: null, plantedAt: 0, cropType: 'herb', locked: true, fertStage: 0, fertQuality: 0, midGrowFertilized: false });
+        }
+
         // Kanonická mapa cropType podle indexu (migrace poškozených save)
         const cropTypeMap = [
             'herb','herb','herb','herb',
             'vegetable','vegetable','vegetable','vegetable',
             'special','special',
             'vegetable','vegetable','vegetable','vegetable',
-            'herb','special'
+            'herb','special',
+            'herb','herb','herb','herb','herb'
         ];
         GameState.garden.forEach((plot, i) => {
-            plot.locked = i >= unlocked;
+            plot.indoor = i >= this.INDOOR_FROM;
+            plot.locked = plot.indoor ? !this.indoorBuilt() : i >= unlocked;
             if (cropTypeMap[i]) plot.cropType = cropTypeMap[i];
             // MRD zahony-tiers — starý save neměl fertStage vůbec; plot už v setí/růstu
             // pod starým pravidlem musel projít hnojením, takže tier 1 (bez regrese)
@@ -1252,11 +1277,17 @@ const GardenSystem = {
         const lang = (typeof UI !== 'undefined' && UI.lang) ? UI.lang() : 'cs';
 
         let html = this._zahradaStatsBar(lang, [this._brotherBadge('zahony', lang)]);
+        if (Game._getApiarySeason() === 'winter') html += `<p class="text-sm" style="margin-bottom:10px;">❄️ ${t('garden.winterHerbs').replace('{n}', this.WINTER_HERB_MULT)}${this.indoorBuilt() ? ' ' + t('garden.winterHerbsIndoor') : ''}</p>`;
         html += `<div class="garden-grid">`;
 
         GameState.garden.forEach((plot, idx) => {
             let c = "", b = "", typeLabel = "";
-            const growHoursForPlot = this.getGrowHours(plot.crop);
+            if (plot.indoor) {
+                if (!hasCustomPlant) return;    // Hortus Conclusus comes first
+                if (idx === this.INDOOR_FROM) html += `</div>${this._indoorHead()}<div class="garden-grid">`;
+                if (plot.locked) return;
+            }
+            const growHoursForPlot = this.bedGrowHours(plot);
             const needed = (growHoursForPlot * 3600000) / growthSpeed;
             
             if(plot.locked) {
@@ -1282,7 +1313,7 @@ const GardenSystem = {
                     // Custom select — filtrovat podle cropType, jen ty co máme semena
                     let opts = Object.entries(GardenSystem.GARDEN_PLANTS_DB)
                         .filter(([, p]) => p.cropType === plot.cropType && (GameState.inventory[p.seed] || 0) > 0)
-                        .map(([key, p]) => `<option value="${key}">${p.icon} ${lang==='en'?p.name_en:p.name} (${GameState.inventory[p.seed]||0}×) · ≈ ${GardenSystem._fmtGrowTime(GardenSystem.getGrowHours(key), growthSpeed)}</option>`)
+                        .map(([key, p]) => `<option value="${key}">${p.icon} ${lang==='en'?p.name_en:p.name} (${GameState.inventory[p.seed]||0}×) · ≈ ${GardenSystem._fmtGrowTime(GardenSystem.getGrowHours(key) * (GardenSystem._sownInCold(plot) ? GardenSystem.WINTER_HERB_MULT : 1), growthSpeed)}</option>`)
                         .join('');
                     // Legacy: staré seeds_vegetable (dřív sdílené mrkví+cibulí) — vysází namátkou
                     // jednu z nich, dokud se zásoba přirozeně nevyčerpá (zahrada-rust-kveteni-mrd)
@@ -1357,6 +1388,13 @@ const GardenSystem = {
 
         html += `</div>`;
         el.innerHTML = html;
+    },
+
+    // Heading of the indoor beds; until they exist it says what to do about it
+    _indoorHead: function() {
+        const key = this.indoorBuilt() ? 'indoorNote' : (GameState.researchedTechs || []).includes('tech_herbularius_ii') ? 'indoorBuild' : 'indoorResearch';
+        return `<div data-testid="herbularius-ii" style="margin:18px 0 10px;"><b>🪟 ${t('garden.indoorTitle')}</b>
+            <div class="text-sm" style="opacity:0.8;">${t('garden.' + key)}${this.indoorBuilt() && SubterraneumBridge.isVisible() ? ' ' + t('garden.indoorBelow') : ''}</div></div>`;
     },
     // ════════════════════════════════════════════════════════════════════════
     // POLE (Ager) — polní hospodářství
@@ -1487,6 +1525,7 @@ const GardenSystem = {
             const legacyPick = this.GARDEN_PLANTS_DB[Math.random() < 0.5 ? 'carrot' : 'onion'];
             plot.state = 2;
             plot.crop = legacyPick.item;
+            this.markSown(plot);
             plot.plantedAt = Date.now();
             plot.water = false;
             Game.save();
@@ -1509,6 +1548,7 @@ const GardenSystem = {
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
         plot.state = 2;
         plot.crop = plant.item;
+        this.markSown(plot);
         plot.plantedAt = Date.now();
         plot.water = false;
         Game.save();
@@ -1542,6 +1582,7 @@ const GardenSystem = {
         const gp = this.GARDEN_PLANTS_DB[plot.crop];
         if (!gp || !gp.canFlower) return;
         plot.state = 3;
+        this.markSown(plot);
         plot.floweredAt = Date.now();
         Game.save();
         this.renderGarden();
@@ -1555,7 +1596,7 @@ const GardenSystem = {
         const gp = this.GARDEN_PLANTS_DB[plot.crop];
         if (!gp) return;
         const growthSpeed = CONFIG.GROWTH_SPEED * (GameState.researchedTechs.includes('tech_advanced_farming') ? 2.0 : 1.0);
-        const flowerNeeded = (this.getGrowHours(plot.crop) * 3600000) / growthSpeed;
+        const flowerNeeded = (this.bedGrowHours(plot) * 3600000) / growthSpeed;
         if (Date.now() < (plot.floweredAt || 0) + flowerNeeded) { UI.notify(t('garden.notFloweredYet'), true); return; }
         Game.addItem(gp.seed, gp.seedYield || 1);
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);

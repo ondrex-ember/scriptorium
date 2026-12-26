@@ -182,7 +182,7 @@ const ManufacturaAdvisor = {
             if (p.state === 0) { empty++; if (p.cropType === 'herb') emptyHerb++; return; }
             if (p.state !== 2) return;
             if (!p.water) { dry++; return; }
-            const needed = (GardenSystem.getGrowHours(p.crop) * 3600000) / speed;
+            const needed = (GardenSystem.bedGrowHours(p) * 3600000) / speed;
             if (ctx.now > p.plantedAt + needed) ripe++;
         });
         const hints = [];
@@ -355,7 +355,7 @@ const ManufacturaAdvisor = {
             if (p.state === 0 || p.state === 1) { out.empty++; if (p.state === 0) out.emptyUnprepared++; return; }
             if (p.state !== 2) return;
             if (!p.water) { out.dry++; return; }
-            const needed = (GardenSystem.getGrowHours(p.crop) * 3600000) / speed;
+            const needed = (GardenSystem.bedGrowHours(p) * 3600000) / speed;
             if (ctx.now > p.plantedAt + needed) out.ripe++;
         });
         return out;

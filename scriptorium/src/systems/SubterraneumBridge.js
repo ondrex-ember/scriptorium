@@ -15,6 +15,11 @@
 //   <- { type: 'subterraneum:result', result: { schema, expeditionId, outcome, items, grose, xp, injuryDays, ... } }
 //      the dungeon's docs/scriptorium-receiver.md describes the result
 //   -> { type: 'subterraneum:ack', expeditionId }
+//
+// The troughs of Herbularius II exist only here (GameState.garden, GardenSystem.INDOOR_FROM). The dungeon asks, shows and
+// sends what the player did; every request is answered with the whole state, so nothing has to be settled afterwards:
+//   <- { type: 'subterraneum:garden', expeditionId, action?: { kind: 'sow'|'water'|'harvest', trough, herb } | { kind: 'prepare', from } }
+//   -> { type: 'subterraneum:garden', expeditionId, garden: { built, troughs, seeds, prep }, text }
 // ═══════════════════════════════════════════════════════════════════════════
 
 const SubterraneumBridge = {
@@ -41,6 +46,7 @@ const SubterraneumBridge = {
     NOTCH_XP: 600,
     LEVEL_NOTCHES: 4,
     MAX_NOTCHES: 8,                             // = level 3
+    PREPARE: ['yarrow', 'plantain', 'mast_jitrocelova', 'mast_universalni'],   // with one rag: one extra bandage per expedition
     PICKAXES: ['iron_pickaxe', 'stone_pickaxe', 'worn_iron_pickaxe'],   // open the breach at once
 
     _frame: null,
@@ -119,6 +125,7 @@ const SubterraneumBridge = {
             // The dungeon started from the author's own computer is of use only there
             const local = ['localhost', '127.0.0.1'].includes(location.hostname);
             body = `<div style="margin-top:6px;">${taken.length ? t('subterraneum.supplies').replace('{list}', taken.join(', ')) : t('subterraneum.noSupplies')}${gear.length ? ' ' + t('subterraneum.gear').replace('{list}', gear.map(id => iName(id)).join(', ')) : ''}${life.length ? ' ' + t('retinue.lifeTaken').replace('{list}', life.map(s => t('retinue.stat_' + s) + ' +1').join(', ')) : ''}</div>`
+                + (GardenSystem.indoorBuilt() ? `<div style="margin-top:4px;">🌿 ${t('subterraneum.garden').replace('{n}', this._indoor().filter(p => this._ripe(p)).length).replace('{all}', GardenSystem.INDOOR_BEDS)}</div>` : '')
                 + (local ? btn(`start('local', '${merc.id}')`, 'startLocal') : '') + btn(`start('pages', '${merc.id}')`, local ? 'startPages' : 'start');
         }
         return `<div style="margin-top:12px; padding:10px; border:1px dashed rgba(197,160,89,0.5); border-radius:6px; font-size:0.8rem; line-height:1.45;">
@@ -212,6 +219,7 @@ const SubterraneumBridge = {
     _onMessage: function (e) {
         const self = SubterraneumBridge, now = self._opened;
         if (!self._frame || e.source !== self._frame.contentWindow || e.origin !== now.origin) return;
+        if (e.data && e.data.type === 'subterraneum:garden' && e.data.expeditionId === now.id) { e.source.postMessage(self.gardenReply(e.data.action), e.origin); return; }
         const r = e.data && e.data.type === 'subterraneum:result' && self._clean(e.data.result);
         if (!r || r.expeditionId !== now.id) return;
         const st = self._state();
@@ -221,6 +229,70 @@ const SubterraneumBridge = {
             UI.renderAll();
         }
         if (st.lastId === r.expeditionId && Game.save()) e.source.postMessage({ type: 'subterraneum:ack', expeditionId: r.expeditionId }, e.origin);
+    },
+
+    // ── Herbularius II ──────────────────────────────────────────────────────
+    _indoor: function () {
+        GardenSystem._syncGardenLocks();
+        return GameState.garden.slice(GardenSystem.INDOOR_FROM, GardenSystem.INDOOR_FROM + GardenSystem.INDOOR_BEDS);
+    },
+    _bedSeconds: function (plot) {
+        return Math.round(GardenSystem.bedGrowHours(plot) * 3600 / (CONFIG.GROWTH_SPEED * (GameState.researchedTechs.includes('tech_advanced_farming') ? 2 : 1)));
+    },
+    _ripe: function (plot) {
+        return plot.state === 2 && plot.water && Date.now() > plot.plantedAt + this._bedSeconds(plot) * 1000;
+    },
+
+    gardenReply: function (action) {
+        const open = this._state().open, text = action && open && this._opened.id === open.id ? this._tend(action) : '';
+        const inv = GameState.inventory, count = id => Math.floor(inv[id] || 0), seeds = {}, from = {};
+        Object.entries(GardenSystem.GARDEN_PLANTS_DB).forEach(([key, p]) => { if (p.cropType === 'herb' && count(p.seed)) seeds[key] = count(p.seed); });
+        this.PREPARE.forEach(id => { if (count(id)) from[id] = count(id); });
+        return {
+            type: 'subterraneum:garden', expeditionId: this._opened.id, text: text,
+            garden: {
+                built: GardenSystem.indoorBuilt(),
+                // times in whole seconds; since = null while the bed is dry
+                troughs: this._indoor().map(p => p.state < 2 ? { herb: null }
+                    : { herb: p.crop, since: p.water ? Math.floor(p.plantedAt / 1000) : null, grow: this._bedSeconds(p) }),
+                seeds: seeds,
+                prep: { done: !!(open && open.prepared), rags: count('rags'), from: from },
+            },
+        };
+    },
+
+    // Does what the player would do in the Garden tab, by its own rules. Returns what to tell him below.
+    _tend: function (a) {
+        if (!GardenSystem.indoorBuilt()) return t('garden.indoorBuild');
+        if (a.kind === 'prepare') return this._prepare(a.from);
+        const idx = GardenSystem.INDOOR_FROM + a.trough, plot = Number.isInteger(a.trough) && a.trough >= 0 ? this._indoor()[a.trough] : null;
+        if (!plot) return '';
+        const had = Object.assign({}, GameState.inventory), said = [], notify = UI.notify;
+        UI.notify = text => { said.push(text); };   // the player looks at the dungeon, not at our toasts
+        try {
+            const plant = GardenSystem.GARDEN_PLANTS_DB[a.herb];
+            if (a.kind === 'sow' && plot.state < 2 && plant && plant.cropType === 'herb') {
+                if (plot.state === 0 && GameState.inventory[plant.seed] > 0) Game.skipFertilize(idx);
+                if (plot.state === 1) GardenSystem.plantGardenPlot(idx, a.herb);
+            } else if (a.kind === 'water' && plot.state === 2 && !plot.water) Game.farmAction(idx);
+            else if (a.kind === 'harvest' && this._ripe(plot)) {
+                const got = {}, grown = GardenSystem.GARDEN_PLANTS_DB[plot.crop];
+                Game.farmAction(idx);
+                [grown.item, grown.seed].forEach(id => { got[id] = (GameState.inventory[id] || 0) - (had[id] || 0); });
+                return t('subterraneum.gardenHarvested').replace('{list}', this._names(got).join(', '));
+            } else return t('subterraneum.gardenChanged');
+        } finally { UI.notify = notify; }
+        return said.length ? String(said[said.length - 1]) : '';
+    },
+
+    _prepare: function (id) {
+        const open = this._state().open, missing = [id, 'rags'].find(i => !(GameState.inventory[i] >= 1));
+        if (!this.PREPARE.includes(id)) return '';
+        if (open.prepared) return t('subterraneum.prepOnce');
+        if (missing) return t('subterraneum.prepMissing').replace('{item}', iName(missing));
+        open.prepared = id;     // first, so that it is saved together with the stores
+        [id, 'rags'].forEach(i => Game.removeItem(i, 1));
+        return t('subterraneum.prepDone').replace('{from}', iName(id)).replace('{rags}', iName('rags'));
     },
 
     // Credits the result to GameState; the caller saves it. Returns what really happened, for the report.
@@ -249,6 +321,7 @@ const SubterraneumBridge = {
             if (back) add[id] = back;
             if (x.supplies[id] > back) report.used[id] = x.supplies[id] - back;
         });
+        if (x.prepared) [x.prepared, 'rags'].forEach(id => { report.used[id] = 1; });   // left the stores when it was made
         // The pickaxe stayed in the stores the whole time; one lost below is gone here too
         x.tools.forEach(id => {
             if (r.items[id] < 0 && inv[id] > 0) { Game.removeItem(id, 1); report.used[id] = 1; }
