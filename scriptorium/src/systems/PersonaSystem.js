@@ -1263,7 +1263,7 @@ const PersonaSystem = {
         const eq = GameState.equipment;
         const eqWeaponItem = eq.weapon && typeof ItemsDB !== 'undefined' ? ItemsDB[eq.weapon] : null;
         const eqConsItem = eq.consumable && typeof ItemsDB !== 'undefined' ? ItemsDB[eq.consumable.id] : null;
-        const merc = GameState.mercenary || null;
+        const men = CellariumSystem.mercenaries();
 
         const slot = (icon, label, item, emptyLabel) => `
             <div style="display:flex; flex-direction:column; align-items:center; min-width:70px; padding:8px; border:2px dashed rgba(197,160,89,0.35); border-radius:8px; background:rgba(0,0,0,0.03);">
@@ -1297,10 +1297,10 @@ const PersonaSystem = {
             <div style="font-size:0.68rem; opacity:0.5; margin-top:8px; font-style:italic;">${lang==='en'?'More weapon types (axe, sword, bow) are future development.':'Další druhy zbraní (sekera, meč, luk) jsou budoucí rozvoj.'}</div>
         </div>`;
 
-        // Žoldnéřova karta (placeholder dokud Fáze B neodemkne hiring)
-        if (merc) {
+        // Karty žoldnéřů
+        men.forEach((merc, i) => {
             const mercWeaponItem = (merc.equipment && merc.equipment.weapon && typeof ItemsDB !== 'undefined') ? ItemsDB[merc.equipment.weapon] : null;
-            h += `<div style="padding:14px; background:rgba(197,160,89,0.06); border-radius:8px; border-left:3px solid var(--accent-gold);">
+            h += `<div style="${i ? 'margin-top:14px; ' : ''}padding:14px; background:rgba(197,160,89,0.06); border-radius:8px; border-left:3px solid var(--accent-gold);">
                 <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
                     <div style="font-size:2rem;">${merc.icon || '🛡️'}</div>
                     <div>
@@ -1315,16 +1315,19 @@ const PersonaSystem = {
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     ${slot('⚔️', lang==='en'?'Weapon':'Zbraň', mercWeaponItem, lang==='en'?'Starting gear':'Počáteční výbava')}
                 </div>
-                ${CellariumSystem.mercenaryAway() ? `<div style="margin-top:10px; font-size:0.85rem;">${CellariumSystem.mercenaryAway() === 'injured' ? '🩹' : '🕯️'} ${CellariumSystem.mercenaryAwayText()}</div>` : ''}
-                <button class="craft-btn" style="margin-top:10px;" onclick="MercenaryBattle.openPatrol()">🗺️ ${t('mercBattle.ui.patrol')}</button>
+                ${CellariumSystem.mercenaryAway(merc) ? `<div style="margin-top:10px; font-size:0.85rem;">${{ injured: '🩹', below: '🕯️', wagon: '🛞' }[CellariumSystem.mercenaryAway(merc)]} ${CellariumSystem.mercenaryAwayText(merc)}</div>` : ''}${CellariumSystem.renderTonic(merc)}
+                <button class="craft-btn" style="margin-top:10px;" onclick="MercenaryBattle.openPatrol('${merc.id}')">🗺️ ${t('mercBattle.ui.patrol')}</button>
                 <div style="font-size:0.75rem; opacity:0.75; margin-top:6px; line-height:1.45;">${t('mercBattle.ui.patrolNote').replace('{f}', MercenaryBattle.PATROL_FATIGUE).replace('{n}', VigorSystem.VIGOR_THRESHOLD_HEAVY)}</div>
-                ${SubterraneumBridge.renderEntry()}
+                ${SubterraneumBridge.renderEntry(merc)}
             </div>`;
-        } else {
+        });
+        if (!men.length) {
             h += `<div style="padding:20px; text-align:center; opacity:0.6; border:1px dashed rgba(197,160,89,0.3); border-radius:8px;">
                 <div style="font-size:1.8rem;">🛡️</div>
                 <div style="font-style:italic; font-size:0.85rem; margin-top:6px;">${lang==='en'?"You've hired no mercenary yet. Look for one in the Tavern." : 'Zatím nemáš najatého žoldnéře. Poohlédni se po něm v Hospodě.'}</div>
             </div>`;
+        } else if (men.length < CellariumSystem.mercenaryPlaces()) {
+            h += `<div style="margin-top:10px; font-size:0.8rem; opacity:0.75; text-align:center;">${t('mercenaries.room')}</div>`;
         }
 
         h += `</div>`;

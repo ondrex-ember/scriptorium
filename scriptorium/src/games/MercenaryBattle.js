@@ -28,7 +28,7 @@
 //
 //  Použití (test tlačítko v Persona/Družina, později i road eventy):
 //    MercenaryBattle.open((outcome) => { ... });
-//    MercenaryBattle.open(cb, null, { id: 'wolves', keys: ['alpha', 'wolf', 'wolf'] });
+//    MercenaryBattle.open(cb, null, { id: 'wolves', keys: ['alpha', 'wolf', 'wolf'] }, 'lovec');
 //  An encounter is a row of ENCOUNTERS and a block of texts (mercBattle.<id> in cs.js/en.js).
 //  Without one the bandit camp is fought as before. `keys` replaces the row's enemies.
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -94,19 +94,19 @@ const MercenaryBattle = {
         return t('mercBattle.' + this._encounter + '.' + key);
     },
 
-    open: function (onResolve, companion, encounter) {
+    // manId (optional): the man is given; otherwise the player picks one of those at hand before the fight
+    open: function (onResolve, companion, encounter, manId) {
         const lang = this._lang();
-        const merc = (typeof GameState !== 'undefined') ? GameState.mercenary : null;
-        if (!merc) { if (onResolve) onResolve({ result: 'abort' }); return; }
+        this._men = manId ? [CellariumSystem.mercenary(manId)] : CellariumSystem.mercenariesReady();
+        if (!this._men[0]) { if (onResolve) onResolve({ result: 'abort' }); return; }
         this._resolve = onResolve;
         // vyroba-stavby-mrd navazuje (6.9.2026) — equip základ. atk_bonus
         // z equipnutý zbraně se připočítá k základnímu atk. Budoucí
         // sekera/meč/luk fungujou stejnou cestou beze změny tady.
         const playerWeapon = (typeof GameState !== 'undefined' && GameState.equipment && GameState.equipment.weapon && typeof ItemsDB !== 'undefined') ? ItemsDB[GameState.equipment.weapon] : null;
-        const mercWeapon = (merc.equipment && merc.equipment.weapon && typeof ItemsDB !== 'undefined') ? ItemsDB[merc.equipment.weapon] : null;
         this._party = [
             { key: 'player', name: companion || 'Ty', name_en: companion || 'You', icon: '🧑', hp: 60, max: 60, atk: 8 + (playerWeapon ? (playerWeapon.atk_bonus || 0) : 0), wpn: playerWeapon ? (playerWeapon.atk_bonus || 0) : 0, stun: playerWeapon ? (playerWeapon.stun_bonus || 0) : 0, crit: 10, buff: 0, dodge: 0 },
-            { key: 'merc', name: merc.name, name_en: merc.name_en, icon: merc.icon || '🛡️', hp: merc.max, max: merc.max, atk: merc.atk + (mercWeapon ? (mercWeapon.atk_bonus || 0) : 0), wpn: mercWeapon ? (mercWeapon.atk_bonus || 0) : 0, stun: mercWeapon ? (mercWeapon.stun_bonus || 0) : 0, crit: merc.id === 'lovec' ? 25 : 10, buff: 0, dodge: 0, ability: merc.ability, ability_en: merc.ability_en, archId: merc.id },
+            this._manFighter(this._men[0]),
         ];
         this._encounter = encounter ? encounter.id : 'bandits';
         const packs = this.ENCOUNTERS[this._encounter].packs;
@@ -124,16 +124,26 @@ const MercenaryBattle = {
         this._mount();
     },
 
+    _manFighter: function (merc) {
+        const mercWeapon = (merc.equipment && merc.equipment.weapon) ? ItemsDB[merc.equipment.weapon] : null;
+        return { key: 'merc', name: merc.name, name_en: merc.name_en, icon: merc.icon || '🛡️', hp: merc.max, max: merc.max, atk: merc.atk + (mercWeapon ? (mercWeapon.atk_bonus || 0) : 0), wpn: mercWeapon ? (mercWeapon.atk_bonus || 0) : 0, stun: mercWeapon ? (mercWeapon.stun_bonus || 0) : 0, crit: merc.id === 'lovec' ? 25 : 10, buff: 0, dodge: 0, ability: merc.ability, ability_en: merc.ability_en, archId: merc.id };
+    },
+    pickMan: function (id) {
+        this._party[1] = this._manFighter(this._men.find(m => m.id === id));
+        this.render();
+    },
+
     // The bandit patrol from Persona → Retinue. Leaving before the first blow costs nothing.
-    openPatrol: function () {
-        if (CellariumSystem.mercenaryAway()) { UI.notify(CellariumSystem.mercenaryAwayText(), true); return; }
+    openPatrol: function (manId) {
+        const away = CellariumSystem.mercenaryAwayText(CellariumSystem.mercenary(manId));
+        if (away) { UI.notify(away, true); return; }
         if (!VigorSystem.canHeavy()) { UI.notify(t('mercBattle.ui.patrolTired').replace('{n}', VigorSystem.VIGOR_THRESHOLD_HEAVY), true); return; }
         this.open(outcome => {
             if (!['victory', 'escape', 'defeat'].includes(outcome.result)) return;
             VigorSystem.addFatigue(this.PATROL_FATIGUE);
             Game.save();
             PersonaSystem.render();
-        });
+        }, null, null, manId);
     },
 
     // Every living enemy picks its man for the coming round, so the player can see it.
@@ -277,6 +287,7 @@ const MercenaryBattle = {
             <div class="mb-eyebrow">${t('mercBattle.ui.prep')}</div>
             <h2 class="mb-h" style="font-size:24px;">${this._text('prepTitle')}</h2>
             <p class="mb-muted">${this._text('prepText').replace('{n}', this._enemies.length)}</p>
+            ${this._men.length > 1 ? `<div class="mb-statline"><span>${t('mercBattle.ui.who')}</span><span>${this._men.map(m => `<button class="mb-btn ${m.id === merc.archId ? '' : 'ghost'}" style="margin-left:6px;" aria-pressed="${m.id === merc.archId}" onclick="MercenaryBattle.pickMan('${m.id}')">${m.icon} ${lang === 'en' ? m.name_en : m.name}</button>`).join('')}</span></div>` : ''}
             <div class="mb-statline"><span>${lang === 'en' ? 'Your mercenary' : 'Tvůj žoldnéř'}</span><b>${lang === 'en' ? merc.name_en : merc.name}</b></div>
             <div class="mb-statline"><span>${lang === 'en' ? 'Advantage' : 'Výhoda'}</span><b>${(lang === 'en' ? merc.ability_en : merc.ability) || ''}</b></div>
             <div class="mb-statline"><span>${lang === 'en' ? 'Difficulty' : 'Obtížnost'}</span><b>${lang === 'en' ? 'Escalates from round 5' : 'Stupňuje se od 5. kola'}</b></div>

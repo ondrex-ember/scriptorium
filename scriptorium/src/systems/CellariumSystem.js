@@ -2470,42 +2470,90 @@ const CellariumSystem = {
     },
   ],
 
-  // A mercenary hired before they had names of their own carries the old title as his name.
-  nameMercenary: function () {
+  // Saves from the time of a single mercenary: he becomes the first man of the list. One hired
+  // before they had names of their own carries the old title as his name.
+  migrateMercenary: function () {
     const m = GameState.mercenary;
+    if (m === undefined) return;
     const arch = m && !m.title && this.MERCENARY_ARCHETYPES.find(a => a.id === m.id);
     if (arch) Object.assign(m, { name: arch.name, name_en: arch.name_en, title: arch.title, title_en: arch.title_en });
+    GameState.mercenaries = m ? [m] : [];
+    delete GameState.mercenary;
+    const { trips = [], raids = [] } = GameState.haulage || {};
+    trips.concat(raids).forEach(x => { if (x.escort === true) x.escort = m ? m.id : false; });
   },
 
-  // Why the mercenary cannot be used now: 'injured' | 'below' | null
-  mercenaryAway: function () {
-    const m = GameState.mercenary;
-    if (!m) return null;
+  mercenaries: function () {
+    return GameState.mercenaries || (GameState.mercenaries = []);
+  },
+  mercenary: function (id) {
+    return this.mercenaries().find(m => m.id === id);
+  },
+  // The second place is still hidden together with the way into the vaults.
+  mercenaryPlaces: function () {
+    return SubterraneumBridge.isVisible() ? 2 : 1;
+  },
+
+  // Why the man cannot be used now: 'injured' | 'below' | 'wagon' | null
+  mercenaryAway: function (m) {
     if ((m.injuredUntil || 0) > Date.now()) return 'injured';
-    return SubterraneumBridge.isOpen() ? 'below' : null;
+    if (SubterraneumBridge.manBelow() === m.id) return 'below';
+    // With the vaults hidden the escort of a wagon can still fight elsewhere, as before.
+    return SubterraneumBridge.isVisible() && HaulageSystem.escortTrip(m.id) ? 'wagon' : null;
+  },
+  mercenariesReady: function () {
+    return this.mercenaries().filter(m => !this.mercenaryAway(m));
   },
   mercenaryReady: function () {
-    return !!GameState.mercenary && !this.mercenaryAway();
+    return this.mercenariesReady().length > 0;
   },
-  // The same reason for the player, '' when there is none
-  mercenaryAwayText: function () {
-    const why = this.mercenaryAway();
+  // The same reason for the player, '' when there is none. Without a man: the reasons of all of them.
+  mercenaryAwayText: function (m) {
+    if (!m) return this.mercenaries().map(x => this.mercenaryAwayText(x)).filter(Boolean).join(' ');
+    const why = this.mercenaryAway(m);
     if (!why) return '';
-    const h = Math.ceil((GameState.mercenary.injuredUntil - Date.now()) / 3600000);
-    const time = (h >= 24 ? Math.floor(h / 24) + ' d ' : '') + (h % 24 ? h % 24 + ' h' : '');
-    return t('mercenaries.away_' + why).replace('{name}', GameState.mercenary.name).replace('{time}', time.trim());
+    const h = Math.ceil((m.injuredUntil - Date.now()) / 3600000);
+    const time = why === 'wagon' ? HaulageSystem._when(HaulageSystem.escortTrip(m.id).returnAt)
+      : ((h >= 24 ? Math.floor(h / 24) + ' d ' : '') + (h % 24 ? h % 24 + ' h' : '')).trim();
+    return t('mercenaries.away_' + why).replace('{name}', m.name).replace('{time}', time);
   },
 
-  dismissMercenary: function () {
-    const m = GameState.mercenary;
+  // Stamina Tonic for a wounded man: one a game day, each shortens the healing [hypothesis]
+  TONIC_HOURS: 12,
+  _tonicBlocked: function (m) {
+    if (m.tonicDay === TimeSys.gameDateKey()) return t('mercenaries.tonicToday').replace('{name}', m.name);
+    return GameState.inventory.stamina_tonic > 0 ? '' : t('mercenaries.tonicNone');
+  },
+  giveTonic: function (id) {
+    const m = this.mercenary(id);
+    if (!m || this.mercenaryAway(m) !== 'injured') return;
+    const why = this._tonicBlocked(m);
+    if (why) { UI.notify(why, true); return; }
+    m.tonicDay = TimeSys.gameDateKey();
+    m.injuredUntil -= this.TONIC_HOURS * 3600000;
+    Game.removeItem('stamina_tonic', 1);
+    UI.notifyPanel('⚡ ' + (this.mercenaryAway(m) === 'injured' ? t('mercenaries.tonicGiven') + ' ' + this.mercenaryAwayText(m) : t('mercenaries.tonicHealed').replace('{name}', m.name)), 'success');
+    Game.save();
+    PersonaSystem.render();
+  },
+  // On the card of a wounded man in Persona → Retinue
+  renderTonic: function (m) {
+    if (this.mercenaryAway(m) !== 'injured') return '';
+    const why = this._tonicBlocked(m);
+    return `<button class="craft-btn" style="margin-top:8px;" onclick="CellariumSystem.giveTonic('${m.id}')" ${why ? 'disabled' : ''}>⚡ ${t('mercenaries.tonicGive').replace('{h}', this.TONIC_HOURS)}</button>
+      <div style="font-size:0.75rem; opacity:0.75; margin-top:4px;">${why || t('mercenaries.tonicHave').replace('{n}', GameState.inventory.stamina_tonic)}</div>`;
+  },
+
+  dismissMercenary: function (id) {
+    const m = this.mercenary(id);
     if (!m) return;
-    const reason = this.mercenaryAwayText() || (HaulageSystem._escortBusy() ? t('subterraneum.withWagon').replace('{name}', m.name) : '');
+    const reason = this.mercenaryAwayText(m) || (HaulageSystem.escortTrip(id) ? t('subterraneum.withWagon').replace('{name}', m.name) : '');
     if (reason) { UI.notify('⚠️ ' + reason + ' ' + t('mercenaries.dismissLater'), true); return; }
     NotificationSystem.modal({
       icon: '🛡️', title: t('mercenaries.dismissTitle').replace('{name}', m.name), text: t('mercenaries.dismissText'),
       choices: [
         { label: t('mercenaries.dismiss'), type: 'danger', effect: () => {
-          GameState.mercenary = null;
+          GameState.mercenaries = this.mercenaries().filter(x => x.id !== id);
           Game.addKronikaEntry('important', ...['cs', 'en'].map(l => tIn('mercenaries.dismissed', l).replace('{name}', m.name)), 'Mercenarius dimissus est.');
           Game.save();
           this.switchEntity('tavern');
@@ -2520,7 +2568,7 @@ const CellariumSystem = {
     if (!(GameState.abbotPetition && GameState.abbotPetition.mercenaries && GameState.abbotPetition.mercenaries.status === 'approved')) {
       UI.notify(lang === 'en' ? 'Requires Abbot approval first.' : 'Nejprve vyžaduje souhlas opata.', true); return;
     }
-    if (GameState.mercenary) {
+    if (this.mercenary(archId) || this.mercenaries().length >= this.mercenaryPlaces()) {
       UI.notify(lang === 'en' ? 'You already have a mercenary.' : 'Žoldnéře už máš.', true); return;
     }
     const arch = this.MERCENARY_ARCHETYPES.find(a => a.id === archId);
@@ -2529,7 +2577,7 @@ const CellariumSystem = {
       UI.notify(lang === 'en' ? 'Not enough groats (50).' : 'Nedostatek grošů (50).', true); return;
     }
     this.addGrose(-50, { title: lang === 'en' ? 'Mercenary hire' : 'Najmutí žoldnéře', source: arch.name, source_en: arch.name_en });
-    GameState.mercenary = {
+    this.mercenaries().push({
       id: arch.id, icon: arch.icon,
       name: arch.name, name_en: arch.name_en,
       title: arch.title, title_en: arch.title_en,
@@ -2541,7 +2589,7 @@ const CellariumSystem = {
       // postup (sekera/meč/luk) je budoucí rozvoj.
       equipment: { weapon: 'dagger' },
       hiredAt: Date.now(),
-    };
+    });
     UI.notifyPanel('🛡️ ' + t('mercenaries.hired').replace('{name}', arch.name).replace('{title}', lang === 'en' ? arch.title_en : arch.title), 'success');
     Game.addKronikaEntry('important',
       ...['cs', 'en'].map(l => tIn('mercenaries.chronicle', l).replace('{name}', arch.name).replace('{title}', l === 'en' ? arch.title_en : arch.title)), 'Mercenarius conductus est.'
@@ -2578,18 +2626,17 @@ const CellariumSystem = {
     }
 
     // approved
-    if (GameState.mercenary) {
-      const m = GameState.mercenary;
-      h += `<div style="padding:12px; background:rgba(90,154,90,0.08); border:1px solid rgba(90,154,90,0.4); border-radius:8px; font-size:0.85rem;">
+    this.mercenaries().forEach(m => {
+      h += `<div style="margin-bottom:10px; padding:12px; background:rgba(90,154,90,0.08); border:1px solid rgba(90,154,90,0.4); border-radius:8px; font-size:0.85rem;">
         ✅ ${t('mercenaries.already').replace('{name}', m.name).replace('{title}', lang === 'en' ? m.title_en : m.title)}
-        ${this.mercenaryAwayText()}
-        <div><button class="craft-btn" style="margin-top:8px;" onclick="CellariumSystem.dismissMercenary()">${t('mercenaries.dismiss')}</button></div>
+        ${this.mercenaryAwayText(m)}
+        <div><button class="craft-btn" style="margin-top:8px;" onclick="CellariumSystem.dismissMercenary('${m.id}')">${t('mercenaries.dismiss')}</button></div>
       </div>`;
-      return h;
-    }
+    });
+    if (this.mercenaries().length >= this.mercenaryPlaces()) return h;
 
     h += `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px;">`;
-    this.MERCENARY_ARCHETYPES.forEach(a => {
+    this.MERCENARY_ARCHETYPES.filter(a => !this.mercenary(a.id)).forEach(a => {
       h += `<div style="padding:14px; background:rgba(0,0,0,0.03); border:1px solid rgba(197,160,89,0.3); border-radius:8px;">
         <div style="font-size:1.8rem; text-align:center;">${a.icon}</div>
         <div style="font-weight:bold; text-align:center; margin-top:4px;">${lang === 'en' ? a.name_en : a.name}</div>

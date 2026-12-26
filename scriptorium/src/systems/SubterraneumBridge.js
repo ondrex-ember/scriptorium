@@ -50,7 +50,7 @@ const SubterraneumBridge = {
         this._taps = 0;
         const show = !this.isVisible();
         localStorage.setItem(this.SHOWN_KEY, show ? '1' : '0');
-        UI.notify(t(show ? 'subterraneum.shown' : 'subterraneum.hidden') + (show && !GameState.mercenary ? ' ' + t('subterraneum.needsMan') : ''));
+        UI.notify(t(show ? 'subterraneum.shown' : 'subterraneum.hidden') + (show && !CellariumSystem.mercenaries().length ? ' ' + t('subterraneum.needsMan') : ''));
         PersonaSystem.render();
     },
 
@@ -62,13 +62,17 @@ const SubterraneumBridge = {
         return !!(GameState.subterraneum && GameState.subterraneum.open);
     },
 
-    // Why no expedition can start now, '' when it can
-    _blocked: function () {
-        const merc = GameState.mercenary, say = key => t('subterraneum.' + key).replace('{name}', merc.name);
+    // Archetype of the man who is down there now, or undefined
+    manBelow: function () {
+        return this.isOpen() ? Object.keys(this.MEN).find(id => this.MEN[id] === GameState.subterraneum.open.man) : undefined;
+    },
+
+    // Why no expedition can start with this man now, '' when it can
+    _blocked: function (merc) {
+        const say = key => t('subterraneum.' + key).replace('{name}', merc.name);
         if (!(GameState.researchedTechs || []).includes('tech_conventual_spaces') && !GameState.oldCellarsFound) return say('needsTech');
         if (!this.MEN[merc.id]) return say('onlyMen');
-        if (CellariumSystem.mercenaryAway()) return CellariumSystem.mercenaryAwayText();
-        if (HaulageSystem._escortBusy()) return say('withWagon');
+        if (CellariumSystem.mercenaryAway(merc)) return CellariumSystem.mercenaryAwayText(merc);
         if (this._state().lastDay === TimeSys.gameDateKey()) return say('doneToday');
         if (!VigorSystem.canHeavy()) return say('tired').replace('{n}', VigorSystem.VIGOR_THRESHOLD_HEAVY);
         return '';
@@ -87,12 +91,12 @@ const SubterraneumBridge = {
         return Object.keys(items).filter(id => items[id] > 0).map(id => `${iName(id)} ×${items[id]}`);
     },
 
-    // Block in Persona → Retinue, on the mercenary's card
-    renderEntry: function () {
+    // Block in Persona → Retinue, on each mercenary's card; during an expedition only on the card of the man below
+    renderEntry: function (merc) {
         const open = this.isOpen();
-        if (!this.isVisible() && !open) return '';
+        if (open ? this.manBelow() !== merc.id : !this.isVisible()) return '';
         const btn = (call, label) => `<button class="craft-btn" style="margin:6px 6px 0 0;" onclick="SubterraneumBridge.${call}">${t('subterraneum.' + label)}</button>`;
-        const why = open ? '' : this._blocked();
+        const why = open ? '' : this._blocked(merc);
         let body;
         if (open) body = btn('open()', 'resume') + btn('abandon()', 'abandon');
         else if (why) body = `<div style="margin-top:6px;">${why}</div>`;
@@ -101,24 +105,25 @@ const SubterraneumBridge = {
             // The dungeon started from the author's own computer is of use only there
             const local = ['localhost', '127.0.0.1'].includes(location.hostname);
             body = `<div style="margin-top:6px;">${taken.length ? t('subterraneum.supplies').replace('{list}', taken.join(', ')) : t('subterraneum.noSupplies')}${gear.length ? ' ' + t('subterraneum.gear').replace('{list}', gear.map(id => iName(id)).join(', ')) : ''}</div>`
-                + (local ? btn("start('local')", 'startLocal') : '') + btn("start('pages')", local ? 'startPages' : 'start');
+                + (local ? btn(`start('local', '${merc.id}')`, 'startLocal') : '') + btn(`start('pages', '${merc.id}')`, local ? 'startPages' : 'start');
         }
         return `<div style="margin-top:12px; padding:10px; border:1px dashed rgba(197,160,89,0.5); border-radius:6px; font-size:0.8rem; line-height:1.45;">
             <b>🕯️ ${t('subterraneum.entryTitle')}</b><div style="opacity:0.75;">${t('subterraneum.entryNote').replace('{f}', this.FATIGUE)}</div>${body}
         </div>`;
     },
 
-    start: function (source) {
-        if (this.isOpen() || !GameState.mercenary) return;
-        const why = this._blocked();
+    start: function (source, manId) {
+        const merc = CellariumSystem.mercenary(manId);
+        if (this.isOpen() || !merc) return;
+        const why = this._blocked(merc);
         if (why) { UI.notify(why, true); PersonaSystem.render(); return; }
         const st = this._state(), supplies = this._supplies();
         st.open = {
             id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
             seed: 1 + Math.floor(Math.random() * 2000000000),
             source: source,
-            man: this.MEN[GameState.mercenary.id],
-            mercName: GameState.mercenary.name,
+            man: this.MEN[merc.id],
+            mercName: merc.name,
             tools: this.PICKAXES.filter(id => GameState.inventory[id] > 0).slice(0, 1),
             supplies: supplies,
             gear: this._gear(),
@@ -201,6 +206,7 @@ const SubterraneumBridge = {
     _settle: function (r, x) {
         const st = this._state(), inv = GameState.inventory, lost = r.outcome === 'defeat';
         const report = { gained: {}, used: {}, owned: [], leftBelow: false, folio: null };
+        const merc = CellariumSystem.mercenary(this.manBelow());
         const add = {};
         st.open = null;
         st.lastId = r.expeditionId;
@@ -239,7 +245,7 @@ const SubterraneumBridge = {
         if (lost) {
             GameState.satiety = 0;
             VigorSystem.addFatigue(VigorSystem.MAX_FATIGUE);
-            GameState.mercenary.injuredUntil = Date.now() + r.injuryDays * 86400000;
+            merc.injuredUntil = Date.now() + r.injuryDays * 86400000;
         }
         Game.addKronikaEntry('important', ...['cs', 'en'].map(l => tIn('subterraneum.chronicle.' + r.outcome, l).replace('{name}', x.mercName)), 'Expeditio subterranea.');
         return report;
@@ -268,7 +274,8 @@ const SubterraneumBridge = {
     injuryNotice: function (name, days) {
         const inf = GameState.infirmarium || { beds: 3, patients: [] };
         const where = !InfirmariumSystem.isUnlocked() ? 'noInfirmary' : (inf.patients || []).length >= inf.beds ? 'noBed' : 'bed';
-        return t('mercenaries.injured').replace('{name}', name).replace('{days}', t('mercenaries.days' + days)) + ' ' + t('mercenaries.' + where);
+        return t('mercenaries.injured').replace('{name}', name).replace('{days}', t('mercenaries.days' + days)) + ' ' + t('mercenaries.' + where)
+            + ' ' + t('mercenaries.tonicHint').replace('{h}', CellariumSystem.TONIC_HOURS);
     },
 
     _showReport: function (r, mercName, report, saved) {

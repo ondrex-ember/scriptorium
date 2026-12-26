@@ -196,7 +196,7 @@ const WolfSystem = {
     // Leader and two wolves; three after an unanswered attack this winter. Leaving before the first
     // blow gives no result, so the decision stays open. Tiredness never bars the hunt.
     startHunt: function () {
-        if (CellariumSystem.mercenaryAway()) { UI.notify(CellariumSystem.mercenaryAwayText(), true); return; }
+        if (!CellariumSystem.mercenaryReady()) { UI.notify(CellariumSystem.mercenaryAwayText() || t('wolves.noMercenary'), true); return; }
         const keys = ['alpha', 'wolf', 'wolf'].concat(GameState.wolf.hungry ? ['wolf'] : []);
         this._hunting = true;
         MercenaryBattle.open(outcome => {

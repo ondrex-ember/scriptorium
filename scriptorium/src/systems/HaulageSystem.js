@@ -145,7 +145,9 @@ const HaulageSystem = {
 
     // ── Risk, escort and length of the journey ───────────────
     // All three are settled at loading, so that the player knows them before he sends the vehicle.
-    _escortBusy: function () { return this._state().trips.some(x => x.escort); },
+    // The journey a mercenary goes with; trip.escort = his id or false
+    escortTrip: function (id) { return this._state().trips.find(x => x.escort === id); },
+    _freeEscorts: function () { return CellariumSystem.mercenariesReady().filter(m => !this.escortTrip(m.id)); },
 
     // { chance, reasons: [text] }
     _risk: function (driverId, escort, base = this.ROBBERY_CHANCE) {
@@ -185,7 +187,7 @@ const HaulageSystem = {
         return { hours: hours, reasons: reasons };
     },
 
-    toggleEscort: function () { if (this._draft) { this._draft.escort = !this._draft.escort; this._refresh(); } },
+    toggleEscort: function (id) { if (this._draft) { this._draft.escort = this._draft.escort !== id && id; this._refresh(); } },
 
     _percent: function (chance) {
         return (Math.round(chance * 1000) / 10).toLocaleString(this._lang() === 'en' ? 'en-GB' : 'cs-CZ');
@@ -311,7 +313,7 @@ const HaulageSystem = {
         const st = this._state();
         const departAt = brno ? Date.now() : this.nextDeparture();
         const returnAt = departAt + this._journey(d.vehicle, d.dest).hours * this.HOUR;
-        const escort = !!(d.escort && CellariumSystem.mercenaryReady() && !this._escortBusy());
+        const escort = this._freeEscorts().some(m => m.id === d.escort) && d.escort;
         const marketKey = TimeSys.gameDateKey(departAt);
         if (!brno && st.sold.market !== marketKey) st.sold = { market: marketKey, items: {} };
 
@@ -473,7 +475,7 @@ const HaulageSystem = {
         }));
         return {
             id: 'haulage_raid_' + trip.vehicle + '_' + trip.returnAt, vehicle: trip.vehicle, at: trip.returnAt,
-            driverName: trip.driverName, escort: !!trip.escort, lines: taken, dest: trip.dest,
+            driverName: trip.driverName, escort: trip.escort, lines: taken, dest: trip.dest,
         };
     },
 
@@ -497,7 +499,7 @@ const HaulageSystem = {
             { label: fill('haulage.raidFlee') + small(fill('haulage.raidFleeDesc')), type: 'default',
                 effect: () => this._resolveRaid(raid, Math.random() < this.VEHICLES[raid.vehicle].flee ? 'fled' : 'caught') },
         ];
-        const canFight = raid.escort && GameState.mercenary;
+        const canFight = CellariumSystem.mercenary(raid.escort);
         if (canFight) choices.push({ label: fill('haulage.raidFight') + small(fill('haulage.raidFightDesc')), type: 'default', effect: () => this._fight(raid) });
         choices.push({ label: t('haulage.raidPostpone'), type: 'default', effect: () => {} });
         NotificationSystem.modal({
@@ -511,7 +513,7 @@ const HaulageSystem = {
         MercenaryBattle.open(outcome => {
             const end = { victory: 'won', escape: 'halved', defeat: 'lost' }[outcome.result];
             if (end) this._resolveRaid(raid, end);
-        }, raid.driverName, { id: 'wagon' });
+        }, raid.driverName, { id: 'wagon' }, raid.escort);
     },
 
     // end: ransom | fled | caught | won | halved | lost
@@ -686,11 +688,10 @@ const HaulageSystem = {
         h += `</div>`;
 
         h += `<div style="font-size:0.74rem; font-weight:bold; margin-bottom:6px;">${t('haulage.escort')}</div><div style="font-size:0.76rem; margin-bottom:12px;">`;
-        const merc = GameState.mercenary;
-        if (!merc) h += `<span style="opacity:0.75;">${t('haulage.escortNone')}</span>`;
-        else if (this._escortBusy()) h += `<span style="opacity:0.75;">${t('haulage.escortBusy')}</span>`;
-        else if (CellariumSystem.mercenaryAway()) h += `<span style="opacity:0.75;">${CellariumSystem.mercenaryAwayText()}</span>`;
-        else h += `<label style="cursor:pointer;"><input type="checkbox" ${d.escort ? 'checked' : ''} onchange="HaulageSystem.toggleEscort()"> ${merc.icon} ${this._fill(t('haulage.escortTake'), { name: this._lang() === 'en' ? merc.name_en : merc.name })}</label>`;
+        const men = CellariumSystem.mercenaries(), free = this._freeEscorts();
+        if (!men.length) h += `<span style="opacity:0.75;">${t('haulage.escortNone')}</span>`;
+        else if (!free.length) h += `<span style="opacity:0.75;">${men.map(m => CellariumSystem.mercenaryAwayText(m) || t('haulage.escortBusy')).join(' ')}</span>`;
+        else h += free.map(m => `<label style="display:block; cursor:pointer;"><input type="checkbox" ${d.escort === m.id ? 'checked' : ''} onchange="HaulageSystem.toggleEscort('${m.id}')"> ${m.icon} ${this._fill(t('haulage.escortTake'), { name: this._lang() === 'en' ? m.name_en : m.name })}</label>`).join('');
         h += `</div>`;
 
         const feed = Object.keys(v.feed).map(f => v.feed[f] + '× ' + iName(f)).join(', ');
