@@ -134,6 +134,7 @@ const JS_MAIN = [
     'src/games/sokoban.js',
     'src/games/RiskStack.js', // eventy-audit-mrd Fáze 3 — minihra pro lapkové
     'src/games/MercenaryBattle.js', // vyroba-stavby-mrd navazuje — žoldnéřská Fáze C
+    'src/systems/RetinueSystem.js', // retinue-expedition-prep-mrd-2026-12-26 — gear, bag plan and sheets of the retinue, shown together with the dungeon entrance
     'src/systems/SubterraneumBridge.js', // subterraneum-scriptorium-bridge-gaps-2026-12-25 — expeditions to the dungeon game, entrance still hidden
 
     // i18n — MUSÍ být před Game a UI

@@ -1258,6 +1258,7 @@ const PersonaSystem = {
     },
 
     _renderDruzina: function(lang) {
+        if (SubterraneumBridge.isVisible()) return RetinueSystem.render();
         this._ensureEquipment();
         const p = GameState.persona || {};
         const eq = GameState.equipment;

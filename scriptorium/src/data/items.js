@@ -1052,14 +1052,14 @@ const ItemsDB = {
     // slot) a MercenaryBattle (boj). Budoucí sekera/meč/luk stejný shape.
     "dagger": { maxStack: 1, name: "Dýka", name_en: "Dagger", icon: "🗡️", type: "weapon", atk_bonus: 5, desc: "Prostá čepel na opasku. Víc na obranu než na válku, ale lepší než holá pěst.", desc_en: "A plain blade at the belt. More for defence than war, but better than a bare fist." },
     // subterraneum-gear (25.12.2026) — found only on the bodies in Subterraneum (same IDs as its itemCatalog.ts).
-    // Only SubterraneumBridge.js gives them, each once per game; nothing here reads them yet.
+    // Only SubterraneumBridge.js gives them, each once per game; RetinueSystem.js says who wears them.
     "wooden_shield": { maxStack: 1, name: "Dřevěný štít", name_en: "Wooden Shield", icon: "🛡️", type: "misc", desc: "Prkna, kůže a železný puklík. Z podzemí pod klášterem.", desc_en: "Boards, leather and an iron boss. From the vaults beneath the monastery." },
     "pavise": { maxStack: 1, name: "Pavéza", name_en: "Pavise", icon: "🛡️", type: "misc", desc: "Vysoký malovaný štít s kalichem. Ležel v podzemí u svého pavézníka.", desc_en: "A tall painted shield with a chalice. It lay underground beside its bearer." },
     "gambeson": { maxStack: 1, name: "Prošívanice", name_en: "Gambeson", icon: "🦺", type: "misc", desc: "Vrstvy lnu prošité hustým stehem. Hřeje a leccos zadrží.", desc_en: "Layers of linen sewn with a dense stitch. It warms, and it stops a good deal." },
     "mail_shirt": { maxStack: 1, name: "Kroužková košile", name_en: "Mail Shirt", icon: "⛓️", type: "misc", desc: "Staré kroužky, pořád drží. Kdo ji nosil, už ji nepotřebuje.", desc_en: "Old rings, still sound. Whoever wore it needs it no more." },
     "scapular": { maxStack: 1, name: "Škapulíř", name_en: "Scapular", icon: "🟫", type: "misc", desc: "Dva kousky sukna na šňůrce. Nesl ho poutník, který z podzemí nevyšel.", desc_en: "Two pieces of cloth on a cord. Worn by a pilgrim who never left the vaults." },
     "silver_ring": { maxStack: 1, name: "Stříbrný prsten", name_en: "Silver Ring", icon: "💍", type: "misc", desc: "Prsten neznámého rytíře z krypty. Kámen pořád drží.", desc_en: "The ring of an unknown knight from the crypt. The stone still holds." },
-    "silvered_sword": { maxStack: 1, name: "Postříbřený meč", name_en: "Silvered Sword", icon: "⚔️", type: "misc", desc: "Meč neznámého rytíře z krypty. Stříbro na čepeli ještě drží.", desc_en: "The sword of an unknown knight from the crypt. The silver on the blade still holds." },
+    "silvered_sword": { maxStack: 1, name: "Postříbřený meč", name_en: "Silvered Sword", icon: "⚔️", type: "misc", atk_bonus: 6, desc: "Meč neznámého rytíře z krypty. Stříbro na čepeli ještě drží.", desc_en: "The sword of an unknown knight from the crypt. The silver on the blade still holds." },
     "anvil": { maxStack: 1, name: "Kovadlina", name_en: "Anvil", icon: "⚒️", type: "mat", desc: "Těžká železná kovadlina. Nutná pro stavbu kovárny.", desc_en: "Heavy iron anvil. Required to build the smithy." },
     // bell-casting-mrd v0.1 (21.9.2026) — odlitý ve zvonařské výhrni Kovárny
     // (tier 2), z bronzu. Kostelní/katedrální zvony se lokálně neodlévají

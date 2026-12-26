@@ -103,9 +103,12 @@ const MercenaryBattle = {
         // vyroba-stavby-mrd navazuje (6.9.2026) — equip základ. atk_bonus
         // z equipnutý zbraně se připočítá k základnímu atk. Budoucí
         // sekera/meč/luk fungujou stejnou cestou beze změny tady.
-        const playerWeapon = (typeof GameState !== 'undefined' && GameState.equipment && GameState.equipment.weapon && typeof ItemsDB !== 'undefined') ? ItemsDB[GameState.equipment.weapon] : null;
+        // With the vaults open the gear is shared with the dungeon: the scribe holds his staff and draws no blood.
+        const shared = SubterraneumBridge.isVisible();
+        const weaponId = shared ? companion && RetinueSystem.spareWeapon() : GameState.equipment && GameState.equipment.weapon;
+        const playerWeapon = weaponId ? ItemsDB[weaponId] : null;
         this._party = [
-            { key: 'player', name: companion || 'Ty', name_en: companion || 'You', icon: '🧑', hp: 60, max: 60, atk: 8 + (playerWeapon ? (playerWeapon.atk_bonus || 0) : 0), wpn: playerWeapon ? (playerWeapon.atk_bonus || 0) : 0, stun: playerWeapon ? (playerWeapon.stun_bonus || 0) : 0, crit: 10, buff: 0, dodge: 0 },
+            { key: 'player', name: companion || 'Ty', name_en: companion || 'You', icon: '🧑', hp: 60, max: 60, atk: 8 + (playerWeapon ? (playerWeapon.atk_bonus || 0) : 0), wpn: playerWeapon ? (playerWeapon.atk_bonus || 0) : 0, stun: playerWeapon ? (playerWeapon.stun_bonus || 0) : 0, crit: 10, buff: 0, dodge: 0, staff: shared && !companion, arms: weaponId ? iName(weaponId) : companion ? t('subterraneum.nothing') : t('retinue.staff') },
             this._manFighter(this._men[0]),
         ];
         this._encounter = encounter ? encounter.id : 'bandits';
@@ -125,8 +128,9 @@ const MercenaryBattle = {
     },
 
     _manFighter: function (merc) {
-        const mercWeapon = (merc.equipment && merc.equipment.weapon) ? ItemsDB[merc.equipment.weapon] : null;
-        return { key: 'merc', name: merc.name, name_en: merc.name_en, icon: merc.icon || '🛡️', hp: merc.max, max: merc.max, atk: merc.atk + (mercWeapon ? (mercWeapon.atk_bonus || 0) : 0), wpn: mercWeapon ? (mercWeapon.atk_bonus || 0) : 0, stun: mercWeapon ? (mercWeapon.stun_bonus || 0) : 0, crit: merc.id === 'lovec' ? 25 : 10, buff: 0, dodge: 0, ability: merc.ability, ability_en: merc.ability_en, archId: merc.id };
+        const weaponId = SubterraneumBridge.isVisible() ? RetinueSystem.worn(merc.id).weapon : merc.equipment && merc.equipment.weapon;
+        const mercWeapon = weaponId ? ItemsDB[weaponId] : null;
+        return { key: 'merc', name: merc.name, name_en: merc.name_en, icon: merc.icon || '🛡️', hp: merc.max, max: merc.max, atk: merc.atk + (mercWeapon ? (mercWeapon.atk_bonus || 0) : 0), wpn: mercWeapon ? (mercWeapon.atk_bonus || 0) : 0, stun: mercWeapon ? (mercWeapon.stun_bonus || 0) : 0, crit: merc.id === 'lovec' ? 25 : 10, buff: 0, dodge: 0, ability: merc.ability, ability_en: merc.ability_en, archId: merc.id, arms: weaponId ? iName(weaponId) : '' };
     },
     pickMan: function (id) {
         this._party[1] = this._manFighter(this._men.find(m => m.id === id));
@@ -290,6 +294,7 @@ const MercenaryBattle = {
             ${this._men.length > 1 ? `<div class="mb-statline"><span>${t('mercBattle.ui.who')}</span><span>${this._men.map(m => `<button class="mb-btn ${m.id === merc.archId ? '' : 'ghost'}" style="margin-left:6px;" aria-pressed="${m.id === merc.archId}" onclick="MercenaryBattle.pickMan('${m.id}')">${m.icon} ${lang === 'en' ? m.name_en : m.name}</button>`).join('')}</span></div>` : ''}
             <div class="mb-statline"><span>${lang === 'en' ? 'Your mercenary' : 'Tvůj žoldnéř'}</span><b>${lang === 'en' ? merc.name_en : merc.name}</b></div>
             <div class="mb-statline"><span>${lang === 'en' ? 'Advantage' : 'Výhoda'}</span><b>${(lang === 'en' ? merc.ability_en : merc.ability) || ''}</b></div>
+            ${SubterraneumBridge.isVisible() ? `<div class="mb-statline"><span>${t('mercBattle.ui.arms')}</span><b style="text-align:right;">${this._party.map(p => `${lang === 'en' ? p.name_en : p.name}: ${p.arms}`).join('<br>')}</b></div>` : ''}
             <div class="mb-statline"><span>${lang === 'en' ? 'Difficulty' : 'Obtížnost'}</span><b>${lang === 'en' ? 'Escalates from round 5' : 'Stupňuje se od 5. kola'}</b></div>
             <div class="mb-actions">
                 <button class="mb-btn" onclick="MercenaryBattle.beginBattle()">${this._text('charge')}</button>
@@ -365,15 +370,23 @@ const MercenaryBattle = {
         if (!e || e.hp <= 0) { this._log('danger', '⚠', lang === 'en' ? 'Pick a living target first.' : 'Nejdřív vyber živý cíl.'); this.render(); return; }
         this._busy = true;
         const cfg = { jisty: { chance: .9, min: 14, max: 18, crit: 0 }, prudky: { chance: .7, min: 24, max: 32, crit: 15 }, omraceni: { chance: .55, min: 20, max: 20, crit: 5 } }[kind];
-        let anyStun = false;
+        let anyStun = false, tripped = 0;
         this._party.filter(p => p.hp > 0).forEach(p => {
             if (e.hp <= 0) return;
             const nm = lang === 'en' ? p.name_en : p.name;
-            if (Math.random() >= cfg.chance) { this._log('miss', '↝', lang === 'en' ? `${nm} misses ${e.name_en || e.name}.` : `${nm} útočí na ${e.name} a míjí.`); return; }
+            if (!tripped && Math.random() >= cfg.chance) { this._log('miss', '↝', lang === 'en' ? `${nm} misses ${e.name_en || e.name}.` : `${nm} útočí na ${e.name} a míjí.`); return; }
             // The equipped weapon's atk_bonus (p.wpn) is added flat to the hit.
             // Base atk stays unused here on purpose: attack ranges are fixed.
             let dmg = cfg.min + Math.floor(Math.random() * (cfg.max - cfg.min + 1)) + p.buff + (p.wpn || 0);
             p.buff = 0;
+            // The staff only trips: the mercenary then cannot miss and deals the scribe's blow as well
+            if (p.staff) {
+                tripped = dmg;
+                this._log('hit', '🦯', t('mercBattle.ui.' + (this._party[1].hp > 0 ? 'trips' : 'alone')).replace('{name}', (lang === 'en' && e.name_en) || e.name).replace('{man}', this._party[1].name).replace('{n}', dmg));
+                if (kind === 'omraceni' && Math.random() < 0.35) anyStun = true;
+                return;
+            }
+            dmg += tripped;
             const crit = Math.random() < (p.crit + cfg.crit) / 100;
             if (crit) dmg = Math.floor(dmg * 1.6);
             e.hp = Math.max(0, e.hp - dmg);
