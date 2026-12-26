@@ -574,7 +574,8 @@ const ConversiManager = {
             const roll = Math.random() * 100;
             const risky = cfg && roll < cfg.riskPct;
 
-            let yieldTxt = '';
+            const haul = [];     // [itemId, count]
+            const haulTxt = l => haul.map(([id, n]) => n + '× ' + (l === 'en' ? ItemsDB[id].name_en : ItemsDB[id].name)).join(' + ');
             if (taskId === 'doly') {
                 if (risky) {
                     k.injuredUntil = now + 24 * 60 * 60 * 1000;
@@ -585,18 +586,18 @@ const ConversiManager = {
                     const qty = 2 + Math.floor(Math.random() * 3);
                     Game.addItem('iron_ore', qty);
                     k.fatigue = tired(15);
-                    yieldTxt = qty + '× iron_ore';
+                    haul.push(['iron_ore', qty]);
                     // Fix 3B (athanor-integrity-audit.md §3) — vzácný byproduct z hlubších štol
                     // Vlna 2 (media-materia-konsolidace.md §3) — sal_petrae/arsenicum doplněny do poolu
                     if (Math.random() < 0.15) {
                         const rarePool = ['vitriol', 'malachite', 'sal_petrae', 'arsenicum'];
                         const bonusId = rarePool[Math.floor(Math.random() * rarePool.length)];
                         Game.addItem(bonusId, 1);
-                        yieldTxt += ' + 1× ' + bonusId;
+                        haul.push([bonusId, 1]);
                     }
                     if (Math.random() < 0.10) {
                         Game.addItem('whetstone_rock', 1);
-                        yieldTxt += ' + 1× ' + iName('whetstone_rock');
+                        haul.push(['whetstone_rock', 1]);
                     }
                     // Vlna 1 (media-materia-konsolidace.md §3) — základní kovy častější
                     // než vzácné minerály nahoře, samostatný roll.
@@ -604,10 +605,10 @@ const ConversiManager = {
                         const metalPool = ['lead', 'copper', 'tin'];
                         const metalId = metalPool[Math.floor(Math.random() * metalPool.length)];
                         Game.addItem(metalId, 1);
-                        yieldTxt += ' + 1× ' + metalId;
+                        haul.push([metalId, 1]);
                     }
-                    UI.notifyPanel('⛏️ ' + (lang === 'en' ? k.name + ' returned from the mine with ' + yieldTxt + '.' : k.name + ' se vrátil z dolu s ' + yieldTxt + '.'), 'success');
-                    Game.addKronikaEntry('minor', '⛏️ ' + k.name + ' přinesl z dolu ' + yieldTxt + '.', '⛏️ ' + k.name + ' brought ' + yieldTxt + ' from the mine.', '⛏️ ' + k.name + ' e fodina rediit.');
+                    UI.notifyPanel('⛏️ ' + (lang === 'en' ? k.name + ' returned from the mine with ' + haulTxt('en') + '.' : k.name + ' se vrátil z dolu a přinesl: ' + haulTxt('cs') + '.'), 'success');
+                    Game.addKronikaEntry('minor', '⛏️ ' + k.name + ' přinesl z dolu: ' + haulTxt('cs') + '.', '⛏️ ' + k.name + ' brought ' + haulTxt('en') + ' from the mine.', '⛏️ ' + k.name + ' e fodina rediit.');
                 }
             } else if (taskId === 'scavenge') {
                 if (risky) {
@@ -624,9 +625,9 @@ const ConversiManager = {
                     const qty = 1 + Math.floor(Math.random() * 3);
                     Game.addItem(itemId, qty);
                     k.fatigue = tired(10);
-                    yieldTxt = qty + '× ' + itemId;
-                    UI.notifyPanel('🌾 ' + (lang === 'en' ? k.name + ' returned from scavenging with ' + yieldTxt + '.' : k.name + ' se vrátil ze scavenge s ' + yieldTxt + '.'), 'success');
-                    Game.addKronikaEntry('minor', '🌾 ' + k.name + ' přinesl ze scavenge ' + yieldTxt + '.', '🌾 ' + k.name + ' brought ' + yieldTxt + ' from scavenging.', '🌾 ' + k.name + ' rediit.', { k: 'scavenge_ok', who: k.name });
+                    haul.push([itemId, qty]);
+                    UI.notifyPanel('🌾 ' + (lang === 'en' ? k.name + ' returned from scavenging with ' + haulTxt('en') + '.' : k.name + ' se vrátil ze sběru a přinesl: ' + haulTxt('cs') + '.'), 'success');
+                    Game.addKronikaEntry('minor', '🌾 ' + k.name + ' přinesl ze sběru: ' + haulTxt('cs') + '.', '🌾 ' + k.name + ' brought ' + haulTxt('en') + ' from scavenging.', '🌾 ' + k.name + ' rediit.', { k: 'scavenge_ok', who: k.name });
                 }
             } else if (taskId === 'zvonarna') {
                 // bell-casting-mrd v0.1 (21.9.2026) — bronz (5) už spotřebován
@@ -642,9 +643,9 @@ const ConversiManager = {
                     const qty = 3;
                     Game.addItem('small_bell', qty);
                     k.fatigue = tired(20);
-                    yieldTxt = qty + '× small_bell';
-                    UI.notifyPanel('🔔 ' + (lang === 'en' ? k.name + ' returned from the bell-casting hearth with ' + yieldTxt + '.' : k.name + ' se vrátil ze zvonařské výhrně s ' + yieldTxt + '.'), 'success');
-                    Game.addKronikaEntry('minor', '🔔 ' + k.name + ' odlil ' + yieldTxt + '.', '🔔 ' + k.name + ' cast ' + yieldTxt + '.', '🔔 ' + k.name + ' campanas fudit.');
+                    haul.push(['small_bell', qty]);
+                    UI.notifyPanel('🔔 ' + (lang === 'en' ? k.name + ' returned from the bell-casting hearth with ' + haulTxt('en') + '.' : k.name + ' se vrátil ze zvonařské výhně a přinesl: ' + haulTxt('cs') + '.'), 'success');
+                    Game.addKronikaEntry('minor', '🔔 ' + k.name + ' odlil: ' + haulTxt('cs') + '.', '🔔 ' + k.name + ' cast ' + haulTxt('en') + '.', '🔔 ' + k.name + ' campanas fudit.');
                 }
             }
             k.pouch = false;

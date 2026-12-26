@@ -553,7 +553,7 @@ const CellariumSystem = {
   sellItem: function (itemId, qty, entity) {
     if (!this.hasNumismatica()) return;
     if (!this.isEntityOpen(entity)) {
-      UI.notify('⚠️ Clausum est. — Zavřeno.', true);
+      UI.notify(t('contactOrder.closed'), true);
       return;
     }
     const have = GameState.inventory[itemId] || 0;

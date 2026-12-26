@@ -2296,16 +2296,16 @@ const UI = {
 
         if (taskId === 'task_prayer') {
             if (typeof VigorSystem !== 'undefined' && VigorSystem.addFatigue) VigorSystem.addFatigue(-10);
-            UI.notify('⛪ Modlitba dokončena (+10 Vigor)');
+            UI.notify(t('dailyTasks.prayer'));
         } else if (taskId === 'task_scriptorium') {
             GameState.inventory['research'] = (GameState.inventory['research'] || 0) + 5;
-            UI.notify('✒️ Služba v skriptoriu (+5 Výzkum)');
+            UI.notify(t('dailyTasks.scriptorium'));
         } else if (taskId === 'task_garden') {
             GameState.inventory['herbs'] = (GameState.inventory['herbs'] || 0) + 1;
-            UI.notify('🪴 Bylinky sesbírány (+1 Byliny)');
+            UI.notify(t('dailyTasks.garden'));
         } else if (taskId === 'task_library') {
             GameState.inventory['research'] = (GameState.inventory['research'] || 0) + 3;
-            UI.notify('📖 Katalogizace dokončena (+3 Výzkum)');
+            UI.notify(t('dailyTasks.library'));
         }
         UI.renderMonasticTasks();
         if (typeof Game !== 'undefined' && Game.save) Game.save();
@@ -2546,7 +2546,7 @@ const UI = {
                 const freeInk = ScribeKit.nextFolioFreeInk();
                 if ((ink <= 0 && !freeInk) || (paper <= 0 && parchment <= 0)) {
                     if (copiesDone === 0) {
-                        UI.notify('⚠️ Chybí psací potřeby (Inkoust + Papír/Pergamen)!');
+                        UI.notify(t('copying.noSupplies'));
                     }
                     break;
                 }
@@ -2580,8 +2580,8 @@ const UI = {
                 GameState.inventory['research'] += 20;
                 GameState.inventory['parchment'] = (GameState.inventory['parchment'] || 0) + 2;
                 GameState.scriptoriumMastery = (GameState.scriptoriumMastery || 0) + 1;
-                UI.notify(`📜 Kodex dokončen! Získáváš +20 Zápisků a 2 Pergamene.`);
-                UI.notify(`✍️ Zkušenost roste — trvale snižuje únavu z psaní a dává šanci na folium zdarma.`);
+                UI.notify(t('copying.codexDone'));
+                UI.notify(t('copying.mastery'));
                 if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
                     Game.addKronikaEntry('minor',
                         '✍️ Bratrova ruka zkušeností zesílila — psaní jde snáz.',
@@ -2593,9 +2593,9 @@ const UI = {
         }
 
         if (copiesDone > 0) {
-            const bonusNote = bonusCopies > 0 ? ` (${bonusCopies}× zdarma, zkušenost)` : '';
+            const bonusNote = bonusCopies > 0 ? t('copying.bonus').replace('{n}', bonusCopies) : '';
             const inkNote = savedInk > 0 ? t('scribeKit.inkSaved').replace('{n}', savedInk) : '';
-            UI.notify(`✒️ Opsáno ${copiesDone} folium (+${copiesDone * 3} Zápisky)${bonusNote}${inkNote}`);
+            UI.notify(t('copying.copied').replace('{n}', copiesDone).replace('{r}', copiesDone * 3) + bonusNote + inkNote);
         }
 
         UI.renderManuscriptCopying();
@@ -2631,7 +2631,7 @@ const UI = {
         GameState.manuscriptsState.auto = !GameState.manuscriptsState.auto;
 
         UI.syncManuscriptTimer();
-        UI.notify(GameState.manuscriptsState.auto ? '⚡ Automatika opisování zapnuta' : '⚡ Automatika opisování vypnuta');
+        UI.notify(t(GameState.manuscriptsState.auto ? 'copying.autoOn' : 'copying.autoOff'));
 
         UI.renderManuscriptCopying();
         if (typeof Game !== 'undefined' && Game.save) Game.save();

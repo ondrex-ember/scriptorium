@@ -1467,17 +1467,21 @@ const GardenSystem = {
         return h >= 48 ? Math.round(h / 24) + ' d' : h + ' h';
     },
 
+    _plantName: function(plant) {
+        return GameState.settings.language === 'en' ? plant.name_en : plant.name;
+    },
+
     // Zasadit konkrétní plodinu (tech_hortus_conclusus)
     plantGardenPlot: function(idx, plantKey) {
         const plot = GameState.garden[idx];
         if (!plot || plot.locked) return;
-        if (plot.state !== 1) { UI.notify('⚠️ Nejdříve zúrodni záhon.', true); return; }
+        if (plot.state !== 1) { UI.notify(t('garden.plotNotReady'), true); return; }
 
         // Legacy: staré seeds_vegetable od hráčů před novým systémem semen/růstu —
         // namátkou zasadí mrkev nebo cibuli, dokud se zásoba přirozeně nevyčerpá
         if (plantKey === '__legacy_vegetable__') {
             if (!(GameState.inventory['seeds_vegetable'] > 0)) { UI.notify('⚠️ ' + this._fmt(t('garden.notEnoughSeed'), { seed: iName('seeds_vegetable'), have: GameState.inventory['seeds_vegetable'] || 0, need: 1 }), true); return; }
-            if (plot.cropType !== 'vegetable') { UI.notify('⚠️ Tento záhon není pro zeleninu.', true); return; }
+            if (plot.cropType !== 'vegetable') { UI.notify(t('garden.plotNotVegetable'), true); return; }
             Game.removeItem('seeds_vegetable', 1);
             if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
             const legacyPick = this.GARDEN_PLANTS_DB[Math.random() < 0.5 ? 'carrot' : 'onion'];
@@ -1487,14 +1491,14 @@ const GardenSystem = {
             plot.water = false;
             Game.save();
             GardenSystem.renderGarden();
-            UI.notify('🌱 ' + legacyPick.name + ' zasazen/a (staré semínko).');
+            UI.notify(this._fmt(t('garden.plotPlantedOld'), { plant: this._plantName(legacyPick) }));
             return;
         }
 
         const plant = this.GARDEN_PLANTS_DB[plantKey];
         if (!plant) return;
         if (plant.cropType !== plot.cropType) {
-            UI.notify('⚠️ Tento záhon je pro ' + (plot.cropType === 'herb' ? 'byliny' : plot.cropType === 'vegetable' ? 'zeleninu' : 'speciály') + '.', true);
+            UI.notify(t('garden.plotFor_' + (['herb', 'vegetable'].includes(plot.cropType) ? plot.cropType : 'special')), true);
             return;
         }
         if (!(GameState.inventory[plant.seed] > 0)) {
@@ -1509,15 +1513,15 @@ const GardenSystem = {
         plot.water = false;
         Game.save();
         GardenSystem.renderGarden();
-        UI.notify('🌱 ' + plant.name + ' zasazen/a.');
+        UI.notify(this._fmt(t('garden.plotPlanted'), { plant: this._plantName(plant) }));
     },
 
     // Vykořenit plodinu (vrátí 1 semínko, ale ne pokud právě kvete — o obojí bys přišel zadarmo)
     uprootGardenPlot: function(idx) {
         const plot = GameState.garden[idx];
         if (!plot || plot.locked) return;
-        if (plot.state === 0) { UI.notify('⚠️ Záhon je prázdný.', true); return; }
-        if (!confirm('Vykořenit záhon? Rostlina bude nenávratně zničena.')) return;
+        if (plot.state === 0) { UI.notify(t('garden.plotEmpty'), true); return; }
+        if (!confirm(t('garden.uprootConfirm'))) return;
         const plant = plot.crop ? Object.values(this.GARDEN_PLANTS_DB).find(p => p.item === plot.crop) : null;
         if (plant && plot.state !== 3) Game.addItem(plant.seed, 1);
         plot.state = 0;
@@ -1527,7 +1531,7 @@ const GardenSystem = {
         plot.floweredAt = 0;
         Game.save();
         GardenSystem.renderGarden();
-        UI.notify('🪴 Záhon vykořeněn.');
+        UI.notify(t('garden.uprooted'));
     },
 
     // Nechat vykvést místo sklizně — žádná plodina, ale za stejnou dobu jako
@@ -1541,7 +1545,7 @@ const GardenSystem = {
         plot.floweredAt = Date.now();
         Game.save();
         this.renderGarden();
-        UI.notify('🌸 ' + (gp.name || plot.crop) + ' necháno vykvést.');
+        UI.notify(this._fmt(t('garden.leftToFlower'), { plant: this._plantName(gp) }));
     },
 
     // Sklizeň semínek po odkvětu
@@ -1552,13 +1556,13 @@ const GardenSystem = {
         if (!gp) return;
         const growthSpeed = CONFIG.GROWTH_SPEED * (GameState.researchedTechs.includes('tech_advanced_farming') ? 2.0 : 1.0);
         const flowerNeeded = (this.getGrowHours(plot.crop) * 3600000) / growthSpeed;
-        if (Date.now() < (plot.floweredAt || 0) + flowerNeeded) { UI.notify('⚠️ Ještě nekvete dost dlouho.', true); return; }
+        if (Date.now() < (plot.floweredAt || 0) + flowerNeeded) { UI.notify(t('garden.notFloweredYet'), true); return; }
         Game.addItem(gp.seed, gp.seedYield || 1);
         if (typeof VigorSystem !== 'undefined') VigorSystem.addFatigue(0.5);
         plot.state = 0; plot.crop = null; plot.water = false; plot.floweredAt = 0;
         Game.save();
         this.renderGarden();
-        UI.notify('🌱 Semínka sklizena.');
+        UI.notify(t('garden.seedsCollected'));
     },
 
     // Délka jedné fáze v ms (3 reálné dny) — fallback/default, používá se

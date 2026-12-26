@@ -64,7 +64,7 @@ const SecretsSystem = {
         });
       }
       Game.save();
-      UI.notifyPanel('📕 Scrinium Abbatis apertum est! Opat ti otevřel svou soukromou knihovnu.', 'system');
+      UI.notifyPanel(t('scriniumMsg.opened'), 'system');
 
       // Oprava díry v pořadí čtení — knihy přečtené PŘED odemčením Scrinia
       // nikdy neprošly checkFolioDiscovery() (ta se tehdy sama ukončila,
@@ -173,7 +173,7 @@ const SecretsSystem = {
       ? ScriniumDB.folios.find(function(f) { return f.id === folioId; })
       : null;
     const folioTitle = folio ? t(folio.titleKey) : folioId;
-    UI.notifyPanel('📜 Nalezen zápisek ve Scrinium Abbatis: ' + folioTitle, 'system');
+    UI.notifyPanel(t('scriniumMsg.found').replace('{title}', folioTitle), 'system');
   },
 
   // Přímé odemčení konkrétního folia dle ID — volané z lost_key_4 (core/game.js).
@@ -192,7 +192,7 @@ const SecretsSystem = {
       ? ScriniumDB.folios.find(function(f) { return f.id === folioId; })
       : null;
     const folioTitle = folio ? t(folio.titleKey) : folioId;
-    UI.notifyPanel('📜 Nalezen zápisek ve Scrinium Abbatis: ' + folioTitle, 'system');
+    UI.notifyPanel(t('scriniumMsg.found').replace('{title}', folioTitle), 'system');
   },
 
   // Odemkne všech 7 Netolického folií (Kroniky) — volané ze showNetolickyModal

@@ -28,17 +28,7 @@ const ThemeSystem = {
         
         // Notify user on manual change
         if(!silent && themeName !== oldTheme) {
-            const themeNames = {
-                'default': 'Klasické Pergamen',
-                'dark': 'Temný Mód 🌙',
-                'night': 'Noční Mód 🌑',
-                'sunlight': 'Sluneční Mód ☀️',
-                'spring': 'Jaro 🌸',
-                'summer': 'Léto ☀️',
-                'autumn': 'Podzim 🍂',
-                'winter': 'Zima ❄️'
-            };
-            UI.notify(`Téma: ${themeNames[themeName] || themeName}`);
+            UI.notify(t('themeMsg.changed').replace('{name}', t('themeMsg.' + themeName)));
         }
     },
     

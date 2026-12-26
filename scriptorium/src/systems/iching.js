@@ -390,11 +390,11 @@ const IChing = {
 	  
 	  // === COIN CASTING ===
 	  castReading: function() {
-		if (!GameState.inventory.iching_book) { UI.notify("❌ Nemáš Knihu Proměn!"); return; }
-		if (IChing.isOnCooldown()) { UI.notify("⏳ Už jsi dnes konzultoval I-Ching!"); return; }
+		if (!GameState.inventory.iching_book) { UI.notify(t('ichingMsg.noBook')); return; }
+		if (IChing.isOnCooldown()) { UI.notify(t('ichingMsg.today')); return; }
 		
 		document.getElementById('btn-cast-coins').disabled = true;
-		UI.notify("🪙 Házím mince...");
+		UI.notify(t('ichingMsg.casting'));
 		
 		setTimeout(() => {
 		  // Zde jsme nahradili "this" za "IChing" - už nikdy neztratí kontext!
@@ -442,7 +442,7 @@ const IChing = {
 		
 		const effectBox = document.getElementById('hex-effect');
 		effectBox.innerHTML = `
-		  <h4>🔮 Dnešní vliv:</h4>
+		  <h4>🔮 ${t('ichingMsg.influence')}</h4>
 		  <p>${hex.effect.desc}</p>
 		`;
 		
@@ -484,26 +484,26 @@ const IChing = {
 		switch(effect.type) {
 		  case "progress":
 			Game.addItem("research", effect.value);
-			UI.notify(`✨ Získal jsi ${effect.value} research!`);
+			UI.notify(t('ichingMsg.research').replace('{n}', effect.value));
 			break;
 		  case "abundance":
 			const rares = ["preservation_oil", "holy_water"];
 			const item = rares[Math.floor(Math.random() * rares.length)];
 			Game.addItem(item, 1);
-			UI.notify(`✨ Nalezl jsi vzácný předmět: ${item}!`);
+			UI.notify(t('ichingMsg.rare').replace('{item}', iName(item)));
 			break;
 		  case "well":
 			if (!GameState.well.built) {
 			  GameState.well = { built: true, level: "basic", condition: "clean" };
-			  UI.notify("✨ Objevila se studna!");
+			  UI.notify(t('ichingMsg.well'));
 			} else if (GameState.well.level === "basic") {
 			  GameState.well.level = "stone";
-			  UI.notify("✨ Studna se vylepšila na kamennou!");
+			  UI.notify(t('ichingMsg.wellStone'));
 			}
 			break;
 		  case "completion":
 			Game.addItem("research", 15);
-			UI.notify("🏆 ACHIEVEMENT: Mistr I-Ching unlocked!");
+			UI.notify(t('ichingMsg.master'));
 			break;
 		}
 		Game.save();
@@ -601,7 +601,7 @@ const IChing = {
                             <p class="chinese-char">${lastHex.chinese}</p>
                             <p class="judgment-text">${lastHex.judgment}</p>
                             <div class="effect-box">
-                                <h4>🔮 Dnešní vliv:</h4>
+                                <h4>🔮 ${t('ichingMsg.influence')}</h4>
                                 <p>${lastHex.effect.desc}</p>
                             </div>
                         </div>

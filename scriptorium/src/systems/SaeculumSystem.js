@@ -1610,7 +1610,7 @@ const SaeculumSystem = {
     const ord = c && c.glassOrders && c.glassOrders[orderKey];
     if (!ord) return;
     if (!GameState.craftOrders) GameState.craftOrders = {};
-    if (GameState.craftOrders[contactId]) { UI.notify('⚠️ Zakázka už běží — jedna najednou.', true); return; }
+    if (GameState.craftOrders[contactId]) { UI.notify(t('contactOrder.running'), true); return; }
     const rel = (GameState.contactRelation || {})[contactId] || 0;
     if (ord.minRelation && rel < ord.minRelation) return;
     // bell-casting-mrd Phase B (21.9.2026) — volitelný gate na živý Chronicon
@@ -1619,12 +1619,12 @@ const SaeculumSystem = {
     if (ord.chroniconGate && c.chroniconActorId && typeof ChroniconSystem !== 'undefined') {
       const status = ChroniconSystem.getActorStatus(c.chroniconActorId);
       if (status === 'krize' || status === 'zanikajici' || status === 'mrtvy') {
-        UI.notify('⚠️ Zpráva z kraje: teď zakázku přijmout nemůže.', true);
+        UI.notify(t('contactOrder.refused'), true);
         return;
       }
     }
     const deposit = Math.ceil(ord.price / 2);
-    if (CellariumSystem.getGrose() < deposit) { UI.notify('⚠️ Non habes sufficiens! Záloha ' + deposit + ' g.', true); return; }
+    if (CellariumSystem.getGrose() < deposit) { UI.notify(t('contactOrder.noDeposit').replace('{n}', deposit), true); return; }
     CellariumSystem.addGrose(-deposit, { title: 'Záloha na sklo', source: contactId, source_en: contactId });
     // ord.days: volitelný override výchozích 48h (mirror GLASS_ORDER_MS),
     // pro řádově delší zakázky (velký zvon) beze změny chování stávajících.
@@ -1633,7 +1633,7 @@ const SaeculumSystem = {
     Game.save();
     const itemName = (typeof iName === 'function') ? iName(ord.itemId) : ord.itemId;
     const durTxt = ord.days ? (ord.days + ' d') : '48 h';
-    UI.notify('🔮 Zakázka přijata: ' + itemName + '. Hotovo za ' + durTxt + '. Záloha ' + deposit + ' g.');
+    UI.notify(t('contactOrder.accepted').replace('{item}', itemName).replace('{time}', durTxt).replace('{n}', deposit));
     this.switchEntity('clientela');
   },
 
@@ -1641,7 +1641,7 @@ const SaeculumSystem = {
     const o = GameState.craftOrders && GameState.craftOrders[contactId];
     if (!o || Date.now() < o.readyAt) return;
     const rest = o.price - o.deposit;
-    if (CellariumSystem.getGrose() < rest) { UI.notify('⚠️ Doplatek ' + rest + ' g. Zakázka trpělivě čeká.', true); return; }
+    if (CellariumSystem.getGrose() < rest) { UI.notify(t('contactOrder.noRest').replace('{n}', rest), true); return; }
     CellariumSystem.addGrose(-rest);
     Game.addItem(o.itemId, 1);
     CellariumSystem.recordTransaction('buy', o.itemId, 1, o.price, contactId);
@@ -1651,7 +1651,7 @@ const SaeculumSystem = {
     const contactName = ContactsDB[contactId] ? (lang0 === 'en' ? ContactsDB[contactId].name_en : ContactsDB[contactId].name) : '';
     delete GameState.craftOrders[contactId];
     Game.save();
-    UI.notify('🔮 Zakázka vyzvednuta: ' + itemName + '.');
+    UI.notify(t('contactOrder.collected').replace('{item}', itemName));
     Game.addKronikaEntry('minor', '🔮 ' + contactName + ' dodal zakázku: ' + itemName + '.', '🔮 ' + contactName + ' delivered a commission: ' + itemName + '.', '🔮 Opus traditum est.');
     this.switchEntity('clientela');
   },
