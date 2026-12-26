@@ -6,12 +6,12 @@
 // show it, five more hide it again. Opens the dungeon in a full-screen frame, sends the hired
 // man and the supplies down, takes over the result and credits it exactly once.
 // Everything lives in GameState.subterraneum, so it is saved together with the stores:
-//   { lastDay, open: { id, seed, source, man, mercName, tools, supplies, gear, scribe, bodies, metallurgia } | null, lastId, found: { itemId: true },
+//   { lastDay, open: { id, seed, source, man, mercName, tools, supplies, gear, scribe, bodies, life, metallurgia } | null, lastId, found: { itemId: true },
 //     xp: { player | archetype: n }, worn, plan }   XP belongs to the name, so it outlives a dismissal; worn and plan: RetinueSystem.js
 //
 //   -> <dungeon>?expedition=<id>&seed=<n>&mercenary=<hanus|marik>&tools=<pickaxes>&metallurgia=<0|1>
 //                 &torches=<n>&bread=<n>&found=<unique pieces already brought out>&gear=<worn pieces from the stores>&scribe=<those of them on the scribe>
-//                 &player=<hp>,<ac>,<level>,<xp to the next notch>&man=<the same>,<sil>,<obr>
+//                 &player=<hp>,<ac>,<level>,<xp to the next notch>&man=<the same>,<sil>,<obr>&life=<the scribe's stats raised by 1>
 //   <- { type: 'subterraneum:result', result: { schema, expeditionId, outcome, items, grose, xp, injuryDays, ... } }
 //      the dungeon's docs/scriptorium-receiver.md describes the result
 //   -> { type: 'subterraneum:ack', expeditionId }
@@ -114,11 +114,11 @@ const SubterraneumBridge = {
         if (open) body = btn('open()', 'resume') + btn('abandon()', 'abandon');
         else if (why) body = `<div style="margin-top:6px;">${why}</div>`;
         else {
-            const gear = RetinueSystem.fromStores(merc.id).concat(RetinueSystem.fromStores('player')), tool = RetinueSystem.tool();
+            const gear = RetinueSystem.fromStores(merc.id).concat(RetinueSystem.fromStores('player')), tool = RetinueSystem.tool(), life = RetinueSystem.lifeOn();
             const taken = this._names(RetinueSystem.supplies()).concat(tool ? iName(tool) : []);
             // The dungeon started from the author's own computer is of use only there
             const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-            body = `<div style="margin-top:6px;">${taken.length ? t('subterraneum.supplies').replace('{list}', taken.join(', ')) : t('subterraneum.noSupplies')}${gear.length ? ' ' + t('subterraneum.gear').replace('{list}', gear.map(id => iName(id)).join(', ')) : ''}</div>`
+            body = `<div style="margin-top:6px;">${taken.length ? t('subterraneum.supplies').replace('{list}', taken.join(', ')) : t('subterraneum.noSupplies')}${gear.length ? ' ' + t('subterraneum.gear').replace('{list}', gear.map(id => iName(id)).join(', ')) : ''}${life.length ? ' ' + t('retinue.lifeTaken').replace('{list}', life.map(s => t('retinue.stat_' + s) + ' +1').join(', ')) : ''}</div>`
                 + (local ? btn(`start('local', '${merc.id}')`, 'startLocal') : '') + btn(`start('pages', '${merc.id}')`, local ? 'startPages' : 'start');
         }
         return `<div style="margin-top:12px; padding:10px; border:1px dashed rgba(197,160,89,0.5); border-radius:6px; font-size:0.8rem; line-height:1.45;">
@@ -131,7 +131,7 @@ const SubterraneumBridge = {
         if (this.isOpen() || !merc) return;
         const why = this._blocked(merc);
         if (why) { UI.notify(why, true); PersonaSystem.render(); return; }
-        const st = this._state(), supplies = RetinueSystem.supplies(), tool = RetinueSystem.tool(), scribe = RetinueSystem.fromStores('player');
+        const st = this._state(), supplies = RetinueSystem.supplies(), tool = RetinueSystem.tool(), scribe = RetinueSystem.fromStores('player'), life = RetinueSystem.lifeOn();
         st.open = {
             id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
             seed: 1 + Math.floor(Math.random() * 2000000000),
@@ -143,6 +143,7 @@ const SubterraneumBridge = {
             gear: RetinueSystem.fromStores(merc.id).concat(scribe),   // they stay in the stores meanwhile, so they cannot be lost
             scribe: scribe,
             bodies: { player: this.body('player'), man: this.body(merc.id) },
+            life: life,
             metallurgia: (GameState.researchedTechs || []).includes('tech_metallurgia_rara'),
         };
         st.lastDay = TimeSys.gameDateKey();
@@ -188,7 +189,7 @@ const SubterraneumBridge = {
             + `&torches=${x.supplies.torch_resin}&bread=${x.supplies.bread}&found=${Object.keys(st.found).join(',')}&gear=${(x.gear || []).join(',')}&scribe=${(x.scribe || []).join(',')}`;
         if (x.bodies) {
             const body = b => [b.hp, b.ac, b.level, b.next].join(',');
-            frame.src += `&player=${body(x.bodies.player)}&man=${body(x.bodies.man)},${this.BODIES[this.manBelow()].stats.join(',')}`;
+            frame.src += `&player=${body(x.bodies.player)}&man=${body(x.bodies.man)},${this.BODIES[this.manBelow()].stats.join(',')}&life=${(x.life || []).join(',')}`;
         }
         el.appendChild(frame);
         document.body.appendChild(el);

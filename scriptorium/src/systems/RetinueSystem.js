@@ -36,6 +36,9 @@ const RetinueSystem = {
         player: { sil: 0, obr: 2, odo: 1, duv: 3, vul: 2, cha: 2 },
         man: { odo: 2, duv: 1, vul: 1, cha: 0 },
     },
+    // What life in the monastery adds to the player's stats, 1 at most [hypothesis: thresholds checked on the author's save, 26.12.2026].
+    // Learning = books read, not research: research points can be bought and given, a book has to be read.
+    LIFE: { odo: 60, duv: 40, vul: 60, cha: 40 },
     // The bag as the dungeon counts it: pieces per place; `free` is given for nothing
     BAG_PLACES: 12,
     BAG: {
@@ -130,6 +133,26 @@ const RetinueSystem = {
             inv[eq.weapon] = (inv[eq.weapon] || 0) + 1;
             eq.weapon = null;
         }
+    },
+
+    // ── Life in the monastery ───────────────────────────────────────────────
+    life: function () {
+        const p = GameState.persona || {}, inf = p.influence || {};
+        const ill = Object.keys((GameState.health || {}).active || {})[0];
+        const have = {
+            odo: GameState.satiety || 0,
+            duv: ((GameState.library || {}).readBooks || []).length,
+            vul: p.zboznost || 0,
+            cha: ((inf.village || 0) + (inf.church || 0) + (inf.scholars || 0)) / 3,
+        };
+        return Object.keys(this.LIFE).map(stat => ({
+            stat: stat, have: Math.floor(have[stat]), need: this.LIFE[stat], ill: stat === 'odo' && ill,
+            on: have[stat] >= this.LIFE[stat] && !(stat === 'odo' && ill),
+        }));
+    },
+    // Counted at the moment of the descent and then kept for the whole expedition
+    lifeOn: function () {
+        return SubterraneumBridge.isOpen() ? this._state().open.life || [] : this.life().filter(x => x.on).map(x => x.stat);
     },
 
     // ── Bag ─────────────────────────────────────────────────────────────────
@@ -281,6 +304,7 @@ const RetinueSystem = {
         const b = SubterraneumBridge.body(id), top = b.notches === SubterraneumBridge.MAX_NOTCHES, all = SubterraneumBridge.LEVEL_NOTCHES, cut = top ? all : b.notches % all;
         const [sil, obr] = SubterraneumBridge.BODIES[id].stats || [];
         const stats = merc ? Object.assign({ sil: sil, obr: obr }, this.STATS.man) : Object.assign({}, this.STATS.player);
+        if (!merc) this.lifeOn().forEach(s => { stats[s] += 1; });
         Object.values(worn).forEach(p => { stats.vul += (this.PIECES[p] || {}).vul || 0; });
         const tile = (label, value) => `<div style="padding:8px 2px; text-align:center; border:1px solid rgba(197,160,89,0.35); border-radius:6px;"><span style="display:block; font-size:0.7rem; opacity:0.7;">${label}</span><b>${value}</b></div>`;
         return this._box(`<b style="font-size:0.82rem;">🕯️ ${t('subterraneum.entryTitle')}</b>
@@ -289,6 +313,20 @@ const RetinueSystem = {
                 <span aria-label="${cut}/${all}" style="white-space:nowrap; margin-left:4px;">${Array.from({ length: all }, (_, i) => `<i data-notch="${i < cut ? 1 : 0}" style="display:inline-block; width:5px; height:13px; margin-right:4px; vertical-align:-2px; border-radius:2px; border:1px solid #8a5a2b;${i < cut ? ' background:#8a5a2b;' : ' opacity:0.45;'}"></i>`).join('')}</span></div>
             ${this._note(top ? t('subterraneum.bodyTop') : t('subterraneum.bodyNext').replace('{xp}', b.next))}
             <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:10px;">${Object.keys(stats).map(s => tile(t('retinue.stat_' + s), (stats[s] < 0 ? '−' : '+') + Math.abs(stats[s]))).join('')}</div>`)
+            + (merc ? '' : this._renderLife())
             + this._box(above);
+    },
+    _renderLife: function () {
+        const inf = (GameState.persona || {}).influence || {}, en = GameState.settings.language === 'en';
+        const rows = this.life().map(({ stat, have, need, ill, on }) => {
+            const from = t('retinue.life_' + stat).replace('{village}', Math.floor(inf.village || 0)).replace('{church}', Math.floor(inf.church || 0)).replace('{scholars}', Math.floor(inf.scholars || 0));
+            const illness = ill && (HealthConditionsDB[ill] || {})[en ? 'name_en' : 'name'];
+            return `<div data-life="${stat}" data-on="${on ? 1 : 0}" style="padding:9px 0; border-top:1px solid rgba(197,160,89,0.25); font-size:0.82rem; line-height:1.4;">
+                <div style="display:flex; justify-content:space-between; gap:8px;"><b>${on ? '✦ ' : ''}${t('retinue.stat_' + stat)} ${on ? '+1' : ''}</b><b>${have}/${need}</b></div>
+                <div style="height:5px; margin:4px 0; background:rgba(0,0,0,0.12); border-radius:3px;"><div style="height:100%; width:${Math.min(100, Math.round(have / need * 100))}%; background:${on ? '#5a9a5a' : 'var(--accent-gold)'}; border-radius:3px;"></div></div>
+                <div style="font-size:0.75rem; opacity:0.8;">${from} ${t('retinue.lifeFx_' + stat)}</div>
+                ${ill ? `<div style="font-size:0.75rem;">🤒 ${t('retinue.lifeIll').replace('{illness}', illness || ill)}</div>` : ''}</div>`;
+        }).join('');
+        return this._box(`<b style="font-size:0.82rem;">⛪ ${t('retinue.life')}</b>${this._note(t(SubterraneumBridge.isOpen() ? 'retinue.lifeBelow' : 'retinue.lifeNote'))}<div style="margin-top:8px;">${rows}</div>`);
     },
 };
