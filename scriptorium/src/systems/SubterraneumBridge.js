@@ -6,10 +6,10 @@
 // show it, five more hide it again. Opens the dungeon in a full-screen frame, sends the hired
 // man and the supplies down, takes over the result and credits it exactly once.
 // Everything lives in GameState.subterraneum, so it is saved together with the stores:
-//   { lastDay, open: { id, seed, source, man, mercName, tools, supplies, metallurgia } | null, lastId, found: { itemId: true } }
+//   { lastDay, open: { id, seed, source, man, mercName, tools, supplies, gear, metallurgia } | null, lastId, found: { itemId: true } }
 //
 //   -> <dungeon>?expedition=<id>&seed=<n>&mercenary=<hanus|marik>&tools=<pickaxes>&metallurgia=<0|1>
-//                 &torches=<n>&bread=<n>&found=<unique pieces already owned>
+//                 &torches=<n>&bread=<n>&found=<unique pieces already brought out>&gear=<those of them now in the stores>
 //   <- { type: 'subterraneum:result', result: { schema, expeditionId, outcome, items, grose, injuryDays, ... } }
 //      the dungeon's docs/scriptorium-receiver.md describes the result
 //   -> { type: 'subterraneum:ack', expeditionId }
@@ -29,6 +29,7 @@ const SubterraneumBridge = {
     FATIGUE: 15,
     SUPPLIES: { torch_resin: 3, bread: 2 },     // taken from the stores, at most this many
     UNIQUE: ['pavise', 'mail_shirt', 'silvered_sword', 'silver_ring', 'scapular', 'worn_iron_pickaxe'],   // each once per game
+    GEAR: ['silvered_sword', 'pavise', 'mail_shirt', 'silver_ring', 'scapular'],   // found pieces worn on the next expeditions
     PICKAXES: ['iron_pickaxe', 'stone_pickaxe', 'worn_iron_pickaxe'],   // open the breach at once
 
     _frame: null,
@@ -78,6 +79,10 @@ const SubterraneumBridge = {
         Object.keys(this.SUPPLIES).forEach(id => { out[id] = Math.min(this.SUPPLIES[id], Math.floor(GameState.inventory[id] || 0)); });
         return out;
     },
+    // Found pieces go down worn. Like the pickaxe they stay in the stores meanwhile, so they cannot be lost.
+    _gear: function () {
+        return this.GEAR.filter(id => GameState.inventory[id] > 0);
+    },
     _names: function (items) {
         return Object.keys(items).filter(id => items[id] > 0).map(id => `${iName(id)} ×${items[id]}`);
     },
@@ -92,10 +97,10 @@ const SubterraneumBridge = {
         if (open) body = btn('open()', 'resume') + btn('abandon()', 'abandon');
         else if (why) body = `<div style="margin-top:6px;">${why}</div>`;
         else {
-            const taken = this._names(this._supplies());
+            const gear = this._gear(), taken = this._names(this._supplies());
             // The dungeon started from the author's own computer is of use only there
             const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-            body = `<div style="margin-top:6px;">${taken.length ? t('subterraneum.supplies').replace('{list}', taken.join(', ')) : t('subterraneum.noSupplies')}</div>`
+            body = `<div style="margin-top:6px;">${taken.length ? t('subterraneum.supplies').replace('{list}', taken.join(', ')) : t('subterraneum.noSupplies')}${gear.length ? ' ' + t('subterraneum.gear').replace('{list}', gear.map(id => iName(id)).join(', ')) : ''}</div>`
                 + (local ? btn("start('local')", 'startLocal') : '') + btn("start('pages')", local ? 'startPages' : 'start');
         }
         return `<div style="margin-top:12px; padding:10px; border:1px dashed rgba(197,160,89,0.5); border-radius:6px; font-size:0.8rem; line-height:1.45;">
@@ -116,6 +121,7 @@ const SubterraneumBridge = {
             mercName: GameState.mercenary.name,
             tools: this.PICKAXES.filter(id => GameState.inventory[id] > 0).slice(0, 1),
             supplies: supplies,
+            gear: this._gear(),
             metallurgia: (GameState.researchedTechs || []).includes('tech_metallurgia_rara'),
         };
         st.lastDay = TimeSys.gameDateKey();
@@ -158,7 +164,7 @@ const SubterraneumBridge = {
         frame.style.cssText = 'flex:1; width:100%; border:0;';
         frame.onload = () => frame.focus();
         frame.src = `${this.SOURCES[x.source]}?expedition=${x.id}&seed=${x.seed}&mercenary=${x.man}&tools=${x.tools.join(',')}&metallurgia=${x.metallurgia ? 1 : 0}`
-            + `&torches=${x.supplies.torch_resin}&bread=${x.supplies.bread}&found=${Object.keys(st.found).join(',')}`;
+            + `&torches=${x.supplies.torch_resin}&bread=${x.supplies.bread}&found=${Object.keys(st.found).join(',')}&gear=${(x.gear || []).join(',')}`;
         el.appendChild(frame);
         document.body.appendChild(el);
         this._frame = frame;

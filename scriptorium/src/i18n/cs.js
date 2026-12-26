@@ -3318,6 +3318,7 @@ const STRINGS_cs = {
         hidden: 'Vchod do podzemí je zase skrytý.',
         needsMan: 'Nejdřív si ale nějakého najmi v Hospodě.',
         supplies: 'S sebou ze zásob: {list}.',
+        gear: 'Na sobě: {list}. Tahle výbava se vždycky vrátí.',
         noSupplies: 'V zásobách není smolná louč ani chléb. Půjdete jen s loučí, která už hoří.',
         start: 'Sestoupit do podzemí',
         startLocal: 'Sestoupit (dungeon z počítače)',

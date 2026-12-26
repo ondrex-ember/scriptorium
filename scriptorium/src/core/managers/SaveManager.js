@@ -290,6 +290,12 @@ const SaveManager = {
                 }
             }
         }
+        // The stores come whole from the save: an item used up is missing there, and merging
+        // would bring the starting amount back on every reload.
+        function applySaved(state) {
+            if (state.inventory) GameState.inventory = {};
+            deepMerge(GameState, state);
+        }
 
         // save-window-guard (11.10.2026) — read the meta record BEFORE the save itself:
         // if another window writes in between, our known seq is merely lower than
@@ -303,7 +309,7 @@ const SaveManager = {
             const data = localStorage.getItem('scriptorium_save_v6_4');
             if (data) {
                 const loadedState = JSON.parse(data);
-                deepMerge(GameState, loadedState);
+                applySaved(loadedState);
                 lsTs = loadedState.lastSeen || 0;
                 console.log('✅ Save loaded from localStorage');
                 SaveManager.syncTechUnlocks();
@@ -350,7 +356,7 @@ const SaveManager = {
             const idbTs = idbState.lastSeen || idbRecord.ts || 0;
             if (idbTs > lsTs) {
                 try {
-                    deepMerge(GameState, idbState);
+                    applySaved(idbState);
                     // Sync IDB back to localStorage for next load
                     localStorage.setItem('scriptorium_save_v6_4', typeof idbRecord.data === 'string' ? idbRecord.data : JSON.stringify(idbRecord.data));
                     if (SaveManager._backupPending && !sessionStorage.getItem(SaveManager.RESTORE_KEY)) {

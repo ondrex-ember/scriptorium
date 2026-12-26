@@ -4302,6 +4302,7 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
         hidden: 'The way down is hidden again.',
         needsMan: 'But first hire one in the Tavern.',
         supplies: 'Taken from the stores: {list}.',
+        gear: 'Worn: {list}. This gear always comes back.',
         noSupplies: 'There is no resin torch and no bread in the stores. You go with only the torch already burning.',
         start: 'Descend into the vaults',
         startLocal: 'Descend (dungeon on this computer)',
