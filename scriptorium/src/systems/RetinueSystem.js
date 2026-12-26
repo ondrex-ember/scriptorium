@@ -246,7 +246,7 @@ const RetinueSystem = {
         const cells = [];
         Object.keys(this.BAG).forEach(id => {
             const { icon, stack, free } = this.BAG[id];
-            for (let n = free || supplies[id]; n > 0; n -= stack) cells.push([icon, Math.min(n, stack), this._bagName(id)]);
+            for (let n = free ? this._free(id) : supplies[id]; n > 0; n -= stack) cells.push([icon, Math.min(n, stack), this._bagName(id)]);
         });
         if (tool) cells.push([ItemsDB[tool].icon, 1, iName(tool)]);
         const row = (icon, name, note, control) => `<div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid rgba(197,160,89,0.25);">
@@ -263,9 +263,11 @@ const RetinueSystem = {
                 open ? `<b>×${supplies[id]}</b>` : `${step(id, -1, t('retinue.less'))}<b data-plan="${id}" style="min-width:16px; text-align:center;">${supplies[id]}</b>${step(id, 1, t('retinue.more'))}`)).join('')}
             ${row('⛏️', t('retinue.pickaxe'), tools.length || open ? t('retinue.pickaxeNote') : t('retinue.pickaxeNone'), open ? `<b>${tool ? '×1' : '×0'}</b>` : '')}
             ${open || !tools.length ? '' : `<div style="display:flex; flex-wrap:wrap; gap:6px; padding-bottom:10px;">${tools.concat('').map(id => `<button type="button" class="filter-btn ${id === tool ? 'active' : ''}" aria-pressed="${id === tool}" data-tool="${id}" onclick="RetinueSystem.setPlan('tool', '${id}')">${id ? iName(id) : t('retinue.leaveHome')}</button>`).join('')}</div>`}
-            ${Object.keys(this.BAG).filter(id => this.BAG[id].free).map(id => row(this.BAG[id].icon, this._bagName(id), t('retinue.free'), `<b>×${this.BAG[id].free}</b>`)).join('')}`)
+            ${Object.keys(this.BAG).filter(id => this.BAG[id].free).map(id => row(this.BAG[id].icon, this._bagName(id), t(this._free(id) < this.BAG[id].free ? 'retinue.freeChest' : 'retinue.free'), `<b>×${this._free(id)}</b>`)).join('')}`)
             + this._note(t(open ? 'retinue.bagLocked' : 'retinue.bagNote'));
     },
+    // The chest below already holds some: only the rest is given
+    _free: function (id) { return Math.max(0, this.BAG[id].free - ((this._state().chest || {})[id] || 0)); },
     _bagName: function (id) { return this.BAG[id].free ? t('retinue.' + id) : iName(id); },
 
     _renderGear: function () {

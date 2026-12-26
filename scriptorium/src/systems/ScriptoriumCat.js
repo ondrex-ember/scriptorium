@@ -1365,6 +1365,7 @@ Object.assign(ScriptoriumCat, {
         GameState.inventory[itemId] -= 1;
         c.satiety = Math.min(100, c.satiety + entry.satiety);
         c.affection = Math.min(100, c.affection + entry.affection);
+        c.fedDay = new Date().toDateString();   // counts as care for the bond, see SubterraneumBridge
 
         const lang = this._lang();
         const iname = (typeof iName === 'function') ? iName(itemId) : itemId;

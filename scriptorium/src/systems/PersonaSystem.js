@@ -1043,6 +1043,20 @@ const PersonaSystem = {
                     <span style="font-size:0.74rem;opacity:0.6;">${t('felis.careLeft').replace('{n}', left)}</span>
                 </div>`;
         } },
+        { id: 'bond', render: function(x) {     // only with the way into the vaults shown; the rules live in SubterraneumBridge
+            const B = SubterraneumBridge, b = B.isVisible() && B.catBond();
+            if (!b) return '';
+            const say = key => t('subterraneum.cat.' + key), names = say('levels'), next = B.CAT_LEVELS[b.level], from = B.CAT_LEVELS[b.level - 1].bond;
+            const pct = next ? Math.min(100, Math.round((b.bond - from) / (next.bond - from) * 100)) : 100, has = next && b.scrolls.includes(next.scroll);
+            return PersonaSystem._felisHead('🕯️ ' + say('title'))
+                + `<div data-testid="felis-bond" style="padding:10px;background:rgba(197,160,89,0.06);border-radius:8px;font-size:0.82rem;line-height:1.5;">
+                    <div style="display:flex;justify-content:space-between;gap:8px;"><b>${names[b.level - 1]}</b><span>${say('bond')} ${b.bond}${next ? ' / ' + next.bond : ''}</span></div>
+                    <div style="height:8px;margin:4px 0 8px;background:rgba(0,0,0,0.12);border-radius:4px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#8a5a2c,#e0a13c);"></div></div>
+                    <div>${say('pocket').replace('{places}', b.level * B.POCKET_PER_LEVEL)}</div>
+                    ${next ? `<div>${say('next').replace('{level}', names[b.level])} ${say(has ? 'scrollRead' : 'scrollFind').replace('{place}', say('places')[next.scroll])}</div>` : ''}
+                    <div style="opacity:0.7;">${say('gains')}</div>
+                </div>`;
+        } },
         { id: 'feeding', render: function(x) {
             let h = PersonaSystem._felisHead('🍽️ ' + t('felis.feedTitle'));
             const ft = x.Cat.FEED_TABLE || {};
@@ -1126,6 +1140,12 @@ const PersonaSystem = {
         h += `<div style="font-size:0.78rem; opacity:0.7; margin-bottom:14px; font-style:italic;">${lang==='en'
             ? 'Precious finds and curiosities, kept safe under lock.'
             : 'Cenné nálezy a kuriozity, uschované pod zámkem.'}</div>`;
+
+        // What waits in the same chest below, in the Foculus of the vaults
+        if (SubterraneumBridge.isVisible()) {
+            const kept = SubterraneumBridge._state().chest || {}, ids = Object.keys(kept);
+            h += `<div data-testid="chest-below" style="margin-bottom:16px; font-size:0.8rem; line-height:1.5;"><b>${t('subterraneum.chest.title')}</b><br>${ids.length ? ids.map(id => `${t('subterraneum.things')[id] || iName(id)} ×${kept[id]}`).join(', ') : t('subterraneum.chest.empty')}<br><span style="opacity:0.7;">${t('subterraneum.chest.waits').replace('{places}', SubterraneumBridge.chestPlaces())}</span></div>`;
+        }
 
         // Pruty — poklad zlatníka
         const prutIds = ['stribrny_prut', 'zlaty_prut'];

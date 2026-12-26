@@ -7,13 +7,15 @@
 // man and the supplies down, takes over the result and credits it exactly once.
 // Everything lives in GameState.subterraneum, so it is saved together with the stores:
 //   { lastDay, open: { id, seed, source, man, mercName, tools, supplies, gear, scribe, bodies, life, metallurgia } | null, lastId, found: { itemId: true },
-//     xp: { player | archetype: n }, worn, plan }   XP belongs to the name, so it outlives a dismissal; worn and plan: RetinueSystem.js
+//     xp: { player | archetype: n }, worn, plan, chest: { itemId: n } }   chest: what waits below in the Foculus; XP belongs to the name, so it outlives a dismissal; worn and plan: RetinueSystem.js
 //
 //   -> <dungeon>?expedition=<id>&seed=<n>&mercenary=<hanus|marik>&tools=<pickaxes>&metallurgia=<0|1>
 //                 &torches=<n>&bread=<n>&found=<unique pieces already brought out>&gear=<worn pieces from the stores>&scribe=<those of them on the scribe>
 //                 &player=<hp>,<ac>,<level>,<xp to the next notch>&man=<the same>,<sil>,<obr>&life=<the scribe's stats raised by 1>
+//                 &catname=<name>&coat=<coat>&cat=<bond>,<level>,<mood>,<0|1 cared for today>&scrolls=<ids>&lore=<ids>&chest=<places>&stored=<item>.<n>,...
 //   <- { type: 'subterraneum:result', result: { schema, expeditionId, outcome, items, grose, xp, injuryDays, ... } }
 //      the dungeon's docs/scriptorium-receiver.md describes the result
+//      result.cat = what Felis learned (GameState.cat.subterra, see catBond), result.chest = the new content of the chest
 //   -> { type: 'subterraneum:ack', expeditionId }
 //
 // The troughs of Herbularius II exist only here (GameState.garden, GardenSystem.INDOOR_FROM). The dungeon asks, shows and
@@ -47,6 +49,11 @@ const SubterraneumBridge = {
     LEVEL_NOTCHES: 4,
     MAX_NOTCHES: 8,                             // = level 3
     PREPARE: ['yarrow', 'plantain', 'mast_jitrocelova', 'mast_universalni'],   // with one rag: one extra bandage per expedition
+    // Bond needed for each level and the scroll read at it; the same as in the dungeon's catBond.ts
+    CAT_LEVELS: [{ bond: 0 }, { bond: 100, scroll: 'isidorus' }, { bond: 280, scroll: 'vitriacus' }, { bond: 580, scroll: 'anglicus' }, { bond: 1000, scroll: 'cantimpratensis' }],
+    CAT_GAIN: { deed: 8, lore: 6, whisper: 3, care: 3 },
+    POCKET_PER_LEVEL: 10,
+    CHESTS: { truhla_ii: 48, truhla_i: 24 },    // places below; the larger one counts, they do not add up
     PICKAXES: ['iron_pickaxe', 'stone_pickaxe', 'worn_iron_pickaxe'],   // open the breach at once
 
     _frame: null,
@@ -106,6 +113,42 @@ const SubterraneumBridge = {
         };
     },
 
+    // ── Felis ───────────────────────────────────────────────────────────────
+    // Her bond with the scribe { bond, level, scrolls, lore }, or null while she is not adopted or Cura Felium is not known
+    catBond: function () {
+        if (!ScriptoriumCat.isAdopted() || !ScriptoriumCat.hasFelisTech()) return null;
+        const c = ScriptoriumCat._ensureCatState();
+        return c.subterra || (c.subterra = { bond: 0, level: 1, scrolls: [], lore: [] });
+    },
+    _caredToday: function () {
+        return ScriptoriumCat.careLeft() < ScriptoriumCat.CARE_DAILY_LIMIT || GameState.cat.fedDay === new Date().toDateString();
+    },
+    _catMood: function () {
+        const c = GameState.cat;
+        return c.satiety < 30 || c.warmth < 25 ? 'offended' : ScriptoriumCat.energy >= 70 ? 'playful' : ScriptoriumCat.huntDrive() >= 50 ? 'hunting' : 'mystic';
+    },
+    // Changes the bond by what she lived through below. Returns what to tell the player.
+    _settleCat: function (r) {
+        const b = this.catBond(), told = [], say = key => t('subterraneum.cat.' + key).replace('{name}', ScriptoriumCat._catName());
+        if (!b || !r) return told;
+        const gain = Object.keys(this.CAT_GAIN).reduce((sum, k) => sum + ((k === 'lore' ? r.lore.some(id => !b.lore.includes(id)) || r.scrolls.some(id => !b.scrolls.includes(id))
+            : k === 'care' ? r.care || this._caredToday() : r[k]) ? this.CAT_GAIN[k] : 0), 0);
+        b.bond = Math.min(this.CAT_LEVELS[4].bond, b.bond + gain);
+        b.lore = [...new Set(b.lore.concat(r.lore))];
+        b.scrolls = [...new Set(b.scrolls.concat(r.scrolls))];
+        const before = b.level;
+        while (b.level < r.level && this.CAT_LEVELS[b.level] && b.bond >= this.CAT_LEVELS[b.level].bond && b.scrolls.includes(this.CAT_LEVELS[b.level].scroll)) b.level++;
+        told.push(say(gain ? 'grew' : 'grewNot').replace('{n}', gain).replace('{bond}', b.bond));
+        if (b.level > before) told.push(say('level').replace('{level}', t('subterraneum.cat.levels')[b.level - 1]).replace('{places}', b.level * this.POCKET_PER_LEVEL));
+        return told;
+    },
+
+    // ── The chest in the Foculus ────────────────────────────────────────────
+    chestPlaces: function () {
+        const own = Object.keys(this.CHESTS).find(id => GameState.inventory[id] > 0);
+        return own ? this.CHESTS[own] : 0;
+    },
+
     _names: function (items) {
         return Object.keys(items).filter(id => items[id] > 0).map(id => `${iName(id)} ×${items[id]}`);
     },
@@ -126,11 +169,22 @@ const SubterraneumBridge = {
             const local = ['localhost', '127.0.0.1'].includes(location.hostname);
             body = `<div style="margin-top:6px;">${taken.length ? t('subterraneum.supplies').replace('{list}', taken.join(', ')) : t('subterraneum.noSupplies')}${gear.length ? ' ' + t('subterraneum.gear').replace('{list}', gear.map(id => iName(id)).join(', ')) : ''}${life.length ? ' ' + t('retinue.lifeTaken').replace('{list}', life.map(s => t('retinue.stat_' + s) + ' +1').join(', ')) : ''}</div>`
                 + (GardenSystem.indoorBuilt() ? `<div style="margin-top:4px;">🌿 ${t('subterraneum.garden').replace('{n}', this._indoor().filter(p => this._ripe(p)).length).replace('{all}', GardenSystem.INDOOR_BEDS)}</div>` : '')
+                + `<div style="margin-top:4px;">${this._companyNote()}</div>`
                 + (local ? btn(`start('local', '${merc.id}')`, 'startLocal') : '') + btn(`start('pages', '${merc.id}')`, local ? 'startPages' : 'start');
         }
         return `<div style="margin-top:12px; padding:10px; border:1px dashed rgba(197,160,89,0.5); border-radius:6px; font-size:0.8rem; line-height:1.45;">
             <b>🕯️ ${t('subterraneum.entryTitle')}</b><div style="opacity:0.75;">${t('subterraneum.entryNote').replace('{f}', this.FATIGUE)}</div>${body}
         </div>`;
+    },
+
+    // Who and what else waits below: the cat and the chest
+    _companyNote: function () {
+        const b = this.catBond(), places = this.chestPlaces(), say = key => t('subterraneum.' + key);
+        return [
+            '🐈‍⬛ ' + (b ? say('cat.goes').replace('{name}', ScriptoriumCat._catName()).replace('{level}', say('cat.levels')[b.level - 1]).replace('{places}', b.level * this.POCKET_PER_LEVEL)
+                : say(ScriptoriumCat.isAdopted() ? 'cat.needsTech' : 'cat.needsAdoption')),
+            '🗝️ ' + (places ? say('chest.waits').replace('{places}', places) : say('chest.none')),
+        ].join('<br>');
     },
 
     start: function (source, manId) {
@@ -198,6 +252,10 @@ const SubterraneumBridge = {
             const body = b => [b.hp, b.ac, b.level, b.next].join(',');
             frame.src += `&player=${body(x.bodies.player)}&man=${body(x.bodies.man)},${this.BODIES[this.manBelow()].stats.join(',')}&life=${(x.life || []).join(',')}`;
         }
+        const cat = GameState.cat, bond = this.catBond(), stored = st.chest || {};
+        if (ScriptoriumCat.isAdopted()) frame.src += `&catname=${encodeURIComponent(ScriptoriumCat._catName())}&coat=${cat.coat}`;
+        if (bond) frame.src += `&cat=${[bond.bond, bond.level, this._catMood(), this._caredToday() ? 1 : 0].join(',')}&scrolls=${bond.scrolls.join(',')}&lore=${bond.lore.join(',')}`;
+        if (this.chestPlaces() || Object.keys(stored).length) frame.src += `&chest=${this.chestPlaces()}&stored=${Object.keys(stored).map(id => id + '.' + stored[id]).join(',')}`;
         el.appendChild(frame);
         document.body.appendChild(el);
         this._frame = frame;
@@ -315,6 +373,9 @@ const SubterraneumBridge = {
             });
         }
 
+        report.cat = this._settleCat(r.cat);
+        if (r.chest) st.chest = r.chest;
+
         // Supplies: what was not used up comes back
         Object.keys(x.supplies).forEach(id => {
             const back = Math.max(0, x.supplies[id] + Math.min(0, r.items[id] || 0));
@@ -364,11 +425,19 @@ const SubterraneumBridge = {
     _clean: function (r) {
         if (!r || r.schema !== 'subterra-expedition-result/1' || !['victory', 'returned', 'retreat', 'defeat'].includes(r.outcome) || typeof r.items !== 'object' || !r.items) return null;
         const whole = (n, max) => Number.isInteger(n) ? Math.max(-max, Math.min(max, n)) : 0;
-        const lost = r.outcome === 'defeat', items = {};
+        const lost = r.outcome === 'defeat', items = {}, safe = !!(this.chestPlaces() || this.catBond());
+        const ids = list => (Array.isArray(list) ? list : []).filter(id => typeof id === 'string' && /^[a-z_]{1,40}$/.test(id)).slice(0, 60);
+        const cat = r.cat && typeof r.cat === 'object' ? { deed: r.cat.deed === true, whisper: r.cat.whisper === true, care: r.cat.care === true, lore: ids(r.cat.lore),
+            scrolls: ids(r.cat.scrolls).filter(id => this.CAT_LEVELS.some(l => l.scroll === id)), level: Math.max(1, Math.min(5, whole(r.cat.level, 5))) } : null;
+        let chest = null;
+        if (r.chest && typeof r.chest === 'object') {
+            chest = {};
+            ids(Object.keys(r.chest)).forEach(id => { const n = whole(r.chest[id], 999); if (n > 0) chest[id] = n; });
+        }
         Object.keys(r.items).filter(id => /^[a-z_]{1,40}$/.test(id)).forEach(id => {
             let n = whole(r.items[id], 99);
             if (id === 'antimony') n = Math.min(n, this.MAX_ANTIMONY);
-            if (lost) n = Math.min(n, 0);           // a defeat loses everything found
+            if (lost && !safe) n = Math.min(n, 0);  // a defeat loses everything found but what lay in the chest or in the cat's pocket
             if (n) items[id] = n;
         });
         const grose = whole(r.grose, 500);
@@ -377,6 +446,7 @@ const SubterraneumBridge = {
             grose: lost ? 0 : Math.max(0, grose),   // coins spent below were not from the treasury
             xp: Math.max(0, whole(r.xp, 1000)),     // null from a dungeon that levels below
             injuryDays: lost ? Math.max(1, Math.min(2, whole(r.injuryDays, 2))) : 0,
+            cat: cat, chest: chest,
         };
     },
 
@@ -397,13 +467,15 @@ const SubterraneumBridge = {
             <p>${t('subterraneum.outcome.' + r.outcome)}</p>
             ${saved ? '' : `<p>⚠️ ${t('subterraneum.saveFailed')}</p>`}
             ${list('found', this._names(report.gained))}
+            ${r.outcome === 'defeat' && Object.keys(report.gained).length ? `<div class="mb-muted" style="margin-top:8px;">${t('subterraneum.savedFrom')}</div>` : ''}
             ${report.worn.length ? `<div class="mb-muted" style="margin-top:8px;">${report.worn.join('<br>')}</div>` : ''}
             ${list('used', this._names(report.used))}
             ${list('groats', r.grose ? ['+' + r.grose] : [])}
             ${r.xp ? list('xp', ['+' + r.xp]) + `<div class="mb-muted" style="margin-top:8px;">${report.growth.map(s => `🕯️ ${s}`).join('<br>')}</div>` : ''}
+            ${report.cat.length ? `<div class="mb-muted" style="margin-top:8px;">${report.cat.map(s => `🐈‍⬛ ${s}`).join('<br>')}</div>` : ''}
             ${report.folio ? list('folio', [report.folio]) : ''}
             ${report.owned.length ? list('owned', report.owned.map(id => iName(id))) : ''}
-            ${report.leftBelow ? `<div class="mb-muted">${t('subterraneum.leftBelow')}</div>` : ''}
+            ${report.leftBelow ? `<div class="mb-muted">${t('subterraneum.leftBelow') + (this.chestPlaces() ? ' ' + t('subterraneum.chest.hint') : '')}</div>` : ''}
             ${r.outcome === 'defeat' ? `<p>😵 ${t('subterraneum.exhausted')}</p><p>🩹 ${this.injuryNotice(mercName, r.injuryDays)}</p>` : ''}
             <div class="mb-actions"><button class="mb-btn" onclick="SubterraneumBridge.close()">${t('subterraneum.close')}</button></div>
         </div>`;
