@@ -74,6 +74,12 @@ const Game = {
             delete GameState.storage.mlyn;
         }
 
+        // Thyme tea used to be stored under an id no item has; give the player the tea.
+        if (GameState.inventory.herbal_tea_alt) {
+            GameState.inventory.herbal_tea = (GameState.inventory.herbal_tea || 0) + GameState.inventory.herbal_tea_alt;
+            delete GameState.inventory.herbal_tea_alt;
+        }
+
         // Oprava duplicitních bratrů (18.8.2026) — Dormitorium III má kapacitu
         // 10, ale roster měl dřív jen 5 postav. hireBrother() při vyčerpání
         // rosteru fallback povolil duplicitu (bratr #6-10 dostal jméno/lore

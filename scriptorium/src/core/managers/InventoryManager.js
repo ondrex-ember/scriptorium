@@ -1027,6 +1027,10 @@ const InventoryManager = {
     buildStorage: function (type) {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         if (!GameState.storage) GameState.storage = { almarium: { built: false }, cella: { built: false }, horreum: { built: false }, fabrica: { built: false }, sulci: { built: false }, humno: { built: false } };
+        // A new game starts with an empty storage, so these three need their default here as well.
+        if (!GameState.storage.almarium) GameState.storage.almarium = { built: false };
+        if (!GameState.storage.cella) GameState.storage.cella = { built: false };
+        if (!GameState.storage.horreum) GameState.storage.horreum = { built: false };
         if (!GameState.storage.fabrica) GameState.storage.fabrica = { built: false };
         if (!GameState.storage.sulci) GameState.storage.sulci = { built: false };
         if (!GameState.storage.humno) GameState.storage.humno = { built: false };

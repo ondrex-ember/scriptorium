@@ -102,7 +102,7 @@ const CookingSystem = {
         herbal_tea: { input: 'chamomile', inputQty: 1, extraInputs: { water: 1 }, needsTool: ['cooking_pot'],
             output: 'herbal_tea', durationH: 0.333 },
         herbal_tea_alt: { input: 'thyme', inputQty: 1, extraInputs: { water: 1 }, needsTool: ['cooking_pot'],
-            output: 'herbal_tea_alt', durationH: 0.333 },
+            output: 'herbal_tea', durationH: 0.333 },
         hildegard_tisane: { input: 'chamomile', inputQty: 1, extraInputs: { thyme: 1, honey: 1, water: 1 }, needsTool: ['cooking_pot'],
             output: 'hildegard_tisane', durationH: 0.333 },
         linden_tea: { input: 'linden_blossom', inputQty: 1, extraInputs: { water: 1 }, needsTool: ['cooking_pot'],
