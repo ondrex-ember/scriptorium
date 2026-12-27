@@ -47,9 +47,9 @@ const TechTree = [
   // for Paris (Le Ménagier de Paris, c. 1393), glazed cloister walks for Durham (early 15th c.); herbs grown behind the windows
   // of a Moravian monastery in 1465 are not. "Herbularius" is the physic garden of the St Gall plan. Never present it as common practice.
   { id: "tech_herbularius_ii", name: "Herbularius II — Hibernaculum", name_en: "Herbularius II — Hibernaculum", cost: 20, desc: "Kolem roku 1393 radí pařížská domácí kniha přesadit fialky před mrazem do nádob, uložit je do sklepa a ve dne je vynášet na slunce. Zda takto zimovali byliny i moravští mniši, není doloženo — ve hře je to náhoda: pár nádob odstavených pod jižními okny chodby u kuchyně zimu přečkalo. Odemkne: stavbu Herbularius II a v ní pět bylinných záhonů, kde se roste i v zimě.", desc_en: "Around 1393 a Parisian household book advises moving violets into pots before the frost, keeping them in a cellar and setting them out in the sun by day. Whether Moravian monks wintered herbs this way is not documented — in the game it is an accident: a few pots left under the south windows of the kitchen corridor lived through the winter. Unlocks: the Herbularius II building with five herb beds that grow in winter too.", unlocks: [], requires: ["tech_hortus_conclusus"] },
-  { id: "tech_susarna", name: "Susarna — Sušárna", name_en: "Susarna — Drying Rack", cost: 15, desc: "Sušení na vzduchu a ve stínu — žádná zvláštní budova, jen čas a trpělivost. Odemkne: sušení konopí ve Foculu (24 h), základ pro budoucí sušené suroviny.", desc_en: "Air-drying in the shade — no special building, just time and patience. Unlocks: hemp drying at the Foculus (24h), foundation for future dried goods.", unlocks: ["dried_cannabis"], requires: ["tech_hortus_conclusus"] },
+  { id: "tech_susarna", name: "Susarna — Sušárna", name_en: "Drying Rack", cost: 15, desc: "Sušení na vzduchu a ve stínu — žádná zvláštní budova, jen čas a trpělivost. Odemkne: sušení konopí ve Foculu (24 h), základ pro budoucí sušené suroviny.", desc_en: "Air-drying in the shade — no special building, just time and patience. Unlocks: hemp drying at the Foculus (24h), foundation for future dried goods.", unlocks: ["dried_cannabis"], requires: ["tech_hortus_conclusus"] },
 
-  { id: "tech_susarna_industria", name: "Susarna Industria — Průmyslová Sušárna", name_en: "Susarna Industria — Industrial Drying Rack", cost: 25, desc: "Foculus stačí na hrst konopí, ne na dubové klády. Vlastní sušárenská plocha v Pracovně — víc surovin, víc najednou, ve větším měřítku. Odemkne: Sušárna tab v Pracovně, sušení dubu na stavbu vodního mlýna.", desc_en: "The Foculus suffices for a handful of hemp, not oak logs. A dedicated drying yard in the Workshop — more materials, more at once, at scale. Unlocks: the Drying Rack tab in the Workshop, oak drying for the water mill.", unlocks: ["cannabis", "oak"], requires: ["tech_susarna"] },
+  { id: "tech_susarna_industria", name: "Susarna Industria — Průmyslová Sušárna", name_en: "Industrial Drying Shed", cost: 25, desc: "Foculus stačí na hrst konopí, ne na dubové klády. Vlastní sušárenská plocha v Pracovně — víc surovin, víc najednou, ve větším měřítku. Odemkne: Sušárna tab v Pracovně, sušení dubu na stavbu vodního mlýna.", desc_en: "The Foculus suffices for a handful of hemp, not oak logs. A dedicated drying yard in the Workshop — more materials, more at once, at scale. Unlocks: the Drying Shed tab in the Workshop, oak drying for the water mill.", unlocks: ["cannabis", "oak"], requires: ["tech_susarna"] },
   { id: "tech_herbalism_2", name: "Pokročilé Bylinkářství", name_en: "Advanced Herbalism", cost: 4, desc: "Odemkne: Nové byliny", desc_en: "Unlocks: New herbs", unlocks: [] },
   { id: "tech_composting", name: "Kompostování", name_en: "Composting", cost: 3, desc: "Odemkne: Kompost", desc_en: "Unlocks: Compost", unlocks: ["compost"] },
 
@@ -360,7 +360,7 @@ const TechTree = [
     id: "tech_maltatio", name: "Maltatio — Sladovnictví", name_en: "Maltatio — Malting",
     cost: 20,
     desc: "Ječmen namočený, naklíčený a usušený na hvozdu — bez sladu se dá vařit jen v malém, alchymisticky. Odemkne: Sladování (v Pivovaru).",
-    desc_en: "Barley steeped, sprouted and dried on the kiln floor — without malt, brewing stays a small, alchemical shortcut. Unlocks: Malting (in the Pivovar).",
+    desc_en: "Barley steeped, sprouted and dried on the kiln floor — without malt, brewing stays a small, alchemical shortcut. Unlocks: Malting (in the Brewery).",
     unlocks: ["malt_barley"], requires: ["tech_regalia"]
   },
 
@@ -385,7 +385,7 @@ const TechTree = [
     id: "tech_braxatio", name: "Braxatio — Vaření ve velkém", name_en: "Braxatio — Brewing at Scale",
     cost: 25,
     desc: "Slad, chmel, voda a kvas, ve velkém sudu, ne v alchymistické baňce. Odemkne: Var (v Pivovaru).",
-    desc_en: "Malt, hops, water and yeast, in a great vat, not an alchemist's flask. Unlocks: Brewing (in the Pivovar).",
+    desc_en: "Malt, hops, water and yeast, in a great vat, not an alchemist's flask. Unlocks: Brewing (in the Brewery).",
     unlocks: ["brew_prima_cervisia"], requires: ["tech_maltatio", "tech_fermentum"]
   },
 
@@ -504,7 +504,7 @@ const TechTree = [
     id: "tech_kovarna", name: "Kovárna — Řemeslo Podkováře", name_en: "The Smithy — The Farrier's Craft",
     cost: 30,
     desc: "Okovat koně nestačí kladivem od ohniště — pořádná kovárna s pevnou kovadlinou a stálým žárem umožní i opravu opotřebených podkov, ne jen jejich nákup. S tímto věděním lze požádat opata o stavbu Kovárny. Odemkne: možnost žádat opata o stavbu Kovárny.",
-    desc_en: "Shoeing a horse takes more than a hammer by the hearth — a proper smithy with a firm anvil and steady heat allows worn horseshoes to be repaired, not merely bought anew. With this knowledge the monastery may petition the Abbot to build a Kovárna (smithy). Unlocks: the ability to petition the Abbot for the Kovárna.",
+    desc_en: "Shoeing a horse takes more than a hammer by the hearth — a proper smithy with a firm anvil and steady heat allows worn horseshoes to be repaired, not merely bought anew. With this knowledge the monastery may petition the Abbot to build a Smithy. Unlocks: the ability to petition the Abbot for the Kovárna.",
     unlocks: ["kovarna"], requires: ["tech_kovarina"]
   },
 
@@ -537,7 +537,7 @@ const TechTree = [
     id: "tech_ars_campanaria", name: "Ars Campanaria — Umění lití zvonů", name_en: "Ars Campanaria — The Art of Bell-Casting",
     cost: 45,
     desc: "Bronz už teče z Athanoru, ale odlít z něj zvon chce jiné umění než kovat podkovu — hliněnou formu, přesný poměr slitiny, trpělivost s chladnutím. S touto znalostí lze požádat opata o rozšíření Kovárny o zvonařskou výhrň.",
-    desc_en: "Bronze already flows from the Athanor, but casting a bell from it demands a different art than forging a horseshoe — a clay mould, a precise alloy, patience with the cooling. With this knowledge, the Abbot may be petitioned to expand the Kovárna with a bell-casting hearth.",
+    desc_en: "Bronze already flows from the Athanor, but casting a bell from it demands a different art than forging a horseshoe — a clay mould, a precise alloy, patience with the cooling. With this knowledge, the Abbot may be petitioned to expand the Smithy with a bell-casting hearth.",
     unlocks: ["kovarna_ii"], requires: ["tech_metallurgia_rara"]
   },
 
@@ -923,7 +923,7 @@ TechTree.push({
   name_en: "Laquei Ferrei — Wire Snares",
   cost: 16,
   desc: "Delší linie a pevnější oka. Konvrš na Hvozdu obejde místo pěti ok osm a drátěné oko se rozbíjí méně často než provazové. Odemkne: Linii pastí úrovně 2 (8 ok), výrobu železného drátu (Kovárna stupně 2, kleště, ingot a uhlí) a drátěného oka (drát + větev; koupíš ho i u Lovce od vztahu 50). Konvrš líčí nejdřív drátěná oka, pak provazová. Potřebuješ: Laquei a Kovářinu.",
-  desc_en: "A longer line and sturdier snares. On the Hvozd the lay brother tends eight snares instead of five, and a wire snare breaks less often than a rope one. Unlocks: Trapline level 2 (8 snares), making iron wire (Kovárna tier 2, tongs, an ingot and charcoal) and the wire snare (wire + branch; the Hunter sells it too, from relation 50). The lay brother sets wire snares first, then rope ones. Thou needest: Laquei and Smithcraft.",
+  desc_en: "A longer line and sturdier snares. On the Hvozd the lay brother tends eight snares instead of five, and a wire snare breaks less often than a rope one. Unlocks: Trapline level 2 (8 snares), making iron wire (Smithy tier 2, tongs, an ingot and charcoal) and the wire snare (wire + branch; the Hunter sells it too, from relation 50). The lay brother sets wire snares first, then rope ones. Thou needest: Laquei and Smithcraft.",
   unlocks: ["iron_wire", "wire_snare"],
   requires: ["tech_laquei", "tech_kovarina"]
 });

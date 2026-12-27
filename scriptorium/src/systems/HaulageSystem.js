@@ -119,7 +119,7 @@ const HaulageSystem = {
 
     animalTag: function (animal) {
         if (!this.isReserved(animal)) return '';
-        return ' <span style="opacity:0.7;">🛞 ' + t(this.isOnRoad(animal) ? 'haulage.tagRoad' : 'haulage.tagReserved') + '</span>';
+        return ' <span style="opacity:0.7;">🐎 ' + t(this.isOnRoad(animal) ? 'haulage.tagRoad' : 'haulage.tagReserved') + '</span>';
     },
 
     _freeOxen: function () {
@@ -347,7 +347,7 @@ const HaulageSystem = {
         if (!brno) st.lastMarket[d.vehicle] = marketKey;
         this._draft = null;
         if (departAt > Date.now()) {
-            this._announce(trip, '🛞 ' + this._fill(t('haulage.loadedWaits'),
+            this._announce(trip, '🐎 ' + this._fill(t('haulage.loadedWaits'),
                 { vehicle: this.vehicleName(d.vehicle), name: driver.name, back: this._when(returnAt) }), 'obchod');
         } else {
             this._announceDeparture(trip);
@@ -367,7 +367,7 @@ const HaulageSystem = {
 
     _announceDeparture: function (trip) {
         trip.onRoad = true;
-        this._announce(trip, '🛞 ' + this._fill(t(trip.dest === 'brno' ? 'haulage.departedBrno' : 'haulage.departed'),
+        this._announce(trip, '🐎 ' + this._fill(t(trip.dest === 'brno' ? 'haulage.departedBrno' : 'haulage.departed'),
             { vehicle: this.vehicleName(trip.vehicle), name: trip.driverName, back: this._when(trip.returnAt, null, trip.dest === 'brno') }), 'obchod');
     },
 
@@ -420,13 +420,13 @@ const HaulageSystem = {
         st.last[trip.vehicle] = { at: trip.returnAt, qty: pieces, total: income - toll, raid: raid ? 'pending' : null, paper: paper };
 
         const late = Date.now() - trip.returnAt > this.LATE_NOTE_MS;
-        const text = lang => '🛞 ' + this._fill(tIn(raid ? 'haulage.returnedRaid' : brno ? 'haulage.returnedBrno' : 'haulage.returned', lang), {
+        const text = lang => '🐎 ' + this._fill(tIn(raid ? 'haulage.returnedRaid' : brno ? 'haulage.returnedBrno' : 'haulage.returned', lang), {
             name: trip.driverName, vehicle: this.vehicleName(trip.vehicle, lang), qty: pieces, total: income - toll, costs: toll + fees,
         }) + (reams ? ' ' + this._fill(tIn('haulage.paperBought', lang), { qty: paper, paid: reams * this.REAM_PRICE }) : '')
             + (reams < (trip.reams || 0) ? ' ' + tIn('haulage.paperShort', lang) : '')
             + (late ? ' ' + this._fill(tIn('haulage.lateNote', lang), { back: this._when(trip.returnAt, lang, true) }) : '');
         Game.addKronikaEntry(raid ? 'important' : 'minor', text('cs'), text('en'),
-            raid ? '🛞 Latrones currum invaserunt.' : '🛞 Currus e foro rediit.');
+            raid ? '🐎 Latrones currum invaserunt.' : '🐎 Currus e foro rediit.');
         this._announce(trip, text(this._lang()), raid ? 'udalost' : 'obchod');
         if (reams) this._clue(trip);
         if (raid) {
@@ -580,7 +580,7 @@ const HaulageSystem = {
     render: function () {
         if (this._yardTier() < 1) return '';
         let h = `<div style="background:rgba(0,0,0,0.03); padding:14px; border-radius:8px; margin-bottom:12px;">`;
-        h += `<div style="font-weight:bold; font-size:0.85rem; margin-bottom:6px;">🛞 ${t('haulage.title')}</div>`;
+        h += `<div style="font-weight:bold; font-size:0.85rem; margin-bottom:6px;">🐎 ${t('haulage.title')}</div>`;
         if (!this.hasTech()) {
             return h + `<div style="font-size:0.82rem; opacity:0.75; font-style:italic;">${this._fill(t('haulage.lockedTech'), { tech: '<strong>' + tName(this.TECH) + '</strong>' })}</div></div>`;
         }
@@ -608,7 +608,7 @@ const HaulageSystem = {
         let foot;
         if (trip) {
             const waiting = trip.departAt > Date.now();
-            foot = `<div style="font-size:0.78rem;">${waiting ? '⏳' : '🛞'} ${this._fill(t(waiting ? 'haulage.statusWaiting' : 'haulage.statusRoad'),
+            foot = `<div style="font-size:0.78rem;">${waiting ? '⏳' : '🐎'} ${this._fill(t(waiting ? 'haulage.statusWaiting' : 'haulage.statusRoad'),
                 { name: trip.driverName, depart: this._when(trip.departAt), back: this._when(trip.returnAt, null, trip.dest === 'brno') })}</div>`;
         } else if (reason) {
             foot = `<div style="font-size:0.76rem; color:#b05a3c;">${reason}</div>`;
@@ -713,7 +713,7 @@ const HaulageSystem = {
         h += `<div style="font-size:0.78rem; line-height:1.6; margin-bottom:10px;">${rows.join('<br>')}</div>`;
         if (reason) h += `<div style="font-size:0.76rem; color:#b05a3c; margin-bottom:8px;">${reason}</div>`;
         h += `<div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="craft-btn" style="margin:0;" onclick="HaulageSystem.dispatch()" ${reason ? 'disabled' : ''}>🛞 ${t('haulage.send')}</button>
+      <button class="craft-btn" style="margin:0;" onclick="HaulageSystem.dispatch()" ${reason ? 'disabled' : ''}>🐎 ${t('haulage.send')}</button>
       <button class="craft-btn" style="margin:0; background:rgba(0,0,0,0.25);" onclick="HaulageSystem.closeLoading()">${t('haulage.cancel')}</button>
     </div>`;
         return h;

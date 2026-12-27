@@ -198,7 +198,7 @@ const RetinueSystem = {
         const picks = ['gear', 'sheet'].includes(this._tab);
         const status = m => {
             const away = CellariumSystem.mercenaryAway(m);
-            return away ? { injured: '🩹', below: '🕯️', wagon: '🛞' }[away] + ' ' + t('retinue.is_' + away) : t('retinue.isFree');
+            return away ? { injured: '🩹', below: '🕯️', wagon: '🐎' }[away] + ' ' + t('retinue.is_' + away) : t('retinue.isFree');
         };
         const person = (id, icon, name, note) => `<button type="button" data-who="${id}" aria-pressed="${picks && this._who === id}" onclick="RetinueSystem.pick('${id}')"
             style="flex:1 1 0; min-width:0; padding:8px 4px; border-radius:8px; border:2px solid ${picks && this._who === id ? 'var(--accent-gold)' : 'rgba(197,160,89,0.3)'}; background:rgba(197,160,89,${picks && this._who === id ? '0.18' : '0.06'}); color:inherit; font-family:inherit; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;">

@@ -35,7 +35,7 @@ const WORKSHOPS_REGISTRY = [
     },
     {
         id: 'drying', subtab: 'drying', icon: '🌿',
-        name: 'Sušárna', name_en: 'Drying Yard',
+        name: 'Sušárna', name_en: 'Drying Shed',
         desc: 'Vlastní sušicí plocha — víc surovin najednou, ve větším měřítku než u Foculu.',
         desc_en: 'A dedicated drying yard — more materials at once, at a scale the hearth could never manage.',
         isUnlocked: () => !!(GameState.researchedTechs && GameState.researchedTechs.includes('tech_susarna_industria')),
@@ -51,7 +51,7 @@ const WORKSHOPS_REGISTRY = [
         // kocarnictvi-mrd (19.9.2026) — isUnlocked mirror MillSystem.isBuilt():
         // Tier 0 (Základy) dokončen, ne jen tech prostudovaná (Pracovna TAB
         // samotný má vlastní, dřívější gate — viz renderAll() níž).
-        id: 'kolarna', subtab: 'kolarna', icon: '🛞',
+        id: 'kolarna', subtab: 'kolarna', icon: '🐎',
         name: 'Kolárna', name_en: "Wheelwright's Workshop",
         desc: 'Kolo, náprava, korba — a časem i kočár. Vozy pro klášter, kočár pro opata a vrchnost.',
         desc_en: 'Wheel, axle, bed — and in time, a carriage. Wagons for the monastery, a carriage for the abbot and nobility.',
@@ -1413,7 +1413,7 @@ const UI = {
     // interaktivní workspace. Recept se nikdy nehádá ani nekombinuje volně
     // (na rozdíl od Athanoru) — jen zobrazuje týž recept, co dnes karta v
     // listu, vizuálně jako sloty. Craft logika beze změny (Game.craft()).
-    _benchBuildNames: { cerna_kuchyne: { cs: 'Černá kuchyně', en: 'Black Kitchen' }, udirna: { cs: 'Udírna', en: 'Smokehouse' }, velky_hmozdir: { cs: 'Velký hmoždíř', en: 'Great Mortar' }, rozen: { cs: 'Rožeň', en: 'Spit' } },
+    _benchBuildNames: { cerna_kuchyne: { cs: 'Černá kuchyně', en: 'Black Kitchen' }, udirna: { cs: 'Udírna', en: 'Smokehouse' }, velky_hmozdir: { cs: 'Velký hmoždíř', en: 'Great Mortar' }, rozen: { cs: 'Rožeň', en: 'Spit' }, furnus: { cs: 'Pekárna', en: 'Bakery' } },
 
     loadOntoBench: function (id) {
         UI._benchRecipeId = id;
@@ -2474,7 +2474,7 @@ const UI = {
                     <div style="font-weight:bold; font-size:0.88rem; color:#2c3e50;">📖 ${name}</div>
                     <div style="font-size:0.75rem; opacity:0.7;">${m.folios} ${isEn ? 'folios' : 'folií'} | ${cop}x ${isEn ? 'copied' : 'opsáno'}</div>
                 </div>
-                ${isSel ? '<span style="font-size:0.8rem; font-weight:bold; color:#8b4513;">▶ AKTIVNÍ</span>' : ''}
+                ${isSel ? '<span style="font-size:0.8rem; font-weight:bold; color:#8b4513;">▶ ' + (isEn ? 'ACTIVE' : 'AKTIVNÍ') + '</span>' : ''}
             </div>`;
         });
         h += `</div>`;

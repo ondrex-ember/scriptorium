@@ -4296,7 +4296,7 @@
                     <li>🍺 <span data-i18n="about.r798_6">Pivovar — sladovna, vaření piva, pivovarnický cech a kvasnice</span></li>
                     <li>🍷 <span data-i18n="about.r798_7">Pivo & víno — prodej v Hospodě, Clientele a na Trhu, vinařský cech, vína v Athanoru, výhodnější výkup vína u Giacoma</span></li>
                     <li>🌿 <span data-i18n="about.r798_8">Chmelnice — nový chmelnicový areál a pěstování chmele, přepracované rozhraní pivovaru</span></li>
-                    <li>🛞 <span data-i18n="about.r798_9">Kolárna & Vozový park — kolářská dílna, kára, žebřiňák a kupecký vůz; Polnosti III (18 polí) a nová kapacita laických bratří na polích</span></li>
+                    <li>🐎 <span data-i18n="about.r798_9">Kolárna & Vozový park — kolářská dílna, kára, žebřiňák a kupecký vůz; Polnosti III (18 polí) a nová kapacita laických bratří na polích</span></li>
                     <li>🔔 <span data-i18n="about.r798_10">Zvonařství — malé zvony v kovárně, Zvonařský cech, velký zvon na zakázku</span></li>
                     <li>⚔️ <span data-i18n="about.r798_11">Lapková patrola — žoldnéři v Družině, souboje na cestách, první zbraň (dýka) a výzbroj</span></li>
                     <li>🎲 <span data-i18n="about.r798_12">Události & hrozby — fronta událostí, sucho a vánice, lišky, kuny a vlci u zvířat, lapkové s pěti možnostmi řešení, jestřáb, povodeň a požár v kovárně, minihra Risk Stack</span></li>
@@ -4657,7 +4657,7 @@
                                  než původní krátký text — výchozí 1 řádek + tečičky, klik
                                  rozbalí na plné znění (třída .expanded, viz CSS níže). -->
                             <div id="light-desc" class="text-sm coquina-light-desc"
-                                onclick="this.classList.toggle('expanded')" title="Klikni pro celý text">Tma halí knihy.
+                                onclick="this.classList.toggle('expanded')" data-i18n-title="light.expandHint" title="Klikni pro celý text">Tma halí knihy.
                             </div>
                         </div>
                         <!-- svetlo-tlacitka-fix (7.8.2026): vlastní sloupcový kontejner —
@@ -4690,64 +4690,62 @@
                             <span class="illum-miniature-mark" aria-hidden="true">🍲</span>
                             <span class="illum-minor-label" data-i18n="screens.cooking">Vaření</span>
                         </button>
-                        <!-- mlynar-vlastni-mlyn-mrd.md §4.5 (16.8.2026) — žádnej data-i18n
-                             (i18n hard rule, nesahat do cs.js/en.js bez aktuálních souborů
-                             od Ondrexe), statickej text, doplnit i18n klíč později.
+                        <!-- mlynar-vlastni-mlyn-mrd.md §4.5 (16.8.2026) —
                              display:none defaultně — UI.renderAll() odhaluje po tech_susarna_industria,
                              mirror lore-tab-porta vzoru. -->
                         <button id="home-sub-drying" class="filter-btn illum-minor-tab" data-illum-subtab="drying" onclick="UI.switchHomeSubTab('drying', this)"
                             style="display:none;">
                             <span class="illum-miniature-mark" aria-hidden="true">🌾</span>
-                            <span class="illum-minor-label">Sušárna</span>
+                            <span class="illum-minor-label" data-i18n="screens.drying">Sušárna</span>
                         </button>
                         <!-- Vápenice — gate na GameState.storage.vapenice.built (ui.js renderAll),
                              ne na tech (tech_calcaria je už req_tech pro stavbu samotnou). -->
                         <button id="home-sub-vapenice" class="filter-btn illum-minor-tab" data-illum-subtab="vapenice"
                             onclick="UI.switchHomeSubTab('vapenice', this)" style="display:none;">
                             <span class="illum-miniature-mark" aria-hidden="true">🏭</span>
-                            <span class="illum-minor-label">Vápenice</span>
+                            <span class="illum-minor-label" data-i18n="screens.limeKiln">Vápenice</span>
                         </button>
                         <!-- Vodní mlýn — gate na GameState.storage.mill.tier >= 2 (ui.js renderAll),
                              mirror Vápenice vzoru přesně. mlynar-vlastni-mlyn-mrd.md §4.7, 16.8.2026. -->
                         <button id="home-sub-mill" class="filter-btn illum-minor-tab" data-illum-subtab="mill" onclick="UI.switchHomeSubTab('mill', this)"
                             style="display:none;">
                             <span class="illum-miniature-mark" aria-hidden="true">🏛️</span>
-                            <span class="illum-minor-label">Mlýn</span>
+                            <span class="illum-minor-label" data-i18n="screens.mill">Mlýn</span>
                         </button>
                         <!-- Furnus (Pekárna) — gate na GameState.storage.furnus.built, mirror
                              Vápenice přesně. dilny-pozemky-mrd.md v0.3, 25.8.2026. -->
                         <button id="home-sub-furnus" class="filter-btn illum-minor-tab" data-illum-subtab="furnus" onclick="UI.switchHomeSubTab('furnus', this)"
                             style="display:none;">
                             <span class="illum-miniature-mark" aria-hidden="true">🍞</span>
-                            <span class="illum-minor-label">Pekárna</span>
+                            <span class="illum-minor-label" data-i18n="screens.bakery">Pekárna</span>
                         </button>
                         <!-- Kovárna — gate na GameState.storage.kovarna.built, mirror
                              Furnus přesně. kovarna-dilna-mrd.md v0.6, 30.8.2026. -->
                         <button id="home-sub-kovarna" class="filter-btn illum-minor-tab" data-illum-subtab="kovarna" onclick="UI.switchHomeSubTab('kovarna', this)"
                             style="display:none;">
                             <span class="illum-miniature-mark" aria-hidden="true">🔨</span>
-                            <span class="illum-minor-label">Kovárna</span>
+                            <span class="illum-minor-label" data-i18n="screens.smithy">Kovárna</span>
                         </button>
                         <!-- Bednářská dílna — gate na GameState.storage.bedna_dilna.built, mirror
                              Kovárna přesně. vyroba-stavby-mrd, 6.9.2026. -->
                         <button id="home-sub-bedna_dilna" class="filter-btn illum-minor-tab" data-illum-subtab="bedna_dilna" onclick="UI.switchHomeSubTab('bedna_dilna', this)"
                             style="display:none;">
                             <span class="illum-miniature-mark" aria-hidden="true">🛢️</span>
-                            <span class="illum-minor-label">Bednářská dílna</span>
+                            <span class="illum-minor-label" data-i18n="screens.cooperage">Bednářská dílna</span>
                         </button>
                         <!-- Pivovar — gate na GameState.storage.pivovar.built, mirror
                              Bednářská dílna přesně. pivovar-varecne-pravo-mrd.md v0.3, 7.9.2026. -->
                         <button id="home-sub-pivovar" class="filter-btn illum-minor-tab" data-illum-subtab="pivovar" onclick="UI.switchHomeSubTab('pivovar', this)"
                             style="display:none;">
                             <span class="illum-miniature-mark" aria-hidden="true">🍺</span>
-                            <span class="illum-minor-label">Pivovar</span>
+                            <span class="illum-minor-label" data-i18n="screens.brewery">Pivovar</span>
                         </button>
                         <!-- Kolárna — gate na tech_kolarstvi (ui.js renderAll), NE na built/tier,
                              protože tady se teď staví i samotný Tier 0. kocarnictvi-mrd, 19.9.2026. -->
                         <button id="home-sub-kolarna" class="filter-btn illum-minor-tab" data-illum-subtab="kolarna" onclick="UI.switchHomeSubTab('kolarna', this)"
                             style="display:none;">
-                            <span class="illum-miniature-mark" aria-hidden="true">🛞</span>
-                            <span class="illum-minor-label">Kolárna</span>
+                            <span class="illum-miniature-mark" aria-hidden="true">🐎</span>
+                            <span class="illum-minor-label" data-i18n="screens.wheelwright">Kolárna</span>
                         </button>
                     </div>
 
@@ -4913,14 +4911,15 @@
                                 </div>
                                 <div class="fuel-btn-row">
                                     <button class="filter-btn" onclick="FireplaceSystem.addFuel('stick')"
-                                        id="btn-fuel-stick">+ Větev</button>
+                                        id="btn-fuel-stick" data-i18n="fireplace.fuelStick">+ Větev</button>
                                     <button class="filter-btn" onclick="FireplaceSystem.addFuel('log')"
-                                        id="btn-fuel-log">+ Poleno</button>
+                                        id="btn-fuel-log" data-i18n="fireplace.fuelLog">+ Poleno</button>
                                     <button class="filter-btn" onclick="FireplaceSystem.addFuel('charcoal')"
                                         id="btn-fuel-charcoal"
+                                        data-i18n="fireplace.fuelCharcoal" data-i18n-title="fireplace.fuelCharcoalHint"
                                         title="+8h, nejdéle hoří">+ Uhlí</button>
                                     <button class="filter-btn" onclick="FireplaceSystem.addFuel('wood')"
-                                        id="btn-fuel-wood" title="+2h">+ Dřevo</button>
+                                        id="btn-fuel-wood" data-i18n="fireplace.fuelWood" title="+2h">+ Dřevo</button>
                                 </div>
                                     </div>
                                 </details>

@@ -726,7 +726,7 @@ const PersonaSystem = {
             lang==='en'?'Old scribe — high influence → choose a specific book, deeper personal stories.':'Starý písař — vysoký vliv → výběr konkrétní knihy, hlubší osobní příběhy.', false);
         h += bar('🏠', lang==='en'?'Benedikt of Litomyšl':'Benedikt z Litomyšle',
             inf.benedikt,
-            lang==='en'?'Cellarius — high influence → better prices in Hospoda.':'Cellarius — vysoký vliv → lepší ceny v Hospodě.', false);
+            lang==='en'?'Cellarius — high influence → better prices in the Tavern.':'Cellarius — vysoký vliv → lepší ceny v Hospodě.', false);
         h += bar('⚓', lang==='en'?'Giacomo Foscari':'Giacomo Foscari',
             (GameState.contactRelation || {}).giacomo || 0,
             lang==='en'?'Venetian merchant — high influence → rare goods, special orders.':'Benátský obchodník — vysoký vliv → vzácné zboží, speciální zakázky.', false);
@@ -1336,7 +1336,7 @@ const PersonaSystem = {
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     ${slot('⚔️', lang==='en'?'Weapon':'Zbraň', mercWeaponItem, lang==='en'?'Starting gear':'Počáteční výbava')}
                 </div>
-                ${CellariumSystem.mercenaryAway(merc) ? `<div style="margin-top:10px; font-size:0.85rem;">${{ injured: '🩹', below: '🕯️', wagon: '🛞' }[CellariumSystem.mercenaryAway(merc)]} ${CellariumSystem.mercenaryAwayText(merc)}</div>` : ''}${CellariumSystem.renderTonic(merc)}
+                ${CellariumSystem.mercenaryAway(merc) ? `<div style="margin-top:10px; font-size:0.85rem;">${{ injured: '🩹', below: '🕯️', wagon: '🐎' }[CellariumSystem.mercenaryAway(merc)]} ${CellariumSystem.mercenaryAwayText(merc)}</div>` : ''}${CellariumSystem.renderTonic(merc)}
                 <button class="craft-btn" style="margin-top:10px;" onclick="MercenaryBattle.openPatrol('${merc.id}')">🗺️ ${t('mercBattle.ui.patrol')}</button>
                 <div style="font-size:0.75rem; opacity:0.75; margin-top:6px; line-height:1.45;">${t('mercBattle.ui.patrolNote').replace('{f}', MercenaryBattle.PATROL_FATIGUE).replace('{n}', VigorSystem.VIGOR_THRESHOLD_HEAVY)}</div>
                 ${SubterraneumBridge.renderEntry(merc)}

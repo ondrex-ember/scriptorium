@@ -36,7 +36,7 @@ const ItemGuide = {
         byProduct.forEach(ways => {
             const open = ways.filter(r => !r.locked || GameState.unlockedRecipes.includes(r.id)), out0 = ways[0].output;
             const chips = open.map(r => RecipeView.state(r).html).join(`<span class="req-or">${t('recipeView.or')}</span>`);
-            if (ways[0].cat === 'kolarna') add(open.length, '🛞', tab('wheelwright'), { chips, go: ['workshop', 'kolarna'], find: `Game.craft('${ways[0].id}')` });
+            if (ways[0].cat === 'kolarna') add(open.length, '🐎', tab('wheelwright'), { chips, go: ['workshop', 'kolarna'], find: `Game.craft('${ways[0].id}')` });
             else add(open.length, '⚒️', tab('craft') + (out0 === id ? '' : ': ' + iName(out0)), { chips, go: ['craft', out0], find: 'product:' + out0 });
         });
         Object.entries(CookingSystem.COOK_TYPES).forEach(([key, d]) => {

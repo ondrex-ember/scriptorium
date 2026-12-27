@@ -127,13 +127,13 @@ const DryingSystem = {
     renderSusarna: function() {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         if (!this.isIndustrialActive()) {
-            return `<div style="padding:20px; text-align:center; opacity:0.6; font-style:italic;">${lang === 'en' ? 'Requires research first (Susarna Industria).' : 'Vyžaduje nejdřív výzkum (Sušárna Industria).'}</div>`;
+            return `<div style="padding:20px; text-align:center; opacity:0.6; font-style:italic;">${t('workshops.dryingNeedsTech')}</div>`;
         }
         // mlynar-vlastni-mlyn-mrd.md §4.5 (16.8.2026) — tech odemyká jen
         // MOŽNOST postavit, samotná funkčnost čeká na fyzickou budovu
         // (Cellarium → Budovy → Sušárna), mirror Fodina tech-vs-petice vzoru.
         if (!(GameState.storage && GameState.storage.susarna && GameState.storage.susarna.built)) {
-            return `<div style="padding:20px; text-align:center; opacity:0.6; font-style:italic;">${lang === 'en' ? 'Build the Drying Rack first (Cellarium → Buildings).' : 'Nejdřív postav Sušárnu (Cellarium → Budovy).'}</div>`;
+            return `<div style="padding:20px; text-align:center; opacity:0.6; font-style:italic;">${t('workshops.dryingNotBuilt')}</div>`;
         }
         const list = this._ensureState();
         let h = '';

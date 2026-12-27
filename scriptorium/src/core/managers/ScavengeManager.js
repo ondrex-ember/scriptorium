@@ -866,7 +866,7 @@ const ScavengeManager = {
             const _mFound = _mineAction.req ? this._toolFor(_mineAction.req) : null;
             if (_mineAction.req && !_mFound) {
                 const lang = (GameState.settings && GameState.settings.language) || 'cs';
-                const _toolNames = _mineAction.req.map(r => ItemsDB[r.item] ? ItemsDB[r.item].name : r.item).join('/');
+                const _toolNames = _mineAction.req.map(r => iName(r.item)).join('/');
                 const _toolNamesEn = _mineAction.req.map(r => ItemsDB[r.item] ? ItemsDB[r.item].name_en : r.item).join('/');
                 UI.notify(lang === 'en' ? ('❌ Requires: ' + _toolNamesEn + '.') : ('❌ Vyžaduje: ' + _toolNames + '.'), true);
                 return;
@@ -905,7 +905,7 @@ const ScavengeManager = {
                 // The best tool in the stores does the work (iron before stone), not the first one in the list.
                 const found = this._toolFor(action.req);
                 if (!found) {
-                    const names = action.req.map(r => ItemsDB[r.item] ? ItemsDB[r.item].name : r.item).join('/');
+                    const names = action.req.map(r => iName(r.item)).join('/');
                     UI.notify(t('game.missingItem').replace('{item}', names), true);
                     return;
                 }
@@ -914,7 +914,7 @@ const ScavengeManager = {
                 _toolWear = found.wear || 1;
             } else {
                 if (!(GameState.inventory[action.req] > 0)) {
-                    UI.notify(t('game.missingItem').replace('{item}', ItemsDB[action.req] ? ItemsDB[action.req].name : action.req), true);
+                    UI.notify(t('game.missingItem').replace('{item}', iName(action.req)), true);
                     return;
                 }
             }

@@ -110,7 +110,8 @@ const RecipesDB = [
     },
     cat: "lore",
     locked: true,
-    desc: "Kniha šedesáti čtyř proměn. Odhaluje skrytý řád vesmíru."
+    desc: "Kniha šedesáti čtyř proměn. Odhaluje skrytý řád vesmíru.",
+    desc_en: "The book of sixty-four changes. It reveals the hidden order of the universe."
   },
   {
     id: "sokoban_scroll",
@@ -884,7 +885,7 @@ const RecipesDB = [
   // The best mowing tool. Kovárna tier 3 (generic kovarnaTier gate); also sold by the smith (contacts.js).
   {
     id: "scythe", output: "scythe", qty: 1, req: { iron_ingot: 4, charcoal: 3, plank: 1, rope: 1, wild_leather: 1 }, cat: "iron", kovarnaTier: 3, locked: true, maxStack: 1,
-    desc: "Dlouhý list vykovaný ze čtyř ingotů. Vyžaduje Kovárnu (stupeň 3).", desc_en: "A long blade forged from four ingots. Needs the Kovárna (tier 3)."
+    desc: "Dlouhý list vykovaný ze čtyř ingotů. Vyžaduje Kovárnu (stupeň 3).", desc_en: "A long blade forged from four ingots. Needs the Smithy (tier 3)."
   },
   {
     id: "iron_sickle", output: "iron_sickle", qty: 1, req: { iron_ingot: 1, stick: 1, rope: 1, wild_leather: 1 }, cat: "iron", locked: true, maxStack: 1,
@@ -922,7 +923,7 @@ const RecipesDB = [
   // kovarnaTier = generic Kovárna tier gate checked in InventoryManager.craft().
   {
     id: "iron_wire", output: "iron_wire", qty: 6, req: { iron_ingot: 1, charcoal: 2 }, toolReq: [{ item: "iron_tongs" }], cat: "iron", kovarnaTier: 2, locked: true,
-    desc: "Z jednoho ingotu a uhlí vznikne šest kusů drátu. Vyžaduje Kovárnu (stupeň 2) a kleště.", desc_en: "One ingot and charcoal make six lengths of wire. Needs the Kovárna (tier 2) and tongs."
+    desc: "Z jednoho ingotu a uhlí vznikne šest kusů drátu. Vyžaduje Kovárnu (stupeň 2) a kleště.", desc_en: "One ingot and charcoal make six lengths of wire. Needs the Smithy (tier 2) and tongs."
   },
 
   // ── OPRAVA OPOTŘEBENÝCH NÁSTROJŮ (Fabrica — vyžaduje iron_tongs) ─────────

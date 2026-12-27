@@ -221,11 +221,10 @@ const RiskStack = {
         cursed: { risk: 2.5, min: 6, max: 11 },
     },
     _tvArchetypes: {
-        Opilý:   { base: 42, voice: ['Ještě jednu... a pak možná přestanu.', 'Kostky se mi smějí, nebo já jim?'] },
-        Mazaný:  { base: 32, voice: ['Vidím ti až do kapsy.', 'Bezpečí je jen dobře načasovaný trik.'] },
-        Zoufalý: { base: 55, voice: ['Potřebuju ty body. Teď hned.', 'Když padnu, strhnu tě s sebou.'] },
+        drunk:     { base: 42 },
+        sly:       { base: 32 },
+        desperate: { base: 55 },
     },
-    _tvLapci: ['Kápo', 'Mazák', 'Špeh'],
     _tvFaces: ['🧔', '🦹', '🗡️'],
 
     _tv: null, // celý stav partie, null = intro fáze (ještě nezačato)
@@ -254,7 +253,7 @@ const RiskStack = {
         const ante = TavernDice.bet || 10;
         if (coins < ante) return;
         if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
-            CellariumSystem.addGrose(-ante, { title: this._tvLang() === 'en' ? 'Risk Stack ante' : 'Sázka do Risk Stacku', source: 'Hospoda' });
+            CellariumSystem.addGrose(-ante, { title: this._tvLang() === 'en' ? 'Risk Stack ante' : 'Sázka do Risk Stacku', source: 'Hospoda', source_en: 'Tavern' });
         }
         const names = Object.keys(this._tvArchetypes);
         this._tv = {
@@ -273,11 +272,11 @@ const RiskStack = {
             capoScores: [0, 0, 0],
             notice: '',
             speech: '',
-            speechWho: 'Kápo',
+            speechWho: t('riskStack.names')[0],
             rolling: false,
             collapsed: false,
         };
-        this._tv.speech = this._tvArchetypes[this._tv.capoType].voice[0];
+        this._tv.speech = t('riskStack.voices')[this._tv.capoType][0];
         TavernDice.render();
     },
 
@@ -306,7 +305,7 @@ const RiskStack = {
                 s.bribeTurns = 0;
                 s.notice = this._tvLang() === 'en' ? 'COLLAPSE! Unbanked points are gone. The game goes on.' : 'KOLAPS! Nezajištěné body jsou pryč. Hra pokračuje.';
                 s.speech = this._tvLang() === 'en' ? 'Ha! The dice scattered. Get up and try again.' : 'Ha! Kostky se rozsypaly. Zvedni se a zkus to znovu.';
-                s.speechWho = 'Kápo';
+                s.speechWho = t('riskStack.names')[0];
                 if (s.challenged) s.challenged = false;
                 TavernDice.render();
                 setTimeout(() => { s.collapsed = false; s.risk = 5; TavernDice.render(); }, 900);
@@ -320,9 +319,9 @@ const RiskStack = {
             if (s.challenged) s.challenged = false;
             if (s.bribeTurns > 0) s.bribeTurns--;
             s.notice = this._tvLang() === 'en' ? `Success! The die brought +${val} points. Risk rises.` : `Úspěch! Kostka přinesla +${val} bodů. Risk roste.`;
-            const arch = this._tvArchetypes[s.capoType];
-            s.speech = arch.voice[Math.floor(Math.random() * arch.voice.length)];
-            s.speechWho = this._tvLapci[this._tvActiveIdx()];
+            const voices = t('riskStack.voices')[s.capoType];
+            s.speech = voices[Math.floor(Math.random() * voices.length)];
+            s.speechWho = t('riskStack.names')[this._tvActiveIdx()];
             TavernDice.render();
         }, 650);
     },
@@ -337,7 +336,7 @@ const RiskStack = {
             s.round++;
             s.risk = 5; s.bribes = 0; s.bribeTurns = 0;
             s.speech = this._tvLang() === 'en' ? 'Another round, another debt. Don\'t disappoint me.' : 'Další kolo, další dluh. Nezklam mě.';
-            s.speechWho = 'Kápo';
+            s.speechWho = t('riskStack.names')[0];
             TavernDice.render();
         } else {
             this._tvFinish();
@@ -352,7 +351,7 @@ const RiskStack = {
         s.bribeTurns = 2;
         s.notice = this._tvLang() === 'en' ? 'Bribe accepted. The torch dims for a while.' : 'Úplatek přijat. Pochodeň na chvíli zhasíná.';
         s.speech = this._tvLang() === 'en' ? 'Two coins? Fine. I\'ll be blind for a while.' : 'Dvě mince? Dobrá. Na chvíli budu slepý.';
-        s.speechWho = 'Kápo';
+        s.speechWho = t('riskStack.names')[0];
         TavernDice.render();
     },
 
@@ -360,9 +359,9 @@ const RiskStack = {
         const s = this._tv;
         if (!s || s.challenged || s.gameOver) return;
         s.challenged = true;
-        s.notice = this._tvLang() === 'en' ? 'KÁPO\'S CHALLENGE! Next roll is doubled — risk and value.' : 'VÝZVA KÁPA! Příští hod je dvojnásobný — risk i hodnota.';
+        s.notice = t('riskStack.challengeNotice');
         s.speech = this._tvLang() === 'en' ? 'So you challenge me? Roll and pray.' : 'Tak ty vyzýváš mě? Hoď a modli se.';
-        s.speechWho = 'Kápo';
+        s.speechWho = t('riskStack.names')[0];
         TavernDice.render();
     },
 
@@ -393,7 +392,7 @@ const RiskStack = {
             CellariumSystem.addGrose(payout, {
                 title: outcome === 'win' ? (en ? 'Risk Stack — won at the table' : 'Risk Stack — výhra u stolu')
                     : (en ? 'Risk Stack — stake returned' : 'Risk Stack — sázka vrácena'),
-                source: 'Hospoda',
+                source: 'Hospoda', source_en: 'Tavern',
             });
         }
         s.result = { outcome, payout, player, others };
@@ -419,9 +418,7 @@ const RiskStack = {
                 <div class="rst-intro">
                     <div class="rst-eyebrow">${en ? 'The Three Dice Inn' : 'Hostinec U Tří kostek'}</div>
                     <h2>RISK STACK</h2>
-                    <p>${en
-                        ? 'A band of lapkové is drinking at the corner table — and dealing. Bet on luck, or stash your winnings before they smell blood. Three rounds. One barely-held stack of points.'
-                        : 'U rohového stolu popíjí (a rozdává) partička lapků. Vsadíš na štěstí, nebo schováš výhru dřív, než ucítí krev? Tři kola. Jedna stěží udržená hromádka bodů.'}</p>
+                    <p>${t('riskStack.intro')}</p>
                     <div class="rst-paths">
                         <button class="rst-path ${mode === 'calm' ? 'chosen' : ''}" onclick="RiskStack.tvSelectMode('calm')">
                             <b>${en ? 'The Calm Road' : 'Klidná cesta'}</b>
@@ -444,7 +441,7 @@ const RiskStack = {
             const r = s.result;
             const title = r.outcome === 'win' ? (en ? 'VICTORY AT THE TABLE' : 'VÍTĚZSTVÍ U STOLU')
                 : r.outcome === 'draw' ? (en ? 'A DRAW — STAKE RETURNED' : 'REMÍZA — SÁZKA VRÁCENA')
-                : (en ? 'THE LAPKOVÉ TAKE IT ALL' : 'LAPKOVÉ SI BEROU VŠECHNO');
+                : t('riskStack.lostTitle');
             const text = r.outcome === 'win'
                 ? (en ? `Your haul: ${r.player} points against their ${r.others}. The inn whispers your name.` : `Tvůj lup: ${r.player} bodů proti jejich ${r.others}. Hostinec šeptá tvé jméno.`)
                 : r.outcome === 'draw'
@@ -456,9 +453,9 @@ const RiskStack = {
                     <h2>${title}</h2>
                     <p>${text}</p>
                     <div class="rst-summary">
-                        <div><b>${r.payout}</b><span>${en ? 'groše paid' : 'grošů vyplaceno'}</span></div>
+                        <div><b>${r.payout}</b><span>${t('riskStack.paid')}</span></div>
                         <div><b>${r.player}</b><span>${en ? 'your points' : 'tvé body'}</span></div>
-                        <div><b>${r.others}</b><span>${en ? 'lapkové points' : 'body lapků'}</span></div>
+                        <div><b>${r.others}</b><span>${t('riskStack.theirPoints')}</span></div>
                     </div>
                     <button class="rst-start" onclick="RiskStack.tvContinue()">${en ? 'LEAVE THE TABLE' : 'ODEJÍT OD STOLU'}</button>
                 </div>
@@ -485,7 +482,7 @@ const RiskStack = {
             </button>`;
         }).join('');
 
-        const crew = this._tvLapci.map((name, i) => `
+        const crew = t('riskStack.names').map((name, i) => `
             <div class="rst-crew">
                 <span class="rst-face">${this._tvFaces[i]}</span>
                 <div><strong>${name}</strong><small>${i === this._tvActiveIdx() ? (en ? 'active now' : 'právě aktivní') : (en ? 'watching' : 'sleduje')}</small></div>
@@ -495,7 +492,7 @@ const RiskStack = {
         return `
             <div class="rst-grid">
                 <div class="rst-side">
-                    <div class="rst-card"><h3>${en ? 'Lapkové' : 'Lapkové'}</h3>${crew}</div>
+                    <div class="rst-card"><h3>${t('riskStack.crew')}</h3>${crew}</div>
                 </div>
                 <div class="rst-center">
                     <div class="rst-hud">
@@ -516,7 +513,7 @@ const RiskStack = {
                     <div class="rst-actions">
                         <button class="rst-btn rst-roll" onclick="RiskStack.tvRoll()" ${s.gameOver || s.rolling ? 'disabled' : ''}>${en ? 'ROLL' : 'HODIT KOSTKOU'}</button>
                         <button class="rst-btn rst-stash2" onclick="RiskStack.tvStash()" ${s.bank <= 0 || s.gameOver ? 'disabled' : ''}>${en ? 'STASH WINNINGS' : 'SCHOVEJ VÝHRU'}</button>
-                        <button class="rst-btn rst-challenge ${s.challenged ? 'active' : ''}" onclick="RiskStack.tvChallenge()" ${s.challenged || s.gameOver ? 'disabled' : ''}>${en ? "KÁPO'S CHALLENGE" : 'VÝZVA KÁPA'} <small>(1×)</small></button>
+                        <button class="rst-btn rst-challenge ${s.challenged ? 'active' : ''}" onclick="RiskStack.tvChallenge()" ${s.challenged || s.gameOver ? 'disabled' : ''}>${t('riskStack.challenge')} <small>(1×)</small></button>
                     </div>
                     <div class="rst-lower">
                         <div class="rst-mini"><h3>${en ? 'Unbanked points' : 'Nezajištěné body'}</h3><div class="rst-big">${s.bank}</div></div>

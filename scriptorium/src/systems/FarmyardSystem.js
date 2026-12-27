@@ -2070,7 +2070,7 @@ const FarmyardSystem = {
         if (hasCatTech) {
             const title = (typeof ScriptoriumCat !== 'undefined' && ScriptoriumCat.getTitle) ? ScriptoriumCat.getTitle() : '';
             const state = (cat.satiety !== undefined && cat.satiety < 30) ? t('dvur.catHunting') : t('dvur.catFed');
-            h += `<div style="font-size:0.8rem;">🐈‍⬛ ${cat.name || ''} <span style="opacity:0.6;">(${title})</span> — ${state}</div>`;
+            h += `<div style="font-size:0.8rem;">🐈‍⬛ ${ScriptoriumCat._catName()} <span style="opacity:0.6;">(${title})</span> — ${state}</div>`;
         }
 
         // Osel dashboard row

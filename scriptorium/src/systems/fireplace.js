@@ -439,7 +439,7 @@ const FireplaceSystem = {
             const cat = GameState.cat || {};
             const title = (typeof ScriptoriumCat !== 'undefined' && ScriptoriumCat.getTitle) ? ScriptoriumCat.getTitle() : '';
             const state = (cat.satiety !== undefined && cat.satiety < 30) ? t('dvur.catHunting') : t('dvur.catFed');
-            env += `<div style="${row}margin-top:8px;"><span>🐈‍⬛ ${cat.name || ''} <span style="opacity:0.6;">(${title})</span></span><span style="opacity:0.85;">${state}</span></div>`;
+            env += `<div style="${row}margin-top:8px;"><span>🐈‍⬛ ${ScriptoriumCat._catName()} <span style="opacity:0.6;">(${title})</span></span><span style="opacity:0.85;">${state}</span></div>`;
         }
 
         // Myši

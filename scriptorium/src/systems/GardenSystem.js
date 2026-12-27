@@ -3421,7 +3421,7 @@ const GardenSystem = {
             </div>`;
         } else {
             h += `<div style="background:rgba(197,90,60,0.1); border:1px solid #b05a3c; padding:10px 14px; border-radius:6px; margin-top:8px; font-size:0.78rem;">
-                ⚠️ ${lang === 'en' ? `Selling wine without ${gName}'s leave is fušerství — no fee, but suspicion grows and a raid may follow. Negotiate in Cellarium — Guilds.` : `Prodej vína bez svolení cechu ${gName} je fušerství — bez poplatku, ale podezření roste a časem hrozí nájezd. Vyjednej si to v Cellariu — Cechy.`}
+                ⚠️ ${CellariumSystem.guildSaleWarning('wine', gName)}
             </div>`;
         }
         return h;

@@ -44,7 +44,7 @@ const LootModalManager = {
         let item = (type === 'candle')
             ? ((GameState.inventory['candle_wax'] || 0) > 0 ? 'candle_wax' : ((GameState.inventory['candle_tallow'] || 0) > 0 ? 'candle_tallow' : 'candle'))
             : ((GameState.inventory['torch_resin'] || 0) > 0 ? 'torch_resin' : ((GameState.inventory['torch_tallow'] || 0) > 0 ? 'torch_tallow' : 'primitive_torch'));
-        if (!GameState.inventory[item]) { UI.notify(t('game.missingItem').replace('{item}', ItemsDB[item].name), true); return; }
+        if (!GameState.inventory[item]) { UI.notify(t('game.missingItem').replace('{item}', iName(item)), true); return; }
 
         if (type === 'candle') {
             GameState.flags.torchLit = false;
@@ -65,7 +65,7 @@ const LootModalManager = {
         }
 
         Game.removeItem(item, 1);
-        UI.notify(t('game.itemIgnited').replace('{item}', ItemsDB[item].name));
+        UI.notify(t('game.itemIgnited').replace('{item}', iName(item)));
         Game.save(); Game.checkEnvironment();
     },
     // ── Ztracené klíče — modal ───────────────────────────────────────────────

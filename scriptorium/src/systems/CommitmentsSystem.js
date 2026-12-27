@@ -421,7 +421,7 @@ const CommitmentsSystem = {
                 // ale s vyšší reputací — mirror ostatních vrchnost položek,
                 // jen dražší vstup.
                 key: 'kocar_pro_vrchnost',
-                icon: '🛞',
+                icon: '🐎',
                 senderName_cs: 'Cizí vrchnost', senderName_en: 'A Foreign Lord',
                 title_cs: 'Kočár pro panské sídlo',
                 title_en: 'A Carriage for the Manor',
@@ -475,7 +475,7 @@ const CommitmentsSystem = {
         kolarsky: [
             {
                 key: 'jasanova_kola',
-                icon: '🛞',
+                icon: '🐎',
                 senderName_cs: 'Kolářský cech', senderName_en: "The Wheelwrights' Guild",
                 title_cs: 'Jasanové dřevo na loukotě',
                 title_en: 'Ash Wood for Wheel Rims',

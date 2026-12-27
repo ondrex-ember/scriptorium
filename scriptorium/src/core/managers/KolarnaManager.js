@@ -53,7 +53,7 @@ const KolarnaManager = {
         const next = this.VOZOVY_PARK_TIERS[nextTier];
         // Kolář — najatý specialista per fáze stavby (mirror sekerník, §4).
         if (next.needsKolar && k.kolarReadyForTier !== nextTier) {
-            UI.notify(lang === 'en' ? '🛞 Hire the wheelwright for this stage first.' : '🛞 Nejdřív najmi koláře na tuhle fázi.', true);
+            UI.notify(lang === 'en' ? '🐎 Hire the wheelwright for this stage first.' : '🐎 Nejdřív najmi koláře na tuhle fázi.', true);
             return;
         }
         // requiresOxen/requiresHorses — živý počet, ne vlastnictví (§4/§7.3).
@@ -102,11 +102,11 @@ const KolarnaManager = {
         k.buildTargetTier = null;
         const name = lang === 'en' ? def.name_en : def.name;
         Game.save();
-        UI.notifyPanel('🛞 ' + (lang === 'en' ? 'Construction complete: ' : 'Stavba dokončena: ') + name + '.', 'success');
+        UI.notifyPanel('🐎 ' + (lang === 'en' ? 'Construction complete: ' : 'Stavba dokončena: ') + name + '.', 'success');
         Game.addKronikaEntry('important',
-            '🛞 Kolárna: ' + name + ' dokončena.',
-            '🛞 Wheelwright\'s Workshop: ' + name + ' completed.',
-            '🛞 Officina rotaria perfecta est.');
+            '🐎 Kolárna: ' + name + ' dokončena.',
+            '🐎 Wheelwright\'s Workshop: ' + name + ' completed.',
+            '🐎 Officina rotaria perfecta est.');
         if (typeof UI !== 'undefined' && UI.renderAll) UI.renderAll();
     },
 
@@ -146,11 +146,11 @@ const KolarnaManager = {
         k.kolarHireUntil = Date.now() + this.KOLAR_WAIT_MS;
         k.kolarHireForTier = nextTier;
         Game.save();
-        UI.notifyPanel('🛞 ' + (lang === 'en' ? 'A wheelwright has been sent for.' : 'Pro koláře bylo posláno.'), 'success');
+        UI.notifyPanel('🐎 ' + (lang === 'en' ? 'A wheelwright has been sent for.' : 'Pro koláře bylo posláno.'), 'success');
         Game.addKronikaEntry('minor',
-            '🛞 Kolář najat do Kolárny.',
-            '🛞 A wheelwright hired for the workshop.',
-            '🛞 Rotarius conductus est.');
+            '🐎 Kolář najat do Kolárny.',
+            '🐎 A wheelwright hired for the workshop.',
+            '🐎 Rotarius conductus est.');
         if (typeof UI !== 'undefined' && UI.renderAll) UI.renderAll();
     },
 
@@ -163,7 +163,7 @@ const KolarnaManager = {
         k.kolarHireUntil = null;
         k.kolarHireForTier = null;
         Game.save();
-        UI.notifyPanel('🛞 ' + (lang === 'en' ? 'The wheelwright has arrived and is ready to work.' : 'Kolář dorazil a je připravenej k práci.'), 'success');
+        UI.notifyPanel('🐎 ' + (lang === 'en' ? 'The wheelwright has arrived and is ready to work.' : 'Kolář dorazil a je připravenej k práci.'), 'success');
         if (typeof UI !== 'undefined' && UI.renderAll) UI.renderAll();
     },
 
@@ -176,7 +176,7 @@ const KolarnaManager = {
     render: function () {
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
         let h = `<div style="background:rgba(0,0,0,0.05); padding:14px; border-radius:10px; border-left:3px solid var(--accent-gold); margin-bottom:12px;">
-      <h4 style="margin:0 0 8px 0; color:var(--ink-primary);">🛞 ${lang === 'en' ? "Kolárna — the Wheelwright's Workshop" : 'Kolárna'}</h4>
+      <h4 style="margin:0 0 8px 0; color:var(--ink-primary);">🐎 ${t('workshops.wheelwrightTitle')}</h4>
       <div style="font-size:0.82rem; opacity:0.75; font-style:italic;">
         ${lang === 'en'
                 ? 'Wheel, axle, bed — carts and wagons first. In time, for those who can afford it, a carriage.'
@@ -192,7 +192,7 @@ const KolarnaManager = {
 
         // ── Vozový park — tier-build progress ──
         h += `<div style="background:rgba(0,0,0,0.03); padding:14px; border-radius:8px; margin-bottom:12px;">`;
-        h += `<div style="font-weight:bold; font-size:0.85rem; margin-bottom:8px;">🛞 ${lang === 'en' ? 'Wagon Tiers' : 'Vozový park'}</div>`;
+        h += `<div style="font-weight:bold; font-size:0.85rem; margin-bottom:8px;">🐎 ${lang === 'en' ? 'Wagon Tiers' : 'Vozový park'}</div>`;
         if (!parcelOwned) {
             h += `<div style="font-size:0.82rem; opacity:0.6; font-style:italic;">${lang === 'en' ? "Requires the Wheelwright's Yard parcel (Cellarium → Land)." : 'Vyžaduje vlastněnou parcelu Kolárenský dvůr (Cellarium → Pozemky).'}</div>`;
         } else if (k.buildUntil) {
@@ -221,9 +221,9 @@ const KolarnaManager = {
             if (next.needsKolar && k.kolarReadyForTier !== (tier + 1)) {
                 if (k.kolarHireUntil) {
                     const kHoursLeft = Math.max(0, Math.ceil((k.kolarHireUntil - Date.now()) / 3600000));
-                    h += `<div style="font-size:0.76rem; opacity:0.6; font-style:italic;">🛞 ${lang === 'en' ? `Wheelwright on his way, ~${kHoursLeft}h` : `Kolář na cestě, ~${kHoursLeft}h`}</div>`;
+                    h += `<div style="font-size:0.76rem; opacity:0.6; font-style:italic;">🐎 ${lang === 'en' ? `Wheelwright on his way, ~${kHoursLeft}h` : `Kolář na cestě, ~${kHoursLeft}h`}</div>`;
                 } else {
-                    h += `<button onclick="Game.hireKolar()" class="craft-btn" style="font-size:0.82rem;">🛞 ${lang === 'en' ? `Hire the wheelwright (${this.KOLAR_COST}g)` : `Najmout koláře (${this.KOLAR_COST}g)`}</button>`;
+                    h += `<button onclick="Game.hireKolar()" class="craft-btn" style="font-size:0.82rem;">🐎 ${lang === 'en' ? `Hire the wheelwright (${this.KOLAR_COST}g)` : `Najmout koláře (${this.KOLAR_COST}g)`}</button>`;
                 }
             } else {
                 h += `<button onclick="Game.upgradeVozovyParkTier()" class="craft-btn" style="font-size:0.82rem;">🏗️ ${lang === 'en' ? 'Build' : 'Postavit'}</button>`;
@@ -239,7 +239,7 @@ const KolarnaManager = {
         const techs = GameState.researchedTechs || [];
         if (!techs.includes('tech_kocarnictvi') || tier < 3) {
             h += `<div style="text-align:center; padding:16px; opacity:0.6; border:1px dashed rgba(197,160,89,0.3); border-radius:8px;">
-        <div style="font-size:1.6rem; margin-bottom:6px;">🛞</div>
+        <div style="font-size:1.6rem; margin-bottom:6px;">🐎</div>
         <div style="font-style:italic; font-size:0.85rem;">
           ${!techs.includes('tech_kocarnictvi')
                     ? (lang === 'en' ? 'Study <strong>Coach-Building</strong> to craft the carriage.' : 'Prostuduj <strong>Kočárnictví</strong> pro stavbu kočáru.')
@@ -292,7 +292,7 @@ const KolarnaManager = {
         });
         const label = lang === 'en' ? 'Build' : 'Sestavit';
         return `<div style="display:flex; align-items:center; gap:10px; padding:8px 10px; background:rgba(0,0,0,0.03); border-radius:6px;">
-      <div style="font-size:1.3rem;">${prod.icon || '🛞'}</div>
+      <div style="font-size:1.3rem;">${prod.icon || '🐎'}</div>
       <div style="flex:1; font-size:0.8rem;"><strong>${lang === 'en' ? (prod.name_en || prod.name) : prod.name}</strong><div style="font-size:0.68rem; opacity:0.75;">${reqStr}</div></div>
       <button class="craft-btn" onclick="Game.craft('${r.id}')" ${can ? '' : 'disabled'}>${label}</button>
     </div>`;
@@ -316,11 +316,11 @@ const KolarnaManager = {
         GameState.secrets.abbotFavor = (GameState.secrets.abbotFavor || 0) + 10;
         if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('abbot', 10);
         Game.save();
-        UI.notifyPanel('🛞 ' + (lang === 'en' ? 'The carriage is presented to the abbot. Influence with the abbot +10.' : 'Kočár je darován opatovi. Vliv u opata +10.'), 'success');
+        UI.notifyPanel('🐎 ' + (lang === 'en' ? 'The carriage is presented to the abbot. Influence with the abbot +10.' : 'Kočár je darován opatovi. Vliv u opata +10.'), 'success');
         Game.addKronikaEntry('important',
-            '🛞 Nový kočár byl slavnostně darován opatovi.',
-            '🛞 A new carriage has been ceremonially presented to the abbot.',
-            '🛞 Currus novus abbati sollemniter donatus est.');
+            '🐎 Nový kočár byl slavnostně darován opatovi.',
+            '🐎 A new carriage has been ceremonially presented to the abbot.',
+            '🐎 Currus novus abbati sollemniter donatus est.');
         if (typeof UI !== 'undefined' && UI.renderAll) UI.renderAll();
     },
 

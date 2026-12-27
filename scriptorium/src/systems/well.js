@@ -96,7 +96,7 @@ const WellSystem = {
         // Check tool
         const tool = (GameState.inventory.iron_bucket > 0) ? "iron_bucket" : useBucket ? "bucket" : "cooking_pot";
         if (!GameState.inventory[tool] || GameState.inventory[tool] <= 0) {
-            UI.notify(t('game.needItemAmt').replace('{amt}', 1).replace('{item}', ItemsDB[tool].name), true);
+            UI.notify(t('game.needItemAmt').replace('{amt}', 1).replace('{item}', iName(tool)), true);
             return;
         }
 
@@ -249,7 +249,7 @@ const WellSystem = {
 
             for (let [item, amt] of Object.entries(cost)) {
                 if (!GameState.inventory[item] || GameState.inventory[item] < amt) {
-                    UI.notify(t('game.needItemAmt').replace('{amt}', amt).replace('{item}', ItemsDB[item].name), true);
+                    UI.notify(t('game.needItemAmt').replace('{amt}', amt).replace('{item}', iName(item)), true);
                     return;
                 }
             }
@@ -277,7 +277,7 @@ const WellSystem = {
 
             for (let [item, amt] of Object.entries(cost)) {
                 if (!GameState.inventory[item] || GameState.inventory[item] < amt) {
-                    UI.notify(t('game.needItemAmt').replace('{amt}', amt).replace('{item}', ItemsDB[item].name), true);
+                    UI.notify(t('game.needItemAmt').replace('{amt}', amt).replace('{item}', iName(item)), true);
                     return;
                 }
             }
@@ -299,7 +299,7 @@ const WellSystem = {
 
             for (let [item, amt] of Object.entries(cost)) {
                 if (!GameState.inventory[item] || GameState.inventory[item] < amt) {
-                    UI.notify(t('game.needItemAmt').replace('{amt}', amt).replace('{item}', ItemsDB[item].name), true);
+                    UI.notify(t('game.needItemAmt').replace('{amt}', amt).replace('{item}', iName(item)), true);
                     return;
                 }
             }

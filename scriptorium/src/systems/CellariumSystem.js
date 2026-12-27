@@ -530,11 +530,8 @@ const CellariumSystem = {
         }
         // v0.9 (25.8.2026) — hráč dřív neviděl, že se něco děje (jen tichej
         // report na pozadí). Teď jasně řekni, co riskuje a jak to napravit.
-        const _flang = (GameState.settings && GameState.settings.language) || 'cs';
-        const _gName = _flang === 'en' ? affectedMatter.guild.name_en : affectedMatter.guild.name;
-        UI.notify(_flang === 'en'
-          ? `⚠️ Sold without ${_gName}'s leave — fušerství. No privilege, no fee, but the guild's suspicion grows. Negotiate in Cellarium — Guilds to sell legally.`
-          : `⚠️ Prodáno bez svolení cechu (${_gName}) — fušerství. Bez privilegia, bez poplatku, ale podezření cechu roste. Vyjednej si prodej v Cellariu — Cechy.`, true);
+        const _gName = ((GameState.settings && GameState.settings.language) || 'cs') === 'en' ? affectedMatter.guild.name_en : affectedMatter.guild.name;
+        UI.notify(t('guildSale.sold').replace('{guild}', _gName), true);
       }
     }
     return { total: total, fee: guildFee, matter: affectedMatter };
@@ -1592,8 +1589,7 @@ const CellariumSystem = {
                     border:1px dashed rgba(197,160,89,0.3); border-radius:8px;">
           <div style="font-size:2rem; margin-bottom:10px;">📜</div>
           <div style="font-style:italic; font-size:0.9rem;">
-            Benedikt vítá tvou návštěvu, ale obchod zatím stojí.<br>
-            Odemkni <strong>Numismatica — Věda o Groších</strong> pro plný přístup.
+            ${t('cellarium.numismaticaLocked')}
           </div>
         </div>
       `;
@@ -2228,9 +2224,7 @@ const CellariumSystem = {
       </div>`;
     } else {
       h += `<div style="background:rgba(197,90,60,0.1); border:1px solid #b05a3c; padding:10px 14px; border-radius:6px; margin-bottom:12px; font-size:0.78rem;">
-        ⚠️ ${lang === 'en'
-          ? `Selling bread on the Market without ${gName}'s leave is fušerství — no fee, but suspicion grows and a raid may follow. Negotiate in Cellarium — Guilds.`
-          : `Prodej chleba na Trhu bez svolení cechu ${gName} je fušerství — bez poplatku, ale podezření roste a časem hrozí nájezd. Vyjednej si to v Cellariu — Cechy.`}
+        ⚠️ ${this.guildSaleWarning('bread', gName)}
       </div>`;
     }
 
@@ -2435,7 +2429,7 @@ const CellariumSystem = {
       </div>`;
     }
     return `<div style="background:rgba(197,90,60,0.1); border:1px solid #b05a3c; padding:10px 14px; border-radius:6px; margin-bottom:12px; font-size:0.78rem;">
-      ⚠️ ${lang === 'en' ? `Selling smithy goods on the Market without ${gName}'s leave is fušerství — no fee, but suspicion grows and a raid may follow. Negotiate in Cellarium — Guilds.` : `Prodej kovářského zboží na Trhu bez svolení cechu ${gName} je fušerství — bez poplatku, ale podezření roste a časem hrozí nájezd. Vyjednej si to v Cellariu — Cechy.`}
+      ⚠️ ${this.guildSaleWarning('smithy', gName)}
     </div>`;
   },
 
@@ -2728,7 +2722,7 @@ const CellariumSystem = {
   renderKovarnaTab: function () {
     const lang = (GameState.settings && GameState.settings.language) || 'cs';
     let h = `<div style="background:rgba(0,0,0,0.05); padding:14px; border-radius:10px; border-left:3px solid var(--accent-gold); margin-bottom:12px;">
-      <h4 style="margin:0 0 8px 0; color:var(--ink-primary);">🔨 ${lang === 'en' ? 'Kovárna — the Smithy' : 'Kovárna'}</h4>
+      <h4 style="margin:0 0 8px 0; color:var(--ink-primary);">🔨 ${t('workshops.smithyTitle')}</h4>
       <div style="font-size:0.82rem; opacity:0.75; font-style:italic;">
         ${lang === 'en'
         ? "The smith's work has outgrown its old corner — anvil, forge and tools have all moved here, into a proper workshop of their own."
@@ -2737,7 +2731,7 @@ const CellariumSystem = {
     </div>`;
 
     if (!(GameState.storage && GameState.storage.kovarna && GameState.storage.kovarna.built)) {
-      h += `<div style="opacity:0.6; font-style:italic; font-size:0.82rem;">${lang === 'en' ? 'Kovárna not yet built.' : 'Kovárna ještě není postavena.'}</div>`;
+      h += `<div style="opacity:0.6; font-style:italic; font-size:0.82rem;">${t('workshops.smithyNotBuilt')}</div>`;
       return h;
     }
 
@@ -2895,6 +2889,10 @@ const CellariumSystem = {
     return h;
   },
 
+  guildSaleWarning: function (goods, guildName) {
+    return t('guildSale.warn').replace('{goods}', t('guildSale.' + goods)).replace('{guild}', guildName);
+  },
+
   // pivo-vino-tri-kanaly-prodej-mrd v0.2 (PV-1, 18.10.2026) — kam s hotovým
   // pivem. Zrcadlí _renderKovarnaGuildReminder; cechový řádek jen když je
   // Pivovarnický cech aktivní (jinak by hráč dostal odkaz na něco, co v
@@ -2925,7 +2923,7 @@ const CellariumSystem = {
       </div>`;
     } else {
       h += `<div style="background:rgba(197,90,60,0.1); border:1px solid #b05a3c; padding:10px 14px; border-radius:6px; margin-top:8px; font-size:0.78rem;">
-        ⚠️ ${lang === 'en' ? `Selling beer without ${gName}'s leave is fušerství — no fee, but suspicion grows and a raid may follow. Negotiate in Cellarium — Guilds.` : `Prodej piva bez svolení cechu ${gName} je fušerství — bez poplatku, ale podezření roste a časem hrozí nájezd. Vyjednej si to v Cellariu — Cechy.`}
+        ⚠️ ${this.guildSaleWarning('beer', gName)}
       </div>`;
     }
     return h;
@@ -3672,9 +3670,9 @@ const CellariumSystem = {
     const workshopBuildings = [
       {
         id: 'fabrica', icon: '⚒️',
-        name: 'Fabrica', name_en: 'Smithy',
+        name: 'Fabrica', name_en: 'Fabrica (Tool Forge)',
         desc: 'Kovářská dílna s výhní. Výroba a oprava železných nástrojů.',
-        desc_en: 'Smithy with forge. Craft and repair iron tools.',
+        desc_en: 'Workshop with a forge. Craft and repair iron tools.',
         cost: { rock: 30, plank: 15, charcoal: 10, anvil: 1, hrebiky: 8 },
         req_tech: hasKov, req_build: true, req_label: null,
       },
@@ -3712,7 +3710,7 @@ const CellariumSystem = {
         // entry přesně. req_build kombinuje opatovu petici o Kovárnu SAMOTNOU
         // A vlastnictví parcely Dvůr u hradební zdi — obojí musí platit.
         id: 'kovarna', icon: '🔨',
-        name: 'Kovárna', name_en: 'Kovárna (Smithy)',
+        name: 'Kovárna', name_en: 'Smithy',
         desc: 'Kovárna s pevnou kovadlinou a stálým žárem. Oprava a kování podkov ve velkém. Vyžaduje souhlas opata a vlastní pozemek (Dvůr u hradební zdi).',
         desc_en: 'A smithy with a firm anvil and steady heat. Repairing and forging horseshoes at scale. Requires Abbot consent and its own parcel (the Wall-side Yard).',
         cost: { rock: 25, plank: 15, charcoal: 10, anvil: 1, hrebiky: 8 },
@@ -3729,7 +3727,7 @@ const CellariumSystem = {
         // kovarna přesně. req_build kombinuje opatovu petici o Pivovar
         // SAMOTNÝ A vlastnictví parcely Prazdroj — obojí musí platit.
         id: 'pivovar', icon: '🍺',
-        name: 'Pivovar', name_en: 'Pivovar (Brewery)',
+        name: 'Pivovar', name_en: 'Brewery',
         desc: 'Várečná pec s měděným kotlem. Vaření piva ve velkém, na prodej. Vyžaduje souhlas opata a vlastní pozemek (Prazdroj).',
         desc_en: 'A brewing hearth with a copper kettle. Brewing beer at scale, for sale. Requires Abbot consent and its own parcel (the Wellspring).',
         cost: { rock: 45, cut_stone: 20, clay: 25, plank: 35, hrebiky: 15, bronz: 3 },
@@ -3759,7 +3757,7 @@ const CellariumSystem = {
       },
       {
         id: 'humno', icon: '🏚️',
-        name: 'Humno — Area', name_en: 'Humno — Threshing Floor',
+        name: 'Humno — Area', name_en: 'Threshing Floor',
         desc: 'Mlátecí plocha z udusané hlíny. Víc slámy ze sklizně a snopy, ze kterých cepem vymlátíš zrno navíc.',
         desc_en: 'Threshing floor of tamped earth. More straw from the harvest, and sheaves from which a flail gets extra grain.',
         cost: { cut_stone: 8, plank: 6, rope: 3 },
@@ -3797,7 +3795,7 @@ const CellariumSystem = {
       },
       {
         id: 'susarna', icon: '🏛️',
-        name: 'Sušárna', name_en: 'Drying Rack',
+        name: 'Sušárna', name_en: 'Drying Shed',
         desc: 'Kamenná stavba se železnými rošty nad tlejícím ohništěm — nikdy otevřený plamen, jen sálavé teplo a kouř. Syrové dřevo tu vyzraje za týdny, ne za roky.',
         desc_en: 'A stone structure with iron grates over a smouldering hearth — never an open flame, only radiant heat and smoke. Green timber seasons here in weeks, not years.',
         cost: { cut_stone: 25, iron_ingot: 5, vapno_hasene_mature: 10, plank: 8, hrebiky: 5 },
@@ -4022,7 +4020,7 @@ const CellariumSystem = {
       const _kTier = (typeof _k.tier === 'number') ? _k.tier : -1;
       h += `<div class="aedificia-card aedificia-project" data-building-status="${!_kolarenskyDvurOwned ? 'locked' : _k.buildUntil ? 'building' : _kTier >= 0 ? 'built' : 'planned'}" style="padding:12px 14px; margin-bottom:14px; background:rgba(197,160,89,0.06); border-radius:8px; border-left:3px solid var(--accent-gold);">`;
       h += this._buildingArt('kolarna-' + (!_kolarenskyDvurOwned ? -1 : Math.max(-1, Math.min(3, _kTier))), !_kolarenskyDvurOwned ? 'locked' : _k.buildUntil ? 'building' : _kTier >= 0 ? 'built' : 'planned');
-      h += `<div class="aedificia-label" style="font-weight:bold; font-size:0.9rem; margin-bottom:6px;">🛞 ${lang === 'en' ? "Wheelwright's Workshop" : 'Kolárna'}</div>`;
+      h += `<div class="aedificia-label" style="font-weight:bold; font-size:0.9rem; margin-bottom:6px;">🐎 ${lang === 'en' ? "Wheelwright's Workshop" : 'Kolárna'}</div>`;
       if (!_kolarenskyDvurOwned) {
         h += `<div style="font-size:0.78rem; opacity:0.6; font-style:italic;">${lang === 'en' ? "Requires the Wheelwright's Yard parcel (Cellarium → Land)." : 'Vyžaduje vlastněnou parcelu Kolárenský dvůr (Cellarium → Pozemky).'}</div>`;
       } else if (_k.buildUntil) {
@@ -4052,9 +4050,9 @@ const CellariumSystem = {
         if (nextK.needsKolar && _k.kolarReadyForTier !== (_kTier + 1)) {
           if (_k.kolarHireUntil) {
             const kHoursLeft = Math.max(0, Math.ceil((_k.kolarHireUntil - Date.now()) / 3600000));
-            h += `<div style="font-size:0.72rem; opacity:0.6; font-style:italic;">🛞 ${lang === 'en' ? `Wheelwright on his way, ~${kHoursLeft}h` : `Kolář na cestě, ~${kHoursLeft}h`}</div>`;
+            h += `<div style="font-size:0.72rem; opacity:0.6; font-style:italic;">🐎 ${lang === 'en' ? `Wheelwright on his way, ~${kHoursLeft}h` : `Kolář na cestě, ~${kHoursLeft}h`}</div>`;
           } else {
-            h += `<button onclick="Game.hireKolar()" class="craft-btn" style="font-size:0.78rem;">🛞 ${lang === 'en' ? `Hire the wheelwright (${Game.KOLAR_COST}g)` : `Najmout koláře (${Game.KOLAR_COST}g)`}</button>`;
+            h += `<button onclick="Game.hireKolar()" class="craft-btn" style="font-size:0.78rem;">🐎 ${lang === 'en' ? `Hire the wheelwright (${Game.KOLAR_COST}g)` : `Najmout koláře (${Game.KOLAR_COST}g)`}</button>`;
           }
         } else {
           h += `<button onclick="Game.upgradeVozovyParkTier()" class="craft-btn" style="font-size:0.78rem;">🏗️ ${lang === 'en' ? 'Build' : 'Postavit'}</button>`;
@@ -4179,7 +4177,7 @@ const CellariumSystem = {
       }).join('') + `<div style="font-size:0.72rem; ${libHasGrose ? '' : 'color:#c0392b;'}">💰 ${libGrose}g</div>`;
       let libInner = `<div class="aedificia-card" data-building-status="${libBuilt ? 'built' : hasStudovnaTech ? 'planned' : 'locked'}" style="padding:10px; background:rgba(197,160,89,0.05); border-radius:8px; border:1px solid rgba(197,160,89,0.18);">
         ${this._buildingArt('knihovna_grade_i', libBuilt ? 'built' : hasStudovnaTech ? 'planned' : 'locked')}
-        <div class="aedificia-label" style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">📖 ${lang === 'en' ? 'Knihovna — Grade I' : 'Knihovna — Stupeň I'}</div>
+        <div class="aedificia-label" style="font-weight:bold; font-size:0.88rem; margin-bottom:4px;">📖 ${lang === 'en' ? 'Library — Grade I' : 'Knihovna — Stupeň I'}</div>
         <div style="font-size:0.75rem; opacity:0.7; margin-bottom:6px;">${lang === 'en' ? "A private study room by the library — receives the Lord's guests." : 'Studovna při knihovně — přijímá hosty Vrchnosti.'}</div>
         ${libBuilt
           ? `<div style="font-size:0.78rem; color:#5a9a5a;">✅ ${lang === 'en' ? 'Built' : 'Postaveno'}</div>`

@@ -123,6 +123,10 @@ const TavernDice = {
     }
   },
 
+  _text: function(key, vals) {
+    return Object.entries(vals || {}).reduce((s, [k, v]) => s.split('{' + k + '}').join(v), t('tavernDice.' + key));
+  },
+
   setGame: function(game) {
     if (this.isRolling) return;
     this.activeGame = game;
@@ -184,7 +188,7 @@ const TavernDice = {
     if (this.isRolling) return;
     const coins = (typeof CellariumSystem !== 'undefined' && CellariumSystem.getGrose) ? CellariumSystem.getGrose() : (GameState.coins || 0);
     if (coins < this.bet) {
-      if (typeof NotificationSystem !== 'undefined') NotificationSystem.show("Nemáš dostatek grošů!", "error");
+      UI.notify(this._text('noCoins'), true);
       return;
     }
 
@@ -205,7 +209,7 @@ const TavernDice = {
           win: false,
           payout: 0,
           caught: true,
-          msg: `🚨 ODHALEN PŘI PODVODU! Šenkýř Benedikt tě přistihl s cinknutými kostkami! Zkonfiskoval sázku (${this.bet} g), uložil pokutu ${fine} g a reputace klesla!`,
+          msg: this._text('caught', { bet: this.bet, fine }),
           dice: [1, 1]
         };
         if (typeof Game !== 'undefined' && Game.save) Game.save();
@@ -284,14 +288,14 @@ const TavernDice = {
 
       if (isNick) {
         const payout = this.bet * 2;
-        if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: 'Výhra v kostkách', source: 'Hospoda', source_en: 'Tavern' });
+        if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: this._text('ledgerWin'), source: 'Hospoda', source_en: 'Tavern' });
         else GameState.coins += payout;
         this.streak++;
         if (typeof audioSys !== 'undefined' && audioSys) audioSys.playCink(1.2);
         this.lastResult = {
           win: true,
           payout: payout,
-          msg: `🎉 VÝHRA! NICK! Padl součet ${sum} (${dice.join('+')}). Získáváš ${payout} grošů!`,
+          msg: this._text('hazardNick', { sum, dice: dice.join('+'), pay: payout }),
           dice: dice
         };
         this.resetHazardState();
@@ -300,7 +304,7 @@ const TavernDice = {
         this.lastResult = {
           win: false,
           payout: 0,
-          msg: `💀 PROHRA! CRABS / OUTS! Padl součet ${sum} (${dice.join('+')}). Ztrácíš ${this.bet} grošů.`,
+          msg: this._text('hazardCrabs', { sum, dice: dice.join('+'), bet: this.bet }),
           dice: dice
         };
         this.resetHazardState();
@@ -312,7 +316,7 @@ const TavernDice = {
         this.lastResult = {
           win: null,
           payout: 0,
-          msg: `🎲 PADLA ŠANCE (CHANCE) = ${sum}! Nyní házíš znovu: vyhráváš při ${sum}, prohráváš při ${main}.`,
+          msg: this._text('hazardChance', { sum, main }),
           dice: dice
         };
       }
@@ -323,14 +327,14 @@ const TavernDice = {
 
       if (sum === chance) {
         const payout = this.bet * 2;
-        if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: 'Výhra v kostkách', source: 'Hospoda', source_en: 'Tavern' });
+        if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: this._text('ledgerWin'), source: 'Hospoda', source_en: 'Tavern' });
         else GameState.coins += payout;
         this.streak++;
         if (typeof audioSys !== 'undefined' && audioSys) audioSys.playCink(1.2);
         this.lastResult = {
           win: true,
           payout: payout,
-          msg: `🎉 VÝHRA! Padla tvoje Šance ${chance} (${dice.join('+')})! Získáváš ${payout} grošů!`,
+          msg: this._text('chanceWin', { chance, dice: dice.join('+'), pay: payout }),
           dice: dice
         };
         this.resetHazardState();
@@ -339,7 +343,7 @@ const TavernDice = {
         this.lastResult = {
           win: false,
           payout: 0,
-          msg: `💀 PROHRA! Padl původní Main ${main} (${dice.join('+')}). Ztrácíš sázku ${this.bet} grošů.`,
+          msg: this._text('chanceLose', { main, dice: dice.join('+'), bet: this.bet }),
           dice: dice
         };
         this.resetHazardState();
@@ -347,7 +351,7 @@ const TavernDice = {
         this.lastResult = {
           win: null,
           payout: 0,
-          msg: `🎲 Házíš dál! Padlo ${sum} (${dice.join('+')}). Cíl: Šance ${chance} (výhra) vs Main ${main} (prohra).`,
+          msg: this._text('chanceOn', { sum, dice: dice.join('+'), chance, main }),
           dice: dice
         };
       }
@@ -370,23 +374,23 @@ const TavernDice = {
 
     if (isWin) {
       const payout = Math.floor(this.bet * 3.83); // vrchcaby-ekonomika-mrd: 15% house edge (p=22.22%)
-      if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: 'Výhra v kostkách', source: 'Hospoda', source_en: 'Tavern' });
+      if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: this._text('ledgerWin'), source: 'Hospoda', source_en: 'Tavern' });
       else GameState.coins += payout;
       this.streak++;
       if (typeof audioSys !== 'undefined' && audioSys) audioSys.playCink(1.2);
       this.lastResult = {
         win: true,
         payout: payout,
-        msg: `🎉 VÝHRA! Padla dvojice se součtem ${sum} (${dice.join('+')}) > 10! Vyhráváš ${payout} grošů!`,
+        msg: this._text('passageWin', { sum, dice: dice.join('+'), pay: payout }),
         dice: dice
       };
     } else {
       this.streak = 0;
-      let reason = !hasPair ? "chybí dvojice stejných čísel" : `součet ${sum} je pod 10`;
+      const reason = !hasPair ? this._text('reasonNoPair') : this._text('reasonLow', { sum });
       this.lastResult = {
         win: false,
         payout: 0,
-        msg: `💀 PROHRA! Padlo ${dice.join('+')} (součet ${sum}) — ${reason}. Ztrácíš ${this.bet} grošů.`,
+        msg: this._text('passageLose', { dice: dice.join('+'), sum, reason, bet: this.bet }),
         dice: dice
       };
     }
@@ -408,14 +412,14 @@ const TavernDice = {
 
     if (sum === target) {
       const payout = Math.floor(this.bet * mult);
-      if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: 'Výhra v kostkách', source: 'Hospoda', source_en: 'Tavern' });
+      if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) CellariumSystem.addGrose(payout, { title: this._text('ledgerWin'), source: 'Hospoda', source_en: 'Tavern' });
       else GameState.coins += payout;
       this.streak++;
       if (typeof audioSys !== 'undefined' && audioSys) audioSys.playCink(1.2);
       this.lastResult = {
         win: true,
         payout: payout,
-        msg: `🎉 VÝHRA! ZARA! Přesně trefeno cílové číslo ${target}! (${dice.join('+')} = ${sum}). Kurz ${mult}× → Vyhráváš ${payout} grošů!`,
+        msg: this._text('zaraWin', { target, dice: dice.join('+'), sum, mult, pay: payout }),
         dice: dice
       };
     } else {
@@ -423,7 +427,7 @@ const TavernDice = {
       this.lastResult = {
         win: false,
         payout: 0,
-        msg: `💀 PROHRA! Padlo ${dice.join('+')} = ${sum} (vsazeno na ${target}). Ztrácíš ${this.bet} grošů.`,
+        msg: this._text('zaraLose', { dice: dice.join('+'), sum, target, bet: this.bet }),
         dice: dice
       };
     }
@@ -444,14 +448,14 @@ const TavernDice = {
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(197, 160, 89, 0.4); padding-bottom: 12px; margin-bottom: 16px;">
           <div>
             <h3 style="margin: 0; color: #e6c687; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;">
-              🎲 <span>${lang==='en'?'Medieval Dice Gambling':'Středověký Hazard'}</span>
+              🎲 <span>${this._text('title')}</span>
             </h3>
             <div style="font-size: 0.78rem; color: #a89474; margin-top: 3px; font-style: italic;">
-              "Surová krčemní hra v kostky. Vsaď, kolik odvahy máš — i celý měšec grošů."
+              ${this._text('intro')}
             </div>
           </div>
           <div style="text-align: right; background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(197,160,89,0.3);">
-            <span style="font-size: 0.72rem; color: #aaa; text-transform: uppercase;">Měšec:</span>
+            <span style="font-size: 0.72rem; color: #aaa; text-transform: uppercase;">${this._text('purse')}</span>
             <div style="font-size: 1.1rem; font-weight: bold; color: #ffd700;">💰 ${coins} g</div>
           </div>
         </div>
@@ -459,7 +463,7 @@ const TavernDice = {
         <!-- Hot Streak Banner -->
         ${this.streak >= 3 ? `
           <div style="background: linear-gradient(90deg, #d35400, #f39c12); color: #fff; padding: 8px 12px; border-radius: 6px; text-align: center; font-weight: bold; font-size: 0.85rem; margin-bottom: 14px; box-shadow: 0 0 12px rgba(243, 156, 18, 0.6);">
-            🔥 SÉRIE VÝHER (${this.streak}× v řadě)! Šenkýř nervózně přihlíží a hosté v krčmě hlučně fandí!
+            🔥 ${this._text('streak', { n: this.streak })}
           </div>
         ` : ''}
 
@@ -486,8 +490,7 @@ const TavernDice = {
       el.innerHTML = h;
       return;
     }
-    h += `</div>
-
+    h += `
         <!-- Game Info & Controls -->
         <div style="background: rgba(0,0,0,0.35); padding: 12px; border-radius: 8px; margin-bottom: 16px; border: 1px dashed rgba(197,160,89,0.3);">
     `;
@@ -495,21 +498,21 @@ const TavernDice = {
     if (this.activeGame === 'hazard') {
       h += `
         <div style="font-size: 0.82rem; line-height: 1.4; color: #ddd;">
-          <strong>📜 Pravidla hry Hazard (2 kostky):</strong><br>
-          Zvol cíl <strong>Main</strong> (5–9). Okamžitá výhra při shodu/NICK, prohra při 2, 3 nebo CRABS. Jiné číslo vytvoří <strong>Šanci (Chance)</strong> — hází se dál, dokud nepadne Šance (výhra) nebo Main (prohra).
+          <strong>${this._text('hazardTitle')}</strong><br>
+          ${this._text('hazardRules')}
         </div>
         <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
-          <label style="font-size: 0.85rem; color: #e6c687;">Zvol Main:</label>
+          <label style="font-size: 0.85rem; color: #e6c687;">${this._text('pickMain')}</label>
           <select id="select-hazard-main" onchange="TavernDice.mainNumber = parseInt(this.value); TavernDice.resetHazardState(); TavernDice.render();" ${this.hazardState.phase === 'chance' ? 'disabled' : ''} style="background: #2b2219; color: #ffd700; border: 1px solid #c5a059; padding: 4px 8px; border-radius: 4px; font-weight: bold;">
             <option value="5" ${this.mainNumber===5?'selected':''}>Main 5</option>
             <option value="6" ${this.mainNumber===6?'selected':''}>Main 6</option>
-            <option value="7" ${this.mainNumber===7?'selected':''}>Main 7 (Klasika)</option>
+            <option value="7" ${this.mainNumber===7?'selected':''}>Main 7 ${this._text('mainClassic')}</option>
             <option value="8" ${this.mainNumber===8?'selected':''}>Main 8</option>
             <option value="9" ${this.mainNumber===9?'selected':''}>Main 9</option>
           </select>
           ${this.hazardState.phase === 'chance' ? `
             <span style="background: #8e44ad; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">
-              🎯 ŠANCE (CHANCE) = ${this.hazardState.chance} | Main = ${this.hazardState.main}
+              ${this._text('chanceTag', { chance: this.hazardState.chance, main: this.hazardState.main })}
             </span>
           ` : ''}
         </div>
@@ -517,21 +520,21 @@ const TavernDice = {
     } else if (this.activeGame === 'passage') {
       h += `
         <div style="font-size: 0.82rem; line-height: 1.4; color: #ddd;">
-          <strong>📜 Pravidla hry Passage (3 kostky):</strong><br>
-          Blesková hospodská řežba! Pro výhru musíte hodit <strong>součet nad 10 A ZÁROVEŇ alespoň dvojici stejných čísel</strong> (např. 5-5-2 = 12). Vše ostatní prohrává!
+          <strong>${this._text('passageTitle')}</strong><br>
+          ${this._text('passageRules')}
         </div>
       `;
     } else if (this.activeGame === 'zara') {
       h += `
         <div style="font-size: 0.82rem; line-height: 1.4; color: #ddd;">
-          <strong>📜 Pravidla hry Zara (3 kostky):</strong><br>
-          Před hodem zvol přesný součet 3 kostek (3 až 18). Vzácnější součty mají obří kurz výhry!
+          <strong>${this._text('zaraTitle')}</strong><br>
+          ${this._text('zaraRules')}
         </div>
         <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
-          <label style="font-size: 0.85rem; color: #e6c687;">Tipuj součet (3-18):</label>
+          <label style="font-size: 0.85rem; color: #e6c687;">${this._text('zaraPick')}</label>
           <input type="number" min="3" max="18" value="${this.zaraTarget}" onchange="TavernDice.zaraTarget = Math.max(3, Math.min(18, parseInt(this.value)||10)); TavernDice.render();" style="width: 60px; background: #2b2219; color: #ffd700; border: 1px solid #c5a059; padding: 4px; text-align: center; font-weight: bold; border-radius: 4px;">
           <span style="font-size: 0.8rem; color: #aaa;">
-            Kurz výhry: <strong style="color:#5a9;">${this.getZaraMult(this.zaraTarget)}×</strong>
+            ${this._text('zaraOdds')} <strong style="color:#5a9;">${this.getZaraMult(this.zaraTarget)}×</strong>
           </span>
         </div>
       `;
@@ -552,7 +555,7 @@ const TavernDice = {
           ${this.activeGame !== 'hazard' ? '<span style="display:inline-block; transform: rotate(10deg);">🎲</span>' : ''}
         </div>
         <div style="margin-top: 10px; font-style: italic; color: #e6c687; font-size: 0.88rem;">
-          "Kostky chrastí v koženém poháru a dopadají na dubový stůl..."
+          ${this._text('rolling')}
         </div>
       `;
     } else if (this.lastResult && this.lastResult.dice) {
@@ -572,7 +575,7 @@ const TavernDice = {
     } else {
       h += `
         <div style="font-size: 2.5rem; opacity: 0.4;">🎲 🎲 ${this.activeGame !== 'hazard' ? '🎲' : ''}</div>
-        <div style="color: #aaa; font-size: 0.85rem; margin-top: 6px;">Zvol výši sázky a hoď kostky na stůl.</div>
+        <div style="color: #aaa; font-size: 0.85rem; margin-top: 6px;">${this._text('idle')}</div>
       `;
     }
 
@@ -584,11 +587,11 @@ const TavernDice = {
       h += `
         <div style="background: rgba(211, 84, 0, 0.22); border: 1px solid #e67e22; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
           <div style="font-size: 0.82rem; color: #f39c12;">
-            <strong>💥 CHAMTIVOST VOLÁ (DOUBLE OR NOTHING):</strong><br>
-            Ponechat výhru na stole a vsadit <strong>${parleyVal} g</strong> o dvojnásobek?
+            <strong>${this._text('parleyTitle')}</strong><br>
+            ${this._text('parleyText', { n: parleyVal })}
           </div>
           <button onclick="TavernDice.parleyDouble()" class="craft-btn" style="background: linear-gradient(180deg, #e67e22, #d35400); color: #fff; font-weight: bold; font-size: 0.85rem; padding: 6px 14px; border: none; border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.4);">
-            🔥 Hráno o ${parleyVal} g!
+            ${this._text('parleyBtn', { n: parleyVal })}
           </button>
         </div>
       `;
@@ -599,13 +602,13 @@ const TavernDice = {
       <div style="background: rgba(0,0,0,0.4); padding: 14px; border-radius: 8px; border: 1px solid rgba(197,160,89,0.2);">
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-            <span style="font-size: 0.8rem; color: #a89474;">Sázka:</span>
+            <span style="font-size: 0.8rem; color: #a89474;">${this._text('bet')}</span>
             <button onclick="TavernDice.setBet(10)" class="craft-btn" style="padding: 4px 8px; font-size: 0.75rem;">10 g</button>
             <button onclick="TavernDice.setBet(50)" class="craft-btn" style="padding: 4px 8px; font-size: 0.75rem;">50 g</button>
             <button onclick="TavernDice.setBet(100)" class="craft-btn" style="padding: 4px 8px; font-size: 0.75rem;">100 g</button>
             <button onclick="TavernDice.setBet(500)" class="craft-btn" style="padding: 4px 8px; font-size: 0.75rem;">500 g</button>
             <button onclick="TavernDice.setBetAllIn()" class="craft-btn" style="padding: 4px 8px; font-size: 0.75rem; white-space: normal; line-height: 1.2; background: #c0392b; color: #fff; font-weight: bold;">
-              💀 ALL IN (${coins} g)
+              ${this._text('allIn', { n: coins })}
             </button>
           </div>
           <div style="display: flex; align-items: center; gap: 6px;">
@@ -619,14 +622,14 @@ const TavernDice = {
           <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #e67e22;">
             <input type="checkbox" id="chk-loaded-dice" ${this.useLoadedDice ? 'checked' : ''} onchange="TavernDice.toggleLoadedDice()">
             <label for="chk-loaded-dice" style="cursor: pointer;">
-              🎲 <strong>Použít Cinknuté kostky</strong> (+15% výhra, 5% riziko odhalení šenkýřem!)
+              ${this._text('loaded')}
             </label>
           </div>
         ` : ''}
 
         <!-- Main Roll Button -->
         <button onclick="TavernDice.roll()" ${this.isRolling || coins < this.bet ? 'disabled' : ''} class="craft-btn" style="width: 100%; padding: 12px; font-size: 1.05rem; font-weight: bold; background: linear-gradient(180deg, #c5a059, #8b5a2b); color: #fff; border: 1px solid #ffd700; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4); text-transform: uppercase; letter-spacing: 1px;">
-          🎲 ${this.isRolling ? 'Kostky se kutálí...' : `HOĎ KOSTKY (Sázka ${this.bet} g)`}
+          🎲 ${this.isRolling ? this._text('rollingBtn') : this._text('rollBtn', { n: this.bet })}
         </button>
       </div>
 

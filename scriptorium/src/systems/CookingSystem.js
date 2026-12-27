@@ -304,7 +304,7 @@ const CookingSystem = {
             if (typeof CellariumSystem !== 'undefined') CellariumSystem._ensureFurnusFurnace();
             const furnace = GameState.storage.furnus.furnace;
             if (!furnace || furnace.fuelMs <= 0) {
-                if (typeof UI !== 'undefined') UI.notify(lang === 'en' ? 'The oven has gone cold. Add fuel in the Pekárna.' : 'Pec vychladla. Přilož palivo v Pekárně.', true);
+                if (typeof UI !== 'undefined') UI.notify(t('workshops.ovenCold'), true);
                 return;
             }
         }
@@ -389,7 +389,7 @@ const CookingSystem = {
                 icon: _isFurnusRecipe ? '🍞' : '🍲',
                 title: lang === 'en' ? 'Cooking has begun' : (_isFurnusRecipe ? 'Začalo se péct' : 'Začalo se vařit'),
                 text: lang === 'en'
-                    ? `Ready in ${this._formatDuration(effH, 'en')}. Track progress in the ${_isFurnusRecipe ? 'Furnus' : 'Cooking'} tab.`
+                    ? `Ready in ${this._formatDuration(effH, 'en')}. Track progress in the ${_isFurnusRecipe ? 'Bakery' : 'Cooking'} tab.`
                     : `Hotovo za ${this._formatDuration(effH, 'cs')}. Sleduj postup v tabu ${_isFurnusRecipe ? 'Pekárna' : 'Vaření'}.`,
                 choices: [
                     { label: lang === 'en' ? (_isFurnusRecipe ? 'Go to Bakery' : 'Go to Cooking') : (_isFurnusRecipe ? 'Do Pekárny' : 'Do Vaření'), type: 'primary',
@@ -599,6 +599,7 @@ const CookingSystem = {
         udirna: { cs: 'Udírna', en: 'Smokehouse' },
         velky_hmozdir: { cs: 'Velký hmoždíř', en: 'Great Mortar' },
         rozen: { cs: 'Rožeň', en: 'Spit' },
+        furnus: { cs: 'Pekárna', en: 'Bakery' },
     },
     _buildName: function(id, lang) {
         return (this._buildNames[id] && this._buildNames[id][lang === 'en' ? 'en' : 'cs']) || id;

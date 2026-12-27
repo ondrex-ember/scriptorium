@@ -180,7 +180,7 @@ const PiscinaManager = {
         const p = GameState.piscina;
         if (p.tier < 3) { UI.notify(t('game.needPiscina1'), true); return; }
         if (PiscinaManager._blockedByVylov()) return;
-        if ((GameState.inventory[species] || 0) < qty) { UI.notify(t('game.missingItem').replace('{item}', ItemsDB[species] ? ItemsDB[species].name : species), true); return; }
+        if ((GameState.inventory[species] || 0) < qty) { UI.notify(t('game.missingItem').replace('{item}', iName(species)), true); return; }
         Game.removeItem(species, qty);
         p.fish = p.fish || [];
         p.fish.push({ id: PiscinaManager._piscinaNextId(), species: species, stage: 'adult', qty: qty, enteredStageAt: Date.now() });

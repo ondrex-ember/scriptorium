@@ -149,24 +149,21 @@ const InventoryManager = {
         // Gate: podkovy vyžadují Kovárnu a odpovídající tier (kovarna-dilna-mrd.md v0.5, 30.8.2026)
         if (r.id === 'repair_sada_podkov') {
             if (!(GameState.storage && GameState.storage.kovarna && GameState.storage.kovarna.built)) {
-                const _gl = (GameState.settings && GameState.settings.language) || 'cs';
-                UI.notify(_gl === 'en' ? '❌ Requires the Kovárna (smithy).' : '❌ Vyžaduje Kovárnu.', true);
+                UI.notify(t('workshops.needSmithy'), true);
                 return;
             }
         }
         if (r.id === 'sada_podkov') {
             const _tier = (GameState.storage && GameState.storage.kovarna && GameState.storage.kovarna.tier) || 0;
             if (_tier < 2) {
-                const _gl = (GameState.settings && GameState.settings.language) || 'cs';
-                UI.notify(_gl === 'en' ? '❌ Requires Kovárna Tier 2.' : '❌ Vyžaduje Kovárnu, stupeň 2.', true);
+                UI.notify(t('workshops.needSmithyTier').replace('{n}', 2), true);
                 return;
             }
         }
         if (r.id === 'sada_podkov_premium') {
             const _tier = (GameState.storage && GameState.storage.kovarna && GameState.storage.kovarna.tier) || 0;
             if (_tier < 3) {
-                const _gl = (GameState.settings && GameState.settings.language) || 'cs';
-                UI.notify(_gl === 'en' ? '❌ Requires Kovárna Tier 3.' : '❌ Vyžaduje Kovárnu, stupeň 3.', true);
+                UI.notify(t('workshops.needSmithyTier').replace('{n}', 3), true);
                 return;
             }
         }
@@ -176,8 +173,7 @@ const InventoryManager = {
         if (r.kovarnaTier) {
             const _kt = (GameState.storage && GameState.storage.kovarna && GameState.storage.kovarna.tier) || 0;
             if (_kt < r.kovarnaTier) {
-                const _gl = (GameState.settings && GameState.settings.language) || 'cs';
-                UI.notify(_gl === 'en' ? `❌ Requires Kovárna Tier ${r.kovarnaTier}. Upgrade it in the Kovárna.` : `❌ Vyžaduje Kovárnu, stupeň ${r.kovarnaTier}. Vylepši ji v Kovárně.`, true);
+                UI.notify(t('workshops.needSmithyUpgrade').replace('{n}', r.kovarnaTier), true);
                 return;
             }
         }
@@ -194,7 +190,7 @@ const InventoryManager = {
             const _furnace = GameState.storage.kovarna.furnace;
             const _gl = (GameState.settings && GameState.settings.language) || 'cs';
             if (!_furnace || _furnace.fuelMs <= 0) {
-                UI.notify(_gl === 'en' ? '❌ The furnace has gone cold. Add fuel in the Kovárna.' : '❌ Pec vychladla. Přilož palivo v Kovárně.', true);
+                UI.notify(t('workshops.smithyCold'), true);
                 return;
             }
             if (r.id === 'sada_podkov_premium' && _furnace.lastFuelType !== 'charcoal') {
@@ -223,9 +219,8 @@ const InventoryManager = {
         if (r.id === 'hostia' && GameState.storage && GameState.storage.furnus && GameState.storage.furnus.built) {
             if (typeof CellariumSystem !== 'undefined') CellariumSystem._ensureFurnusFurnace();
             const _fFurnace = GameState.storage.furnus.furnace;
-            const _gl2 = (GameState.settings && GameState.settings.language) || 'cs';
             if (!_fFurnace || _fFurnace.fuelMs <= 0) {
-                UI.notify(_gl2 === 'en' ? '❌ The oven has gone cold. Add fuel in the Pekárna.' : '❌ Pec vychladla. Přilož palivo v Pekárně.', true);
+                UI.notify('❌ ' + t('workshops.ovenCold'), true);
                 return;
             }
         }
@@ -1155,7 +1150,7 @@ const InventoryManager = {
             UI.notify(lang === 'en' ? 'Research Calcaria first.' : 'Nejprve prozkoumej tech Calcaria.', true); return;
         }
         if (type === 'susarna' && !(GameState.researchedTechs && GameState.researchedTechs.includes('tech_susarna_industria'))) {
-            UI.notify(lang === 'en' ? 'Research Susarna Industria first.' : 'Nejprve prozkoumej tech Sušárna Industria.', true); return;
+            UI.notify(lang === 'en' ? 'Research the Industrial Drying Shed first.' : 'Nejprve prozkoumej tech Sušárna Industria.', true); return;
         }
         if (GameState.storage[type] && GameState.storage[type].built) {
             UI.notify(lang === 'en' ? 'Already built.' : 'Jiz postaveno.', true); return;
@@ -1256,7 +1251,7 @@ const InventoryManager = {
             kovarna: 'Kovárna',
             vapenice: 'Vápenice',
             old_cellars: 'Staré sklepy',
-            ice_pit: (lang === 'en' ? 'Ice Pit' : 'Jáma na led'),
+            ice_pit: 'Jáma na led',
             herbularius_ii: 'Herbularius II',
             domus_conversorum_i: 'Domus Conversorum I',
             domus_conversorum_ii: 'Domus Conversorum II',
@@ -1266,10 +1261,20 @@ const InventoryManager = {
             dormitorium_iii: 'Dormitorium III',
             knihovna_grade_i: 'Knihovna — Stupeň I',
             bedna_dilna: 'Bednářská dílna',
+            pivovar: 'Pivovar', susarna: 'Sušárna', udirna: 'Udírna',
+            cerna_kuchyne: 'Černá kuchyně', velky_hmozdir: 'Velký hmoždíř', rozen: 'Rožeň',
+        };
+        // Only the names that differ from the ones above
+        const namesEn = {
+            humno: 'Threshing Floor', kovarna: 'Smithy', vapenice: 'Lime Kiln', old_cellars: 'Old Cellars', ice_pit: 'Ice Pit',
+            knihovna_grade_i: 'Library — Grade I', bedna_dilna: 'Cooperage Workshop',
+            pivovar: 'Brewery', susarna: 'Drying Shed', udirna: 'Smokehouse',
+            cerna_kuchyne: 'Black Kitchen', velky_hmozdir: 'Great Mortar', rozen: 'Spit',
         };
         const n = names[type] || type;
-        UI.notifyPanel('🏗️ ' + (lang === 'en' ? n + ' built.' : n + ' postaveno.'), 'system');
-        Game.addKronikaEntry('important', n + ' postaveno.', n + ' built.', n + ' aedificatum est.');
+        const nEn = namesEn[type] || n;
+        UI.notifyPanel('🏗️ ' + (lang === 'en' ? nEn + ' built.' : n + ' postaveno.'), 'system');
+        Game.addKronikaEntry('important', n + ' postaveno.', nEn + ' built.', n + ' aedificatum est.');
         // Discovery: tech_prelum_olei při stavbě Sulci
         if (type === 'sulci' && !(GameState.researchedTechs && GameState.researchedTechs.includes('tech_prelum_olei'))) {
             const techObj = typeof TechTree !== 'undefined' ? TechTree.find(x => x.id === 'tech_prelum_olei') : null;

@@ -321,7 +321,7 @@ const EventsSystem = {
                     }
                 },
                 {
-                    label: () => (GameState.settings && GameState.settings.language === 'en') ? 'Bribe the notary (1000 groše)' : 'Podplatit notáře (1000 grošů)',
+                    label: () => (GameState.settings && GameState.settings.language === 'en') ? 'Bribe the notary (1000 groschen)' : 'Podplatit notáře (1000 grošů)',
                     desc: () => (GameState.settings && GameState.settings.language === 'en')
                         ? 'Steep, but certain. The writ quietly disappears.'
                         : 'Drahé, ale jisté. Listina tiše zmizí.',
@@ -385,7 +385,7 @@ const EventsSystem = {
             },
             choices: [
                 {
-                    label: () => (GameState.settings && GameState.settings.language === 'en') ? 'Pay off the enforcers (200 groše)' : 'Vyplatit rváče (200 grošů)',
+                    label: () => (GameState.settings && GameState.settings.language === 'en') ? 'Pay off the enforcers (200 groschen)' : 'Vyplatit rváče (200 grošů)',
                     desc: () => (GameState.settings && GameState.settings.language === 'en')
                         ? 'Costly, but the wagon and its cargo stay untouched.'
                         : 'Drahé, ale povoz i náklad zůstanou netknuté.',
@@ -1247,8 +1247,8 @@ const EventsSystem = {
             trigger: () => Math.random() < 0.02,
             choices: [
                 {
-                    label: () => (GameState.settings && GameState.settings.language === 'en') ? 'Ransom (40 groše)' : 'Výkupné (40 grošů)',
-                    desc: () => (GameState.settings && GameState.settings.language === 'en') ? 'Guaranteed, costs groše.' : 'Jisté, stojí groše.',
+                    label: () => (GameState.settings && GameState.settings.language === 'en') ? 'Ransom (40 groschen)' : 'Výkupné (40 grošů)',
+                    desc: () => (GameState.settings && GameState.settings.language === 'en') ? 'Guaranteed, costs groschen.' : 'Jisté, stojí groše.',
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
                         if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
@@ -1302,7 +1302,7 @@ const EventsSystem = {
                 },
                 {
                     label: () => (GameState.settings && GameState.settings.language === 'en') ? 'Play for it (dice)' : 'Hrát o štěstí (kostky)',
-                    desc: () => (GameState.settings && GameState.settings.language === 'en') ? 'Win groše, or lose the goods trying.' : 'Vyhraješ groše, nebo o zboží přijdeš ve snaze.',
+                    desc: () => (GameState.settings && GameState.settings.language === 'en') ? 'Win groschen, or lose the goods trying.' : 'Vyhraješ groše, nebo o zboží přijdeš ve snaze.',
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
                         if (typeof RiskStack === 'undefined') return en ? 'The dice are not at hand.' : 'Kostky nejsou po ruce.';
@@ -1375,7 +1375,7 @@ const EventsSystem = {
             trigger: () => (typeof CellariumSystem !== 'undefined' ? CellariumSystem.getGrose() : 0) > 100 && Math.random() < 0.015,
             choices: [
                 {
-                    label: () => (GameState.settings && GameState.settings.language === 'en') ? 'Ransom (80 groše)' : 'Výkupné (80 grošů)',
+                    label: () => (GameState.settings && GameState.settings.language === 'en') ? 'Ransom (80 groschen)' : 'Výkupné (80 grošů)',
                     desc: () => (GameState.settings && GameState.settings.language === 'en') ? 'Expensive, but final.' : 'Drahé, ale definitivní.',
                     action: () => {
                         const en = GameState.settings && GameState.settings.language === 'en';
@@ -1419,7 +1419,7 @@ const EventsSystem = {
                                 if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
                                     CellariumSystem.addGrose(-grLoss, { title: en ? 'Lost the fight' : 'Prohraný boj', source: 'Porta' });
                                 }
-                                msgEn = `The fight turns against you — ${loss} codices and ${grLoss} groše gone.`;
+                                msgEn = `The fight turns against you — ${loss} codices and ${grLoss} groschen gone.`;
                                 msgCs = `Boj se obrátí proti vám — ztraceno ${loss} kodexů a ${grLoss} grošů.`;
                                 msg = en ? msgEn : msgCs;
                             }
@@ -1458,7 +1458,7 @@ const EventsSystem = {
                                 if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
                                     CellariumSystem.addGrose(-grLoss, { title: en ? 'Lost the dice game' : 'Prohra v kostkách', source: 'Porta' });
                                 }
-                                msgEn = `The dice turn against you — ${loss} codices and ${grLoss} groše gone.`;
+                                msgEn = `The dice turn against you — ${loss} codices and ${grLoss} groschen gone.`;
                                 msgCs = `Kostky se obrátí proti tobě — ztraceno ${loss} kodexů a ${grLoss} grošů.`;
                                 msg = en ? msgEn : msgCs;
                             }
@@ -1489,7 +1489,7 @@ const EventsSystem = {
                         if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
                             CellariumSystem.addGrose(-grLoss, { title: en ? 'Caught fleeing' : 'Chycen na útěku', source: 'Porta' });
                         }
-                        return en ? `Caught mid-flight — ${loss} codices and ${grLoss} groše gone, and they are angrier for the chase.` : `Chyceni na útěku — ztraceno ${loss} kodexů a ${grLoss} grošů, a honička je jen rozzuřila.`;
+                        return en ? `Caught mid-flight — ${loss} codices and ${grLoss} groschen gone, and they are angrier for the chase.` : `Chyceni na útěku — ztraceno ${loss} kodexů a ${grLoss} grošů, a honička je jen rozzuřila.`;
                     }
                 },
                 {
@@ -1624,9 +1624,9 @@ const EventsSystem = {
                         const kov = GameState.storage && GameState.storage.kovarna;
                         if (kov && kov.furnace) kov.furnace.fuelMs = 0;
                         if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
-                            CellariumSystem.addGrose(-15, { title: en ? 'Furnace repair' : 'Oprava výhně', source: 'Kovárna' });
+                            CellariumSystem.addGrose(-15, { title: en ? 'Furnace repair' : 'Oprava výhně', source: 'Kovárna', source_en: 'Smithy' });
                         }
-                        return en ? 'The furnace goes dark. Repairs cost 15 groše.' : 'Pec zhasne. Oprava stála 15 grošů.';
+                        return en ? 'The furnace goes dark. Repairs cost 15 groschen.' : 'Pec zhasne. Oprava stála 15 grošů.';
                     }
                 }
             ]
