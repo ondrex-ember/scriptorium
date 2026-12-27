@@ -1052,7 +1052,9 @@ const PersonaSystem = {
                 + `<div data-testid="felis-bond" style="padding:10px;background:rgba(197,160,89,0.06);border-radius:8px;font-size:0.82rem;line-height:1.5;">
                     <div style="display:flex;justify-content:space-between;gap:8px;"><b>${names[b.level - 1]}</b><span>${say('bond')} ${b.bond}${next ? ' / ' + next.bond : ''}</span></div>
                     <div style="height:8px;margin:4px 0 8px;background:rgba(0,0,0,0.12);border-radius:4px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#8a5a2c,#e0a13c);"></div></div>
-                    <div>${say('pocket').replace('{places}', b.level * B.POCKET_PER_LEVEL)}</div>
+                    <div>${say('pocket').replace('{places}', B.pocketPlaces(b))}</div>
+                    ${b.gifts.length ? `<div data-testid="felis-gifts">${say('gifts').replace('{list}', b.gifts.map(id => say('giftNames')[id]).join(', '))}</div>` : ''}
+                    ${B.giftWaits(b) ? `<div style="font-weight:600;">${say('giftWaits')}</div>` : ''}
                     ${next ? `<div>${say('next').replace('{level}', names[b.level])} ${say(has ? 'scrollRead' : 'scrollFind').replace('{place}', say('places')[next.scroll])}</div>` : ''}
                     <div style="opacity:0.7;">${say('gains')}</div>
                 </div>`;

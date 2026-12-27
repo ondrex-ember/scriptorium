@@ -12,7 +12,7 @@
 //   -> <dungeon>?expedition=<id>&seed=<n>&mercenary=<hanus|marik>&tools=<pickaxes>&metallurgia=<0|1>
 //                 &torches=<n>&bread=<n>&found=<unique pieces already brought out>&gear=<worn pieces from the stores>&scribe=<those of them on the scribe>
 //                 &player=<hp>,<ac>,<level>,<xp to the next notch>&man=<the same>,<sil>,<obr>&life=<the scribe's stats raised by 1>
-//                 &catname=<name>&coat=<coat>&cat=<bond>,<level>,<mood>,<0|1 cared for today>&scrolls=<ids>&lore=<ids>&chest=<places>&stored=<item>.<n>,...
+//                 &catname=<name>&coat=<coat>&cat=<bond>,<level>,<mood>,<0|1 cared for today>&scrolls=<ids>&lore=<ids>&gifts=<ids>&chest=<places>&stored=<item>.<n>,...
 //   <- { type: 'subterraneum:result', result: { schema, expeditionId, outcome, items, grose, xp, injuryDays, ... } }
 //      the dungeon's docs/scriptorium-receiver.md describes the result
 //      result.cat = what Felis learned (GameState.cat.subterra, see catBond), result.chest = the new content of the chest
@@ -53,6 +53,12 @@ const SubterraneumBridge = {
     CAT_LEVELS: [{ bond: 0 }, { bond: 100, scroll: 'isidorus' }, { bond: 280, scroll: 'vitriacus' }, { bond: 580, scroll: 'anglicus' }, { bond: 1000, scroll: 'cantimpratensis' }],
     CAT_GAIN: { deed: 8, lore: 6, whisper: 3, care: 3 },
     POCKET_PER_LEVEL: 10,
+    // One of two for good after every 60 bond between two levels, chosen below; ids and bond the same as in the dungeon's catBond.ts
+    CAT_GIFTS: [
+        { bond: 160, pair: ['swipe4', 'gas'] }, { bond: 220, pair: ['pocket2', 'rats'] },
+        { bond: 340, pair: ['eyes18', 'eyes2'] }, { bond: 400, pair: ['roar3', 'calm5'] }, { bond: 460, pair: ['herb', 'stones'] },
+        { bond: 640, pair: ['giant16', 'giant2'] }, { bond: 700, pair: ['still35', 'still_ghost'] }, { bond: 760, pair: ['coin', 'save2'] },
+    ],
     CHESTS: { truhla_ii: 48, truhla_i: 24 },    // places below; the larger one counts, they do not add up
     PICKAXES: ['iron_pickaxe', 'stone_pickaxe', 'worn_iron_pickaxe'],   // open the breach at once
 
@@ -114,11 +120,20 @@ const SubterraneumBridge = {
     },
 
     // ── Felis ───────────────────────────────────────────────────────────────
-    // Her bond with the scribe { bond, level, scrolls, lore }, or null while she is not adopted or Cura Felium is not known
+    // Her bond with the scribe { bond, level, scrolls, lore, gifts }, or null while she is not adopted or Cura Felium is not known
     catBond: function () {
         if (!ScriptoriumCat.isAdopted() || !ScriptoriumCat.hasFelisTech()) return null;
         const c = ScriptoriumCat._ensureCatState();
-        return c.subterra || (c.subterra = { bond: 0, level: 1, scrolls: [], lore: [] });
+        const b = c.subterra || (c.subterra = { bond: 0, level: 1, scrolls: [], lore: [] });
+        if (!Array.isArray(b.gifts)) b.gifts = [];      // saves from before the gifts
+        return b;
+    },
+    pocketPlaces: function (b) {
+        return b.level * this.POCKET_PER_LEVEL + (b.gifts.includes('pocket2') ? 2 : 0);
+    },
+    // Is there a pair her bond has opened and nobody has chosen from? The gifts of a level wait for the level.
+    giftWaits: function (b) {
+        return this.CAT_GIFTS.some(g => g.bond <= b.bond && this.CAT_LEVELS.filter(l => l.bond < g.bond).length <= b.level && !g.pair.some(id => b.gifts.includes(id)));
     },
     _caredToday: function () {
         return ScriptoriumCat.careLeft() < ScriptoriumCat.CARE_DAILY_LIMIT || GameState.cat.fedDay === new Date().toDateString();
@@ -138,8 +153,15 @@ const SubterraneumBridge = {
         b.scrolls = [...new Set(b.scrolls.concat(r.scrolls))];
         const before = b.level;
         while (b.level < r.level && this.CAT_LEVELS[b.level] && b.bond >= this.CAT_LEVELS[b.level].bond && b.scrolls.includes(this.CAT_LEVELS[b.level].scroll)) b.level++;
+        // A gift once chosen stays: from every pair at most one, and only what the bond has opened
+        this.CAT_GIFTS.forEach(g => {
+            const id = g.bond <= b.bond && !g.pair.some(x => b.gifts.includes(x)) && g.pair.find(x => r.gifts.includes(x));
+            if (!id) return;
+            b.gifts.push(id);
+            told.push(say('gift').replace('{gift}', t('subterraneum.cat.giftNames')[id]));
+        });
         told.push(say(gain ? 'grew' : 'grewNot').replace('{n}', gain).replace('{bond}', b.bond));
-        if (b.level > before) told.push(say('level').replace('{level}', t('subterraneum.cat.levels')[b.level - 1]).replace('{places}', b.level * this.POCKET_PER_LEVEL));
+        if (b.level > before) told.push(say('level').replace('{level}', t('subterraneum.cat.levels')[b.level - 1]).replace('{places}', this.pocketPlaces(b)));
         return told;
     },
 
@@ -181,7 +203,7 @@ const SubterraneumBridge = {
     _companyNote: function () {
         const b = this.catBond(), places = this.chestPlaces(), say = key => t('subterraneum.' + key);
         return [
-            '🐈‍⬛ ' + (b ? say('cat.goes').replace('{name}', ScriptoriumCat._catName()).replace('{level}', say('cat.levels')[b.level - 1]).replace('{places}', b.level * this.POCKET_PER_LEVEL)
+            '🐈‍⬛ ' + (b ? say('cat.goes').replace('{name}', ScriptoriumCat._catName()).replace('{level}', say('cat.levels')[b.level - 1]).replace('{places}', this.pocketPlaces(b))
                 : say(ScriptoriumCat.isAdopted() ? 'cat.needsTech' : 'cat.needsAdoption')),
             '🗝️ ' + (places ? say('chest.waits').replace('{places}', places) : say('chest.none')),
         ].join('<br>');
@@ -254,7 +276,7 @@ const SubterraneumBridge = {
         }
         const cat = GameState.cat, bond = this.catBond(), stored = st.chest || {};
         if (ScriptoriumCat.isAdopted()) frame.src += `&catname=${encodeURIComponent(ScriptoriumCat._catName())}&coat=${cat.coat}`;
-        if (bond) frame.src += `&cat=${[bond.bond, bond.level, this._catMood(), this._caredToday() ? 1 : 0].join(',')}&scrolls=${bond.scrolls.join(',')}&lore=${bond.lore.join(',')}`;
+        if (bond) frame.src += `&cat=${[bond.bond, bond.level, this._catMood(), this._caredToday() ? 1 : 0].join(',')}&scrolls=${bond.scrolls.join(',')}&lore=${bond.lore.join(',')}&gifts=${bond.gifts.join(',')}`;
         if (this.chestPlaces() || Object.keys(stored).length) frame.src += `&chest=${this.chestPlaces()}&stored=${Object.keys(stored).map(id => id + '.' + stored[id]).join(',')}`;
         el.appendChild(frame);
         document.body.appendChild(el);
@@ -428,7 +450,8 @@ const SubterraneumBridge = {
         const lost = r.outcome === 'defeat', items = {}, safe = !!(this.chestPlaces() || this.catBond());
         const ids = list => (Array.isArray(list) ? list : []).filter(id => typeof id === 'string' && /^[a-z_]{1,40}$/.test(id)).slice(0, 60);
         const cat = r.cat && typeof r.cat === 'object' ? { deed: r.cat.deed === true, whisper: r.cat.whisper === true, care: r.cat.care === true, lore: ids(r.cat.lore),
-            scrolls: ids(r.cat.scrolls).filter(id => this.CAT_LEVELS.some(l => l.scroll === id)), level: Math.max(1, Math.min(5, whole(r.cat.level, 5))) } : null;
+            scrolls: ids(r.cat.scrolls).filter(id => this.CAT_LEVELS.some(l => l.scroll === id)), level: Math.max(1, Math.min(5, whole(r.cat.level, 5))),
+            gifts: (Array.isArray(r.cat.gifts) ? r.cat.gifts : []).filter(id => this.CAT_GIFTS.some(g => g.pair.includes(id))).slice(0, 16) } : null;
         let chest = null;
         if (r.chest && typeof r.chest === 'object') {
             chest = {};
