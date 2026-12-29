@@ -126,6 +126,30 @@
 #intro-screen .intro-player-volume { display: flex; align-items: center; gap: 5px; width: 96px; color: #b49a67; }
 #intro-screen .intro-player-volume input { flex: 1; width: 100%; }
 
+/* Records that write themselves: beside the title column, or in place of the lead text on narrow phones. */
+#intro-screen .intro-tales { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+#intro-screen .intro-tale {
+    position: absolute; box-sizing: border-box; margin: 0; padding: 9px 14px 11px; border: 1px solid #a78a5633; border-left: 2px solid #8d3a29;
+    background: linear-gradient(160deg, #1d150ee0, #0d0a08cc); box-shadow: 0 10px 28px #000b;
+    opacity: 0; filter: blur(9px); transform: translateY(10px) rotate(var(--tilt, 0deg));
+    transition: opacity 1.4s ease, filter 1.6s ease, transform 1.6s ease;
+}
+#intro-screen .intro-tale.emerged { opacity: 1; filter: blur(0); transform: rotate(var(--tilt, 0deg)); }
+#intro-screen .intro-tale.past { opacity: .66; filter: blur(.5px); }
+#intro-screen .intro-tale.gone { opacity: 0; filter: blur(9px); transition-duration: .9s; }
+#intro-screen .tale-rubric { display: block; margin: 0 0 4px; color: #cd7153; font: 600 10px/1.4 var(--intro-display); letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 1px 4px #000; }
+#intro-screen .tale-body { margin: 0; color: #e2d1b1; font: italic 400 14px/1.55 var(--intro-body); text-shadow: 0 2px 6px #000; }
+#intro-screen .tale-body .w { white-space: nowrap; }
+#intro-screen .tale-body .w span { opacity: 0; }
+#intro-screen .tale-body .w span.ink { opacity: 1; animation: tale-ink .55s ease-out; }
+#intro-screen .tale-body .w span.tip { box-shadow: 2px 0 0 #e8c68b; }
+@keyframes tale-ink { from { opacity: .2; color: transparent; text-shadow: 0 0 9px #ffe2a8; } }
+#intro-screen .intro-lead { display: grid; }
+#intro-screen .intro-lead > * { grid-area: 1 / 1; min-width: 0; }
+#intro-screen .intro-lead .intro-text { align-self: center; transition: opacity .9s ease, filter .9s ease; }
+#intro-screen .intro-lead.telling .intro-text { opacity: 0; filter: blur(7px); }
+#intro-screen .intro-tale-line .intro-tale { position: relative; padding: 0; border: 0; background: none; box-shadow: none; transform: none; }
+
 /* While the title screen is up, windows it can open itself must sit above it. */
 body.intro-open #import-regression-modal { z-index: 10030 !important; }
 body.intro-toasts #notification-area { z-index: 10040; }
@@ -146,6 +170,7 @@ body.intro-toasts #notification-area { z-index: 10040; }
     #intro-screen h1 { font-size: clamp(34px, 11vw, 56px); margin-top: 6px; }
     #intro-screen .intro-rule { margin: 13px 0; max-width: 100%; }
     #intro-screen .intro-text { font-size: 14px; line-height: 1.5; max-width: 100%; }
+    #intro-screen .tale-body { font-size: 13.5px; line-height: 1.5; }
     #intro-screen .intro-actions { max-width: 100%; gap: 8px; margin-top: 18px; }
     #intro-screen .intro-news { gap: 7px; }
     #intro-screen .intro-news button { min-height: 34px; padding: 5px 6px; font-size: 10px; letter-spacing: .035em; }
@@ -161,6 +186,7 @@ body.intro-toasts #notification-area { z-index: 10040; }
     #intro-screen .intro-content { gap: 8px; padding: 12px 18px; }
     #intro-screen .intro-news button { min-height: 28px; padding: 3px 6px; }
     #intro-screen .intro-text { font-size: 12px; line-height: 1.45; }
+    #intro-screen .tale-body { font-size: 12px; line-height: 1.45; }
     #intro-screen .intro-rule { margin: 9px 0; }
     #intro-screen .intro-actions { margin-top: 12px; gap: 6px; }
     #intro-screen .intro-primary { min-height: 44px; padding: 8px 12px; }
@@ -187,6 +213,7 @@ body.intro-toasts #notification-area { z-index: 10040; }
     #intro-screen h1 { font-size: clamp(30px, 5vw, 44px); margin-top: 2px; }
     #intro-screen .intro-latin { font-size: 10px; }
     #intro-screen .intro-text { font-size: 12px; line-height: 1.4; }
+    #intro-screen .tale-body { font-size: 12px; line-height: 1.45; }
     #intro-screen .intro-rule { margin: 6px 0; }
     #intro-screen .intro-actions { margin-top: 8px; gap: 5px; }
     #intro-screen .intro-primary { min-height: 38px; padding: 6px 12px; font-size: 12px; }
@@ -202,4 +229,6 @@ body.intro-toasts #notification-area { z-index: 10040; }
 }
 @media (prefers-reduced-motion: reduce) {
     #intro-screen button, #intro-screen .intro-link { transition: none; }
+    #intro-screen .intro-tale, #intro-screen .intro-lead .intro-text { filter: none !important; transition: opacity .3s ease; }
+    #intro-screen .tale-body .w span.ink { animation: none; }
 }
