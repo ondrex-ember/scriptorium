@@ -192,7 +192,7 @@ const ScavengeManager = {
     // ═══════════════════════════════════════════════════════════════════
     // WCSI — Weather-Coupled Seasonal Index (winter MRD O58, approved 29 Nov 2026).
     // Applies to the 'ground' group only (ACTION_AVAILABILITY value 'ground'). The calendar curve
-    // stays the base; the real weather (WeatherSystem.cache, Prague) only moves it inside a bounded band:
+    // stays the base; the real weather (WeatherSystem.cache, Olomouc) only moves it inside a bounded band:
     //   F       = number of days with a daily minimum <= FROST_C among the 7 days ending on the date of atMs
     //   damped  = base * max(0, 1 - F / DAMP_DIV)                          frost lessens gathering, F >= 5 shuts it
     //   thawed  = (F == 0 and Dec-Feb) ? max(damped, THAW_FLOOR) : damped    a mild spell half-opens winter

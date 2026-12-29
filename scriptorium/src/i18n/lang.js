@@ -1,4 +1,12 @@
 const LangSystem = {
+    // Language of a new player, from the browser's first choice: Czech or Slovak → CZ, anything else → EN.
+    // Crawlers keep Czech: it is what the root address declares (hreflang), so the search result stays Czech.
+    detect: function () {
+        if (/bot|crawl|spider|inspectiontool|lighthouse/i.test(navigator.userAgent)) return 'cs';
+        const first = (navigator.languages && navigator.languages[0]) || navigator.language || 'cs';
+        return /^(cs|sk)\b/i.test(first) ? 'cs' : 'en';
+    },
+
     apply: function(lang) {
         const L = STRINGS[lang] || STRINGS.cs;
 

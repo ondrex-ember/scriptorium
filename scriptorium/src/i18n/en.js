@@ -5,7 +5,7 @@ const STRINGS_en = {
     nav: { home: 'Workshop', garden: 'Garden', craft: 'Craft', inv: 'Penum', lore: 'Scriptorium', library: 'Library' },
     screens: { home: 'Officina', garden: 'The Garden', craft: 'Crafting', inv: 'Penum', lore: 'Scriptorium', library: 'The Library', settings: 'Settings', scavenge: 'Scavenge', mine: 'Mine', cooking: 'Cooking',
         drying: 'Drying Shed', limeKiln: 'Lime Kiln', mill: 'Mill', bakery: 'Bakery', smithy: 'Smithy', cooperage: 'Cooperage', brewery: 'Brewery', wheelwright: 'Wheelwright' },
-    header: { weatherNow: 'Presently in Prague (click to refresh)', weatherTomorrow: 'Morrow\'s forecast', hunger: 'Hunger', streak: 'Daily Streak', research: 'Knowledge Gathered', settings: 'Settings' },
+    header: { weatherNow: 'Presently in Olomouc (click to refresh)', weatherNowTemp: 'Presently in Olomouc: {temp}°C (click to refresh)', weatherTomorrowTemp: 'The morrow in Olomouc: at most {max}°C, at least {min}°C (click to refresh)', weatherError: 'The weather could not be fetched (click to try again)', weatherTomorrow: 'Morrow\'s forecast', hunger: 'Hunger', streak: 'Daily Streak', research: 'Knowledge Gathered', settings: 'Settings' },
     // ------------------------------
     fireplace: {
         cold: 'The Hearth Lies Cold', coldDesc: 'A bitter chill claimeth the chamber.', kindle: 'KINDLE',
@@ -144,7 +144,7 @@ const STRINGS_en = {
         themeAutumn: 'Autumn 🍂',
         themeWinter: 'Winter ❄️',
         themeAuto: 'Auto (Weather) 🌦️',
-        themeAutoDesc: 'The theme shall adapt to the present weather in Prague.',
+        themeAutoDesc: 'The theme shall adapt to the present weather in Olomouc.',
         designStyleLabel: '⚜️ Object & card style',
         designMarniva: '✨ Vanity (new secular Art Deco style)',
         designPokorna: '🪨 Humble (older simpler style)',

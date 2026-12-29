@@ -1061,7 +1061,7 @@ const EventsSystem = {
 
         // eventy-audit-mrd (04.09.2026) §2.3/§4.7 Fáze 1 — sucho a vánice už
         // dnes mechanicky fungují (WeatherSystem.countDryDays/isFrostDay,
-        // reálné počasí Prahy), ale tiše — hráč to nikdy neuvidí jako
+        // reálné počasí Olomouce), ale tiše — hráč to nikdy neuvidí jako
         // pojmenovanou událost. Tyhle dva eventy nic mechanicky nemění,
         // jen zviditelňují to, co se už počítá. Jedna volba "Rozumím" —
         // žádný nový efekt, žádné riziko pro existující výpočty.

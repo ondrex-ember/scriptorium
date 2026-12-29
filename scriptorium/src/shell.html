@@ -206,6 +206,25 @@
             margin-left: -12px;
         }
 
+        /* In the dark the header is dimmed, blurred and dead to touch, and a CSS filter cannot be undone by a
+           child. The way back to the title screen stays sharp: this copy of 🏠 lies over the real button. */
+        #intro-home-dark {
+            display: none;
+        }
+
+        .mode-frozen>#intro-home-dark {
+            display: inline-flex;
+            position: fixed;
+            z-index: 101;          /* over the sticky header */
+            margin: 0;
+            pointer-events: auto;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));   /* as in the logo row */
+        }
+
+        .mode-frozen #intro-home-btn {
+            visibility: hidden;
+        }
+
         @media (max-width: 430px) {
             .logo-container {
                 gap: 4px !important;
@@ -4662,6 +4681,9 @@
             </div>
         </header>
 
+        <button type="button" id="intro-home-dark" class="help-question-btn" onclick="IntroScreen.reopen()"
+            title="Úvodní obrazovka" data-i18n-title="intro.homeHint">🏠</button>
+
         <div id="card-fireplace-overlay" class="card ui-frozen" style="display:none;">
             <img id="fireplace-visual-overlay" src="/img/hearth_base_dead.png" alt=""
                 style="width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--ink-secondary, #6b5d4f);flex-shrink:0;">
@@ -5457,7 +5479,7 @@
                     </select>
                     <div class="text-sm" style="margin-top:8px; color:var(--ink-secondary);"
                         data-i18n="settingsUI.themeAutoDesc">
-                        Automatické téma se přizpůsobí aktuálnímu počasí v Praze.
+                        Automatické téma se přizpůsobí aktuálnímu počasí v Olomouci.
                     </div>
                 </div>
 

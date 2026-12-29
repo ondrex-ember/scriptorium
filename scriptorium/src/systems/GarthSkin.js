@@ -41,11 +41,11 @@
             ? TimeSys.gameDateKey() : new Date().toLocaleDateString('sv-SE', {timeZone:'Europe/Prague'});
         const date = new Date(dateKey+'T12:00:00Z');
         const day = Number.isFinite(date.getTime()) ? Math.floor((date - Date.UTC(date.getUTCFullYear(),0,1))/86400000)+1 : 90;
-        // Seasonal fallback uses the WeatherSystem forecast coordinates (Prague
+        // Seasonal fallback uses the WeatherSystem forecast coordinates (Olomouc
         // by default); cached daily forecast overrides it.
         const loc=typeof WeatherSystem!=='undefined'?WeatherSystem:{};
-        const lat=(Number.isFinite(loc.lat)?Math.max(-66,Math.min(66,loc.lat)):50.0755)*Math.PI/180;
-        const lon=Number.isFinite(loc.lon)?loc.lon:14.4378;
+        const lat=(Number.isFinite(loc.lat)?Math.max(-66,Math.min(66,loc.lat)):49.5938)*Math.PI/180;
+        const lon=Number.isFinite(loc.lon)?loc.lon:17.2509;
         const dec=23.44*Math.PI/180*Math.sin(2*Math.PI*(day-80)/365.25);
         const length=24*Math.acos(Math.max(-1,Math.min(1,(Math.sin(-.833*Math.PI/180)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec)))))/Math.PI;
         const dst=Number.isFinite(date.getTime()) && new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',timeZoneName:'shortOffset'}).format(date).includes('GMT+2');

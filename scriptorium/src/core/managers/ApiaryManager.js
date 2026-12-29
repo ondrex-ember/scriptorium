@@ -40,7 +40,7 @@ const ApiaryManager = {
     },
 
     // ── Pomocná: nektarový modifikátor dle reálného počasí (WMO kód) ──────────
-    // Napojeno na WeatherSystem (Open-Meteo, Praha) — žádné vlastní počasí.
+    // Napojeno na WeatherSystem (Open-Meteo, Olomouc) — žádné vlastní počasí.
     // Chybí-li data (offline/nenačteno), vrací neutrální 1.0 — tiché selhání.
     _apiaryWeatherMod: function () {
         try {

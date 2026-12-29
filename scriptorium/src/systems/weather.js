@@ -3,9 +3,9 @@ const WeatherSystem = {
     cacheTime: 0,
     cacheDuration: 30 * 60 * 1000, // 30 minut
 
-    // Prague coordinates
-    lat: 50.0755,
-    lon: 14.4378,
+    // Olomouc coordinates (the monastery stands nearby)
+    lat: 49.5938,
+    lon: 17.2509,
 
     // WMO Weather codes → emoji mapping
     getWeatherEmoji: function (code) {
@@ -98,8 +98,8 @@ const WeatherSystem = {
             // Fallback - show error
             todayEl.innerHTML = '❌';
             tomorrowEl.innerHTML = '❌';
-            todayEl.title = 'Chyba načítání počasí (klikni pro retry)';
-            tomorrowEl.title = 'Chyba načítání počasí (klikni pro retry)';
+            todayEl.title = t('header.weatherError');
+            tomorrowEl.title = t('header.weatherError');
         }
     },
 
@@ -115,7 +115,7 @@ const WeatherSystem = {
         const currentEmoji = this.getWeatherEmoji(currentCode);
 
         todayEl.innerHTML = `${currentEmoji}${currentTemp}°`;
-        todayEl.title = `Aktuálně v Praze: ${currentTemp}°C (klikni pro refresh)`;
+        todayEl.title = t('header.weatherNowTemp').replace('{temp}', currentTemp);
 
         // Tomorrow's forecast (past_days posouvá pole → najdi dnešek)
         const tIdx = this.getDailyIndex(1);
@@ -126,7 +126,7 @@ const WeatherSystem = {
             const tomorrowEmoji = this.getWeatherEmoji(tomorrowCode);
 
             tomorrowEl.innerHTML = `${tomorrowEmoji}${tomorrowMaxTemp}°/${tomorrowMinTemp}°`;
-            tomorrowEl.title = `Zítra v Praze: max ${tomorrowMaxTemp}°C, min ${tomorrowMinTemp}°C (klikni pro refresh)`;
+            tomorrowEl.title = t('header.weatherTomorrowTemp').replace('{max}', tomorrowMaxTemp).replace('{min}', tomorrowMinTemp);
         } else {
             tomorrowEl.innerHTML = '—';
             tomorrowEl.title = '';
@@ -239,7 +239,10 @@ const WeatherSystem = {
             if (cached) {
                 const { data, time } = JSON.parse(cached);
                 const now = Date.now();
-                if ((now - time) < this.cacheDuration) {
+                // A forecast saved for another place is dropped, so that it never serves as a fallback.
+                if (Math.abs((data?.longitude ?? this.lon) - this.lon) > 0.5) {
+                    localStorage.removeItem('weather_cache');
+                } else if ((now - time) < this.cacheDuration) {
                     this.cache = data;
                     this.cacheTime = time;
                     this.updateDisplay(data);

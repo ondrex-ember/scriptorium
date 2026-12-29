@@ -592,7 +592,8 @@ const Game = {
 
         // Language default + URL param detection (i18n)
         if (!GameState.settings.language) {
-            GameState.settings.language = 'cs';
+            // A new player gets the browser's language; older saves without the setting were played in Czech.
+            GameState.settings.language = GameState.flags.firstVisit ? LangSystem.detect() : 'cs';
         }
         if (GameState.settings.langChosen === undefined) {
             // Starý save = hráč hrál v CZ, považujeme za zvoleno
@@ -602,7 +603,8 @@ const Game = {
         const _urlLang = new URLSearchParams(window.location.search).get('lang');
         if (_urlLang === 'en' || _urlLang === 'cs') {
             GameState.settings.language = _urlLang;
-            GameState.settings.langChosen = true;
+            // A new player confirms it on the title screen (the game itself adds ?lang=en to the address).
+            if (!GameState.flags.firstVisit) GameState.settings.langChosen = true;
         }
         LangSystem.apply(GameState.settings.language);
         document.querySelectorAll('[data-i18n]').forEach(el => {

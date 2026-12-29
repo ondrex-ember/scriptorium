@@ -26,6 +26,30 @@ const IntroScreen = {
         const entered = this._hasEntered() && !newPlayer;
         if (!newPlayer) this._visit = this._findVisit(entered);
         if (!entered) this.show();
+        this._watchHomeButton();
+    },
+
+    // The sharp 🏠 for the dark (shell.html) follows the real button, wherever the layout puts it.
+    _watchHomeButton: function () {
+        const game = document.getElementById('game-container');
+        const real = document.getElementById('intro-home-btn');
+        const copy = document.getElementById('intro-home-dark');
+        if (!game || !real || !copy) return;
+        const place = () => {
+            if (!game.classList.contains('mode-frozen')) return;
+            const rect = real.getBoundingClientRect();
+            copy.style.left = rect.left + 'px';
+            copy.style.top = rect.top + 'px';
+        };
+        const classes = new MutationObserver(place);   // darkness falls; a design style or theme changes the layout
+        [game, document.body].forEach(el => classes.observe(el, { attributes: true, attributeFilter: ['class'] }));
+        window.addEventListener('resize', place);
+        game.addEventListener('transitionend', place);   // some styles animate the header's margins
+        if (window.ResizeObserver) {   // the title's font arrives late and moves the button
+            const sizes = new ResizeObserver(place);
+            [real.parentElement, ...real.parentElement.children].forEach(el => sizes.observe(el));
+        }
+        place();
     },
 
     // Read before anything saves over lastSeen. Until the player enters it is also kept in the save,
