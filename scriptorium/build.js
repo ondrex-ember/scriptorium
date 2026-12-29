@@ -139,6 +139,7 @@ const JS_MAIN = [
     'src/systems/SubterraneumBridge.js', // subterraneum-scriptorium-bridge-gaps-2026-12-25 — expeditions to the dungeon game, entrance still hidden
     'src/systems/IntroPlayer.js',
     'src/systems/IntroNews.js',      // title screen: news of the version and what happened since the last visit
+    'src/systems/IntroTales.js',     // title screen: records that write themselves, letter by letter
     'src/systems/IntroScreen.js',    // title screen shown once per session, holds the start-up windows until entry
 
     // i18n — MUSÍ být před Game a UI

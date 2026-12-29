@@ -259,6 +259,7 @@ const IntroScreen = {
         this._renderAtmosphere();
         IntroPlayer.render();
         IntroNews.render();
+        IntroTales.render();
     },
 
     setLanguage: function (lang) {
@@ -311,6 +312,7 @@ const IntroScreen = {
         this._stopScene();
         IntroPlayer.stop();
         IntroNews.stop();
+        IntroTales.stop();
         if (audioSys) audioSys.resumeGameMusic(this._resumeTier);   // the game's own track, held back until now
         this._reopened = false;
         this._resumeTier = 0;

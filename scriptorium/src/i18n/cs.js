@@ -459,6 +459,7 @@ const STRINGS_cs = {
         timeModeHint: 'Přepnout označení denní doby',
         homeHint: 'Úvodní obrazovka',
         back: 'Zpět do hry',
+        tales: { own: 'Z tvé kroniky', hearsay: 'U ohně se šeptá', year: 'L. P. {year}' },
         news: { away: 'Co se dělo', release: 'Novinky', awayTitle: 'Co se dělo mezitím', releaseTitle: 'Novinky ve verzi', close: 'Zavřít' },
         away: {
             moment: 'Byl jsi tu před chvílí.',

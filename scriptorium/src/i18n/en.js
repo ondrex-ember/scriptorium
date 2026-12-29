@@ -445,6 +445,7 @@ const STRINGS_en = {
         timeModeHint: 'Change how the hour is named',
         homeHint: 'Title screen',
         back: 'Back to the game',
+        tales: { own: 'From thy chronicle', hearsay: 'Whispered by the fire', year: 'A.D. {year}' },
         news: { away: 'Meanwhile', release: "What's new", awayTitle: 'What happened meanwhile', releaseTitle: "What's new in version", close: 'Close' },
         away: {
             moment: 'You were here a moment ago.',
