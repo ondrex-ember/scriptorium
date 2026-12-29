@@ -601,6 +601,7 @@ const InventoryManager = {
 
         Game.save(); UI.renderAll(); Game.checkEnvironment();
         Game.checkAchievements();
+        if (typeof audioSys !== 'undefined' && audioSys) audioSys.checkMusicTierUpgrade();   // e.g. Neuma Notation
 
         // Ukázka písma pokud existuje pro tuto technologii
         const spec = typeof FontSpecimensDB !== 'undefined' && FontSpecimensDB.techs[id];

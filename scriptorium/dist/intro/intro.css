@@ -1,0 +1,132 @@
+/* Title screen — ported from the Subterraneum title (.ap05-title*), same art and palette. */
+#intro-screen {
+    --intro-gold: #cbb183;
+    --intro-display: 'Cinzel', Georgia, serif;
+    --intro-body: 'Lora', 'Crimson Text', Georgia, serif;
+    position: fixed; inset: 0; z-index: 10020; isolation: isolate;
+    overflow: auto; background: #090807; color: #eddfc5; text-align: left;
+}
+#intro-screen[hidden] { display: none; }
+#intro-screen .intro-stage { position: fixed; z-index: -3; inset: 0; overflow: hidden; pointer-events: none; }
+#intro-screen .intro-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+#intro-screen .intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#intro-screen .intro-shade {
+    position: fixed; z-index: -2; inset: 0; pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(7,6,5,.88) 0%, rgba(8,7,6,.66) 30%, rgba(9,7,6,.22) 52%, transparent 76%),
+        linear-gradient(0deg, rgba(6,5,5,.86) 0%, transparent 24%, transparent 76%, rgba(6,5,5,.56) 100%);
+}
+#intro-screen .intro-frame { position: fixed; z-index: -1; inset: 16px; border: 1px solid #bd9a613b; pointer-events: none; }
+#intro-screen .intro-content { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 30px clamp(32px, 5.2vw, 96px) 26px; gap: 36px; }
+#intro-screen .intro-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+#intro-screen .intro-logo { display: block; width: 28px; height: 28px; border-radius: 50%; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,.85)); }
+#intro-screen .intro-header-right { display: flex; align-items: center; gap: 14px; }
+#intro-screen .intro-place { color: #d5c19d; font: 500 12px/1.4 var(--intro-display); letter-spacing: .09em; text-shadow: 0 2px 6px #000; white-space: nowrap; }
+
+#intro-screen .intro-place-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
+#intro-screen .intro-place-row { display: inline-flex; align-items: center; gap: 6px; }
+#intro-screen .intro-cross { min-width: 24px; min-height: 24px; padding: 0 4px; border: 1px solid #c5a05959; background: rgba(18,13,10,.65); color: #e4c58a; font-size: 13px; line-height: 1; }
+#intro-screen .intro-cross:hover { border-color: #c5a059; color: #fff2d4; background: rgba(54,36,23,.88); }
+#intro-screen button.intro-atmo { min-height: 20px; padding: 2px 4px; border: 0; background: transparent; color: #cbb897; font: 400 11px/1.2 var(--intro-body); letter-spacing: .03em; text-shadow: 0 1px 4px rgba(0,0,0,.92); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+#intro-screen button.intro-atmo:hover { color: #f7e6c4; }
+
+#intro-screen button, #intro-screen .intro-link { font-family: var(--intro-display); cursor: pointer; transition: background .18s, border-color .18s, transform .16s; }
+#intro-screen button:focus-visible, #intro-screen a:focus-visible { outline: 2px solid #e8c68b; outline-offset: 3px; }
+
+#intro-screen .intro-sound {
+    min-height: 36px; padding: 6px 12px; border: 1px solid #c69e5d; background: rgba(38,25,15,.88); color: #f5dfaf;
+    font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+#intro-screen .intro-sound[data-state='standby'] { border-color: #b68848; color: #f0d6a2; }
+#intro-screen .intro-sound[data-state='muted'] { border-color: #68543a; color: #b6a489; background: rgba(16,12,9,.78); }
+
+#intro-screen .intro-lockup { max-width: min(590px, 58vw); margin-top: -1vh; }
+#intro-screen .intro-latin { margin: 0; font: 600 clamp(10px, 1.02vw, 13px)/1.3 var(--intro-display); color: var(--intro-gold); letter-spacing: .16em; text-transform: uppercase; text-shadow: 0 2px 6px #000; }
+#intro-screen h1 { margin: 8px 0 0 -3px; font: 600 clamp(42px, 5.4vw, 84px)/1.03 var(--intro-display); color: #f3e1c2; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 2px 0 #59402a, 0 6px 24px #000, 0 0 36px rgba(214,116,38,.18); }
+#intro-screen .intro-rule { display: flex; align-items: center; width: 100%; max-width: 440px; gap: 9px; margin: 20px 0; }
+#intro-screen .intro-rule span { flex: 1; height: 1px; background: linear-gradient(90deg, #b78b53, #805b3555); }
+#intro-screen .intro-rule span:last-child { background: linear-gradient(90deg, #805b3555, #ac824e1f); }
+#intro-screen .intro-rule i { width: 8px; height: 8px; border: 1px solid #c69d5c; background: #7b2d21; transform: rotate(45deg); box-shadow: 0 0 10px #c95d2866; }
+#intro-screen .intro-text { margin: 0; max-width: 430px; color: #d7c7ad; font: 400 clamp(14px, 1.16vw, 17px)/1.65 var(--intro-body); text-shadow: 0 2px 6px #000; }
+
+#intro-screen .intro-actions { margin-top: 28px; display: grid; gap: 9px; width: 100%; max-width: 430px; }
+#intro-screen .intro-primary {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; padding: 11px 18px;
+    color: #faf0d8; font-weight: 600; font-size: 14px; letter-spacing: .07em; text-transform: uppercase; border: 1px solid #c9a468;
+    background: linear-gradient(180deg, #803222 0%, #541f18 100%); box-shadow: inset 0 0 0 3px #32161170, 0 6px 22px #000a;
+}
+#intro-screen .intro-primary:hover { background: linear-gradient(180deg, #923b28 0%, #63251c 100%); border-color: #f0cb8b; transform: translateY(-1px); }
+#intro-screen .intro-lang { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+#intro-screen .intro-lang button { min-height: 36px; padding: 6px 10px; border: 1px solid #685234; background: rgba(20,15,11,.84); color: #ccb793; font-weight: 600; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+#intro-screen .intro-lang button[aria-pressed='true'] { border-color: #c69e5d; background: rgba(58,40,24,.94); color: #f5dfaf; }
+#intro-screen .intro-secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+#intro-screen .intro-secondary button, #intro-screen .intro-link {
+    display: flex; align-items: center; justify-content: center; text-align: center; min-height: 46px; padding: 9px 13px;
+    color: #eddcb9; font-weight: 600; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; text-decoration: none;
+    border: 1px solid #8a6d45; background: linear-gradient(180deg, #302218, #1f1610); box-shadow: inset 0 0 0 2px #140e0b66, 0 4px 14px #0007;
+}
+#intro-screen .intro-secondary button:hover, #intro-screen .intro-link:hover { background: linear-gradient(180deg, #442f20, #2b1e15); border-color: #d6b073; transform: translateY(-1px); }
+#intro-screen .intro-secondary [hidden] { display: none; }
+
+#intro-screen .intro-footer { display: flex; justify-content: flex-end; font: 400 11px/1.4 var(--intro-body); }
+#intro-screen .intro-footer a { color: #b9ab91; text-shadow: 0 2px 6px #000; }
+
+/* While the title screen is up, windows it can open itself must sit above it. */
+body.intro-open #import-regression-modal { z-index: 10030 !important; }
+body.intro-toasts #notification-area { z-index: 10040; }
+
+/* Portrait phones: the art is pushed left so the cross and the corridor stay in view. */
+@media (max-width: 680px) and (orientation: portrait) {
+    #intro-screen .intro-stage { height: 64%; }
+    #intro-screen .intro-art { object-position: 97% 42%; }
+    #intro-screen .intro-shade { background: linear-gradient(180deg, #07060582 0%, transparent 20%, transparent 28%, #090807cf 48%, #090807 64%); }
+    #intro-screen .intro-frame { inset: 10px; }
+    #intro-screen .intro-content { padding: 18px 20px; gap: 16px; }
+    #intro-screen .intro-logo { width: 22px; height: 22px; }
+    #intro-screen .intro-place { font-size: 10px; }
+    #intro-screen button.intro-atmo { font-size: 10px; max-width: 58vw; white-space: normal; text-align: right; }
+    #intro-screen .intro-sound { min-height: 34px; padding: 5px 10px; font-size: 10px; }
+    #intro-screen .intro-lockup { max-width: 100%; margin-top: auto; }
+    #intro-screen .intro-latin { font-size: 10px; letter-spacing: .1em; }
+    #intro-screen h1 { font-size: clamp(34px, 11vw, 56px); margin-top: 6px; }
+    #intro-screen .intro-rule { margin: 13px 0; max-width: 100%; }
+    #intro-screen .intro-text { font-size: 14px; line-height: 1.5; max-width: 100%; }
+    #intro-screen .intro-actions { max-width: 100%; gap: 8px; margin-top: 18px; }
+    #intro-screen .intro-primary { min-height: 50px; }
+    #intro-screen .intro-secondary { gap: 7px; }
+    #intro-screen .intro-secondary button, #intro-screen .intro-link { min-height: 44px; padding: 8px 6px; font-size: 10.5px; letter-spacing: .035em; }
+}
+@media (max-width: 680px) and (orientation: portrait) and (max-height: 700px) {
+    #intro-screen .intro-stage { height: 56%; }
+    #intro-screen .intro-content { gap: 10px; padding: 14px 18px; }
+    #intro-screen .intro-text { font-size: 12px; line-height: 1.45; }
+    #intro-screen .intro-rule { margin: 9px 0; }
+    #intro-screen .intro-actions { margin-top: 12px; gap: 6px; }
+    #intro-screen .intro-primary { min-height: 44px; padding: 8px 12px; }
+    #intro-screen .intro-secondary button, #intro-screen .intro-link { min-height: 40px; }
+}
+@media (max-width: 360px) {
+    #intro-screen .intro-sound span { display: none; }
+}
+/* The still image uses the same focal point as the canvas drawn over it. */
+@media (max-width: 680px) and (orientation: portrait) and (max-height: 670px) {
+    #intro-screen .intro-art { object-position: 97% 46%; }
+}
+/* Landscape phones */
+@media (max-height: 520px) and (orientation: landscape) {
+    #intro-screen .intro-frame { inset: 8px; }
+    #intro-screen .intro-content { padding: 14px 30px; gap: 8px; }
+    #intro-screen h1 { font-size: clamp(30px, 5vw, 44px); margin-top: 2px; }
+    #intro-screen .intro-latin { font-size: 10px; }
+    #intro-screen .intro-text { font-size: 12px; line-height: 1.4; }
+    #intro-screen .intro-rule { margin: 6px 0; }
+    #intro-screen .intro-actions { margin-top: 8px; gap: 5px; }
+    #intro-screen .intro-primary { min-height: 38px; padding: 6px 12px; font-size: 12px; }
+    #intro-screen .intro-lang button { min-height: 30px; }
+    #intro-screen .intro-secondary { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 5px; }
+    #intro-screen .intro-secondary button, #intro-screen .intro-link { min-height: 36px; padding: 5px 6px; font-size: 10px; }
+    #intro-screen .intro-footer { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #intro-screen button, #intro-screen .intro-link { transition: none; }
+}

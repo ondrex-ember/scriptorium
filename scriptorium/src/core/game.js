@@ -55,6 +55,9 @@ const Game = {
             GameState.lastSeen = 0;
         }
 
+        // Title screen first; start-up windows below wait until the player enters.
+        IntroScreen.boot();
+
         // Přejmenování mlyn→mill (16.8.2026, anglifikace názvů) — OPRAVA:
         // dřív žilo uvnitř buildStorage(type), co se spustí jen při KLIKNUTÍ
         // na stavbu — u už hotovýho mlýna se to nikdy nezavolalo, migrace
@@ -114,40 +117,29 @@ const Game = {
             : 0;
 
         if (GameState.flags.firstVisit) {
-            // NOVÝ HRÁČ – nejdřív výběr jazyka (pokud ještě nebyl zvolen)
-            if (!GameState.settings.langChosen) {
-                // Lang picker se zobrazí — init pokračuje dál (renderAll atd.)
-                // Modal chain (consent + welcome) spustí pickLanguage() → afterLangPicked()
-                setTimeout(() => UI.showLangPicker(), 300);
-                // NEPŘERUŠUJEME — init musí doběhnout (zápisníky, theme, renderAll...)
-            } else {
-                // Jazyk byl zvolen – consent banner řídí ConsentManager._afterDecision()
-                const consent = localStorage.getItem('scriptorium_consent');
-                if (consent !== null) {
-                    // Consent již rozhodnut – spustit intro normálně
-                    setTimeout(() => {
-                        UI.showWelcomeModal();
-                        GameState.flags.firstVisit = false;
-                        Game.save();
-                    }, 800);
-                }
-                // Pokud consent === null – banner se zobrazí, intro počká na _afterDecision()
-            }
-
-        } else if (_daysSinceLastSeen >= 3 && GameState.flags.fireplaceLit) {
+            // New player: the title screen offers the language. After entering comes the consent bar
+            // (ConsentManager._afterDecision continues from it), or the hearth straight away if already decided.
+            IntroScreen.afterEntry(() => {
+                if (localStorage.getItem('scriptorium_consent') !== null) UI.enterFirstVisit();
+            });
+        } else {
             // VRACEJÍCÍ SE PO 3+ DNECH – krb vyhasíná
-            GameState.flags.fireplaceLit = false;
-            GameState.flags.candleLit = false;
-            GameState.flags.torchLit = false;
-            // Přidat troud pokud ho nemá (aby mohl znovu zapálit)
-            if ((GameState.inventory['tinderbox'] || 0) <= 0) {
-                GameState.inventory['tinderbox'] = 1;
+            if (_daysSinceLastSeen >= 3 && GameState.flags.fireplaceLit) {
+                // VRACEJÍCÍ SE PO 3+ DNECH – krb vyhasíná
+                GameState.flags.fireplaceLit = false;
+                GameState.flags.candleLit = false;
+                GameState.flags.torchLit = false;
+                // Přidat troud pokud ho nemá (aby mohl znovu zapálit)
+                if ((GameState.inventory['tinderbox'] || 0) <= 0) {
+                    GameState.inventory['tinderbox'] = 1;
+                }
+                // Kept in the save until the window is shown, so leaving from the title screen does not lose it.
+                GameState.flags.fireoutDue = _daysSinceLastSeen;
             }
-            setTimeout(() => UI.showFireoutModal(_daysSinceLastSeen), 600);
-            // eventy-audit-mrd (05.09.2026) — trvalý klikatelný záznam ve
-            // Zprávách z kláštera se teď registruje uvnitř
-            // UI.showFireoutModal() (sdílené pro obě volání — první
-            // zapálení i tenhle návrat), ať to není na dvou místech.
+            if (GameState.flags.fireoutDue && !GameState.flags.fireplaceLit) {
+                const _awayDays = GameState.flags.fireoutDue;
+                IntroScreen.afterEntry(() => setTimeout(() => UI.showFireoutModal(_awayDays), 600));
+            }
         }
 
         // --- 0b. KRONIKA (init guard) ---
@@ -647,7 +639,7 @@ const Game = {
         if (typeof TutorialSystem !== 'undefined') TutorialSystem.init();
         // ChroniconSystem startuje fetch jen pokud je jazyk už definitivně
         // zvolen (vracející se hráč). Pro nového hráče se spustí až po
-        // kliknutí v jazykovém pickeru (viz UI.pickLanguage) — jinak by
+        // vstupu z úvodní obrazovky (viz IntroScreen.enter) — jinak by
         // fetch mohl doběhnout dřív/později než volba jazyka a vznikl by
         // nedeterministický mix CS/EN textů v kanálu zpráv.
         if (GameState.settings.langChosen) {
@@ -668,18 +660,24 @@ const Game = {
         // Back to the last place of the previous session (screen, tab, scroll)
         ViewMemory.init();
 
+        // Texts of the title screen that depend on the save and the language
+        IntroScreen.render();
+
         // Consent banner – musí být až po načtení UI
-        ConsentManager.init();
+        IntroScreen.afterEntry(() => ConsentManager.init());
 
         // Update time display AFTER UI is rendered
         TimeSys.update();
 
         // Check daily reward AFTER UI render (only from 2nd session onwards)
-        setTimeout(() => {
-            if (!GameState.flags.firstVisit) {
+        const _wasFirstVisit = GameState.flags.firstVisit;
+        IntroScreen.afterEntry(() => setTimeout(() => {
+            if (!_wasFirstVisit) {
                 Game.checkDailyReward();
             }
             if (typeof CalendarSystem !== 'undefined') CalendarSystem.checkCalendarEvents();
+        }, 500));
+        setTimeout(() => {
             if (typeof CalendarSystem !== 'undefined' && CalendarSystem.renderPill) CalendarSystem.renderPill();
         }, 500);
 

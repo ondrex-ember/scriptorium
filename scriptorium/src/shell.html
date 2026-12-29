@@ -112,7 +112,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Uncial+Antiqua&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Uncial+Antiqua&family=Cinzel:wght@500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap"
         rel="stylesheet">
 
     <style>
@@ -145,10 +145,8 @@
         }
 
         /* Modaly – dark theme čitelnost */
-        body.theme-dark #welcome-modal>div,
         body.theme-dark #fireout-modal>div,
-        body.theme-dark #import-regression-modal>div,
-        body.theme-dark #lang-picker-modal>div {
+        body.theme-dark #import-regression-modal>div {
             border-color: var(--accent-gold);
             box-shadow: 0 0 60px rgba(0, 0, 0, 0.95), 0 0 20px rgba(240, 217, 143, 0.15);
         }
@@ -200,6 +198,26 @@
                 height: 26px;
                 flex: 0 0 26px;
                 line-height: 26px;
+            }
+        }
+
+        /* ❓ and 🏠 stand together, so the second button takes as little room from the title as possible */
+        #intro-home-btn {
+            margin-left: -12px;
+        }
+
+        @media (max-width: 430px) {
+            .logo-container {
+                gap: 4px !important;
+            }
+
+            .logo-container .help-question-btn,
+            .logo-container #intro-home-btn {
+                margin: 0;
+            }
+
+            .logo-container > span:not(#sound-toggle-btn):not(#settings-btn) {
+                letter-spacing: 1px !important;
             }
         }
 
@@ -601,10 +619,8 @@
             --shadow: rgba(0, 0, 0, 0.6);
         }
 
-        body.theme-night #welcome-modal>div,
         body.theme-night #fireout-modal>div,
-        body.theme-night #import-regression-modal>div,
-        body.theme-night #lang-picker-modal>div {
+        body.theme-night #import-regression-modal>div {
             border-color: var(--accent-gold);
             box-shadow: 0 0 60px rgba(0, 0, 0, 0.95), 0 0 20px rgba(127, 168, 201, 0.15);
         }
@@ -1316,7 +1332,6 @@
         }
 
         /* The first windows must never be taller than the screen, or their buttons cannot be reached */
-        #welcome-modal>div,
         #fireout-modal>div {
             max-height: calc(100dvh - 16px);
             overflow-y: auto;
@@ -4003,12 +4018,17 @@
                 filter: blur(0);
             }
         }
+
+        /* Title screen essentials: if /intro/intro.css fails to load, the screen still covers the game and stays usable. */
+        #intro-screen { position: fixed; inset: 0; z-index: 10020; overflow: auto; background: #090807; color: #eddfc5; text-align: center; }
+        #intro-screen[hidden], #intro-screen .intro-stage, #intro-atmosphere:empty { display: none; }
     </style>
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23fcf5e5%22 rx=%2220%22/><path d=%22M10 85 Q 45 100 90 70%22 stroke=%22%232c241b%22 stroke-width=%226%22 fill=%22none%22 stroke-linecap=%22round%22/><g transform=%22rotate(45 50 50)%22><path d=%22M35 -20 L 65 -20 L 65 30 Q 65 65 50 100 Q 35 65 35 30 Z%22 fill=%22%232c241b%22/><circle cx=%2250%22 cy=%2245%22 r=%225%22 fill=%22%23fcf5e5%22/><line x1=%2250%22 y1=%2250%22 x2=%2250%22 y2=%2290%22 stroke=%22%23fcf5e5%22 stroke-width=%222%22/></g></svg>">
     <link rel="apple-touch-icon"
         href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23fcf5e5%22/><path d=%22M10 85 Q 45 100 90 70%22 stroke=%22%232c241b%22 stroke-width=%226%22 fill=%22none%22 stroke-linecap=%22round%22/><g transform=%22rotate(45 50 50)%22><path d=%22M35 -20 L 65 -20 L 65 30 Q 65 65 50 100 Q 35 65 35 30 Z%22 fill=%22%232c241b%22/><circle cx=%2250%22 cy=%2245%22 r=%225%22 fill=%22%23fcf5e5%22/><line x1=%2250%22 y1=%2250%22 x2=%2250%22 y2=%2290%22 stroke=%22%23fcf5e5%22 stroke-width=%222%22/></g></svg>">
     <!-- Iluminovaná: optional third Design skin; presentation only. -->
+    <link rel="stylesheet" href="/intro/intro.css">
     <link rel="stylesheet" href="/styles/illuminated.css">
     <link rel="stylesheet" href="/styles/illuminated-foundation.css">
     <link rel="stylesheet" href="/styles/illuminated-rail-ornament.css">
@@ -4042,6 +4062,102 @@
             style="display:none;visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
 
+    <!-- Title screen (IntroScreen.js): shown once per browser session, before the start-up windows -->
+    <div id="intro-screen" hidden role="dialog" aria-modal="true" aria-labelledby="intro-title">
+        <div class="intro-stage" aria-hidden="true">
+            <img class="intro-art" data-src="/intro/title-key-art.jpg" alt="">
+        </div>
+        <div class="intro-shade" aria-hidden="true"></div>
+        <div class="intro-frame" aria-hidden="true"></div>
+        <div class="intro-content">
+            <div class="intro-header">
+                <img class="intro-logo" data-src="/intro/logo.png" alt="" width="28" height="28">
+                <div class="intro-header-right">
+                    <div class="intro-place-wrap">
+                        <div class="intro-place-row">
+                            <span class="intro-place" data-i18n="intro.place">Olomouc · A.D. 1465</span>
+                            <button type="button" id="intro-time-mode" class="intro-cross" onclick="IntroScreen.cycleTimeMode()">✟</button>
+                        </div>
+                        <button type="button" id="intro-atmosphere" class="intro-atmo" onclick="IntroScreen.cyclePreview()"></button>
+                    </div>
+                    <button type="button" id="intro-sound" class="intro-sound" onclick="IntroScreen.toggleSound()">Sound</button>
+                </div>
+            </div>
+            <div class="intro-lockup">
+                <p class="intro-latin">Monasterium Sancti Carbunculi</p>
+                <h1 id="intro-title">Scriptorium</h1>
+                <div class="intro-rule" aria-hidden="true"><span></span><i></i><span></span></div>
+                <p class="intro-text" data-i18n="intro.lead">Near Olomouc stands a monastery.</p>
+                <div class="intro-actions">
+                    <div id="intro-news" class="intro-news" hidden>
+                        <button type="button" id="intro-news-away" onclick="IntroNews.open('away')"></button>
+                        <button type="button" id="intro-news-release" onclick="IntroNews.open('release')"></button>
+                    </div>
+                    <button type="button" id="intro-enter" class="intro-primary" onclick="IntroScreen.enter()">
+                        <span data-i18n="intro.enter">Enter the game</span><span aria-hidden="true">→</span>
+                    </button>
+                    <div class="intro-lang" role="group" aria-label="Jazyk / Language">
+                        <button type="button" data-lang="cs" aria-pressed="false" onclick="IntroScreen.setLanguage('cs')">Česky</button>
+                        <button type="button" data-lang="en" aria-pressed="false" onclick="IntroScreen.setLanguage('en')">English</button>
+                    </div>
+                    <div class="intro-secondary">
+                        <button type="button" id="intro-export" onclick="IntroScreen.downloadSave()"
+                            data-i18n="settingsUI.downloadSave">📥 Download save</button>
+                        <button type="button" id="intro-import" onclick="IntroScreen.loadSave()"
+                            data-i18n="settingsUI.uploadSave">📤 Upload save</button>
+                        <button type="button" id="intro-settings" onclick="IntroScreen.openSettings()"
+                            data-i18n="intro.settings">⚙️ Settings</button>
+                        <a class="intro-link" href="https://blog.myscriptorium.cz" target="_blank" rel="noopener"
+                            data-i18n="intro.blog">📜 Blog</a>
+                    </div>
+                </div>
+            </div>
+            <div class="intro-footer">
+                <div id="intro-player" class="intro-player" role="group" aria-label="Music player">
+                    <button type="button" id="intro-player-play" class="intro-player-play" onclick="IntroPlayer.toggle()">
+                        <svg class="icon-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>
+                        <svg class="icon-pause" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                    </button>
+                    <select id="intro-player-track" class="intro-player-track" onchange="IntroPlayer.select(this.value)">
+                        <option value="1">I · Sacral Cathedral</option>
+                        <option value="2">II · Abyssal Keep</option>
+                        <option value="3">III · Ars Nova</option>
+                        <option value="4">IV · Lumen sub terra</option>
+                        <option value="5">V · Vox abyssi</option>
+                    </select>
+                    <button type="button" id="intro-player-restart" class="intro-player-tool" onclick="IntroPlayer.restart()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg>
+                    </button>
+                    <button type="button" id="intro-player-repeat" class="intro-player-tool" onclick="IntroPlayer.toggleRepeat()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/><path class="line icon-one" d="M11 10.5l1.5-1v5"/></svg>
+                    </button>
+                    <div class="intro-player-line">
+                        <span id="intro-player-movement"></span><span id="intro-player-time"></span>
+                    </div>
+                    <div class="intro-player-bottom">
+                        <input type="range" id="intro-player-seek" class="intro-player-seek" min="0" max="1" step="1"
+                            value="0" oninput="IntroPlayer.drag(this.value)" onchange="IntroPlayer.seek(this.value)">
+                        <span class="intro-player-volume">
+                            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="line" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>
+                            <input type="range" id="intro-player-volume" min="0" max="100" step="1"
+                                oninput="IntroPlayer.setVolume(this.value)" onchange="IntroPlayer.saveVolume(this.value)">
+                        </span>
+                    </div>
+                </div>
+                <a href="/about.html" target="_blank" data-i18n="welcome.aboutLink">About &amp; Credits →</a>
+            </div>
+        </div>
+        <div id="intro-sheet" class="intro-sheet" hidden onclick="if (event.target === this) IntroNews.close()">
+            <div class="intro-sheet-card" role="dialog" aria-modal="true" aria-labelledby="intro-sheet-title">
+                <div class="intro-sheet-head">
+                    <h2 id="intro-sheet-title"></h2>
+                    <button type="button" id="intro-sheet-close" class="intro-sheet-close" onclick="IntroNews.close()">✕</button>
+                </div>
+                <div id="intro-sheet-body" class="intro-sheet-body"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- data-save-safety-mrd (25.8.2026) — Loading gate proti ztrátě save
          souboru: hráč testoval v terénu se slabým signálem, IDB load
          neproběhl (async, race condition), klikl akci dřív, než se save
@@ -4061,60 +4177,6 @@
 
     <!-- Hidden container for NotebookSystem (used temporarily during render) -->
     <div id="notebook-content" style="display:none;"></div>
-
-    <!-- VÝBĚR JAZYKA – zobrazí se jako první, před consent bannerem -->
-    <div id="lang-picker-modal"
-        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:2100; justify-content:center; align-items:center;">
-        <div
-            style="background:var(--bg-parchment); border:2px solid var(--accent-gold); padding:36px 30px; max-width:380px; width:92%; box-shadow: 0 0 100px rgba(0,0,0,0.95), 0 0 30px rgba(197,160,89,0.2); animation: fadeIn 0.7s; position:relative; z-index:2101; text-align:center;">
-            <div style="font-size:2.8rem; margin-bottom:8px; opacity:0.75;">🪶</div>
-            <h2 id="lang-picker-heading"
-                style="color:var(--accent-gold); margin:0 0 4px; font-size:1rem; letter-spacing:3px; text-transform:uppercase;">
-                Scriptorium</h2>
-            <div id="lang-picker-sub"
-                style="font-size:0.68rem; color:var(--ink-secondary); margin-bottom:22px; font-style:italic; letter-spacing:1px;">
-                Léta Páně 1465 · Město Olomouc</div>
-            <div id="lang-picker-prompt"
-                style="font-size:0.82rem; color:var(--ink-primary); margin-bottom:20px; font-family:'Crimson Text', serif; opacity:0.85;">
-                Vyber jazyk / Choose thy tongue</div>
-            <div style="display:flex; gap:12px; justify-content:center;">
-                <button onclick="UI.pickLanguage('cs')"
-                    style="flex:1; padding:13px 8px; background:transparent; color:var(--ink-primary); border:1px solid var(--accent-gold); font-family:'Cinzel Decorative'; font-size:0.72rem; cursor:pointer; border-radius:2px; letter-spacing:1px; transition: background 0.2s;">🇨🇿
-                    Česky</button>
-                <button onclick="UI.pickLanguage('en')"
-                    style="flex:1; padding:13px 8px; background:transparent; color:var(--ink-primary); border:1px solid var(--ink-secondary); font-family:'Cinzel Decorative'; font-size:0.72rem; cursor:pointer; border-radius:2px; letter-spacing:1px; opacity:0.85; transition: background 0.2s;">🏴󠁧󠁢󠁥󠁮󠁧󠁿
-                    English</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- UVÍTACÍ MODAL – první návštěva -->
-    <div id="welcome-modal"
-        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:1001; justify-content:center; align-items:center;">
-        <div
-            style="background:var(--bg-parchment); border:2px solid var(--accent-gold); padding:30px; max-width:420px; width:92%; box-shadow: 0 0 80px rgba(0,0,0,0.9); animation: fadeIn 0.6s; position:relative; z-index:1002; opacity:1;">
-            <div style="text-align:center; margin-bottom:18px;">
-                <div style="font-size:2.5rem; margin-bottom:6px; opacity:0.7;">🪵</div>
-                <h2
-                    style="color:var(--accent-gold); margin:0; font-size:1rem; letter-spacing:3px; text-transform:uppercase;">
-                    Scriptorium</h2>
-                <div
-                    style="font-size:0.7rem; color:var(--ink-secondary); margin-top:5px; font-style:italic; letter-spacing:1px;">
-                    Léta Páně 1465 · Město Olomouc</div>
-            </div>
-            <div id="welcome-text"
-                style="font-style:italic; line-height:1.9; color:var(--ink-primary); font-size:0.9rem; border-left:2px solid var(--accent-gold); padding-left:14px; margin-bottom:22px;">
-            </div>
-            <button id="welcome-btn" onclick="UI.closeWelcomeModal()"
-                style="width:100%; padding:12px; background:transparent; color:var(--ink-primary); border:1px solid var(--ink-secondary); font-family:'Cinzel Decorative'; font-size:0.8rem; cursor:pointer; border-radius:2px; letter-spacing:2px; opacity:0.8;"
-                data-i18n="welcome.btn">Vstoupit →</button>
-            <div style="text-align:center; margin-top:12px;">
-                <a href="/about.html" target="_blank"
-                    style="font-size:0.75rem; color:var(--ink-secondary); text-decoration:none; opacity:0.6; font-style:italic;"
-                    data-i18n="welcome.aboutLink">O hře &amp; Credits →</a>
-            </div>
-        </div>
-    </div>
 
     <!-- VYHASLÝ KRB MODAL – první zapálení i vracející se hráč po 3+ dnech (eventy-audit-mrd 05.09.2026, sjednocené) -->
     <div id="fireout-modal"
@@ -4284,7 +4346,8 @@
             <h3 style="margin: 20px 0 10px; color: var(--accent-gold); font-family: 'Cinzel Decorative';">📓 Release
                 Notes</h3>
 
-            <div
+            <!-- The title screen shows the first .release-block as "What's new". -->
+            <div class="release-block"
                 style="border-left: 3px solid var(--accent-gold); padding: 10px; background: rgba(197,160,89,0.12); margin: 10px 0;">
                 <strong>v7.98 "Medium Silentium" (14.12.2026)</strong>
                 <ul style="font-size: 0.9rem; margin: 5px 0; line-height: 1.6;">
@@ -4315,7 +4378,7 @@
                 </ul>
             </div>
 
-            <div
+            <div class="release-block"
                 style="border-left: 3px solid var(--accent-gold); padding: 10px; background: rgba(197,160,89,0.12); margin: 10px 0;">
                 <strong>v7.97 "Vita Communis" (03.09.2026)</strong>
                 <ul style="font-size: 0.9rem; margin: 5px 0; line-height: 1.6;">
@@ -4366,7 +4429,7 @@
                 </ul>
             </div>
 
-            <div
+            <div class="release-block"
                 style="border-left: 3px solid var(--accent-gold); padding: 10px; background: rgba(197,160,89,0.12); margin: 10px 0;">
                 <strong>v7.9 "Ferrum et Herba" (10.06.2026)</strong>
                 <ul style="font-size: 0.9rem; margin: 5px 0; line-height: 1.6;">
@@ -4390,7 +4453,7 @@
                 </ul>
             </div>
 
-            <div
+            <div class="release-block"
                 style="border-left: 3px solid var(--accent-gold); padding: 10px; background: rgba(197,160,89,0.12); margin: 10px 0;">
                 <strong>v7.8 "Lux Et Umbra" (20.04.2026)</strong>
                 <ul style="font-size: 0.9rem; margin: 5px 0; line-height: 1.6;">
@@ -4409,7 +4472,7 @@
                 </ul>
             </div>
 
-            <div
+            <div class="release-block"
                 style="border-left: 3px solid var(--accent-gold); padding: 10px; background: rgba(197,160,89,0.12); margin: 10px 0;">
                 <strong>v7.7 "Verbum Omnibus" (06.04.2026)</strong>
                 <ul style="font-size: 0.9rem; margin: 5px 0; line-height: 1.6;">
@@ -4458,6 +4521,8 @@
                 <div class="logo-container">
                     <button id="tutorial-help-btn" class="help-question-btn" onclick="UI.openAboutModal()"
                         title="Nápověda & Průvodce hrou">❓</button>
+                    <button type="button" id="intro-home-btn" class="help-question-btn" onclick="IntroScreen.reopen()"
+                        title="Úvodní obrazovka" data-i18n-title="intro.homeHint">🏠</button>
                     <svg width="28" height="28" viewBox="0 0 100 100">
                         <g transform="rotate(45 50 50)">
                             <rect x="25" y="10" width="50" height="25" fill="#c5a059" stroke="#2c241b" stroke-width="6"
@@ -5327,7 +5392,7 @@
                         oninput="Game.setMusicVolume(this.value)" style="margin-top:10px;">
                     <div style="margin-top: 6px; font-size: 0.85rem; color: var(--ink-secondary);"
                         data-i18n="settingsUI.musicVolumeDesc">
-                        Procedurálně generovaná středověká melodie
+                        Hlasitost hudby
                     </div>
                     <div id="music-track-selector"
                         style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-color); display:none; width:100%;">
@@ -5349,6 +5414,18 @@
                                 <input type="radio" name="musicTier" value="3" onchange="Game.setMusicTier(3)"
                                     style="cursor:pointer;">
                                 <span data-i18n="settingsUI.musicTier3">🎻 Ars Nova</span>
+                            </label>
+                            <label id="music-tier4-option"
+                                style="display:none; align-items:center; gap:8px; cursor:pointer;">
+                                <input type="radio" name="musicTier" value="4" onchange="Game.setMusicTier(4)"
+                                    style="cursor:pointer;">
+                                <span data-i18n="settingsUI.musicTier4">🕯️ Lumen sub terra</span>
+                            </label>
+                            <label id="music-tier5-option"
+                                style="display:none; align-items:center; gap:8px; cursor:pointer;">
+                                <input type="radio" name="musicTier" value="5" onchange="Game.setMusicTier(5)"
+                                    style="cursor:pointer;">
+                                <span data-i18n="settingsUI.musicTier5">🌑 Vox abyssi</span>
                             </label>
                         </div>
                     </div>
@@ -5574,6 +5651,16 @@
                     </div>
                     <button class="craft-btn"
                         onclick="if (window.ScrConsent) window.ScrConsent.openModal();"
+                        data-i18n="settingsUI.showBtn">Zobrazit</button>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <div class="item-icon">🏠</div>
+                    <div style="flex: 1;">
+                        <strong data-i18n="settingsUI.intro">Úvodní obrazovka</strong>
+                        <div class="text-sm" data-i18n="settingsUI.introDesc">Hudba, počasí v Olomouci a novinky</div>
+                    </div>
+                    <button class="craft-btn" onclick="IntroScreen.reopen()"
                         data-i18n="settingsUI.showBtn">Zobrazit</button>
                 </div>
 

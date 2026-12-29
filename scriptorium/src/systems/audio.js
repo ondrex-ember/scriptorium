@@ -1,5 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
 // AUDIO SYSTEM — Procedural fire sound & Music Tier System
+// Tracks IV (Lumen sub terra) and V (Vox abyssi) are composed pieces: see ComposedMusic.js.
 // ═══════════════════════════════════════════════════════════════
 // Version: 2.0 — Music Tier System (3 generative engines)
 //
@@ -757,7 +758,8 @@ class AudioSystem {
             : 0.5;
 
         // Music tier tracking
-        this.musicTier = 0; // 0 = žádná hudba, 1 = Sacral, 2 = Abyssal, 3 = ArsNova
+        this.musicTier = 0; // 0 = žádná hudba, 1 = Sacral, 2 = Abyssal, 3 = ArsNova, 4 = Lumen sub terra, 5 = Vox abyssi
+        this._knownTier = this.getUnlockedMusicTier();   // unlocked when last checked
 
         // Storage pro audio smyčky
         this.loops = {};
@@ -792,7 +794,7 @@ class AudioSystem {
 
         // Spustit generativní hudbu na správném tieru
         if (this.musicEnabled && this.musicTier === 0) {
-            const tier = this.getUnlockedMusicTier();
+            const tier = this.getStartMusicTier();
             this.switchMusicTier(tier);
         }
 
@@ -827,6 +829,26 @@ class AudioSystem {
         // Tier 1: Neuma Notation
         if (techs.includes('tech_neuma_notation')) return 1;
         return 0;
+    }
+
+    // The tier to play. Tracks IV and V (with Schola Cantorum) are chosen by hand only and the
+    // choice is kept; otherwise the highest unlocked of I–III, as before. Reads GameState only.
+    getStartMusicTier() {
+        if (typeof GameState === 'undefined') return 0;
+        const chosen = GameState.settings && GameState.settings.musicTier;
+        const composed = (GameState.researchedTechs || []).includes('tech_schola_cantorum');
+        if ((chosen === 4 || chosen === 5) && composed) return chosen;
+        return this.getUnlockedMusicTier();
+    }
+
+    // The title screen has its own player: the game's music waits until the player enters.
+    _titleOpen() {
+        return typeof IntroScreen !== 'undefined' && IntroScreen._open;
+    }
+
+    // tier: the track that was playing before the title screen was reopened.
+    resumeGameMusic(tier) {
+        if (this.musicEnabled) this.switchMusicTier(tier || this.getStartMusicTier());
     }
 
     switchMusicTier(tier) {
@@ -865,13 +887,15 @@ class AudioSystem {
 
         // 5. Spustit nový engine po krátkém fade-in
         setTimeout(() => {
-            if (this._switchId !== thisSwitchId) return;
+            if (this._switchId !== thisSwitchId || this._titleOpen()) return;
             if (tier === 1) {
                 this.music = new SacralCathedralGenerative(this.audioContext, this.musicGain);
             } else if (tier === 2) {
                 this.music = new AbyssalKeepGenerative(this.audioContext, this.musicGain);
             } else if (tier === 3) {
                 this.music = new ArsNovaGenerative(this.audioContext, this.musicGain);
+            } else if (tier === 4 || tier === 5) {
+                this.music = ComposedMusic.create(this.audioContext, this.musicGain, tier === 4 ? 'lumen' : 'abyssi');
             }
             this.musicTier = tier;
             if (this.music && this.musicEnabled) {
@@ -881,14 +905,15 @@ class AudioSystem {
         }, 800);
     }
 
-    // Zavolat po každém researchi — zkontroluje jestli se tier změnil
+    // Call after research. Switches only when a higher tier has just been unlocked, so that unrelated
+    // research does not replace a track chosen by hand; IV and V are never replaced.
     checkMusicTierUpgrade() {
-        if (!this.musicEnabled) return;
-        const newTier = this.getUnlockedMusicTier();
-        if (newTier > this.musicTier) {
-            console.log(`🎵 Music tier upgrade: ${this.musicTier} → ${newTier}`);
-            this.switchMusicTier(newTier);
-        }
+        const unlocked = this.getUnlockedMusicTier();
+        const isNew = unlocked > this._knownTier;
+        this._knownTier = unlocked;
+        if (!isNew || !this.musicEnabled || this.musicTier >= 4) return;
+        console.log(`🎵 Music tier upgrade: ${this.musicTier} → ${unlocked}`);
+        this.switchMusicTier(unlocked);
     }
 
     // Varhany v Templu (endgame-branches-reference.md, Fabrica furnishing) — hráč
@@ -1014,7 +1039,7 @@ class AudioSystem {
         }
 
         if (enabled) {
-            const tier = this.getUnlockedMusicTier();
+            const tier = this.getStartMusicTier();
             this.switchMusicTier(tier);
         } else {
             this.musicGain.gain.setTargetAtTime(0, this.audioContext.currentTime, 1.0);

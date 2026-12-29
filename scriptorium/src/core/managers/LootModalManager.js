@@ -27,7 +27,7 @@ const LootModalManager = {
         Analytics.fireplaceIgnited(isFirstTime);
         Game.save(); Game.checkEnvironment();
         // The very first lighting opens the game: what waited for it comes now
-        // (before the welcome window is closed, closeWelcomeModal calls the reward itself).
+        // (before a new player has entered, UI.enterFirstVisit calls the reward itself).
         if (wasForcedDark && !GameState.flags.firstVisit) {
             setTimeout(() => {
                 Game.checkDailyReward();

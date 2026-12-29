@@ -7,7 +7,7 @@ const ConsentManager = {
     STORAGE_KEY: 'scriptorium_consent',
 
     init: function() {
-        // Nezobrazovat lištu pokud ještě nebyl zvolen jazyk - afterLangPicked() to udělá
+        // Nezobrazovat lištu pokud ještě nebyl zvolen jazyk (potvrzuje se vstupem z úvodní obrazovky)
         if (!GameState.settings.langChosen) return;
         this.showBarIfNeeded();
     },
@@ -17,15 +17,9 @@ const ConsentManager = {
         if (!window.ScrConsent.decided()) window.ScrConsent.openBar();
     },
 
-    // Po rozhodnutí (lišta i modal) - intro modal jen pro nového hráče
+    // After a decision (bar or window): only a new player continues to the hearth.
     _afterDecision: function() {
-        if (GameState.flags && GameState.flags.firstVisit) {
-            setTimeout(() => {
-                UI.showWelcomeModal();
-                GameState.flags.firstVisit = false;
-                Game.save();
-            }, 400);
-        }
+        UI.enterFirstVisit();
     }
 };
 if (window.ScrConsent) {

@@ -163,17 +163,23 @@ const UI = {
             const trackSelector = document.getElementById('music-track-selector');
             const tier2Option = document.getElementById('music-tier2-option');
             const tier3Option = document.getElementById('music-tier3-option');
+            const tier4Option = document.getElementById('music-tier4-option');
+            const tier5Option = document.getElementById('music-tier5-option');
 
             if (trackSelector) {
-                // Zobrazit selector pokud jsou odemčeny 2+ tiery
-                const multiTier = (tier1 && tier2) || (tier1 && tier3) || (tier2 && tier3);
+                // Zobrazit selector pokud jsou odemčeny 2+ skladby (tier 2 přináší i IV a V)
+                const multiTier = tier2 || (tier1 && tier3);
                 trackSelector.style.display = multiTier ? 'block' : 'none';
             }
             if (tier2Option) tier2Option.style.display = tier2 ? 'flex' : 'none';
             if (tier3Option) tier3Option.style.display = tier3 ? 'flex' : 'none';
+            // IV (Lumen sub terra) and V (Vox abyssi) unlock together with II
+            if (tier4Option) tier4Option.style.display = tier2 ? 'flex' : 'none';
+            if (tier5Option) tier5Option.style.display = tier2 ? 'flex' : 'none';
 
             // Nastavit aktuálně vybraný radio button
-            const currentTier = (typeof audioSys !== 'undefined' && audioSys !== null) ? audioSys.musicTier : (GameState.settings?.musicTier || 1);
+            const currentTier = (typeof audioSys !== 'undefined' && audioSys !== null && audioSys.musicTier)
+                || AudioSystem.prototype.getStartMusicTier() || 1;
             const tierRadio = document.querySelector(`input[name="musicTier"][value="${currentTier}"]`);
             if (tierRadio) tierRadio.checked = true;
 
@@ -3815,63 +3821,11 @@ const UI = {
         document.body.appendChild(modal);
     },
 
-    showLangPicker: function () {
-        const modal = document.getElementById('lang-picker-modal');
-        if (modal) modal.style.display = 'flex';
-    },
-
-    pickLanguage: function (lang) {
-        // 1. Zavřít lang picker
-        const picker = document.getElementById('lang-picker-modal');
-        if (picker) picker.style.display = 'none';
-
-        // 2. Uložit volbu
-        GameState.settings.language = lang;
-        GameState.settings.langChosen = true;
-
-        // 2b. Jazyk je teď definitivní — bezpečné spustit CHRONICON fetch
-        if (typeof ChroniconSystem !== 'undefined') {
-            ChroniconSystem.init();
-        }
-
-        // 3. Aplikovat překlad na UI
-        LangSystem.apply(lang);
-        this._hashActions = null; // invalidate scavenge cache — force re-render in new lang
-        if (document.getElementById('workspace-actions')) this.renderAll();
-
-        // 5. Uložit + pokračovat v chain
+    // New player, after the title screen and the consent bar: the hearth, then what waits for it.
+    enterFirstVisit: function () {
+        if (!GameState.flags.firstVisit) return;
+        GameState.flags.firstVisit = false;
         Game.save();
-        this.afterLangPicked();
-    },
-
-    afterLangPicked: function () {
-        // Pokračuje chain: consent (pokud třeba) → welcome modal
-        if (window.ScrConsent && !window.ScrConsent.decided()) {
-            // Zobraz lištu souhlasu; _afterDecision() zobrazí welcome modal po rozhodnutí
-            window.ScrConsent.openBar();
-        } else {
-            // Souhlas byl rozhodnut dříve - jdi rovnou na welcome
-            setTimeout(() => {
-                this.showWelcomeModal();
-                GameState.flags.firstVisit = false;
-                Game.save();
-            }, 400);
-        }
-    },
-
-    showWelcomeModal: function () {
-        const L = STRINGS[GameState.settings.language || 'cs'];
-        const el = document.getElementById('welcome-text');
-        if (el) el.innerHTML = L.welcome.text;
-        const btn = document.getElementById('welcome-btn');
-        if (btn) btn.textContent = L.welcome.btn;
-        const modal = document.getElementById('welcome-modal');
-        if (modal) modal.style.display = 'flex';
-    },
-
-    closeWelcomeModal: function () {
-        const modal = document.getElementById('welcome-modal');
-        if (modal) modal.style.display = 'none';
         Analytics.welcomeModalClosed();
         // The player may have kindled the hearth before answering the consent bar
         if (!GameState.flags.fireplaceLit) setTimeout(() => UI.showFireoutModal(0, true), 400);
@@ -3901,6 +3855,7 @@ const UI = {
             if (textEl) textEl.innerHTML = fo.welcomeTexts[Math.floor(Math.random() * fo.welcomeTexts.length)];
             if (daysEl) daysEl.style.display = 'none';
         } else {
+            GameState.flags.fireoutDue = 0;   // the return notice is on screen now
             const days = Math.floor(daysSince);
             let dayWord;
             if (lang === 'cs') {
