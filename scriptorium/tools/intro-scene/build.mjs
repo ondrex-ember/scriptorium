@@ -19,7 +19,9 @@ const esbuild = createRequire(path.join(subterra, 'package.json'))('esbuild');
 let commit = 'unknown';
 try { commit = execFileSync('git', ['-C', subterra, 'rev-parse', '--short', 'HEAD']).toString().trim(); } catch { }
 
-// The one deviation from Subterra: on portrait phones the art is pushed further left (cross and corridor).
+// Deviations from Subterra: its own title art (a lectern with an open codex instead of the chest), a self-turning leaf,
+// and on portrait phones the art is pushed further left (cross and corridor).
+const TITLE_ART = 'title-key-art-lectern.webp'; // local art in public/intro, not copied from Subterra
 const FOCAL_PATCH = [
     '{ fx: 0.79, fy: 0.46 } : { fx: 0.76, fy: 0.42 }',
     '{ fx: 0.97, fy: 0.46 } : { fx: 0.97, fy: 0.42 }'
@@ -28,6 +30,7 @@ const FOCAL_PATCH = [
 const scriptoriumScene = {
     name: 'scriptorium-scene',
     setup(build) {
+        build.onResolve({ filter: /^scriptorium-page-turn$/ }, () => ({ path: path.join(here, 'page-turn-overlay.js') }));
         build.onResolve({ filter: /^react$/ }, () => ({ path: path.join(here, 'react-shim.js') }));
         build.onResolve({ filter: /^subterra\// }, args => {
             const base = path.join(source, args.path.slice('subterra/'.length));
@@ -37,6 +40,10 @@ const scriptoriumScene = {
         build.onResolve({ filter: /\.(png|jpg)$/ }, args => ({ path: path.resolve(args.resolveDir, args.path), namespace: 'asset' }));
         build.onLoad({ filter: /.*/, namespace: 'asset' }, args => {
             const name = path.basename(args.path);
+            if (name === 'title-key-art.jpg') {
+                if (!fs.existsSync(path.join(introDir, TITLE_ART))) throw new Error('Missing Scriptorium title art: ' + TITLE_ART);
+                return { contents: `export default '/intro/${TITLE_ART}';`, loader: 'js' };
+            }
             const folder = name.startsWith('cat-') ? 'fauna/' : '';
             fs.mkdirSync(path.join(introDir, folder), { recursive: true });
             fs.copyFileSync(args.path, path.join(introDir, folder, name));
@@ -45,7 +52,16 @@ const scriptoriumScene = {
         build.onLoad({ filter: /TitleTorchBackdrop\.tsx$/ }, args => {
             const code = fs.readFileSync(args.path, 'utf8');
             if (!code.includes(FOCAL_PATCH[0])) throw new Error('coverFocal() changed in Subterra - update FOCAL_PATCH');
-            return { contents: code.replace(FOCAL_PATCH[0], FOCAL_PATCH[1]), loader: 'tsx' };
+            const init = 'img.src = titleBg;';
+            const draw = '// Warm wall torch bounce on masonry & chest';
+            if (code.split(init).length !== 2 || code.split(draw).length !== 2) {
+                throw new Error('TitleTorchBackdrop changed in Subterra - update the page turn hook');
+            }
+            const patched = "import { createPageTurnOverlay } from 'scriptorium-page-turn';\n"
+                + code.replace(FOCAL_PATCH[0], FOCAL_PATCH[1])
+                    .replace(init, init + '\n    const pageTurn = createPageTurnOverlay();')
+                    .replace(draw, 'if (darkPlate && dayPlate) pageTurn.draw(ctx, drawX, drawY, drawW, drawH, dt, atmoRef.current);\n      ' + draw);
+            return { contents: patched, loader: 'tsx' };
         });
     }
 };
