@@ -95,7 +95,7 @@ const AbbotSystem = {
             motto_en_gloss: 'Justice with mercy',
             note_cs: 'Mírný soudce. Kacířské myšlenky ho zraní méně než Bernarda — ale hospodářské spory ho tíží víc.',
             note_en: 'A gentle judge. Heretical thoughts wound him less than they wound Bernard — but economic disputes weigh on him more.',
-            portraitUrl: null, // ← sem cesta, až Bouvarde dodá obrázek
+            portraitUrl: '/portraits/abbot-pribik.webp',
             traits: [
                 { id: 'mirny_soudce', name_cs: 'Mírný soudce', name_en: 'Gentle Judge',
                   desc_cs: 'Kacířské myšlenky ho zraní méně než Bernarda.',
@@ -113,7 +113,7 @@ const AbbotSystem = {
             motto_en_gloss: 'Wisdom is a treasure',
             note_cs: 'Učenec. Nakloněn skriptoriu a knihovně nad hospodářstvím.',
             note_en: 'A scholar. Favours the scriptorium and library over the estate.',
-            portraitUrl: null, // ← sem cesta, až Bouvarde dodá obrázek
+            portraitUrl: '/portraits/abbot-metodej.webp',
             traits: [
                 { id: 'ucenec', name_cs: 'Učenec', name_en: 'Scholar',
                   desc_cs: 'Nakloněn skriptoriu a knihovně nad hospodářstvím.',
@@ -128,7 +128,7 @@ const AbbotSystem = {
             motto_en_gloss: 'Humility before all',
             note_cs: 'Pokorný. Skromný, hluboce zbožný — celoživotní tichá služba, dává přednost modlitbě před okázalostí úřadu.',
             note_en: 'Humble. Modest, deeply devout — a lifetime of quiet service, prefers prayer to the pomp of office.',
-            portraitUrl: null, // ← sem cesta, až Bouvarde dodá obrázek
+            portraitUrl: '/portraits/abbot-zacharias.webp',
             traits: [
                 { id: 'pokorny', name_cs: 'Pokorný', name_en: 'Humble',
                   desc_cs: 'Skromný, hluboce zbožný — dává přednost tichu modlitby před okázalostí úřadu.',
@@ -143,7 +143,7 @@ const AbbotSystem = {
             motto_en_gloss: 'Care of things, care of souls',
             note_cs: 'Zkušený hospodář. Léta vedl hospodářství kláštera — hospodářské spory ho nerozhoupou tak snadno jako jiné.',
             note_en: "A seasoned steward. Ran the monastery's estate for years — economic disputes rattle him less easily than others.",
-            portraitUrl: null, // ← sem cesta, až Bouvarde dodá obrázek
+            portraitUrl: '/portraits/abbot-bohuslav.webp',
             // The only abbot who replaces Augustin as Prior (decision R-4, 24.12.2026).
             ownPrior: { name: 'Dětřich', portraitUrl: null },
             traits: [
