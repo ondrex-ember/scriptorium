@@ -120,21 +120,27 @@ const IntroTales = {
     },
 
     // Free room right of the title column. The middle of the right side stays clear for the cross.
+    // Screens larger than a phone also keep free the left 37 % of the width and the top right
+    // corner (right quarter, upper 30 % of the height).
     _beside: function (screen) {
         const rect = selector => screen.querySelector(selector).getBoundingClientRect();
-        const left = rect('.intro-lockup').right + 20;
+        const large = window.matchMedia('(min-width: 681px) and (min-height: 521px)').matches;
+        const left = Math.max(rect('.intro-lockup').right + 20, large ? window.innerWidth * .37 : 0);
         const right = rect('.intro-header').right;
         const top = rect('.intro-header').bottom + 14;
         const bottom = rect('.intro-footer').top - 14;
         const w = right - left, h = bottom - top, fromBottom = window.innerHeight - bottom;
         if (w < 220 || h < 130) return null;
-        if (w >= 580 && h >= 420) {
-            const width = Math.min(350, (w - 40) / 2);
-            return [
-                { x: left, width: width, top: top + h * .1, maxH: h * .44, tilt: -1.2 },
-                { x: right - width, width: width, top: top, maxH: h * .36, tilt: 1 },
-                { x: left + Math.min(w - width, w * .22), width: width, bottom: fromBottom, maxH: h * .4, tilt: -.5 },
-            ];
+        if (large) {
+            const two = w >= 580, vh = window.innerHeight;
+            const width = Math.min(350, two ? (w - 40) / 2 : w);
+            const x = right - width;
+            // On the right: under the corner and above the window with the cross, then below its candles.
+            const under = Math.max(top, vh * .3), low = bottom - vh * .67;
+            const slots = [{ x: x, width: width, top: under, maxH: Math.max(105, vh * .45 - under), tilt: 1 }];
+            if (two) slots.unshift({ x: left, width: width, top: top + h * .1, maxH: h * .44, tilt: -1.2 });
+            if (low >= 105) slots.push({ x: x, width: width, bottom: fromBottom, maxH: low, tilt: -.5 });
+            return slots;
         }
         const width = Math.min(350, w);
         if (h >= 360) {
