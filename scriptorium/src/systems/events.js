@@ -127,10 +127,12 @@ const EventsSystem = {
             textKey: 'events.discovered_old_vaults.text',
             trigger: () => {
                 if (typeof CellariumSystem === 'undefined' || !CellariumSystem.hasCellarium()) return false;
-                const storages = ['almarium','cella','cella_fermentaria','cellarium_vini','fabrica','fodina','fornax_ferraria','foudres','horreum','humno','prelum','prelum_olei','sulci','uvarium'];
+                // Fodina is an abbot's permission, not a building; the Fornax cannot stand without it.
+                const storages = ['almarium','cella','cella_fermentaria','cellarium_vini','fabrica','fornax_ferraria','foudres','horreum','humno','prelum','prelum_olei','sulci','uvarium'];
                 const allBuilt = storages.every(id => GameState.storage && GameState.storage[id] && GameState.storage[id].built);
                 if (!allBuilt) return false;
                 if (GameState.oldCellarsFound) return false;
+                if (GameState.researchedTechs && GameState.researchedTechs.includes('tech_conventual_spaces')) return false; // already open by research
                 return Math.random() < 0.02;
             },
             choices: [
