@@ -77,6 +77,13 @@ const FarmyardSystem = {
         return this.COLUMBARIUM_CAPACITY_BY_LEVEL[tier] || 20;
     },
 
+    // Dung of one cleaning; the larger dovecote (Columbaria Interna) doubles the ceiling.
+    columbariumDungYield: function () {
+        const c = GameState.columbarium;
+        const cap = (c.capacityTier || 1) >= 2 ? 6 : 3;
+        return Math.max(1, Math.min(cap, Math.ceil((c.count || 0) / 2)));
+    },
+
     // Mood thresholds → produkční multiplikátor
     MOOD_MULT: function (mood) {
         if (mood >= 70) return 1.0;
@@ -487,7 +494,7 @@ const FarmyardSystem = {
 
         // Generovat hnůj: stejný vzorec jako cleanPen, 1–3 ks dle počtu ptáků
         // MRD Columbarium II — specificky pigeon_dung (guáno), ne obecný manure
-        const n = Math.max(1, Math.min(3, Math.ceil(c.count / 2)));
+        const n = this.columbariumDungYield();
         const inv = GameState.inventory;
         inv['pigeon_dung'] = (inv['pigeon_dung'] || 0) + n;
 
@@ -539,7 +546,7 @@ const FarmyardSystem = {
 
         if (now - (c.lastCleanMs || 0) >= this.DAY_MS) {
             c.lastCleanMs = now;
-            out.dung = Math.max(1, Math.min(3, Math.ceil(c.count / 2))); // same formula as cleanColumbarium
+            out.dung = this.columbariumDungYield(); // same formula as cleanColumbarium
             GameState.inventory['pigeon_dung'] = (GameState.inventory['pigeon_dung'] || 0) + out.dung;
         }
 

@@ -85,7 +85,13 @@ const ScavengeManager = {
     // stejné volání, jen P se sezónně přeškáluje. Ořezáno na 0.95, ať
     // žádná kombinace nedá jistotu.
     _seasonRoll: function (itemId, baseP) {
-        return Math.random() < Math.min(baseP * this._seasonMult(itemId), 0.95);
+        return Math.random() < Math.min(baseP * this._seasonMult(itemId) * this._herbalistMult(itemId), 0.95);
+    },
+
+    // tech_herbalism_2: half again the chance of the rarer healing herbs, wherever they are gathered.
+    HERBALIST_HERBS: ['sage', 'fennel', 'wormwood', 'yarrow', 'hyssop', 'comfrey', 'juniper', 'rosemary', 'thyme'],
+    _herbalistMult: function (itemId) {
+        return this.HERBALIST_HERBS.includes(itemId) && (GameState.researchedTechs || []).includes('tech_herbalism_2') ? 1.5 : 1;
     },
 
     // Vážený výběr z primárního poolu (dřív pevný r<X řetězec). `pool`:

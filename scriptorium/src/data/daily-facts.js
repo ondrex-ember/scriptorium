@@ -148,8 +148,8 @@ const DailyFactsDB = [
         en: "Medieval apothecaries used digitalis (foxglove) for the heart. Still used today."
     },
     {
-        cs: "Kláštery uchovávaly semena 50+ let v medu. První genová banka.",
-        en: "Monasteries preserved seeds for 50+ years in honey. The first seed bank."
+        cs: "Columella v 1. století věnoval část dvanácté knihy svého spisu o hospodářství tomu, jak potraviny nakládat, sušit a solit.",
+        en: "In the 1st century Columella gave part of the twelfth book of his work on husbandry to pickling, drying and salting food."
     },
     {
         cs: "Klášter v Břevnově (993) je nejstarší mužský klášter v Čechách. Založil ho sv. Vojtěch s Boleslavem II.",

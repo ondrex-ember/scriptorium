@@ -705,6 +705,17 @@ const DecaySystem = {
         return (typeof IceCellarSystem !== 'undefined' && IceCellarSystem.coverage) ? IceCellarSystem.coverage() : 0;
     },
 
+    // tech_preservation: prepared food, bread, cheese, eggs and drinks spoil at half the rate. Raw things that carry type 'food'
+    // are left out: salt, smoke and cold are for them, and must has to spoil at its own pace (it can teach tech_fermentum).
+    // Called by dailyTick AND effectiveRate, so the shown rate is the real one.
+    PRESERVATION_MULT: 0.5,
+    PRESERVATION_RAW: ['berries', 'mushroom', 'mustum', 'vyza_maso', 'grapes_baco', 'grapes_belina', 'grapes_frankovka', 'grapes_klevner', 'grapes_modry_janek', 'grapes_tramin'],
+    preservationMult: function(id) {
+        if (!(GameState.researchedTechs || []).includes('tech_preservation')) return 1;
+        const item = ItemsDB[id];
+        return item && item.type === 'food' && !this.PRESERVATION_RAW.includes(id) ? this.PRESERVATION_MULT : 1;
+    },
+
     // Redukce dle nejlepšího postaveného skladu
     storageReduction: function() {
         const s = GameState.storage || {};
@@ -815,7 +826,7 @@ const DecaySystem = {
             if (def.flies) rate *= fMult;
             // Ice pit (I1): the chilled share pays base x tier multiplier, the rest the usual rate.
             if (iceCov > 0 && IceCellarSystem.isEligible(id)) rate = (1 - iceCov) * rate + iceCov * IceCellarSystem.coveredRate(def, oMult, cMult);
-            rate = Math.min(0.9, rate);
+            rate = Math.min(0.9, rate * this.preservationMult(id));
 
             const exact = count * rate;
             let lost = Math.floor(exact);
@@ -921,7 +932,7 @@ const DecaySystem = {
             // Ice pit (I1) — same formula as dailyTick, so the UI never lies.
             const iceCov = this._iceCoverage();
             if (iceCov > 0 && IceCellarSystem.isEligible(id)) rate = (1 - iceCov) * rate + iceCov * IceCellarSystem.coveredRate(def, oMult, cMult);
-            return Math.min(0.9, rate);
+            return Math.min(0.9, rate * this.preservationMult(id));
         }
         const durableDef = this.DURABLE_DECAY_RATES[id];
         if (durableDef) {

@@ -1627,6 +1627,8 @@ const STRINGS_cs = {
         sellPrompt: 'Vyber množství a prodej:',
         nothingToSell: 'Nic k prodeji.',
         closed: 'Nyní zavřeno.',
+        tavernDebtUntil: 'zavřeno do {when}',
+        tavernDebtWhy: 'Benedikt odjel do Brna vyřídit dluh u sládka.',
         lockedMsg: 'Odemkni <strong>Cellarium — Řád Sklepa</strong> pro přístup k Benediktovi.',
         lockedMsgPre: 'Odemkni <strong>Commercium — Stezky Kupců</strong> pro první kontakt s kupci.',
         numLocked: 'Benedikt vítá tvou návštěvu, ale obchod zatím stojí. Odemkni <strong>Numismatica — Věda o Groších</strong> pro plný přístup.',
@@ -1895,6 +1897,7 @@ const STRINGS_cs = {
         discarded: 'Zahozeno: {qty}× {item}',
         trapBroken: 'Pastička se rozbila ({n}×).',
         lastLosses: 'Včerejší ztráty',
+        preservedNote: 'konzervace −{pct} %',
         miceNone: 'V klášteře je ticho. Myši zásoby neohrožují.',
         miceFew: 'V noci je za zdmi slyšet slabý šramot. Zrní mírně ubývá.',
         miceSome: 'U sýpky byly vidět myši. Zrní, chléb a sýr se kazí rychleji.',
@@ -2811,6 +2814,7 @@ const STRINGS_cs = {
             title: 'První máj',
             text: 'Mladíci celou noc stavěli máj před vesnicí. Dívky věnčí dobytek. Zahrada jako by sama věděla — vše roste rychleji, včely létají dál než jindy.',
             notify: '🌿 Máj přišel. Zahrada se probouzí.',
+            notify_beds: '🌿 Máj přišel. Zahrada se probouzí a vše, co roste, poskočilo o čtvrtinu své doby růstu (záhonů: {n}).',
         },
         cal_midsummer: {
             title: 'Noc svatého Jana',
@@ -2822,7 +2826,7 @@ const STRINGS_cs = {
             work_btn: 'Zůstat ve skriptoriu a pracovat',
             work_desc: 'Jasná noc znamená méně svíček. Dobrý čas na práci.',
             work_notif: '🌙 Jasná noc. Svíčky téměř nepotřeba.',
-            work_res: 'Pracoval jsi při přirozeném světle. Svíčky ušetřeny, rukopisy pokračují.',
+            work_res: 'Pracoval jsi při přirozeném světle a rukopisy pokračují. Ušetřil jsi 2 svíčky.',
         },
         cal_all_souls: {
             title: 'Dušičky',
@@ -3025,7 +3029,7 @@ const STRINGS_cs = {
         },
         cellarium_benedikt_debt: {
             title: 'Benedikt potřebuje pomoc',
-            text: 'Hospodský Benedikt z Litomyšle přišel osobně. Dluží groše sládkovi z Brna. Hospoda bude zavřena týden, pokud nepomůžete.',
+            text: 'Hospodský Benedikt z Litomyšle přišel osobně. Dluží groše sládkovi z Brna. Hospoda bude den zavřená, pokud nepomůžete.',
             lend_btn: 'Půjčit 30 grošů',
             lend_desc: 'Benedikt je dobrý přítel kláštera.',
             lend_notif: '🍺 Benedikt s úlevou odešel. "Nikdy nezapomenu."',
@@ -3034,8 +3038,8 @@ const STRINGS_cs = {
             lend_res_poor: 'Měšec je příliš lehký i na pomoc příteli. Benedikt smutně přikývl a odešel.',
             decline_btn: 'Odmítnout',
             decline_desc: 'Klášter není banka.',
-            decline_notif: '🍺 Benedikt pochopil. Hospoda zítra zavřena.',
-            decline_res: 'Benedikt pokrčil rameny — nebylo to poprvé, co si musel poradit sám. Hospoda zůstane zítra zavřená.',
+            decline_notif: '🍺 Benedikt pochopil. Hospoda je na den zavřená.',
+            decline_res: 'Benedikt pokrčil rameny — nebylo to poprvé, co si musel poradit sám. Hospoda zůstane den zavřená.',
         },
         cellarium_counterfeit: {
             title: 'Falešné groše',

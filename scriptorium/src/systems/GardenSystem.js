@@ -1207,6 +1207,19 @@ const GardenSystem = {
         return plot.cropType === 'herb' && !plot.indoor && Game._getApiarySeason() === 'winter';
     },
     markSown: function(plot) { plot.cold = this._sownInCold(plot); },
+    // May Day: every growing bed moves on by a share of its own growing time. Returns how many beds moved.
+    hastenBeds: function(share) {
+        const speed = CONFIG.GROWTH_SPEED * (GameState.researchedTechs.includes('tech_advanced_farming') ? 2 : 1);
+        let moved = 0;
+        GameState.garden.forEach(plot => {
+            if (plot.state !== 2 || !plot.plantedAt) return;
+            const needed = this.bedGrowHours(plot) * 3600000 / speed;
+            if (Date.now() >= plot.plantedAt + needed) return;
+            plot.plantedAt -= needed * share;
+            moved++;
+        });
+        return moved;
+    },
     bedGrowHours: function(plot) {
         return this.getGrowHours(plot.crop) * (plot.cold ? this.WINTER_HERB_MULT : 1);
     },

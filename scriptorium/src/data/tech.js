@@ -40,7 +40,7 @@ const TechTree = [
   { id: "tech_garden_expand_2", name: "Větší Zahrada", name_en: "Larger Garden", cost: 7, desc: "Klášterní zahrada v Břevnově měla přes 200 druhů rostlin. Odemkne: 6 políček.", desc_en: "The Břevnov monastery garden held over 200 plant species. Unlocks: 6 plots.", unlocks: [], requires: ["tech_garden_expand"] },
   { id: "tech_piscina", name: "De Piscibus", name_en: "De Piscibus", cost: 8, desc: "Středověké kláštery chovaly kapry v rybníce pro dny půstu. Odemkne: Rybník (Piscina).", desc_en: "Medieval monasteries raised carp in ponds for fast days. Unlocks: Pond (Piscina).", unlocks: [], requires: ["tech_garden_expand"] },
   { id: "tech_piscina_administratio", name: "Piscina — Přehled Hejna", name_en: "Piscina — Overview of the Shoal", cost: 45, desc: "Kapr od štiky, mladý od dospělého — bez pořádku v evidenci splyne hejno v beztvarou masu. Cellarius navrhuje totéž, co pro dílny: jeden přehled místo dohadování od oka. Odemyká: druhovou evidenci, chov štiky, a možnost ulovit konkrétní kus podle druhu.", desc_en: "Carp from pike, young from grown — without order in the ledger the shoal blurs into a shapeless mass. The cellarer proposes the same as for the workshops: one overview instead of guessing by eye. Unlocks: species tracking, pike husbandry, and the ability to catch a specific fish by species.", unlocks: [], requires: ["tech_piscina"] },
-  { id: "tech_piscina_expansio", name: "Piscina — Vyzí tah", name_en: "Piscina — The Sturgeon Run", cost: 60, desc: "Na jaře táhnou od moře obří vyzy vzhůru po řece k výtěru — kdysi až k samotné Olomouci. Zátaras na řece z nich vyloví jednu jedinou, živou, do sádek — čeká, dokud nepřijde chvíle ji zpracovat. Odemyká: jarní tah vyz, vyzí maso, jikry a klih.", desc_en: "In spring, great sturgeon run upriver from the sea to spawn — once as far as Olomouc itself. A weir on the river catches one, alive, into the holding tank — it waits until the time comes to process it. Unlocks: the spring sturgeon run, sturgeon meat, roe, and isinglass.", unlocks: [], requires: ["tech_piscina_administratio"] },
+  { id: "tech_piscina_expansio", name: "Piscina — Vyzí tah", name_en: "Piscina — The Sturgeon Run", cost: 60, unfinished: true, desc: "Na jaře táhnou od moře obří vyzy vzhůru po řece k výtěru — kdysi až k samotné Olomouci. Zátaras na řece z nich vyloví jednu jedinou, živou, do sádek — čeká, dokud nepřijde chvíle ji zpracovat. Odemyká: jarní tah vyz, vyzí maso, jikry a klih.", desc_en: "In spring, great sturgeon run upriver from the sea to spawn — once as far as Olomouc itself. A weir on the river catches one, alive, into the holding tank — it waits until the time comes to process it. Unlocks: the spring sturgeon run, sturgeon meat, roe, and isinglass.", unlocks: [], requires: ["tech_piscina_administratio"] },
   { id: "tech_garden_expand_3", name: "Zahrada sv. Hildegardy", name_en: "Hildegard's Garden", cost: 10, desc: "Hildegarda z Bingenu popsala 230 rostlin ve Physica. Odemkne: 8 políček.", desc_en: "Hildegard of Bingen described 230 plants in Physica. Unlocks: 8 plots.", unlocks: [], requires: ["tech_garden_expand_2"] },
   { id: "tech_hortus_conclusus", name: "Hortus Conclusus", name_en: "Hortus Conclusus", cost: 25, desc: "Uzavřená zahrada — symbol středověké dokonalosti. Podle plánu ze Sankt Gallenu: Herbularius a Hortus jako oddělené části. Odemkne: 2 nové záhony (byliny + speciál) a možnost zasadit a vykořenit libovolnou plodinu na všech záhonech.", desc_en: "The enclosed garden — symbol of medieval perfection. Following the St Gallen plan: Herbularius and Hortus as separate sections. Unlocks: 2 new plots (herb + special) and the ability to plant and uproot any crop on all plots.", unlocks: ["cannabis_poultice"], requires: ["tech_garden_expand_3"] },
   // winter-garden-mrd-2026-12-26.md — GAME FICTION: pots overwintered in a cellar and set out in the sun by day are documented
@@ -50,7 +50,7 @@ const TechTree = [
   { id: "tech_susarna", name: "Susarna — Sušárna", name_en: "Drying Rack", cost: 15, desc: "Sušení na vzduchu a ve stínu — žádná zvláštní budova, jen čas a trpělivost. Odemkne: sušení konopí ve Foculu (24 h), základ pro budoucí sušené suroviny.", desc_en: "Air-drying in the shade — no special building, just time and patience. Unlocks: hemp drying at the Foculus (24h), foundation for future dried goods.", unlocks: ["dried_cannabis"], requires: ["tech_hortus_conclusus"] },
 
   { id: "tech_susarna_industria", name: "Susarna Industria — Průmyslová Sušárna", name_en: "Industrial Drying Shed", cost: 25, desc: "Foculus stačí na hrst konopí, ne na dubové klády. Vlastní sušárenská plocha v Pracovně — víc surovin, víc najednou, ve větším měřítku. Odemkne: Sušárna tab v Pracovně, sušení dubu na stavbu vodního mlýna.", desc_en: "The Foculus suffices for a handful of hemp, not oak logs. A dedicated drying yard in the Workshop — more materials, more at once, at scale. Unlocks: the Drying Shed tab in the Workshop, oak drying for the water mill.", unlocks: ["cannabis", "oak"], requires: ["tech_susarna"] },
-  { id: "tech_herbalism_2", name: "Pokročilé Bylinkářství", name_en: "Advanced Herbalism", cost: 4, desc: "Odemkne: Nové byliny", desc_en: "Unlocks: New herbs", unlocks: [] },
+  { id: "tech_herbalism_2", name: "Pokročilé Bylinkářství", name_en: "Advanced Herbalism", cost: 4, desc: "Bylina roste na svém místě a ve svůj čas — kdo obojí zná, nevrací se s prázdnou. Odemkne: o polovinu vyšší šanci najít při sběru šalvěj, fenykl, pelyněk, řebříček, yzop, kostival, jalovec, rozmarýn a tymián.", desc_en: "Every herb has its place and its season — he who knows both does not come home empty-handed. Unlocks: half again the chance of finding sage, fennel, wormwood, yarrow, hyssop, comfrey, juniper, rosemary and thyme when gathering.", unlocks: [] },
   { id: "tech_composting", name: "Kompostování", name_en: "Composting", cost: 3, desc: "Odemkne: Kompost", desc_en: "Unlocks: Compost", unlocks: ["compost"] },
 
   // TIER 3 - alchemy
@@ -69,7 +69,7 @@ const TechTree = [
   { id: "tech_ars_recreationis", name: "Ars Recreationis", name_en: "Ars Recreationis", cost: 30, desc: "Statuta o pouštění žilou a tridenním zotavení bratří (Melčké zvyklosti) — únava se odbourává rychleji, jak triduum po minuci učí.", desc_en: "Statutes on bloodletting and the brethren's three-day recovery (Melk customs) — fatigue recovers faster, as the triduum after bloodletting teaches.", unlocks: [], requires: ["tech_monastery_wisdom"], requiresBook: "liber_de_recreatione" },
   { id: "tech_czech_herbs", name: "České Bylinkářství", name_en: "Bohemian Herbalism", cost: 8, desc: "Měsíček, třezalka, dobromysl — české léčivé byliny od 12. století.", desc_en: "Calendula, St. John's Wort, marjoram — Bohemian healing herbs since the 12th century.", unlocks: [], requires: ["tech_alchemy_2"] },
   { id: "tech_advanced_farming", name: "Pokročilé Farmaření", name_en: "Advanced Farming", cost: 9, desc: "Klášterní zahrady na Strahově pěstovaly 500 druhů rostlin. +50% rychlejší růst!", desc_en: "The Strahov monastery gardens cultivated 500 plant species. +50% faster growth!", unlocks: [], requires: ["tech_garden_expand"] },
-  { id: "tech_preservation", name: "Konzervace Potravin", name_en: "Food Preservation", cost: 7, desc: "Kláštery uchovávaly semena v medu 50+ let. Jídlo vydrží 2x déle!", desc_en: "Monasteries stored seeds in honey for 50+ years. Food lasts twice as long!", unlocks: [], requires: ["tech_cooking_2"] },
+  { id: "tech_preservation", name: "Konzervace Potravin", name_en: "Food Preservation", cost: 7, desc: "Nakládat, sušit, solit: takové rady dává Columella ve dvanácté knize svého spisu o hospodářství. Odemkne: hotová jídla, pečivo, sýry, vejce a nápoje se kazí o polovinu pomaleji. Syrovému masu, rybám, zelenině a ovoci to nepomůže.", desc_en: "Pickle, dry, salt: such is Columella's counsel in the twelfth book of his work on husbandry. Unlocks: cooked dishes, baked goods, cheese, eggs and drinks spoil at half the rate. It does nothing for raw meat, fish, vegetables or fruit.", unlocks: [], requires: ["tech_cooking_2"] },
 
   // TIER 5 - Mistrovské umění
   { id: "tech_master_alchemist", name: "Mistr Alchymista", name_en: "Master Alchemist", cost: 12, desc: "Rudolf II. shromáždil 300 alchymistů v Praze (1583). Vrchol středověké alchymie.", desc_en: "Rudolf II gathered 300 alchemists in Prague (1583). The pinnacle of medieval alchemy.", unlocks: [], requires: ["tech_alchemy_4"] },
@@ -511,8 +511,8 @@ const TechTree = [
   {
     id: "tech_malleatura", name: "Malleatura — Hamernické Řemeslo", name_en: "Malleatura — The Hammer Craft",
     cost: 45,
-    desc: "Vodní hamr buší na žhavou lupu tak dlouho, dokud struska nevyteče a nevznikne pevný ingot vyšší čistoty. Tento upgrade Fornaxu výrazně zvýší výtěžnost tavení. Odemkne: upgrade Malleatura (vyšší výtěžnost ingotů).",
-    desc_en: "The water hammer pounds the hot bloom until slag is expelled and a purer ingot remains. This upgrade to the Fornax significantly increases smelting yield. Unlocks: Malleatura upgrade (higher ingot yield).",
+    desc: "Vodní hamr buší na žhavou lupu tak dlouho, dokud struska nevyteče a nevznikne pevný ingot vyšší čistoty. Odemkne: při každém tavení rudy ve Fornaxu 50% šanci na jeden ingot navíc.",
+    desc_en: "The water hammer pounds the hot bloom until slag is expelled and a purer ingot remains. Unlocks: a 50% chance of one extra ingot at every smelting in the Fornax.",
     unlocks: ["malleatura"], requires: ["tech_fornax"]
   },
 
@@ -805,6 +805,19 @@ TechTree.push({
   unlocks: ["odvar_z_dubenek", "mast_ze_lneneho_oleje", "odvar_z_vrby"],
   requires: ["tech_infirmarium"]
 });
+// Strangers in the infirmary (dead-ends-audit-2026-12-30, item 6): ChroniconSystem asks for this tech before a sick guest can be taken in.
+// Sources: Rule of St Benedict, ch. 36 (care of the sick before all else) and ch. 53 (guests as Christ, most care for the poor and pilgrims).
+// The Rule speaks of sick brethren; opening the beds to outsiders is the game's step. Cost 12 as the sibling techs.
+TechTree.push({
+  id: "tech_infirmarium_hospitalitas",
+  name: "Hospitalitas — Cizí nemocní",
+  name_en: "Hospitalitas — Sick Strangers",
+  cost: 12,
+  desc: "Řehole sv. Benedikta staví péči o nemocné před všechno ostatní (kap. 36) a hosty velí přijímat jako Krista, nejpečlivěji chudé a poutníky (kap. 53). Infirmarium dosud sloužilo jen vlastním. Odemkne: přijímání cizích nemocných, které přivede mor nebo bída. Nemocný zabere jedno lůžko, uzdraví se za tři až šest dní a zanechá klášteru dar.",
+  desc_en: "The Rule of St Benedict sets the care of the sick before all else (ch. 36) and bids that guests be received as Christ, the poor and pilgrims with the greatest care (ch. 53). Until now the infirmary has served only our own. Unlocks: taking in sick strangers driven here by plague or poverty. The patient fills one bed, recovers in three to six days and leaves the monastery a gift.",
+  unlocks: [],
+  requires: ["tech_infirmarium"]
+});
 TechTree.push({
   id: "tech_chirurgus",
   name: "Chirurgia Magna",
@@ -845,6 +858,20 @@ TechTree.push({
   desc_en: "The Abbot lives far away and visits only occasionally. He offers a flock of pigeons for training and connection. Unlocks: the Porta building and the Bird Paper recipe — without it, the pigeon post cannot fly.",
   unlocks: ["bird_paper"],
   requires: []
+});
+// Dovecote capacity 40 (dead-ends-audit-2026-12-30, item 5): the building step has been waiting in FarmyardSystem for this tech.
+// Sources: Palladius, Opus agriculturae I.24 (a turret with smooth whitened walls, the nests shaped inside) and I.33 (pigeon dung is the
+// hottest). The book itself is opened by tech_porta. Cost 12 and the numbers are game parameters.
+TechTree.push({
+  id: "tech_columbaria_interna",
+  name: "Columbaria Interna — Vnitřní kolumbária",
+  name_en: "Columbaria Interna — Inner Nesting Niches",
+  cost: 12,
+  desc: "Palladius radí postavit holubům věžičku s hladkými, vybílenými stěnami a hnízda vytvarovat uvnitř; holubí trus má za nejprudší ze všech. Odemkne: přestavbu holubníku na Dvoře (tesaný kámen, fošny a odležené vápno). Vejde se do něj 40 holubů místo 20 a početné hejno dá až 6 kusů trusu denně místo 3.",
+  desc_en: "Palladius advises a turret with smooth, whitened walls for the pigeons, their nests shaped on the inside; pigeon dung he holds to be the hottest of all. Unlocks: rebuilding the dovecote in the Farmyard (cut stone, planks and matured lime). It then houses 40 pigeons instead of 20, and a large flock gives up to 6 pieces of dung a day instead of 3.",
+  unlocks: [],
+  requires: ["tech_porta"],
+  requiresBook: "book_palladius_columbaria"
 });
 // ── VÁPENICE (Calcaria) ──────────────────────────────────────────────────
 TechTree.push({

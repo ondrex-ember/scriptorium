@@ -193,8 +193,8 @@ const InfirmariumSystem = {
             if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('church', 2);
             if (typeof Game !== 'undefined' && Game.addKronikaEntry) {
                 Game.addKronikaEntry('important',
-                    '🩺 ' + p.name + ' opouští Infirmarium uzdraven — na cestu dostal ' + gift + ' grošů.',
-                    '🩺 ' + p.name + ' leaves the infirmary healed — given ' + gift + ' groschen for the road.',
+                    '🩺 ' + p.name + ' opouští Infirmarium uzdraven. Klášteru zanechal dar ' + gift + ' grošů.',
+                    '🩺 ' + p.name + ' leaves the infirmary healed. The gift left to the monastery: ' + gift + ' groschen.',
                     '🩺 Hospes sanus discessit.');
             }
             this._reportRescueIfNewDay(p.actorId);

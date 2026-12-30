@@ -192,16 +192,16 @@ const GuildsDB = {
         name_en: "The Tanners' Guild",
         masterName: 'Václav Tříska',
         masterIcon: '📜',
-        desc: 'Cítit po třísle a mořidle. Výměnou za respekt a zakázky dodá klášteru nejlepší vydělanou kůži.',
-        desc_en: 'Smells of tanbark and mordant. In exchange for respect and orders, supplies fine tanned hides.',
+        desc: 'Cítit po třísle a mořidle. Hlídá, kdo ve městě prodává kůži a pergamen, a klášterní dílnu má v merku.',
+        desc_en: 'Smells of tanbark and mordant. Keeps watch over who sells leather and parchment in town, and has an eye on the monastery workshop.',
         matters: [
             {
                 key: 'kozeluzsky:kuze',
-                label: 'Povolení k jednání o dodávkách vydělané kůže',
-                label_en: 'Permission to negotiate tanned hide supply',
-                privilegeType: 'C',
-                privilegeLabel: 'Přístup k celoevropské vydělané kůži pro knižní desky',
-                privilegeLabel_en: 'Access to fine tanned hides for bookbinding',
+                label: 'Povolení k jednání o prodeji kůže a pergamenu',
+                label_en: 'Permission to negotiate leather and parchment sales',
+                privilegeType: 'A',
+                privilegeLabel: 'Právo prodeje kůže a pergamenu na Trhu bez fušerství (průběžný poplatek 10%)',
+                privilegeLabel_en: 'Licensed right to sell leather and parchment at Market (10% ongoing fee)',
                 // tanned_leather vypuštěno — 'leather' item už JE vydělaná
                 // kůže (desc_en: "Cured animal hide"), duplicitní ID
                 // (v0.7 audit itemů 24.8.2026).

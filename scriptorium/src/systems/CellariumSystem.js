@@ -90,12 +90,22 @@ const CellariumSystem = {
   // Trh:     So–Ne 08:00–16:00
   // ═══════════════════════════════════════════════════════════════════════════
 
+  // Benedikt's debt (events.js, cellarium_benedikt_debt): refused help shuts the tavern for a day. He is away, so the key found
+  // to his door (secrets.tavernAlwaysOpen) does not help either. Returns the closing note, or '' when the usual hours apply.
+  tavernDebtNote: function () {
+    const until = (GameState.flags && GameState.flags.tavernClosedUntil) || 0;
+    if (Date.now() >= until) return '';
+    const when = new Date(until).toLocaleString(GameState.settings.language === 'en' ? 'en-GB' : 'cs-CZ', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return t('cellarium.tavernDebtUntil').replace('{when}', when);
+  },
+
   isEntityOpen: function (entity) {
     const now = new Date();
     const hour = (typeof TimeSys !== 'undefined') ? TimeSys.gameHour() : now.getHours();
     const day = (typeof TimeSys !== 'undefined') ? TimeSys.gameWeekday() : now.getDay(); // 0=Ne, 1=Po ... 6=So
 
     if (entity === 'tavern') {
+      if (this.tavernDebtNote()) return false;
       if (GameState.secrets && GameState.secrets.tavernAlwaysOpen) return true;
       // 14:00–23:59 nebo 00:00–01:59
       return hour >= 14 || hour < 2;
@@ -114,14 +124,14 @@ const CellariumSystem = {
 
   // Textový popis otevírací doby
   entityHoursLabel: function (entity) {
-    if (entity === 'tavern') return 'každý den 14:00–02:00';
+    if (entity === 'tavern') return this.tavernDebtNote() || 'každý den 14:00–02:00';
     if (entity === 'shop') return 'Po–Pá 09:00–17:00';
     if (entity === 'market') return 'So–Ne 08:00–16:00';
     return '';
   },
 
   entityHoursLabel_en: function (entity) {
-    if (entity === 'tavern') return 'daily 14:00–02:00';
+    if (entity === 'tavern') return this.tavernDebtNote() || 'daily 14:00–02:00';
     if (entity === 'shop') return 'Mon–Fri 09:00–17:00';
     if (entity === 'market') return 'Sat–Sun 08:00–16:00';
     return '';
@@ -1718,6 +1728,7 @@ const CellariumSystem = {
           <div style="font-size:2rem;">🔒</div>
           <div style="font-style:italic; margin-top:8px; font-size:0.9rem;">
             ${t('cellarium.closed')}<br>
+            ${entity === 'tavern' && this.tavernDebtNote() ? t('cellarium.tavernDebtWhy') + '<br>' : ''}
             <span style="font-size:0.8rem;">${label}</span>
           </div>
         </div>
@@ -3013,7 +3024,8 @@ const CellariumSystem = {
         ((GameState.inventory && GameState.inventory['flour'] || 0) >= 10),
       reznicky: (GameState.inventory && ((GameState.inventory['meat'] || 0) + (GameState.inventory['cured_meat'] || 0)) >= 10),
       zlatnicky: (GameState.inventory && ((GameState.inventory['zlaty_prut'] || 0) >= 1 || (GameState.inventory['aurum_musicum'] || 0) >= 1)),
-      kozeluzsky: (GameState.researchedTechs && (GameState.researchedTechs.includes('tech_ligatura') || GameState.researchedTechs.includes('tech_compactura'))),
+      // dead-ends-audit 30.12.2026 — by volume like the butchers and brewers (the two techs asked for before do not exist).
+      kozeluzsky: (GameState.inventory && ((GameState.inventory['leather'] || 0) + (GameState.inventory['vellum'] || 0)) >= 10),
       // pivovar-varecne-pravo-mrd.md v0.3 §2.1 (7.9.2026) — mirror reznicky
       // přesně: aktivace podle objemu, ne podle jednorázový akce. Hráč, co
       // si v Athanoru uvařil pár piv pro radost, cech ještě nezajímá; až

@@ -516,8 +516,7 @@ const CalendarSystem = {
                 }},
                 { label: L('cal_midsummer.work_btn'), type: 'default', effect: () => {
                     const w = CalendarSystem.getEventWeight('cal_midsummer');
-                    if (!GameState.eventFlags) GameState.eventFlags = {};
-                    GameState.eventFlags.midsummerCandleBonus = true;
+                    Game.addItem('candle', 2);
                     if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addZboznost) PersonaSystem.addZboznost(Math.round(1 * w.christian));
                     NotificationSystem.panel(L('cal_midsummer.work_res'), 'system');
                     clearPending();
@@ -897,9 +896,8 @@ const CalendarSystem = {
 
         if (month === 5 && day === 1 && !done('cal_may_day')) {
             mark('cal_may_day');
-            NotificationSystem.panel(L('cal_may_day.notify'), 'system');
-            if (!GameState.eventFlags) GameState.eventFlags = {};
-            GameState.eventFlags.mayDayBonus = true;
+            const beds = GardenSystem.hastenBeds(0.25);
+            NotificationSystem.panel(beds ? L('cal_may_day.notify_beds').replace('{n}', beds) : L('cal_may_day.notify'), 'system');
             Game.save();
         }
 

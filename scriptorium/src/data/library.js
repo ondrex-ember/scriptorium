@@ -3261,9 +3261,9 @@ Každý mnich měl přidělený svůj vlastní záhon, a každý tento záhon by
 
 **HERNÍ EFEKT: +50% rychlejší růst všech plodin na záhoncích!**`,
 
-    'tech_preservation': `Přežití dlouhých, krutých zim znamenalo přežití národa. Kláštery mistrně zvládaly nasolování, uzení, kvašení a sušení. Dokonce uchovávaly cenná semena rostlin ponořená v sudech s medem – v tomto stavu vydržela klíčivá i přes 50 let! Byla to vlastně úplně první genová banka na světě.
+    'tech_preservation': `Dlouhou zimu přečkal ten, kdo uměl uchovat, co dal podzim: nasolit, vyudit, nechat zkvasit a usušit. Rady, jak potraviny nakládat, sušit a solit, sepsal už v 1. století Columella ve dvanácté knize svého spisu o hospodářství.
 
-**HERNÍ EFEKT: Veškeré vyprodukované jídlo se kazí o polovinu pomaleji (vydrží 2x déle)!**`,
+**HERNÍ EFEKT: Hotová jídla, pečivo, sýry, vejce a nápoje se kazí o polovinu pomaleji.**`,
 
     'tech_master_alchemist': `Císař Rudolf II. se na přelomu 16. a 17. století rozhodl proměnit Prahu v hlavní město magie. Shromáždil přes 300 špičkových alchymistů, astrologů i prachobyčejných podvodníků z celého známého světa (1583). Zlatá ulička bzučela jako úl podivuhodnými experimenty. Ačkoliv bájné zlato z olova nikdy nevytvořili, mimoděk tím nastartovali obory moderní chemie, metalurgie a farmacie.`,
 

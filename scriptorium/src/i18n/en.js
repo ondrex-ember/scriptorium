@@ -2445,6 +2445,8 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
         sellPrompt: 'Select quantity and sell:',
         nothingToSell: 'Nothing to sell.',
         closed: 'Closed now.',
+        tavernDebtUntil: 'closed until {when}',
+        tavernDebtWhy: 'Benedikt hath gone to Brno to settle his debt with the brewer.',
         lockedMsg: 'Unlock <strong>Cellarium — Order of the Cellar</strong> to access Benedikt.',
         lockedMsgPre: 'Unlock <strong>Commercium — Merchant Routes</strong> for first contact with traders.',
         numLocked: 'Benedikt welcomes thy visit, but trade stands still. Unlock <strong>Numismatica — The Science of Groschen</strong> for full access.',
@@ -2713,6 +2715,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
         discarded: 'Discarded: {qty}× {item}',
         trapBroken: 'A mousetrap broke ({n}×).',
         lastLosses: 'Yesterday\'s losses',
+        preservedNote: 'preserving −{pct}%',
         miceNone: 'The cloister is quiet. Mice pose no threat to the stores.',
         miceFew: 'A faint scurrying behind the walls at night. Grain slowly dwindles.',
         miceSome: 'Mice have been seen near the granary. Grain, bread and cheese spoil faster.',
@@ -3800,6 +3803,7 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
             title: 'The First of May',
             text: 'The young men spent the whole night raising the maypole before the village. The maidens garland the cattle. The garden seemeth to know — everything groweth faster, the bees fly further than usual.',
             notify: '🌿 May hath come. The garden awaketh.',
+            notify_beds: '🌿 May hath come. The garden awaketh, and all that groweth hath leapt ahead by a quarter of its growing time (beds: {n}).',
         },
         cal_midsummer: {
             title: 'St. John\u2019s Night',
@@ -3811,7 +3815,7 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
             work_btn: 'Stay in the scriptorium and work',
             work_desc: 'A bright night meaneth fewer candles. A good time to work.',
             work_notif: '🌙 A bright night. Candles scarce needed.',
-            work_res: 'Thou worked by natural light. Candles saved, manuscripts advancing.',
+            work_res: 'Thou workedst by natural light, and the manuscripts advance. Thou hast saved 2 candles.',
         },
         cal_all_souls: {
             title: 'All Souls’ Day',
@@ -4014,7 +4018,7 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
         },
         cellarium_benedikt_debt: {
             title: 'Benedikt Needs Help',
-            text: 'Innkeeper Benedikt of Litomyšl came in person. He owes groschen to a brewer in Brno. The tavern will close for a week unless thou helpest.',
+            text: 'Innkeeper Benedikt of Litomyšl came in person. He owes groschen to a brewer in Brno. The tavern will close for a day unless thou helpest.',
             lend_btn: 'Lend 30 groschen',
             lend_desc: 'Benedikt is a good friend of the monastery.',
             lend_notif: '🍺 Benedikt left with relief. "I shall never forget this."',
@@ -4023,8 +4027,8 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
             lend_res_poor: 'The purse is too light even to help a friend. Benedikt nodded sadly and left.',
             decline_btn: 'Decline',
             decline_desc: 'The monastery is not a bank.',
-            decline_notif: '🍺 Benedikt understood. The tavern closes tomorrow.',
-            decline_res: 'Benedikt shrugged — it was not the first time he had to manage alone. The tavern will remain closed tomorrow.',
+            decline_notif: '🍺 Benedikt understood. The tavern is closed for a day.',
+            decline_res: 'Benedikt shrugged — it was not the first time he had to manage alone. The tavern will stay closed for a day.',
         },
         cellarium_counterfeit: {
             title: 'Counterfeit Groschen',

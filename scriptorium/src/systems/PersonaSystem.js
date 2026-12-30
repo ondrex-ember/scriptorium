@@ -633,7 +633,7 @@ const PersonaSystem = {
         const booksUnlocked = GameState.library ? GameState.library.unlockedBooks.length : 0;
         const totalBooks = (typeof LibraryDB !== 'undefined') ? LibraryDB.books.length : 0;
         const techCount = (GameState.researchedTechs || []).length;
-        const totalTechs = (typeof TechTree !== 'undefined') ? TechTree.length : 0;
+        const totalTechs = (typeof TechTree !== 'undefined') ? offeredTechCount() : 0;
         const streak = GameState.dailyRewards ? GameState.dailyRewards.streak : 0;
         const totalLogins = GameState.dailyRewards ? GameState.dailyRewards.totalLogins : 0;
 

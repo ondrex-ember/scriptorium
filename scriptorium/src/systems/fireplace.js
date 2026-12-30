@@ -365,7 +365,7 @@ const FireplaceSystem = {
             stav += `<div style="${row}"><span>🎖️ ${t('fireplace.dashRank')}</span><strong>${rk.icon || ''} ${RankSystem.getRankNameShort(rk.id)}</strong></div>`;
         }
         const techDone = (GameState.researchedTechs || []).length;
-        const techTotal = (typeof TechTree !== 'undefined') ? TechTree.length : 96;
+        const techTotal = (typeof TechTree !== 'undefined') ? offeredTechCount() : 96;
         stav += `<div style="${row}"><span>🔬 ${t('fireplace.dashTech')}</span><strong>${techDone} / ${techTotal}</strong></div>`;
         const kron = (GameState.kronika && GameState.kronika.length) ? GameState.kronika[GameState.kronika.length - 1] : '';
         if (kron) {

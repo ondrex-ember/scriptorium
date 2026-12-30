@@ -794,8 +794,10 @@ const UI = {
                 // Ice pit (I1): the rate above already includes it; show how much of the stock is chilled.
                 const iceCov = (typeof IceCellarSystem !== 'undefined' && IceCellarSystem.isEligible(id)) ? IceCellarSystem.coverage() : 0;
                 const iceNote = iceCov > 0 ? ` <span style="opacity:0.75;">🧊 ${t('iceCellar.itemNote').replace('{cov}', Math.round(iceCov * 100))}</span>` : '';
+                const presMult = DecaySystem.DECAY_RATES[id] ? DecaySystem.preservationMult(id) : 1;
+                const presNote = presMult < 1 ? ` <span style="opacity:0.75;">🧂 ${t('decay.preservedNote').replace('{pct}', Math.round((1 - presMult) * 100))}</span>` : '';
                 decayHtml = `<div style="margin:10px 0;padding:8px 12px;background:rgba(192,57,43,0.08);border-radius:6px;border-left:3px solid #c0392b;font-size:0.85rem;">
-                    ⏳ ${lang === 'en' ? 'Losing' : 'Ztrácí'}: <strong>~${pctStr}%/${lang === 'en' ? 'day' : 'den'}</strong>${durNote}${coldNote}${iceNote}
+                    ⏳ ${lang === 'en' ? 'Losing' : 'Ztrácí'}: <strong>~${pctStr}%/${lang === 'en' ? 'day' : 'den'}</strong>${durNote}${coldNote}${iceNote}${presNote}
                     ${halfLifeDays ? `<br><small style="opacity:0.7;">${lang === 'en' ? '~half gone in' : '~polovina zmizí za'} ${halfLifeDays} ${lang === 'en' ? 'days' : 'dní'}</small>` : ''}</div>`;
             }
         } else if (item.type !== 'animal' && item.type !== 'key') {
@@ -1856,7 +1858,7 @@ const UI = {
             h += `</div>`;
         }
 
-        TechTree.filter(matchesTechFilter).forEach(tech => {
+        TechTree.filter(techOffered).filter(matchesTechFilter).forEach(tech => {
             const done = GameState.researchedTechs.includes(tech.id);
             let canResearch = res >= tech.cost;
             let reqText = "";
@@ -3694,7 +3696,7 @@ const UI = {
             <strong>${t('records.researchGained')}</strong><div style="font-size:1.2rem; margin-top:4px;">${stats.totalResearchGained || stats.researchCount}</div>
           </div>`;
         h += `<div style="padding:8px; background:rgba(0,0,0,0.05); border-left:3px solid var(--accent-gold);">
-            <strong>👑 Tech</strong><div style="font-size:1.2rem; margin-top:4px;">${totalTech}/${typeof TechTree !== 'undefined' ? TechTree.length : 27}</div>
+            <strong>👑 Tech</strong><div style="font-size:1.2rem; margin-top:4px;">${totalTech}/${typeof TechTree !== 'undefined' ? offeredTechCount() : 27}</div>
           </div>`;
 
         // Row 4 - Library Stats

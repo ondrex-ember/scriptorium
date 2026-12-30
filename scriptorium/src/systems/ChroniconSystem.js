@@ -947,8 +947,8 @@ const ChroniconSystem = {
             } else {
                 if (!techs.includes('tech_infirmarium_hospitalitas')) {
                     out.push({
-                        cs: 'Bratři zatím nemají prostředky přijímat cizí nemocné — infirmarium se to musí nejdřív naučit.',
-                        en: 'The brothers lack the means to take in strangers who are ill — the infirmary must first learn how.',
+                        cs: 'Bratři zatím nemají prostředky přijímat cizí nemocné — infirmarium se to musí nejdřív naučit. Potřebuješ výzkum Hospitalitas — Cizí nemocní.',
+                        en: 'The brothers lack the means to take in strangers who are ill — the infirmary must first learn how. Thou needest the research Hospitalitas — Sick Strangers.',
                     });
                 }
                 const inf = GameState.infirmarium || { beds: 3, patients: [] };

@@ -343,6 +343,8 @@ const InventoryManager = {
             if (Math.random() < 0.2) craftQty += 1;
             InventoryManager.useToolCharge('bellows');
         }
+        // tech_malleatura: the hammered bloom gives an extra ingot half of the time. [hypothesis]
+        if (r.id === 'iron_ingot' && GameState.researchedTechs.includes('tech_malleatura') && Math.random() < 0.5) craftQty += 1;
 
         // ── RESEARCH: diminishing returns ────────────────────────────────────
         if (r.output === 'research') {

@@ -40,6 +40,14 @@ function iDesc(id) {
     return (lang !== 'cs' && item.desc_en) ? item.desc_en : item.desc;
 }
 
+// A tech whose mechanic does not exist yet (`unfinished`) is not offered; whoever already owns it keeps it.
+function techOffered(tech) {
+    return !tech.unfinished || (GameState.researchedTechs || []).includes(tech.id);
+}
+function offeredTechCount() {
+    return TechTree.filter(techOffered).length;
+}
+
 // Tech name helper
 function tName(id) {
     const tech = TechTree.find(x => x.id === id);
