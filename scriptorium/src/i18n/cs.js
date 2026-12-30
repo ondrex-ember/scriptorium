@@ -1412,7 +1412,7 @@ const STRINGS_cs = {
         // Karnöffel Rules
         karnoffelRulesTitle: 'KARNÖFFEL — Pravidla',
         karnoffelRulesHistory: '📜 Historie',
-        karnoffelRulesHistoryText: 'Karnöffel je nejstarší známá trumfová hra, první zmínka z roku 1426 z Německa. Název pochází z "Karniffel" (kat/popravčí).',
+        karnoffelRulesHistoryText: 'Nejstarší zmínka o Karnöffelu je z roku 1426: bavorský Nördlingen ho uvedl mezi hrami povolenými o městské slavnosti. Německé „karnöffeln“ znamenalo mlátit; ve středověku se tak říkalo i kýle.',
         karnoffelRulesDeck: '🎴 Balíček',
         karnoffelRulesDeckText: '32 karet (4 barvy × 8 hodnot): 🍃 Listy, 🔔 Zvonky, ❤️ Srdce, 🎯 Terče',
         karnoffelRulesGoal: '🎯 Cíl',

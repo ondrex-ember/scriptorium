@@ -121,6 +121,8 @@ const CookingSystem = {
         famine_bread: { input: 'acorn', inputQty: 2, extraInputs: { beechnut: 2 }, needsTool: ['pestle'],
             output: 'famine_bread', durationH: 0.5 },
         dried_wild_fruit: { input: 'wild_fruit', inputQty: 2, extraInputs: { cornel_cherry: 1 }, output: 'dried_wild_fruit', durationH: 0.5 },
+        dried_berries: { input: 'berries', inputQty: 3, needsTech: 'tech_preservation', output: 'dried_berries', durationH: 0.5 },
+        dried_mushrooms: { input: 'mushroom', inputQty: 3, needsTech: 'tech_preservation', output: 'dried_mushrooms', durationH: 0.5 },
         sloe_jam: { input: 'sloe', inputQty: 3, needsTool: ['cooking_pot'], output: 'sloe_jam', durationH: 0.5 },
         acorn_roasted: { input: 'acorn', inputQty: 2, needsTool: ['cooking_pot'], output: 'acorn_roasted', durationH: 0.5 },
         chicory_roasted: { input: 'roots', inputQty: 2, needsTool: ['cooking_pot'], output: 'chicory_roasted', durationH: 0.5 },
@@ -154,6 +156,8 @@ const CookingSystem = {
         stew_koreni: { input: 'meat', inputQty: 1, extraInputs: { carrot: 1, turnip: 1, water: 1, pepr_cerny: 1 }, needsTool: ['cooking_pot'],
             output: 'stew_koreni', durationH: 1.5, fastBuild: 'cerna_kuchyne', fastBuildDurationH: 1 },
         mushroom_soup: { input: 'mushroom', inputQty: 2, extraInputs: { onion: 1, water: 1 }, needsTool: ['cooking_pot'],
+            output: 'mushroom_soup', durationH: 1.5, fastBuild: 'cerna_kuchyne', fastBuildDurationH: 1 },
+        mushroom_soup_dried: { input: 'dried_mushrooms', inputQty: 1, extraInputs: { onion: 1, water: 1 }, needsTool: ['cooking_pot'], needsTech: 'tech_preservation',
             output: 'mushroom_soup', durationH: 1.5, fastBuild: 'cerna_kuchyne', fastBuildDurationH: 1 },
         // fish-soup (2.12.2026): any river or pond fish (see InventoryManager.REQ_ALTERNATIVES.fish), white wine, one spice,
         // thickened with mashed peas or nuts. altInputs = extra items this recipe alone accepts for an ingredient, taken

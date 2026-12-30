@@ -14,7 +14,7 @@
 const WinterReadinessSystem = {
     // Fruit items that HealthcareManager counts against scurvy (Feb-Mar, fewer than 3 pieces).
     // Keep this list identical to HealthcareManager.healthConditionsDailyTick.
-    FRUIT_IDS: ['berries', 'dried_wild_fruit', 'apple', 'pear'],
+    FRUIT_IDS: ['berries', 'dried_berries', 'dried_wild_fruit', 'apple', 'pear'],
     FRUIT_NEEDED: 3,
     // Fuel items that FireplaceSystem.FUEL_VALUES prices in burning hours.
     FUEL_IDS: ['stick', 'wood', 'log', 'charcoal'],

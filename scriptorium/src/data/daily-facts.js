@@ -260,8 +260,8 @@ const DailyFactsDB = [
         en: "The equestrian statue of St. Wenceslas in Wenceslas Square is the 5th version. The first was wooden (1678), 2nd bronze (1680), 3rd new (1913), 4th walled up (1945), 5th current."
     },
     {
-        cs: "Klášterní zahrady na Strahově pěstovaly 500 druhů léčivých rostlin. Recepty jsou tajné dodnes.",
-        en: "The monastery gardens at Strahov cultivated 500 species of medicinal plants. The recipes remain secret to this day."
+        cs: "Opat Walahfrid Strabo z Reichenau složil v 9. století báseň o své zahrádce. Má 444 veršů a první bylinou v ní je šalvěj.",
+        en: "In the 9th century Walahfrid Strabo, abbot of Reichenau, composed a poem about his little garden. It has 444 lines, and its first herb is sage."
     },
     {
         cs: "České beránek - Zlatý hřeb Prahy (13. stol) - nejstarší zachovalá románská budova v Praze.",

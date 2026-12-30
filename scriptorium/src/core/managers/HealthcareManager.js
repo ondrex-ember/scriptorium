@@ -39,7 +39,7 @@ const HealthCareManager = {
 
         // Kurděje — pozdní zima, nedostatek ovoce v inventáři (méně než 3 kusy)
         if (isLateWinter && !HealthSystem.isActive('scurvy')) {
-            const fruitStock = (GameState.inventory['berries'] || 0) + (GameState.inventory['dried_wild_fruit'] || 0)
+            const fruitStock = (GameState.inventory['berries'] || 0) + (GameState.inventory['dried_berries'] || 0) + (GameState.inventory['dried_wild_fruit'] || 0)
                 + (GameState.inventory['apple'] || 0) + (GameState.inventory['pear'] || 0);
             if (fruitStock < 3 && Math.random() < 0.03) {
                 HealthSystem.addCondition('scurvy');
@@ -560,7 +560,7 @@ const HealthCareManager = {
 
         // Sdílený zdroj (skupina B) — voda/úplavice škálují s purity studny.
         const wellPurity = (GameState.well && typeof GameState.well.purity === 'number') ? GameState.well.purity : 100;
-        const fruitStock = (GameState.inventory['berries'] || 0) + (GameState.inventory['dried_wild_fruit'] || 0)
+        const fruitStock = (GameState.inventory['berries'] || 0) + (GameState.inventory['dried_berries'] || 0) + (GameState.inventory['dried_wild_fruit'] || 0)
             + (GameState.inventory['apple'] || 0) + (GameState.inventory['pear'] || 0);
         [...conversi, ...brothers].forEach(entity => {
             const task = entity.task || entity.assignedTab;

@@ -108,6 +108,8 @@ const VigorSystem = {
         rosehip_sauce: 12,
         famine_bread: 22,
         dried_wild_fruit: 8,
+        dried_berries: 8,
+        dried_mushrooms: 10,
         sloe_jam: 6,
         morel_stuffed: 18,
         pickled_mushrooms: 10,

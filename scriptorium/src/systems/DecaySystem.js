@@ -384,6 +384,8 @@ const DecaySystem = {
         sloe_jam: { rate: 0.03 },
         pickled_mushrooms: { rate: 0.03 },
         dried_wild_fruit: { rate: 0.03 },
+        dried_berries: { rate: 0.03 },
+        dried_mushrooms: { rate: 0.03 },
         raisins: { rate: 0.03 },
         // egg_other (0.05)
         duck_egg: { rate: 0.05 },

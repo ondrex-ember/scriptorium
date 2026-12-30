@@ -3196,90 +3196,223 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
     }
 };
 
+// Longer story under a research card, both languages. Sources of every claim: claude/research-stories-proposal-2026-12-30.md (approved 30.12.2026).
 const TechLoreDB = {
-    'tech_candle': `*"Pan Fust tiskl tak rychle a neúnavně, že si prostý lid šeptal o smlouvě s temnotami. Ale skutečným démonem byla jen lidská ctižádost a světlo svíček odhalující tajemství inkoustu..."*
+    // Řehole kap. 22 (Gutenberg 50040); Cennini, Il libro dell’arte, kap. 109 (překlad Thompson 1933)
+    'tech_candle': {
+        cs: `Řehole sv. Benedikta chce, aby ve společné ložnici hořela svíce až do rána (kap. 22). Jedna noc, jedna svíce, a rok má nocí mnoho. Proto se v klášteře nevyhazuje žádný tuk.
 
-Čistý včelí vosk byl v temném středověku považován za téměř posvátný materiál, vyhrazený oltářům. Obyčejný lid svítil páchnoucím lojem. Rané tiskařské dílny však musely pracovat dlouho do noci – lisy nesměly stát, investice byly obrovské. Každá hodina navíc, vykoupená drahou voskovou svící, znamenala drtivou konkurenční výhodu. Světlo znamenalo vědění.`,
+Totéž platí o odřezcích. Malíř Cennino Cennini kolem roku 1400 popisuje klíh vařený z kozích tlamiček, nohou, šlach a ústřižků kůže.`,
+        en: `The Rule of St Benedict wants a candle burning in the common dormitory until morning (ch. 22). One night, one candle, and a year has many nights. So no fat is thrown away in a monastery.
 
-    'tech_backpack': `*"Pořádek v batohu je odrazem pořádku v tvé mysli. Chaos je nástrojem ďábla."*
+The same goes for scraps. Around 1400 the painter Cennino Cennini describes a glue boiled from goats' muzzles, feet, sinews and clippings of skin.`
+    },
 
-Organizace je absolutním základem každého klášterního scriptoria i tiskařské dílny. Věděl jsi, že přísné benediktinské kláštery měly dokonalé katalogizační systémy a pojízdné knihovny již ve 12. století? Mniši na cestách museli nosit těžké pergamenové kodexy a relikvie tisíce mil přes nebezpečné hvozdy. Dobré zavazadlo znamenalo rozdíl mezi uchováním vědomostí a jejich ztrátou v bahně.`,
+    // Řehole kap. 55 (Gutenberg 50040)
+    'tech_backpack': {
+        cs: `Co potřebuje mnich k životu? Řehole sv. Benedikta to vypočítává (kap. 55): kápi, tuniku, punčochy, boty, opasek, nůž, pero, jehlu, kapesník a tabulky na psaní. To všechno mu má dát opat, aby se nikdo nemohl vymlouvat, že mu něco chybí.
 
-    'tech_alchemy_1': `*"Alchymisté Rudolfa II. bláhově hledali zlato a elixír mládí, ale v dýmu svých pecí nalezli něco cennějšího – skutečnou moudrost. Bylinky často léčí víc než zaříkávání..."*
+Celý seznam se vejde do jedné brašny. Záleží jen na tom, jak ji srovnáš.`,
+        en: `What does a monk need to live? The Rule of St Benedict counts it out (ch. 55): a cowl, a tunic, stockings, shoes, a girdle, a knife, a pen, a needle, a handkerchief and writing tablets. The abbot is to provide it all, so that no one can plead that he lacks something.
 
-Dlouho předtím, než se zrodila moderní medicína, představovaly rozlehlé klášterní zahrady na pražském Strahově vrchol vědy. Pěstovaly přes 500 druhů pečlivě roztříděných léčivých rostlin. První alchymie nehledala jen transmutaci kovů, ale i rovnováhu čtyř lidských humorů (šťáv).`,
+The whole list fits into one satchel. It only depends on how thou packest it.`
+    },
 
-    'tech_cooking_1': `Klášterní kuchyně byly obrovskými laboratořemi přežití. Nasycení stovek bratrů a poutníků vyžadovalo železnou logistiku. Vaření zde nebylo jen řemeslem, byla to každodenní alchymie – proměna syrových, často tvrdých darů země v živící pokrm. 
+    // P. Drábek, Léčivé přípravky v rukopise brněnského františkána z 15. století, Česká a slovenská farmacie 56/2007, č. 3 (rkp. NK ČR XVII B 18)
+    'tech_alchemy_1': {
+        cs: `Začátkem 15. století pracoval v klášterní lékárně v Brně františkán, jehož jméno neznáme. Po něm zůstal český sborník o léčení, sestavený z překladů starších lékařů.
 
-Když přišel přísný půst a maso bylo zakázáno, mniši se spoléhali na husté polévky a silné pivo, zvané "tekutý chléb". *"Teplé jídlo zahřívá prokřehlé tělo, ale poctivé studium zahřívá nesmrtelnou duši."*`,
+Mastem v něm patří vlastní oddíl. Základem bývá zvířecí tuk, med, olej nebo vosk, tedy věci, které má po ruce každý klášter.`,
+        en: `Early in the 15th century a Franciscan whose name we do not know worked in a monastery pharmacy in Brno. He left behind a Czech collection on healing, put together from translations of older physicians.
 
-    'tech_fishing': `*"Rybář čeká v tichu, naprosto odevzdán, jako mnich čekající na Boha."* - oblíbená klášterní analogie z 13. století.
+Ointments have a section of their own. Their base is animal fat, honey, oil or wax: things every monastery has at hand.`
+    },
 
-Pátek byl tradičně dnem odříkání a rybím dnem. Mocné rody a kláštery (např. v jižních Čechách) proměnily krajinu výstavbou monumentálních rybníků. Český kapr, šlechtěný pro maso, je vlastně husitský vynález! Rybníky představovaly bezpečné zlato středověku.`,
+    // Řehole kap. 35 a 39 (Gutenberg 50040)
+    'tech_cooking_1': {
+        cs: `V kuchyni slouží bratři jeden druhému a po týdnu se střídají. Kdo v sobotu končí, uklidí, vypere ručníky a vrátí celeráři nádobí čisté (Řehole, kap. 35).
 
-    'tech_foraging': `Bratři bylináři a lesníci znali každý jedovatý druh houby, každý prospěšný kořínek a každou bobuli ukrytou v hlubokých hvozdech. Zatímco pro obyčejný lid byl hluboký les plný děsivých pohanských běsů a vlků, pro vzdělané mnichy to byla jen další kniha.
+Na stůl mají přijít dva vařené pokrmy. Je-li ovoce nebo čerstvá zelenina, smí přibýt třetí (kap. 39).`,
+        en: `In the kitchen the brethren serve one another and take turns by the week. He who ends his week on Saturday cleans up, washes the towels and returns the vessels clean to the cellarer (Rule, ch. 35).
 
-Jejich znalost byla ústně i písemně předávána z generace na generaci. *"Hluboký les je jen nespoutaná knihovna přírody. Stačí umět číst v listí."*`,
+Two cooked dishes are to come to the table. If there is fruit or fresh vegetables, a third may be added (ch. 39).`
+    },
 
-    'tech_cooking_2': `Pokročilé receptury vyžadovaly suroviny z dovozu, jako šafrán či pepř, a hlavně nadlidskou trpělivost. Pece a ohniště v klášterech nikdy nevyhasly. Tradiční masový guláš či kaše se vařily celý boží den, silná kostní polévka probublávala nad řeřavými uhlíky celou noc.
+    // Řehole kap. 39; J. Dubravius, De piscinis 1547 (česky 1953); Živa, Význam kapra v rybničním hospodářství
+    'tech_fishing': {
+        cs: `Zdravým bratřím zapovídá Řehole maso čtvernohých zvířat (kap. 39). O rybách nemluví, a tak se v klášteře dívají na vodu s nadějí.
 
-*"Dobrá a silná polévka potřebuje svůj čas, aby vydala sílu, úplně stejně jako dobrá kniha potřebuje čas, aby vydala svou myšlenku."*`,
+O několik desítek let později napíše olomoucký biskup Jan Dubravius celou knihu O rybnících (tiskem 1547). Radí v ní mimo jiné chovat kapry odděleně podle stáří.`,
+        en: `To the healthy brethren the Rule forbids the flesh of four-footed animals (ch. 39). Of fish it says nothing, and so a monastery looks at water with hope.
 
-    'tech_garden_expand': `Přísná benediktinská řehole, sepsaná v 6. století, stála na tvrdé zásadě: *"Ora et labora"* - modli se a pracuj. Fyzická práce v hlíně byla vnímána jako očista od hříchů.
+Some decades later Jan Dubravius, bishop of Olomouc, will write a whole book On Fishponds (printed 1547). Among other things it advises keeping carp apart by age.`
+    },
 
-Každý mnich měl přidělený svůj vlastní záhon, a každý tento záhon byl vnímán jako malý, symbolický kousek ztraceného Ráje. Rozšíření vaší zahrady neznamená jen více bylin, znamená to rozšíření hranic vašeho osobního Edenu.`,
+    // Hildegarda, Physica, kniha o rostlinách, kap. De fungis (L. Moulinier, HAL halshs-00608498); Řehole kap. 39
+    'tech_foraging': {
+        cs: `Jeptiška Hildegarda z Bingenu popsala ve 12. století přes dvě stě rostlin a k čemu jsou dobré. Vlastní kapitolu dostaly i houby.
 
-    'tech_herbalism_2': `České klášterní bylinářství bylo proslulé napříč Svatou říší římskou. Měsíček na hnisající rány, třezalka (lidově zvaná krevníček) na melancholii a zahnání zlých duchů, dobromysl na čistou mysl – to vše bylo precizně katalogizováno již ve 12. století.
+Do kláštera se les vrací v koši. Ovoce nebo čerstvá zelenina navíc smí podle Řehole rozmnožit stůl o třetí pokrm (kap. 39).`,
+        en: `In the 12th century the nun Hildegard of Bingen described more than two hundred plants and what they are good for. Mushrooms were given a chapter of their own.
 
-*"Byliny jsou přímý dar matky Země moudrým, kteří umí naslouchat a ne jen brát."*`,
+The forest comes back to the monastery in a basket. By the Rule, fruit or fresh vegetables may add a third dish to the table (ch. 39).`
+    },
 
-    'tech_composting': `Byla to hnilobná, zapáchající alchymie – zázračná proměna zbytečného odpadu v životodárnou živinu. Benediktinští mniši nevnímali hnůj jako špínu, ale jako základ života. Měli kompostové jámy vystavěné s takovou pečlivostí, jako by šlo o katedrály pro žížaly.
+    // Č. Zíbrt, Staročeské umění kuchařské (1927), kap. 19; předmluva vydání Dauphin 2012
+    'tech_cooking_2': {
+        cs: `Z 15. století se dochovala nejstarší česky psaná sbírka kuchařských návodů. Takové sbírky vznikaly pro panské a bohaté měšťanské kuchyně; co se vařilo na vsi, z nich nevyčteš.
 
-*"Nic nevznikne z ničeho, a nic se na tomto světě neztratí, jen to změní svou formu."* - Aristoteles (a každý moudrý zahradník).`,
+Prostší hrnec si vystačí s málem: s masem nebo houbami, s kořenovou zeleninou, vodou a časem.`,
+        en: `The oldest collection of cooking instructions written in Czech survives from the 15th century. Such collections were made for the kitchens of lords and rich burghers; what was cooked in the villages they do not tell.
 
-    'tech_alchemy_2': `Pokročilá alchymistická a lékařská praxe vyžadovala nesmírně nebezpečné, hraniční ingredience. Rulík zlomocný (belladonna) – rostlina temně krásná, způsobující halucinace a při špatném dávkování naprosto smrtící. Ženy si ji kapaly do očí pro krásu, mniši ji používali proti křečím.
+A plainer pot makes do with little: meat or mushrooms, roots from the garden, water and time.`
+    },
 
-*"Jed je to, co léčí, a lék je to, co zabíjí. Rozdíl mezi oběma je jen a pouze ve správné dávce."* - Paracelsus`,
+    // Řehole kap. 48 a 66; heslo v prohledaném překladu není (Gutenberg 50040)
+    'tech_garden_expand': {
+        cs: `Klášter má mít podle Řehole všechno potřebné uvnitř: vodu, mlýn, zahradu i dílny (kap. 66). Důvod není hospodářský. Kdo nemusí za zeď, neškodí své duši touláním.
 
-    'tech_alchemy_3': `Mistrovské bylinné lektvary kombinovaly i desítky vzácných složek a minerálů z celého světa. Každá konkrétní bylina měla svůj přesně stanovený čas sběru (např. o svatojánské noci) a vyžadovala správnou fázi měsíce, aby měla tu nejvyšší astrologickou potenci.
+Slavné heslo „Ora et labora“ bys v Řeholi hledal marně. Práci rukou i čtení v ní ale mají určené hodiny (kap. 48).`,
+        en: `By the Rule a monastery should have all it needs inside: water, a mill, a garden and workshops (ch. 66). The reason is not thrift. He who need not go beyond the wall does his soul no harm by roaming.
 
-*"Alchymie není jen míchání, je to trpělivost sama. Zlaté dílo nelze uspěchat."*`,
+The famous motto “Ora et labora” thou wouldst seek in the Rule in vain. Yet it gives both manual work and reading their set hours (ch. 48).`
+    },
 
-    'tech_alchemy_4': `Pověstný Lektvar spánku neboli *Spongia somnifera* (soporifiká houba) představovala středověkou anestézii, která zachraňovala příčetnost. Obsahovala extrakty z muchomůrky, opiového máku a rulíku. Zkušení ranhojiči a chirurgové houbu napustili lektvarem a přiložili pacientovi na tvář před drastickými operacemi a amputacemi.
+    // T. Niedenthal, Walahfrid Strabo and the Hortulus (Zenodo 18125261); Schwäbische Heimat 2024/4; obsah básně podle Catholic Encyclopedia (wikiwand Walahfrid)
+    'tech_herbalism_2': {
+        cs: `Opat Walahfrid Strabo z Reichenau složil nejspíš ve 40. letech 9. století báseň o své zahrádce. Má 444 veršů a říká se jí Hortulus. První místo v ní dostala šalvěj, hned po ní routa, poslední je růže.
 
-*"Spánek je malá smrt, probuzení z něj je znovuzrození do nového dne."*`,
+Nepsal ji od stolu. O záhony se staral vlastníma rukama, a kdo to zkusil, ví, že každá bylina má svůj čas.`,
+        en: `Probably in the 840s Walahfrid Strabo, abbot of Reichenau, composed a poem about his little garden. It has 444 lines and is known as the Hortulus. Sage was given the first place, rue came next, and the rose stands last.
 
-    'tech_monastery_wisdom': `Kláštery nebyly jen domy modliteb. Byla to opevněná centra prežití. Studium českých klášterů, jako je starobylý Břevnov (založen již 993) či vznešená Zlatá Koruna (1263), zachránilo antickou vzdělanost. Mniši za tlustými kamennými zdmi trpělivě uchovávali znalosti po celý temný středověk.
+He did not write it from a desk. He tended the beds with his own hands, and whoever has tried it knows that every herb has its season.`
+    },
 
-*"Klášter je nedobytná pevnost vědění, osamělý maják v nekonečném moři lidské nevědomosti a válek."*`,
+    // Palladius, Opus agriculturae I.33 De sterculino (intratext.com)
+    'tech_composting': {
+        cs: `Hnojiště má mít své stálé místo a dost vlhka, radí Palladius v knize o hospodářství. Ve vlhku shnijí i semena trnů. A má ležet stranou, aby na ně nebylo vidět z domu, protože páchne.
 
-    'tech_czech_herbs': `Věhlas českých léčivých bylin a bylinných mastí sahal daleko za hranice království. Byly exportovány do celé Evropy jako luxusní farmaceutické zboží. Mniši si své speciální receptury na masti bedlivě střežili jako obchodní tajemství.
+Hnůj, který rok odležel, se hodí pod obilí a neroste z něj plevel. Starší už pomáhá méně.`,
+        en: `A dung heap should have its own fixed place and plenty of moisture, Palladius advises in his book on farming. In the wet even the seeds of thorns rot away. And it should lie aside, out of sight of the house, for it stinks.
 
-*"Tato země zná léky na každou bolest, jen je třeba pokleknout do hlíny a naslouchat."*`,
+Dung that has lain a year is good under corn and breeds no weeds. Older than that, it helps less.`
+    },
 
-    'tech_advanced_farming': `Již vzpomínané zahrady strahovských premonstrátů nepěstovaly jen pár cibulek, ale plných 500 druhů užitkových rostlin. Zavedli systematickou rotaci plodin (trojpolní systém), pokročilé kompostování a rané metody křížení a šlechtění osiva. Skutečná středověká agrární revoluce!
+    // P. Drábek, Česká a slovenská farmacie 56/2007, č. 3
+    'tech_alchemy_2': {
+        cs: `Proti jedu se dával dryák, latinsky theriaca. Český lékařský sborník brněnského františkána ze začátku 15. století zná tři druhy a žádný jiný lék v něm nemá tolik složek.
 
-**HERNÍ EFEKT: +50% rychlejší růst všech plodin na záhoncích!**`,
+Popel v něm není odpad. Víc než třicetkrát radí autor látku nejdřív spálit a k léku použít až to, co zbude.`,
+        en: `Against poison one gave treacle, in Latin theriaca. The Czech medical collection of the Brno Franciscan from the early 15th century knows three kinds, and no other remedy in it has so many ingredients.
 
-    'tech_preservation': `Dlouhou zimu přečkal ten, kdo uměl uchovat, co dal podzim: nasolit, vyudit, nechat zkvasit a usušit. Rady, jak potraviny nakládat, sušit a solit, sepsal už v 1. století Columella ve dvanácté knize svého spisu o hospodářství.
+Ash is no waste there. More than thirty times the author advises burning a substance first and using only what remains.`
+    },
 
-**HERNÍ EFEKT: Hotová jídla, pečivo, sýry, vejce a nápoje se kazí o polovinu pomaleji.**`,
+    // Wellcome Collection MS.708 (Řezno 1443) a popis díla tamtéž; Science History Institute, Liber de secretis naturae
+    'tech_alchemy_3': {
+        cs: `Františkán Jan z Rupescissy píše kolem roku 1351 o vodě, která hoří: opakovaně destilovaném víně. Věřil, že co ochrání maso před hnilobou, ochrání i živé tělo před nemocí a stářím.
 
-    'tech_master_alchemist': `Císař Rudolf II. se na přelomu 16. a 17. století rozhodl proměnit Prahu v hlavní město magie. Shromáždil přes 300 špičkových alchymistů, astrologů i prachobyčejných podvodníků z celého známého světa (1583). Zlatá ulička bzučela jako úl podivuhodnými experimenty. Ačkoliv bájné zlato z olova nikdy nevytvořili, mimoděk tím nastartovali obory moderní chemie, metalurgie a farmacie.`,
+Jeho kniha se opisovala i nedaleko od nás. Jeden dochovaný opis nese poznámku Řezno 1443.`,
+        en: `Around 1351 the Franciscan John of Rupescissa writes of a water that burns: wine distilled again and again. He believed that what guards flesh from rot will also guard the living body from sickness and age.
 
-    'tech_illumination': `Slovo iluminace pochází z latinského *illuminare* (osvětlit). Je to dechberoucí umění ručního zdobení pergamenových rukopisů plátkovým zlatem a drcenými drahokamy (např. lapis lazuli pro modrou). České bohatě iluminované bible (např. Bible Václava IV.) představují absolutní vizuální vrchol gotického umění v Evropě.
+His book was copied not far from us. One surviving copy bears the note Regensburg 1443.`
+    },
 
-*"Každá vymalovaná stránka je modlitbou otisknutou v barvách a zlatém prachu."*`,
+    // Pharmazeutische Zeitung 31/1999 (Schlafschwamm, Pfalzpaint); recept v Antidotariu Nicolai, 12. stol. (historyofmedicine.com 1846)
+    'tech_alchemy_4': {
+        cs: `Mořská houba nasáklá šťávou z máku, blínu, mandragory a bolehlavu, usušená na slunci. Před řezáním se namočí do teplé vody a přiloží nemocnému na nos a ústa. Popisuje ji i ranhojič řádu německých rytířů Jindřich z Pfalzpaintu; svou knihu o ranách dokončil roku 1460.
 
-    'tech_astrology': `Pozice planet podle středověkého přesvědčení určovaly nejen počasí a úrodu, ale i samotný osud králů. Pověstný dánský astronom Tycho Brahe našel útočiště na dvoře v Praze, kde roku 1601 za podivných okolností zemřel. Geniální Pražský orloj (dokončený roku 1410 mistrem Mikulášem z Kadaně) ukazuje přesné pozice Slunce, Měsíce a znamení zvířetníku do dnešních dnů a zůstává mechanickým zázrakem světa.
+Dávka se ale nedá odměřit. Málo nestačí, a po příliš velké se nemocný nemusí probudit.`,
+        en: `A sea sponge soaked in the juices of poppy, henbane, mandrake and hemlock, then dried in the sun. Before the cutting it is wetted in warm water and laid over the sick man's nose and mouth. Heinrich von Pfalzpaint, a wound surgeon of the Teutonic Order, describes it too; he finished his book on wounds in 1460.
 
-*"Hvězdy nepíšou jen na oblohu, hvězdy píší přímo naše osudy."*`,
+But the dose cannot be measured. Too little is not enough, and after too much the sick man may not wake.`
+    },
 
-    'tech_czech_glass': `Lesní sklářské hutě produkovaly od 13. století hotové zázraky. Naše potašové sklo bylo pro svou čistotu a tvrdost naprostým fenoménem. Samotné pyšné Benátky se po staletí marně snažily okopírovat naše výrobní techniky a brusy. Český krvavý granát zasazený ve zlatě byl často ceněn výše než diamanty a sloužil jako platidlo šlechty.`,
+    // Zakládací listina potvrzená 1078 (CDB I, č. 80; digilib.phil.muni.cz 121681); Klášterní Hradisko, turistika.cz, Wikipedia; Řehole kap. 48
+    'tech_monastery_wisdom': {
+        cs: `Na dohled od Olomouce stojí klášter Hradisko. Roku 1078 ho založili kníže Ota a jeho žena Eufemie pro benediktiny; v polovině 12. století je vystřídali premonstráti.
 
-    'tech_games': `Když večer utichly modlitby a přestaly klapat tiskařské lisy, nastoupil hazard. Středověké deskové a karetní hry (Trumf, Vrhcáby, Karnöffel nebo mystický Tarot s ručně malovanými kartami) vládly krčmám i šlechtickým dvorům. Církev i úřady je zuřivě zakazovaly pro marnotratnost, karban a opilství, které je vždy provázelo.
+Benediktinskému dni určuje Řehole hodiny práce i hodiny čtení (kap. 48). Vědění tu neroste z jedné velké knihy, ale z toho, že se čte každý den.`,
+        en: `Within sight of Olomouc stands the monastery of Hradisko. Duke Otto and his wife Euphemia founded it in 1078 for the Benedictines; in the middle of the 12th century the Premonstratensians took their place.
 
-*"Ukaž mi, jak a s čím hraješ, a já ti řeknu, jaký máš odraz na duši."*`
+To the Benedictine day the Rule gives hours of work and hours of reading (ch. 48). Knowledge here grows not out of one great book, but out of reading every day.`
+    },
+
+    // D. Stehlíková, MUNI (publikace 893956, 1322141, 1770138); digilib.phil.muni.cz 114998
+    'tech_czech_herbs': {
+        cs: `První latinský herbář českého původu sepsal pražský mistr Křišťan z Prachatic, lékař, matematik a astronom († 1439). Rostliny v něm stojí podle abecedy, u každé její povaha a síla.
+
+Dnes se ví o osmnácti opisech; nejmladší pocházejí z 60. let 15. století. Písaři v českých zemích ho tedy opisují právě teď.`,
+        en: `The first Latin herbal of Bohemian origin was written by the Prague master Christian of Prachatice, physician, mathematician and astronomer († 1439). The plants stand in it by the alphabet, each with its nature and its power.
+
+Eighteen copies are known today, the latest from the 1460s. So scribes in the Bohemian lands are copying it this very moment.`
+    },
+
+    // historyofinformation.com 2598; Harvard University Herbaria, Pietro Crescenzi; opis z doby kolem 1470: Musée Condé Ms 340
+    'tech_advanced_farming': {
+        cs: `Boloňský právník Petr Crescenzi sepsal na stará kolena, mezi lety 1304 a 1309, dvanáct knih o hospodářství: o poloze dvora, obilí, víně, stromech, zahradě i zvířatech. Poslední je kalendář prací na celý rok.
+
+Čerpal z Římanů, ale přidal, co sám viděl na svém statku. Proto se jeho kniha opisovala ještě za sto padesát let.`,
+        en: `In his old age, between 1304 and 1309, the Bolognese lawyer Pietro de' Crescenzi wrote twelve books on farming: on the site of a farm, corn, wine, trees, the garden and animals. The last is a calendar of work for the whole year.
+
+He drew on the Romans, but added what he had seen on his own estate. That is why his book was still being copied a hundred and fifty years later.`
+    },
+
+    // Columella, Res rustica XII (eHRAF, popis svazku Loeb)
+    'tech_preservation': {
+        cs: `Dlouhou zimu přečkal ten, kdo uměl uchovat, co dal podzim: nasolit, vyudit, nechat zkvasit a usušit. Rady, jak potraviny nakládat, sušit a solit, sepsal už v 1. století Columella ve dvanácté knize svého spisu o hospodářství.`,
+        en: `He came through a long winter who knew how to keep what autumn gave: to salt, to smoke, to ferment and to dry. As early as the 1st century Columella set down advice on pickling, drying and salting food in the twelfth book of his work on farming.`
+    },
+
+    // Výbor z české literatury doby husitské II, č. 66 (edicee.ucl.cas.cz)
+    'tech_master_alchemist': {
+        cs: `Nejstarší česky psaná alchymická kniha nese rok 1457 a jmenuje se Cesta spravedlivá. Učení mistra Antonia z Florencie v ní zapsal jeho služebník, o kterém víme stejně málo jako o jeho pánovi.
+
+Předmluva se netváří zbožně. Alchymie má podle ní pomoci k bohatství a svobodě tomu, kdo opravdu umí, a nejen urozeným.`,
+        en: `The oldest alchemical book written in Czech bears the year 1457 and is called The Righteous Way. The teaching of master Antonio of Florence was written down in it by his servant, of whom we know as little as of his lord.
+
+The preface puts on no pious face. Alchemy, it says, should help to wealth and freedom the man of real skill, and not the highborn alone.`
+    },
+
+    // Vědecká knihovna v Olomouci, M III 1/I–II (manuscripta.cz); K. Vašinková, Bible olomoucká a její iluminace, UP 2012
+    'tech_illumination': {
+        cs: `Iluminovat znamená rozsvítit. V Olomouci se to dá vidět na vlastní oči: Bible olomoucká z roku 1417 je psaná česky, na pergamenu a ve dvou dílech.
+
+Mistr, který ji maloval, se nejspíš vyučil v pražské dílně, nebo ji aspoň dobře znal. Jméno po sobě nezanechal.`,
+        en: `To illuminate means to light up. In Olomouc one can see it with one's own eyes: the Olomouc Bible of 1417 is written in Czech, on parchment, in two volumes.
+
+The master who painted it was most likely trained in a Prague workshop, or at least knew one well. He left no name behind.`
+    },
+
+    // Linda Hall Library, Prague Astronomical Clock (zápis 9. 10. 1410); Wikipedia, Prague astronomical clock
+    'tech_astrology': {
+        cs: `V Praze ukazuje nebe stroj. Orloj na Staroměstské radnici připomíná městský zápis z října 1410; sestrojil ho hodinář Mikuláš z Kadaně a s výpočtem mu pomáhal Jan Šindel, astronom a mistr pražské univerzity.
+
+Jeho číselník je vlastně velký astroláb: ukazuje, kde na obloze právě stojí Slunce, Měsíc a znamení zvířetníku.`,
+        en: `In Prague a machine shows the sky. The clock on the Old Town Hall is recalled by a town record of October 1410; it was built by the clockmaker Nicholas of Kadaň, helped in the reckoning by Jan Šindel, astronomer and master of the Prague university.
+
+Its dial is in truth a great astrolabe: it shows where in the sky the Sun, the Moon and the signs of the zodiac now stand.`
+    },
+
+    // British Library Add MS 24189 (Čechy, kolem 1410–1420; J. Krása 1983); studie The Mandeville Miniature: Correct or Faulty? (Theophilus, lesní sklárny)
+    'tech_czech_glass': {
+        cs: `Sklárna stojí v lese, protože les spotřebuje: dřevo topí pod pecí a jeho popel se přidává do taveniny. Pec na sklo popsal kolem roku 1120 německý mnich Theophilus.
+
+Jak to vypadalo u nás, ukazuje obrázek v knize o Mandevillových cestách, malované v Čechách na začátku 15. století: skláři při práci u pece.`,
+        en: `A glasshouse stands in the forest because it eats the forest: wood burns beneath the furnace and its ash goes into the melt. Around 1120 the German monk Theophilus described such a furnace.
+
+How it looked in our lands is shown by a picture in a book of Mandeville's travels, painted in Bohemia at the beginning of the 15th century: glassmakers at work by a furnace.`
+    },
+
+    // D. Parlett, Karnöffel (parlettgames.uk); Wikipedia, Karnöffel
+    'tech_games': {
+        cs: `Roku 1426 sepsali v bavorském Nördlingenu hry, které se smějí hrát na městské slavnosti. Mezi nimi stojí Karnöffel, nejstarší evropská karetní hra, která se v nějaké podobě hraje dodnes.
+
+Spodek v ní přebije krále i papeže. Není divu, že na ni světské i církevní úřady hleděly s nelibostí.`,
+        en: `In 1426 the Bavarian town of Nördlingen listed the games that might be played at its yearly fair. Among them stands Karnöffel, the oldest European card game still played today in some form.
+
+In it a knave beats both king and pope. Small wonder that town and Church often looked on it with displeasure.`
+    }
 };
 
 

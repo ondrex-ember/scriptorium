@@ -1865,6 +1865,7 @@ const UI = {
             const lang = (GameState.settings && GameState.settings.language) || 'cs';
             const displayName = (lang !== 'cs' && tech.name_en) ? tech.name_en : tech.name;
             const displayDesc = (lang !== 'cs' && tech.desc_en) ? tech.desc_en : tech.desc;
+            const lore = TechLoreDB[tech.id] ? TechLoreDB[tech.id][lang === 'cs' ? 'cs' : 'en'] : '';
 
             // Check requirements
             if (tech.requires && !done) {
@@ -1901,7 +1902,7 @@ const UI = {
                     <strong>${displayName}</strong>
                     <div class="text-sm">${descHtml}</div>
                     ${reqText}
-                    ${typeof TechLoreDB !== 'undefined' && TechLoreDB[tech.id] ? `<div class="text-sm" style="margin-top:6px;font-style:italic;opacity:0.75;"><span class="tech-short">${TechLoreDB[tech.id].replace(/<[^>]*>/g, '').split(' ').slice(0, 8).join(' ')}…</span><span class="tech-full" style="display:none;margin-top:6px;padding:8px;background:rgba(197,160,89,0.1);border-left:3px solid var(--accent-gold);">${TechLoreDB[tech.id]}</span></div>` : ''}
+                    ${lore ? `<div class="text-sm" style="margin-top:6px;font-style:italic;opacity:0.75;"><span class="tech-short">${lore.split(' ').slice(0, 8).join(' ')}…</span><span class="tech-full" style="display:none;white-space:pre-line;margin-top:6px;padding:8px;background:rgba(197,160,89,0.1);border-left:3px solid var(--accent-gold);">${lore}</span></div>` : ''}
                 </div>
                 <div style="flex-shrink:0;align-self:flex-end;padding-left:8px;margin-top:6px;">
                     ${done ? `<span style="font-weight:bold;color:var(--accent-gold)">${_t('game.techDone')}</span>` : `<button class="craft-btn" onclick="event.stopPropagation();Game.study('${tech.id}')" ${canResearch ? '' : 'disabled'}>${_t('game.techStudy')} (${tech.cost} 📜)</button>`}

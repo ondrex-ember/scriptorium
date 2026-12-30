@@ -2230,7 +2230,7 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
         // Karnöffel Rules
         karnoffelRulesTitle: 'KARNÖFFEL — Rules',
         karnoffelRulesHistory: '📜 History',
-        karnoffelRulesHistoryText: 'Karnöffel is the oldest known trump card game, first mentioned in 1426 in Germany. The name comes from "Karniffel" (executioner).',
+        karnoffelRulesHistoryText: 'The oldest mention of Karnöffel is from 1426, when the Bavarian town of Nördlingen listed it among the games allowed at its fair. The German “karnöffeln” meant to thrash; in the Middle Ages the word was also used for a hernia.',
         karnoffelRulesDeck: '🎴 Deck',
         karnoffelRulesDeckText: '32 cards (4 suits × 8 ranks): 🍃 Leaves, 🔔 Bells, ❤️ Hearts, 🎯 Acorns',
         karnoffelRulesGoal: '🎯 Goal',
