@@ -1613,6 +1613,7 @@ const SaeculumSystem = {
     if (GameState.craftOrders[contactId]) { UI.notify(t('contactOrder.running'), true); return; }
     const rel = (GameState.contactRelation || {})[contactId] || 0;
     if (ord.minRelation && rel < ord.minRelation) return;
+    if (!ItemGuide._tech(ord.requiresTech)) return;
     // bell-casting-mrd Phase B (21.9.2026) — volitelný gate na živý Chronicon
     // aktér (chroniconGate: true na zakázce): pokud region hlásí aktéra v
     // krizi/zániku, zakázka se pozastaví — skutečný inbound efekt, ne kosmetika.
@@ -1990,6 +1991,7 @@ const SaeculumSystem = {
       } else {
         Object.keys(c.glassOrders).forEach(key => {
           const ord = c.glassOrders[key];
+          if (!ItemGuide._tech(ord.requiresTech)) return;
           const itemName = (typeof iName === 'function') ? iName(ord.itemId) : ord.itemId;
           if (ord.minRelation && r < ord.minRelation) {
             h += `<div style="font-size:0.78rem; margin-bottom:5px; opacity:0.5;">🔒 ${itemName} <span style="opacity:0.7; font-style:italic;">(${lang === 'en' ? 'from relation' : 'od vztahu'} ${ord.minRelation})</span></div>`;

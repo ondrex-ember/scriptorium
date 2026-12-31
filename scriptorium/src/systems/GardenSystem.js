@@ -1901,6 +1901,7 @@ const GardenSystem = {
 
         Game.removeItem(grapesId, qty);
         Game.addItem(outputId, qty);
+        GameState.vintages = (GameState.vintages || 0) + 1;   // TechNeeds: the press has been used
         const itemName = (typeof iName === 'function') ? iName(outputId) : outputId;
         UI.notify('🍷 ' + (lang==='en'?'Pressed: ':'Nalisováno: ') + itemName + ' ×' + qty);
         Game.addKronikaEntry('important',

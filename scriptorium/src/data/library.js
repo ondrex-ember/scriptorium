@@ -91,15 +91,6 @@ const FontSpecimensDB = {
             fontName_en: 'Textura Quadrata (Gutenberg\'s model, Mainz 1450)',
             context_en: 'Gutenberg deliberately copied the handwritten textura so that printed books looked like expensive hand-written ones.'
         },
-        'tech_privilegium': {
-            fontClass: 'font-italic',
-            fontName: 'Aldine Italika (Standard humanistického tisku, po 1501)',
-            sample: 'Jiří Melantrich z Aventina · Tiskař na Starém Městě pražském',
-            context: 'Tiskařské privilegium znamenalo výhradní právo na tisk v regionu. Melantrich převzal roku 1552 tiskárnu po svém společníkovi Netolickém a privilegia na něj byla převedena (potvrzení 1553). Italika jako znak vzdělanosti a humanismu.',
-            fontName_en: 'Aldine Italic (humanist printing standard, after 1501)',
-            sample_en: 'Jiří Melantrich of Aventin · Printer in the Old Town of Prague',
-            context_en: 'A printing privilege meant the exclusive right to print in a region. In 1552 Melantrich took over the press from his partner Netolický, and the privileges were transferred to him (confirmed 1553). Italic as a mark of learning and humanism.'
-        },
         'tech_vellum_mastery': {
             fontClass: 'font-uncial',
             fontName: 'Unciála na pergamenu (4.–9. stol.)',
@@ -3198,6 +3189,79 @@ Open it in the Reading Room and walk, leaf by leaf, through the real history of 
 
 // Longer story under a research card, both languages. Sources of every claim: claude/research-stories-proposal-2026-12-30.md (approved 30.12.2026).
 const TechLoreDB = {
+    // The road to the press. Sources: letterpress-road-skills-endgame-2026-12-31.md, chapter 8
+    'tech_xylographia': {
+        cs: `Kolem roku 1420 už takové listy vznikaly ve střední Evropě a jižním Německu ve velkém. Na desku se nakreslil světec, řezbář odebral všechno kromě čar a zbytek zastala barva a tlak.
+
+Některé přežily jen proto, že je kdosi vlepil do rukopisu. List se Smrtí Panny Marie se tak zachoval uvnitř opisu zbožného spisu.`,
+        en: `By about 1420 such sheets were being made in great numbers in central Europe and southern Germany. A saint was drawn upon a block, the cutter took away all but the lines, and ink and pressure did the rest.
+
+Some lived on only because someone pasted them into a manuscript. A sheet with the Death of the Virgin was kept so, inside a copy of a devout book.`
+    },
+
+    'tech_oil_ink': {
+        cs: `Voda se na kovu sbalí do kapek. Barva, která na něm má držet, musí být mastná: olej svařený na hustou fermež a v něm černé saze. Vařený olej znali malíři, na které se řemeslo možná dívalo přes rameno.
+
+Předpis prvních mistrů se nedochoval. Teprve nákupní seznam jedné florentské dílny z roku 1481 jmenuje lněný olej, smůly, kalafunu a fermeže.`,
+        en: `Water gathers into beads upon metal. An ink that is to cling to it must be fat: oil boiled to a thick varnish, and black soot within. Boiled oil was known to painters, and perhaps the craft looked over their shoulder.
+
+The receipt of the first masters is lost. Only a shopping list of a Florentine workshop from 1481 names linseed oil, pitches, rosin and varnishes.`
+    },
+
+    'tech_punch_cutting': {
+        cs: `Roku 1439 vypovídal před štrasburským soudem zlatník Hans Dünne. Asi před třemi lety prý vydělal u jistého Gutenberga kolem sta zlatých, a to jen za věci, které patřily k jeho tajnému podniku.
+
+Víc neřekl. Ale suma je to taková, že bez zlatníka se ten podnik zjevně neobešel.`,
+        en: `In 1439 the goldsmith Hans Dünne gave witness before the court of Strasbourg. Some three years before, he said, he had earned about a hundred guilders from one Gutenberg, solely for what belonged to his secret venture.
+
+He said no more. Yet by such a sum the venture could plainly not do without a goldsmith.`
+    },
+
+    'tech_matrix': {
+        cs: `Tvrdá ocel udeří do měkké mědi a zanechá v ní obraz písmene. Latinské matrix souvisí se slovem mater, matka: z jednoho důlku se rodí písmena jedno jako druhé.
+
+Jestli to tak dělali už první mistři na Rýně, se neví. Zprávu o svém postupu nezanechali a učenci se o něj přou dodnes.`,
+        en: `Hard steel strikes soft copper and leaves in it the image of a letter. The Latin matrix is kin to mater, mother: out of one hollow the letters are born, each like the other.
+
+Whether the first masters on the Rhine worked so already is not known. They left no account of their method, and the learned dispute it to this day.`
+    },
+
+    'tech_type_casting': {
+        cs: `Olovo je levné a snadno teče, samo je však měkké. Proto se k němu přidává cín a antimon.
+
+V jakém poměru to míchali první mistři, nevíme. Zbývá tedy zkoušet, a zkažené kusy hodit zpátky do tyglíku.`,
+        en: `Lead is cheap and runs easily, yet by itself it is soft. Therefore tin and antimony are added to it.
+
+In what measure the first masters mixed them we do not know. So there is nothing for it but to try, and to throw the spoiled ones back into the crucible.`
+    },
+
+    'tech_type_setting': {
+        cs: `Velká mohučská bible potřebovala kolem tří set různých znaků. Nejen abecedu, ale i zkratky a spojená písmena, aby stránka vypadala jako od dobrého písaře.
+
+Kdo sází, musí tedy vědět, co by na tom místě udělalo pero.`,
+        en: `The great Bible of Mainz needed about three hundred different characters. Not the alphabet alone, but abbreviations and joined letters too, so that the page should look like the work of a good scribe.
+
+He who sets the lines must therefore know what a quill would do in that place.`
+    },
+
+    'tech_damp_paper': {
+        cs: `Navlhčený papír přijme barvu lépe. Pozdější dílny na to měly zvláštní pomocníky, kteří archy předem vlhčili, a jiné, kteří je potom věšeli sušit.
+
+Dobrý papír putoval z daleka. Archy pro velkou mohučskou bibli pocházely z Piemontu pod Alpami a do Mohuče je dovezli po Rýně.`,
+        en: `Damped paper takes the ink better. Later workshops kept special hands for it, some to wet the sheets beforehand and others to hang them up to dry.
+
+Good paper came from afar. The sheets for the great Bible of Mainz were made in Piedmont beneath the Alps and brought down the Rhine.`
+    },
+
+    'tech_book_press': {
+        cs: `Ve štrasburském sporu roku 1439 vystoupil i soustružník Konrád Saspach. Postavil lis. Když jeden ze společníků zemřel, přišli za ním, ať jde honem ten lis rozebrat.
+
+Jak vypadal, nikdo nezapsal. Má se za to, že vzorem byly šroubové lisy, jaké stávaly u vinic.`,
+        en: `In the Strasbourg suit of 1439 there stood also the turner Conrad Saspach. He had built a press. When one of the partners died, they came to him and bade him go quickly and take that press apart.
+
+How it looked, no one wrote down. It is believed that the screw presses of the vineyards were its pattern.`
+    },
+
     // Řehole kap. 22 (Gutenberg 50040); Cennini, Il libro dell’arte, kap. 109 (překlad Thompson 1933)
     'tech_candle': {
         cs: `Řehole sv. Benedikta chce, aby ve společné ložnici hořela svíce až do rána (kap. 22). Jedna noc, jedna svíce, a rok má nocí mnoho. Proto se v klášteře nevyhazuje žádný tuk.

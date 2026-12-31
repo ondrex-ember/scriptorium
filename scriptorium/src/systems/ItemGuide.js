@@ -117,6 +117,13 @@ const ItemGuide = {
             const away = cid === 'giacomo' && !CellariumSystem.isGiacomoPresent();
             add(known, c.icon, this._l(c), { note: away ? tab('atSea') : '', go: ['trader', cid], find: `buyFromContact('${cid}','${id}'` });
         });
+        Object.keys(ContactsDB).forEach(cid => {
+            const c = ContactsDB[cid], o = Object.values(c.glassOrders || {}).find(x => x.itemId === id);
+            if (!o) return;
+            const known = this._hasClientela() && SaeculumSystem._clientelaUnlocked(cid) && this._tech(o.requiresTech);
+            const rel = (GameState.contactRelation || {})[cid] || 0, low = rel < (o.minRelation || 0);
+            add(known, c.icon, this._l(c), { note: tab(low ? 'orderRelation' : 'order').replace('{n}', o.minRelation).replace('{have}', Math.floor(rel)), go: ['trader', cid] });
+        });
         Object.values(ChroniconSystem.QUEST_TYPES).forEach(q => {
             if (q.giveItem === id) add(this._tabShown('lib-tab-kraj'), '🤝', tab('neighbours'), { go: ['library', 'kraj'] });
         });
@@ -150,7 +157,7 @@ const ItemGuide = {
         let rows = known.map(s => `<div class="src-row"><div class="src-text"><strong>${s.icon} ${s.name}</strong>${s.note ? ` <small>${s.note}</small>` : ''}${s.chips ? RecipeView.wrap(s.chips) : ''}</div>`
             + (s.go ? `<button type="button" class="craft-btn" onclick="ItemGuide.show(${JSON.stringify([s.go, s.find || '']).slice(1, -1).replace(/"/g, '&quot;')})">${t('itemGuide.show')}</button>` : '') + '</div>').join('');
         if (worn) rows += `<div class="src-row"><div class="src-text">${t('itemGuide.worn').replace('{tool}', iName(id.slice(5)))}</div></div>`;
-        if (!rows) rows = `<div class="src-row"><div class="src-text"><em>${t(all.length ? 'recipeView.unknown' : 'itemGuide.nowhere')}</em></div></div>`;
+        if (!rows) rows = `<div class="src-row"><div class="src-text"><em>${t(all.some(s => s.icon === '⚗️') ? 'itemGuide.athanorUnknown' : all.length ? 'recipeView.unknown' : 'itemGuide.nowhere')}</em></div></div>`;
         return `<div class="item-sources"><div class="src-title">${t('itemGuide.title')}</div>${rows}</div>`;
     },
 

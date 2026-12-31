@@ -41,8 +41,11 @@ function iDesc(id) {
 }
 
 // A tech whose mechanic does not exist yet (`unfinished`) is not offered; whoever already owns it keeps it.
+// A `veiled` tech appears once everything it requires is known.
 function techOffered(tech) {
-    return !tech.unfinished || (GameState.researchedTechs || []).includes(tech.id);
+    const known = GameState.researchedTechs || [];
+    if (known.includes(tech.id)) return true;
+    return !tech.unfinished && (!tech.veiled || (tech.requires || []).every(id => known.includes(id)));
 }
 function offeredTechCount() {
     return TechTree.filter(techOffered).length;

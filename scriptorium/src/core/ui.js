@@ -1858,6 +1858,8 @@ const UI = {
             h += `</div>`;
         }
 
+        h += TechNeeds.sleepingCard();
+
         TechTree.filter(techOffered).filter(matchesTechFilter).forEach(tech => {
             const done = GameState.researchedTechs.includes(tech.id);
             let canResearch = res >= tech.cost;
@@ -1887,6 +1889,13 @@ const UI = {
                     const bookName = bookDef ? LibraryHelpers.bookTitle(bookDef, lang) : tech.requiresBook;
                     reqText += `<div class="text-sm text-danger">📖 ${lang === 'en' ? 'Requires reading:' : 'Vyžaduje přečtení:'} ${bookName}</div>`;
                 }
+            }
+
+            if (tech.needs && !done) {
+                const needs = TechNeeds.list(tech);
+                if (needs.some(n => !n.ok)) canResearch = false;
+                reqText += `<div onclick="event.stopPropagation()">${RecipeView.wrap(needs.map(n => n.html).join(''))}</div>`
+                    + (tech.veiled ? `<small>${t('techNeeds.step')}</small>` : '');
             }
 
             const DESC_TRUNC = 110;

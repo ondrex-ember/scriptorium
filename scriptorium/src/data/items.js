@@ -285,6 +285,10 @@ const ItemsDB = {
     // PRINTING PRESS
     "lead_alloy": { name: "Olověná slitina", name_en: "Lead Alloy", icon: "⚗️", type: "mat", desc: "Základ tiskových liter.", desc_en: "Base for printing type." },
     "printing_type": { name: "Tiskové litery", name_en: "Printing Type", icon: "🔤", type: "tool", desc: "100x použití. Pak worn_type.", desc_en: "100 uses. Then worn_type." },
+    // the road to the press (tech.js, letterpress-road-skills-endgame-2026-12-31)
+    "pear_block": { name: "Hrušková deska", name_en: "Pearwood Block", icon: "🟫", type: "mat", desc: "Hladká deska z hruškového dřeva, bez suků. Nůž v ní vede čistou čáru.", desc_en: "A smooth board of pearwood without a knot. The knife draws a clean line in it." },
+    "punch_set": { name: "Sada razidel", name_en: "Set of Punches", icon: "🔏", type: "mat", desc: "Ocelové tyčinky, na konci každé jedno písmeno, obráceně. Klenotník se dvakrát zeptal, na jaké pečeti to bude.", desc_en: "Rods of steel, at the end of each a single letter, reversed. Twice the goldsmith asked for what seals they were meant." },
+    "press_spindle": { name: "Lisové vřeteno", name_en: "Press Spindle", icon: "🌀", type: "mat", desc: "Vřeteno na míru s kovanou patkou. Stoupá pomalu a rovně. Do vinice je ho škoda, řekl Kovář.", desc_en: "A spindle made to measure with a forged foot. It rises slowly and true. Too good for a vineyard, said the Blacksmith." },
     "font_set": { name: "Sada mohučských liter", name_en: "Mainz Type Set", icon: "🔡", type: "tool", desc: "Prémiová sada liter z původní Gutenbergovy dílny. Historická vzácnost.", desc_en: "A premium type set from Gutenberg's original workshop. A historical rarity." },
     "worn_type": { name: "Opotřebované litery", name_en: "Worn Type", icon: "🔤", type: "mat", desc: "Prodávaly se jako kovový odpad.", desc_en: "Sold as scrap metal." },
 

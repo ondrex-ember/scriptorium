@@ -315,6 +315,7 @@ const SaveManager = {
                 SaveManager.syncTechUnlocks();
                 SaveManager.migratePortaTidingsFeed();
                 CellariumSystem.migrateMercenary();
+                TechNeeds.settle();
                 RetinueSystem.settle();
             }
         } catch (e) {
@@ -371,6 +372,7 @@ const SaveManager = {
                     SaveManager.syncTechUnlocks();
                     SaveManager.migratePortaTidingsFeed();
                     CellariumSystem.migrateMercenary();
+                    TechNeeds.settle();
                     RetinueSystem.settle();
                     SaveManager._seedHistoricalGraves();
                     if (typeof UI !== 'undefined' && UI.renderAll) UI.renderAll();

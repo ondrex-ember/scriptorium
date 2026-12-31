@@ -773,6 +773,8 @@ const CellariumSystem = {
       // vztah (Bouvard: "nejdřív by to mělo být dostupné na trhu"), plochá
       // cena, jen běžné denní tržní kolísání. Truhlář (Clientela) nabízí
       // stejné kusy se slevou dle vztahu, viz contacts.js + contactBuyDiscountMult.
+      { itemId: 'pear_block', basePrice: 45, dailyStock: 1, req_tech: 'tech_illumination' },   // the Cabinetmaker sells it cheaper
+      { itemId: 'tin', basePrice: 12, dailyStock: 3, req_tech: 'tech_metallurgia_rara' },
       { itemId: 'shelf_pluteus_inferior', basePrice: 30, dailyStock: 2, req_tech: 'tech_marc' },
       { itemId: 'shelf_pluteus_medius', basePrice: 30, dailyStock: 2, req_tech: 'tech_marc' },
       { itemId: 'shelf_pluteus_superior', basePrice: 30, dailyStock: 2, req_tech: 'tech_marc' },

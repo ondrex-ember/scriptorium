@@ -2492,7 +2492,20 @@ According to Theophilus, the organ is an instrument worthy of God, but its const
         other: '🗝️ Miscellaneous',
     },
     // "Where to get it" in the item window (ItemGuide)
+    techNeeds: {
+        clues: 'Riddles from Brno {have}/{need} (merchant wagon, for paper)',
+        copies: 'Finished copies {have}/{need}',
+        vintage: 'Grapes pressed in the Prelum {have}/{need}',
+        step: 'A step on a long road. It unlocks nothing by itself.',
+        missing: '⚠️ Still wanting: {list}.',
+        asleep: '{tech}: this knowledge hath fallen asleep for a while. The road to it hath grown longer; it shall return by itself, for free, once thou hast walked it.',
+        left: 'Studies still to come: {n}.',
+        awake: '{tech}: the knowledge hath returned. All that was needful, thou knowest already.',
+    },
     itemGuide: {
+        order: 'made to order',
+        athanorUnknown: 'It is made in the Athanor, but that experiment thou hast not yet found.',
+        orderRelation: 'made to order from relation {n} (now {have})',
         alsoServes: 'These serve as well',
         fromBed: 'from the harvest or the faded plant: {plant}',
         layBrothers: 'Lay brothers in the mine',

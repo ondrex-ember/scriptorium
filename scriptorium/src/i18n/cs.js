@@ -1674,7 +1674,20 @@ const STRINGS_cs = {
         other: '🗝️ Ostatní',
     },
     // "Where to get it" in the item window (ItemGuide)
+    techNeeds: {
+        clues: 'Záhady z Brna {have}/{need} (kupecký vůz pro papír)',
+        copies: 'Dokončené opisy {have}/{need}',
+        vintage: 'Hrozny nalisované v Prelu {have}/{need}',
+        step: 'Krok na dlouhé cestě. Sám nic neodemyká.',
+        missing: '⚠️ Ještě chybí: {list}.',
+        asleep: '{tech}: tohle vědění na čas usnulo. Cesta k němu se prodloužila a vrátí se samo a zdarma, jakmile ji dojdeš.',
+        left: 'Zbývá výzkumů: {n}.',
+        awake: '{tech}: vědění se vrátilo. Všechno, co bylo třeba, už umíš.',
+    },
     itemGuide: {
+        order: 'na zakázku',
+        athanorUnknown: 'Vzniká v Athanoru, ale na ten pokus jsi ještě nepřišel.',
+        orderRelation: 'na zakázku od vztahu {n} (teď {have})',
         alsoServes: 'Poslouží i',
         fromBed: 'ze sklizně nebo z odkvetlé rostliny: {plant}',
         layBrothers: 'Konvrši v dole',

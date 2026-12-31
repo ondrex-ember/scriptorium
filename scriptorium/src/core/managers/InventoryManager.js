@@ -541,6 +541,10 @@ const InventoryManager = {
             }
         }
 
+        const lacking = TechNeeds.missing(tech);
+        if (lacking.length) { UI.notify(t('techNeeds.missing').replace('{list}', lacking.join(', ')), true); return; }
+        TechNeeds.use(tech);
+
         InventoryManager.removeItem('research', tech.cost); GameState.researchedTechs.push(id);
         Game.addKronikaEntry('important',
             `Poznáno: ${tech.name}`,
@@ -589,6 +593,7 @@ const InventoryManager = {
 
         const _slang = (GameState.settings && GameState.settings.language) || 'cs';
         UI.notifyPanel(`📜 ${t('game.crafted')} ${_slang === 'en' ? (tech.name_en || tech.name) : tech.name}`, 'system');
+        TechNeeds.wake();
 
         // Vigor: research stojí fatigue + hlad dle obtížnosti techu
         if (typeof VigorSystem !== 'undefined') {

@@ -175,7 +175,8 @@ const ContactsDB = {
         // zakázka, ne řemeslo Výroby (viz D5 "jednorázovka a složitější" pravidlo).
         // Sdílí generický SaeculumSystem.orderFromContact() vzor se Sklářem/Kameníkem.
         glassOrders: {
-            trezor: { itemId: 'libraria_secreta_kit', price: 70, minRelation: 30 }
+            trezor: { itemId: 'libraria_secreta_kit', price: 70, minRelation: 30 },
+            press_spindle: { itemId: 'press_spindle', price: 90, minRelation: 20, days: 5, requiresTech: 'tech_xylographia' }
         },
         // britva_kovarska: Minutio MRD (25.7.2026) — do budoucna i craftovatelná
         // v klášteře po kovárna-upgrade tech (TODO, samostatný sprint)
@@ -365,6 +366,10 @@ const ContactsDB = {
                 truhla_ii: { price: 1400, stock: 1, minRelation: 0 },
             }
         },
+        // Hans Dünne, goldsmith, earned about 100 guilders from Gutenberg (Strasbourg, 1439). Price and time are [hypotéza].
+        glassOrders: {
+            punch_set: { itemId: 'punch_set', price: 160, minRelation: 20, days: 14, requiresTech: 'tech_xylographia' }
+        },
         desc: 'Zlatník ve městě. Kupuje i prodává stříbrné a zlaté pruty — cesta k němu vede přes Kameníkovy styky.',
         desc_en: "A goldsmith in the city. Buys and sells silver and gold ingots — the path to him leads through the Stonemason's connections."
     },
@@ -490,6 +495,7 @@ const ContactsDB = {
         unlockTech: 'tech_marc',
         buyOffer: {
             items: {
+                pear_block: { price: 30, stock: 1, requiresTech: 'tech_illumination' },   // woodcut, letterpress road
                 shelf_pluteus_inferior: { price: 30, stock: 2 },
                 shelf_pluteus_medius: { price: 30, stock: 2 },
                 shelf_pluteus_superior: { price: 30, stock: 2 },
