@@ -569,7 +569,8 @@ const EventsSystem = {
             cooldownDays: 21,
             trigger: () => {
                 const techs = GameState.researchedTechs || [];
-                return techs.includes('tech_printing_basics') && Math.random() < 0.02;
+                // Printing jobs come only to a house where a press stands.
+                return !!(GameState.flags && GameState.flags.pressBuilt) && techs.includes('tech_printing_basics') && Math.random() < 0.02;
             },
             choices: [
                 {
@@ -619,7 +620,7 @@ const EventsSystem = {
             cooldownDays: 21,
             trigger: () => {
                 const techs = GameState.researchedTechs || [];
-                return techs.includes('tech_printing_basics') && Math.random() < 0.01;
+                return !!(GameState.flags && GameState.flags.pressBuilt) && techs.includes('tech_printing_basics') && Math.random() < 0.01;
             },
             choices: [
                 {

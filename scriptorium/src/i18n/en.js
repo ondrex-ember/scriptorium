@@ -4430,9 +4430,13 @@ Alloys of metal, varnishes for wood and vellum, a poison that whiteneth copper i
         garden: '🪴 Herbs gathered (+1 Herbs)',
         library: '📖 Cataloguing completed (+3 Notes)',
     },
+    persona: {
+        nobleScribeDaily: ' · Noble Scribe: +1 Paper, +1 Ink.',
+        scholarsDesc: 'Thy codices sell for {price}% more (15% at 100), the Stationarius stays longer, now +{days} d (one for every 25). Grows with each finished copy, each book lent and dealings with Giacomo and the Stationarius.',
+    },
     copying: {
         noSupplies: '⚠️ Writing supplies are missing (Ink + Paper/Parchment)!',
-        codexDone: '📜 Codex finished! Thou gainest +20 Notes and 2 Parchments.',
+        codexDone: '📜 Codex finished! Thou gainest +20 Notes and 2 Parchments. Scholars +1.',
         mastery: '✍️ Experience grows: writing tires thee less for good, and some folios may come free.',
         bonus: ' ({n}× free, experience)',
         copied: '✒️ Folios copied: {n} (+{r} Notes)',

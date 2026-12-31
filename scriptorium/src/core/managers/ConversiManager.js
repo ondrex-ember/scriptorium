@@ -1813,19 +1813,19 @@ const ConversiManager = {
                         const totalMult = _yieldMult * brotherMult * kEff * _fertMultAuto;
                         const track = (id, qty) => { harvested[id] = (harvested[id] || 0) + qty; };
                         if (_gp) {
-                            const q = Math.max(1, Math.round(_gp.yield * totalMult));
+                            const q = RankSystem.originHarvest(Math.max(1, Math.round(_gp.yield * totalMult)));
                             Game.addItem(harvestCrop, q); track(harvestCrop, q);
                             if (!_gp.canFlower && Math.random() < 0.3) Game.addItem(_gp.seed, 1);
                         } else if (harvestCrop === 'hops') {
-                            const q = Math.max(1, Math.round(2 * totalMult));
+                            const q = RankSystem.originHarvest(Math.max(1, Math.round(2 * totalMult)));
                             Game.addItem('hops', q); track('hops', q);
                             if (Math.random() > 0.6) Game.addItem('seeds_hops', 1);
                         } else if (['carrot', 'onion', 'potato'].includes(harvestCrop)) {
-                            const q = Math.max(1, Math.round(3 * totalMult));
+                            const q = RankSystem.originHarvest(Math.max(1, Math.round(3 * totalMult)));
                             Game.addItem(harvestCrop, q); track(harvestCrop, q);
                             if (Math.random() > 0.5) Game.addItem('seeds_vegetable', 1);
                         } else if (harvestCrop) {
-                            const q = Math.max(1, Math.round(2 * totalMult));
+                            const q = RankSystem.originHarvest(Math.max(1, Math.round(2 * totalMult)));
                             Game.addItem(harvestCrop, q); track(harvestCrop, q);
                         }
                     }
@@ -2780,9 +2780,10 @@ const ConversiManager = {
                         ms.copies[ms.activeId] = (ms.copies[ms.activeId] || 0) + 1;
                         GameState.inventory['research'] += 20;
                         GameState.inventory['parchment'] = (GameState.inventory['parchment'] || 0) + 2;
+                        PersonaSystem.addInfluence('scholars', 1);
                         this._reportWork(
-                            `📜 ${scriptoriumBrother.name} (Skriptor) dokončil opis kodexu „${msName}“! (+20 Zápisků, +2 Pergamene).`,
-                            `📜 ${scriptoriumBrother.name} (Scriptor) completed manuscript "${msName}"!`
+                            `📜 ${scriptoriumBrother.name} (Skriptor) dokončil opis kodexu „${msName}“! (+20 Zápisků, +2 Pergamene, Učenci +1).`,
+                            `📜 ${scriptoriumBrother.name} (Scriptor) completed manuscript "${msName}"! (Scholars +1)`
                         );
                         break;
                     }

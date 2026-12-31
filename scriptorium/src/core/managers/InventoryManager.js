@@ -799,6 +799,12 @@ const InventoryManager = {
             }
         }
 
+        // Origin Noble Scribe: 1 paper and 1 ink on top, every day.
+        if (GameState.persona && GameState.persona.origin === 'noble_scribe') {
+            rewards.push({ item: 'paper', qty: 1 }, { item: 'ink', qty: 1 });
+            bonusText += t('persona.nobleScribeDaily');
+        }
+
         // Canonical hours buff — jen na research složku
         let canonMult = 1;
         if (typeof CanonicalHours !== 'undefined') canonMult = CanonicalHours.getResearchMultiplier();

@@ -395,6 +395,13 @@ const CellariumSystem = {
     return 1.10 + ((GameState.persona?.influence?.benedikt || 0) / 100) * 0.25;
   },
 
+  // Influence with the scholars (0-100): books sell for up to 15% more,
+  // the Stationarius stays one more day for every 25.
+  CODEX_IDS: ['common_codex', 'luxury_codex', 'vellum_codex', 'fitted_codex', 'vademecum', 'florilegium', 'enchiridion'],
+  _scholars: function () {
+    return (GameState.persona && GameState.persona.influence && GameState.persona.influence.scholars) || 0;
+  },
+
   calcPrice: function (itemId, entity, skipSaturation) {
     const base = this.BASE_PRICES[itemId];
     if (!base) return null;
@@ -410,10 +417,11 @@ const CellariumSystem = {
     // Professio: Illuminator (manuscript_price) — striktně jen role illuminator, žádný fallback pro ostatní
     const isIlluminator = (GameState.persona && GameState.persona.role === 'illuminator');
     const manuscriptMult = (cat === 'lore' && isIlluminator && typeof RankSystem !== 'undefined') ? RankSystem.getActiveBonus('manuscript_price') : 1.0;
+    const scholarMult = this.CODEX_IDS.includes(itemId) ? 1 + this._scholars() * 0.0015 : 1.0;
     const fastMult = this._fastMult(itemId);
     const repMult = this._repMult(entity);
     const guildMult = this._guildTensionMult(itemId);
-    return Math.max(1, Math.round(base * coeff * offset * satMult * roleMult * manuscriptMult * fastMult * repMult * guildMult * this.SELL_PRICE_MULT));
+    return Math.max(1, Math.round(base * coeff * offset * satMult * roleMult * manuscriptMult * scholarMult * fastMult * repMult * guildMult * this.SELL_PRICE_MULT));
   },
 
   // Chronicon → Scriptorium cechovní tlak na výkupní cenu:
@@ -1250,7 +1258,8 @@ const CellariumSystem = {
 
   isStationariusPresent: function () {
     if (!GameState.library) return false;
-    return (Date.now() - (GameState.library.lastStationariusVisit || 0)) < this.STATIONARIUS_PRESENCE_MS;
+    const extraMs = Math.floor(this._scholars() / 25) * 24 * 60 * 60 * 1000;
+    return (Date.now() - (GameState.library.lastStationariusVisit || 0)) < this.STATIONARIUS_PRESENCE_MS + extraMs;
   },
 
   showGiacomoArrival: function () {

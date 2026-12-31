@@ -24,8 +24,8 @@ const PersonaSystem = {
             nameEn: 'Village Boy',
             descCs: 'Přišel jsi bos a bez groše. Ale znáš půdu, byliny a zvířata lépe než kdokoli v klášteře.',
             descEn: 'You came barefoot and penniless. But you know soil, herbs and animals better than anyone in the monastery.',
-            bonusCs: '+20 % výnos zahrady, Vigor se obnovuje rychleji.',
-            bonusEn: '+20% garden yield, Vigor restores faster.',
+            bonusCs: '+20 % výnos zahrady, Vigor se obnovuje o 10 % rychleji.',
+            bonusEn: '+20% garden yield, Vigor restores 10% faster.',
         },
     },
 
@@ -92,6 +92,8 @@ const PersonaSystem = {
             const _repSeed = _advancedRank ? 50 : 0;
             GameState.persona.reputation = { lidovost: _repSeed, slechta: _repSeed, cirkev: _repSeed };
         }
+
+        this._giacomoKnowsYou(); // saves whose origin was chosen before the bonus worked
 
         // Zkontrolovat zda zobrazit origin modal
         this.checkOriginModal();
@@ -170,6 +172,15 @@ const PersonaSystem = {
         });
     },
 
+    // Origin Merchant's Son: the relation with Giacomo starts at 15. Once per save, never lowers it.
+    _giacomoKnowsYou: function() {
+        const p = GameState.persona;
+        if (p.origin !== 'merchant_son' || p.giacomoKnowsYou) return;
+        p.giacomoKnowsYou = true;
+        if (!GameState.contactRelation) GameState.contactRelation = {};
+        GameState.contactRelation.giacomo = Math.max(15, GameState.contactRelation.giacomo || 0);
+    },
+
     chooseOrigin: function(originId) {
         if (!this.ORIGINS[originId]) return;
         const lang = (GameState.settings && GameState.settings.language) || 'cs';
@@ -186,6 +197,7 @@ const PersonaSystem = {
         GameState.persona.bornMonth = month;
         GameState.persona.bornDay = day;
         GameState.persona.bornPlace = place;
+        this._giacomoKnowsYou();
 
         Game.save();
 
@@ -744,7 +756,7 @@ const PersonaSystem = {
             lang==='en'?'Inquisition severity, bishop commissions, liturgical events.':'Závažnost inkvizice, biskupské zakázky, liturgické eventy.', (inf.church || 0) === 0);
         h += bar('📖', lang==='en'?'Scholars':'Učenci',
             inf.scholars || 0,
-            lang==='en'?'Prvotisk customers, Library bonuses, manuscript reputation.':'Zákazníci Prvotisku, bonusy Knihovny, reputace rukopisů.', (inf.scholars || 0) === 0);
+            t('persona.scholarsDesc').replace('{price}', Math.floor((inf.scholars || 0) * 0.15)).replace('{days}', Math.floor((inf.scholars || 0) / 25)), (inf.scholars || 0) === 0);
 
         h += `<div style="font-size:0.75rem;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;opacity:0.55;margin:14px 0 10px;">${lang==='en'?'Reputation — passive':'Pověst — pasivní'}</div>`;
         const rep = (GameState.persona && GameState.persona.reputation) || {};

@@ -37,6 +37,7 @@ const VigorSystem = {
         if (GameState.researchedTechs && GameState.researchedTechs.includes('tech_ars_recreationis')) {
             mult *= 2.0;
         }
+        if (GameState.persona && GameState.persona.origin === 'village_boy') mult *= 1.1;
         return mult;
     },
 

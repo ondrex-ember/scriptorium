@@ -93,7 +93,7 @@ const GardenManager = {
                     plot.fertStage = 0; plot.fertQuality = 0; plot.midGrowFertilized = false;
                     if (GameState.achievements) GameState.achievements.stats.harvests++;
                     const gp = herbPlants.find(p => p.item === crop);
-                    const q = Math.max(1, Math.round((gp ? gp.yield : 2) * yieldMult * kEff * fertMult));
+                    const q = RankSystem.originHarvest(Math.max(1, Math.round((gp ? gp.yield : 2) * yieldMult * kEff * fertMult)));
                     Game.addItem(crop, q);
                     res.harvested[crop] = (res.harvested[crop] || 0) + q;
                     if (gp && !gp.canFlower && Math.random() < 0.3) Game.addItem(gp.seed, 1);
@@ -233,19 +233,19 @@ const GardenManager = {
                 if (plot.midGrowFertilized) _fertMult = 1.3;
                 const _totalMult = _yieldMult * _fertMult;
                 if (_gp) {
-                    Game.addItem(harvestCrop, Math.max(1, Math.round(_gp.yield * _totalMult)));
+                    Game.addItem(harvestCrop, RankSystem.originHarvest(Math.max(1, Math.round(_gp.yield * _totalMult))));
                     // Šance vrátit semínko (30%) — NEPLATÍ pro druhy s kvetením (zahrada-rust-kveteni-mrd):
                     // u nich jde semínko jen přes GardenSystem.collectSeeds()
                     if (!_gp.canFlower && Math.random() < 0.3) Game.addItem(_gp.seed, 1);
                 } else if (harvestCrop === 'hops') {
-                    Game.addItem('hops', Math.max(1, Math.round(2 * _totalMult)));
+                    Game.addItem('hops', RankSystem.originHarvest(Math.max(1, Math.round(2 * _totalMult))));
                     if (Math.random() > 0.6) Game.addItem('seeds_hops', 1);
                 } else if (['carrot', 'onion', 'potato'].includes(harvestCrop)) {
-                    Game.addItem(harvestCrop, Math.max(1, Math.round(3 * _totalMult)));
+                    Game.addItem(harvestCrop, RankSystem.originHarvest(Math.max(1, Math.round(3 * _totalMult))));
                     if (Math.random() > 0.5) Game.addItem('seeds_vegetable', 1);
                 } else if (harvestCrop) {
                     // fallback pro neznámé plodiny
-                    Game.addItem(harvestCrop, Math.max(1, Math.round(2 * _totalMult)));
+                    Game.addItem(harvestCrop, RankSystem.originHarvest(Math.max(1, Math.round(2 * _totalMult))));
                 }
 
                 // MRD zahony-tiers — reset pro příští cyklus

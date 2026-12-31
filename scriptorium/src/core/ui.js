@@ -2589,6 +2589,7 @@ const UI = {
                 GameState.inventory['research'] += 20;
                 GameState.inventory['parchment'] = (GameState.inventory['parchment'] || 0) + 2;
                 GameState.scriptoriumMastery = (GameState.scriptoriumMastery || 0) + 1;
+                PersonaSystem.addInfluence('scholars', 1);
                 UI.notify(t('copying.codexDone'));
                 UI.notify(t('copying.mastery'));
                 if (typeof Game !== 'undefined' && Game.addKronikaEntry) {

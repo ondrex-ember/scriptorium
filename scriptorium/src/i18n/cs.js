@@ -3441,9 +3441,13 @@ const STRINGS_cs = {
         garden: '🪴 Bylinky sesbírány (+1 Byliny)',
         library: '📖 Katalogizace dokončena (+3 Zápisky)',
     },
+    persona: {
+        nobleScribeDaily: ' · Šlechtický písař: +1 Papír, +1 Inkoust.',
+        scholarsDesc: 'Kodexy prodáš o {price} % dráž (při 100 o 15 %), Stationarius zůstává déle, teď +{days} d (za každých 25 o den). Přibývá dokončeným opisem, zapůjčenou knihou a obchodem s Giacomem a Stationariem.',
+    },
     copying: {
         noSupplies: '⚠️ Chybí psací potřeby (Inkoust + Papír/Pergamen)!',
-        codexDone: '📜 Kodex dokončen! Získáváš +20 Zápisků a 2 Pergameny.',
+        codexDone: '📜 Kodex dokončen! Získáváš +20 Zápisků a 2 Pergameny. Učenci +1.',
         mastery: '✍️ Zkušenost roste: trvale snižuje únavu z psaní a dává šanci na folium zdarma.',
         bonus: ' ({n}× zdarma, zkušenost)',
         copied: '✒️ Opsaná folia: {n} (+{r} Zápisků)',

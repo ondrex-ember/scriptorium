@@ -296,12 +296,20 @@ const RankSystem = {
         console.log('[RankSystem] OK – rank:', GameState.rank.secular);
     },
 
+    // Origin Village Boy: +20% of a garden harvest. A bed yields only a few pieces, so the
+    // fraction is rolled; plain rounding would lose the bonus almost every time.
+    originHarvest: function(qty) {
+        if (!GameState.persona || GameState.persona.origin !== 'village_boy') return qty;
+        return qty + Math.floor(qty * 0.2 + Math.random());
+    },
+
     // ── Bonus helper — voláno z ostatních systémů ────────────────────────────
     // Vrátí multiplikátor pro daný typ bonusu (1.0 = žádný bonus).
     // Kombinuje: Role bonus + pasivní Rank tier bonus.
     // Použití: RankSystem.getActiveBonus('craft_speed') → 1.15
     getActiveBonus: function(type) {
         const role = (GameState.persona && GameState.persona.role) || null;
+        const origin = (GameState.persona && GameState.persona.origin) || null;
         const tier = this.getSecularRankTier(); // 1–6
 
         // Pasivní rank tier bonus: každý tier nad 1 přidá +2% (max +10% na tier 6)
@@ -328,7 +336,8 @@ const RankSystem = {
             // ── Celerarius ──
             case 'market_price':
                 // >1 = prodávám dráž; 1.10 = +10% výkupní cena
-                return role === 'celerarius' ? 1.10 * rankPassive : rankPassive;
+                // Origin Merchant's Son: another +10%.
+                return (role === 'celerarius' ? 1.10 : 1) * (origin === 'merchant_son' ? 1.10 : 1) * rankPassive;
             case 'npc_rep_gain':
                 // flat bonus k NPC rep za každý obchod
                 return role === 'celerarius' ? 5 : 0;

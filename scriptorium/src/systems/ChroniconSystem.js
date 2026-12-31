@@ -1248,6 +1248,7 @@ const ChroniconSystem = {
                 GameState.secrets.abbotFavor = (GameState.secrets.abbotFavor || 0) + 2;
                 if (typeof PersonaSystem !== 'undefined' && PersonaSystem.addInfluence) PersonaSystem.addInfluence('abbot', 2);
             } else if (typeof CellariumSystem !== 'undefined' && CellariumSystem.addGrose) {
+                PersonaSystem.addInfluence('scholars', 1);
                 CellariumSystem.addGrose(deposit, { title: lang === 'en' ? 'Loan pledge' : 'Zástava za výpůjčku', source: borrowerNameCs, source_en: borrowerNameEn });
             }
             if (!GameState.library.loanedBooks) GameState.library.loanedBooks = {};
@@ -1276,8 +1277,8 @@ const ChroniconSystem = {
                     ? `"${bookTitle}" travels with the Abbot for ${days} days. Influence with the abbot +2.`
                     : `"${bookTitle}" cestuje s Opatem na ${days} dní. Vliv u opata +2.`)
                 : (lang === 'en'
-                    ? `"${bookTitle}" is lent for ${days} days. Pledge received: ${deposit} g.${packedNote}`
-                    : `"${bookTitle}" je zapůjčena na ${days} dní. Zástava přijata: ${deposit} g.${packedNote}`);
+                    ? `"${bookTitle}" is lent for ${days} days. Pledge received: ${deposit} g. Scholars +1.${packedNote}`
+                    : `"${bookTitle}" je zapůjčena na ${days} dní. Zástava přijata: ${deposit} g. Učenci +1.${packedNote}`);
         }
         // Sepultura accept/decline zde odstraněno (krok 3c, 27.7.2026) —
         // od kroku 3b (ZAKAZKY_KINDS filtr) sem `kind==='sepultura'` už
